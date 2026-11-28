@@ -103,7 +103,7 @@ Future<T?> showGlassDialog<T>({
         elevation: 0,
         child: GlassCard(
           borderRadius: 24,
-          blur: 24,
+          enableBlur: false,
           padding: EdgeInsets.zero,
           child: builder(ctx),
         ),
