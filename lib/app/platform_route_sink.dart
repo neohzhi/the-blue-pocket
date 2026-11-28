@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Consumes route pushes coming from the platform (e.g. the widget's
 /// `thebluepocket://openTransit?routeId=...` launch URI, which the engine turns

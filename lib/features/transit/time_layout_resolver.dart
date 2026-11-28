@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/legal/legal_content.dart';
 import 'package:the_blue_pocket/features/legal/legal_document.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Floating, rounded message bar shared by every screen that reports a
 /// transient message, so they all look and behave the same.

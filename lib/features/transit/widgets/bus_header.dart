@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Badge and departure time: side by side when both fit on one line, stacked
 /// otherwise so neither is squeezed.

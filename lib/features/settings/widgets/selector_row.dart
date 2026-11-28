@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
 
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';

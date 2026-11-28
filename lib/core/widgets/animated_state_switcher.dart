@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fade+scale swap for small state changes (icons, badges, short labels).
 /// Cross-fades instead of snapping when [stateKey] changes, without reflowing
