@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dark-mode overrides. Android swaps these in automatically for devices/
+  widgets rendered under dark mode, same trigger the in-app ThemeData.dark
+  responds to. Mirrors UniMapColors.surfaceDark / surfaceDarkCard.
+-->
+<resources>
+    <color name="bus_widget_bg_top">#0F141C</color>      <!-- UniMapColors.surfaceDark -->
+    <color name="bus_widget_bg_bottom">#17202D</color>   <!-- UniMapColors.surfaceDarkCard -->
+    <color name="bus_widget_border">#2EFFFFFF</color>
+
+    <color name="bus_widget_text_primary">#FFFFFFFF</color>
+    <color name="bus_widget_text_secondary">#C2E8EEF5</color>
+    <color name="bus_widget_text_muted">#80E8EEF5</color>
+
+    <!-- Icon chip: quiet gold-tinted circle behind the header glyph -->
+    <color name="bus_widget_icon_chip_bg">#2EC59B27</color>
+
+    <!-- Status badges: one shared recipe (same shape, 1dp outline, ~30% fill,
+         light text); only the hue differs. Tuned to read on the navy card. -->
+    <color name="bus_widget_badge_primary_bg">#4DC59B27</color>      <!-- gold (next bus) -->
+    <color name="bus_widget_badge_primary_stroke">#B3C59B27</color>
+    <color name="bus_widget_badge_primary_fg">#FFE7BD</color>
+    <color name="bus_widget_badge_secondary_bg">#595AB0F0</color>      <!-- sky blue (current bus) -->
+    <color name="bus_widget_badge_secondary_stroke">#B35AB0F0</color>
+    <color name="bus_widget_badge_secondary_fg">#E3F2FF</color>
+    <color name="bus_widget_badge_muted_bg">#38FFFFFF</color>      <!-- neutral (ended / no service) -->
+    <color name="bus_widget_badge_muted_stroke">#66FFFFFF</color>
+    <color name="bus_widget_badge_muted_fg">#E1E7F0</color>
+    <color name="bus_widget_badge_alert_bg">#59E2725B</color>      <!-- coral (paused) -->
+    <color name="bus_widget_badge_alert_stroke">#B3E2725B</color>
+    <color name="bus_widget_badge_alert_fg">#FFE9DC</color>
+
+    <color name="bus_widget_next_bus_row_bg">#52C59B27</color>
+    <color name="bus_widget_next_bus_row_stroke">#D9C59B27</color>
+    <color name="bus_widget_next_bus_row_fg">#FFE7BD</color>
+</resources>

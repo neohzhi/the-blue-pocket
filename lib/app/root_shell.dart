@@ -1,0 +1,200 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
+
+import 'package:the_blue_pocket/core/widgets/app_nav_bar.dart';
+import 'package:the_blue_pocket/features/consent/launch_stage.dart';
+import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
+import 'package:the_blue_pocket/features/hub/hub_screen.dart';
+import 'package:the_blue_pocket/features/map/map_screen.dart';
+import 'package:the_blue_pocket/features/onboarding/onboarding_flow.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
+import 'package:the_blue_pocket/features/settings/settings_screen.dart';
+import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
+import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
+import 'package:the_blue_pocket/features/transit/transit_screen.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/active_tab_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
+
+class RootShell extends ConsumerStatefulWidget {
+  const RootShell({super.key});
+
+  @override
+  ConsumerState<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends ConsumerState<RootShell>
+    with WidgetsBindingObserver {
+  final List<Widget> _screens = const [
+    MapScreen(),
+    TransitScreen(),
+    HubScreen(),
+    SettingsScreen(),
+  ];
+
+  /// Tabs opened at least once. Tabs are built lazily and kept alive, so
+  /// startup doesn't pay for four screens, their blur layers and timers.
+  final Set<int> _visitedTabs = {0};
+
+  List<Widget> _buildTabs(int currentIndex) {
+    _visitedTabs.add(currentIndex);
+
+    return [
+      for (var i = 0; i < _screens.length; i++)
+        _visitedTabs.contains(i)
+            ? TickerMode(enabled: i == currentIndex, child: _screens[i])
+            : const SizedBox.shrink(),
+    ];
+  }
+
+  StreamSubscription<Uri?>? _widgetClickSub;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
+    _widgetClickSub = HomeWidget.widgetClicked.listen(_handleWidgetLaunch);
+    HomeWidget.initiallyLaunchedFromHomeWidget()
+        .then(_handleWidgetLaunch)
+        .catchError((Object e, StackTrace st) {
+          debugPrint('initiallyLaunchedFromHomeWidget failed: $e\n$st');
+        });
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _reconcilePinnedWidget(),
+    );
+  }
+
+  void _handleWidgetLaunch(Uri? uri) {
+    if (uri == null) return;
+
+    // iOS: the widget's refresh button is a deep link (WidgetKit cannot run
+    // Dart in the background without an App Intent), so it brings the app up
+    // with thebluepocket://refreshWidget. Re-push a fresh snapshot, but leave
+    // the user where they are -- it is not a navigation request. (On Android
+    // the same URI is handled by busWidgetBackgroundCallback and never opens
+    // the app.)
+    if (uri.host == 'refreshwidget') {
+      BusWidgetService.refreshFromStorage().catchError((
+        Object e,
+        StackTrace st,
+      ) {
+        debugPrint('widget refresh from deep link failed: $e\n$st');
+      });
+      return;
+    }
+
+    if (uri.host != 'opentransit') return;
+
+    final routeId = uri.queryParameters['routeId'];
+
+    if (routeId != null && routeId.isNotEmpty) {
+      ref.read(pendingWidgetRouteProvider.notifier).set(routeId);
+    }
+
+    ref.read(activeTabProvider.notifier).setActiveTab(kTransitTabIndex);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reconcilePinnedWidget();
+      _rearmPeriodicRefresh();
+    }
+  }
+
+  Future<void> _rearmPeriodicRefresh() async {
+    if (ref.read(pinnedRouteProvider).routeId == null) return;
+
+    await BusWidgetService.schedulePeriodicRefresh();
+  }
+
+  Future<void> _reconcilePinnedWidget() async {
+    final pinnedId = ref.read(pinnedRouteProvider).routeId;
+
+    if (pinnedId == null) return;
+
+    var stillPlaced = await BusWidgetService.hasPlacedWidget();
+
+    // Launchers can briefly report no widgets right after a reboot or
+    // launcher restart. Confirm once before dropping the user's pin.
+    if (!stillPlaced) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (!mounted) return;
+      stillPlaced = await BusWidgetService.hasPlacedWidget();
+    }
+
+    if (!mounted || stillPlaced) return;
+
+    // The user may have unpinned or re-pinned during the wait.
+    if (ref.read(pinnedRouteProvider).routeId != pinnedId) return;
+
+    ref.read(pinnedRouteProvider.notifier).unpin();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _widgetClickSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(widgetSyncProvider);
+
+    final t = ref.watch(translationProvider);
+    final currentIndex = ref.watch(activeTabProvider);
+    // Until the current terms are accepted the app is replaced by the first-run
+    // flow, which also keeps MapScreen from initializing Mapbox before consent.
+    final stage = resolveLaunchStage(
+      acceptedVersion: ref.watch(consentProvider),
+      currentVersion: kTermsVersion,
+      languageConfirmed: ref.watch(languageConfirmedProvider),
+      introSeen: ref.watch(introSeenProvider),
+    );
+    if (stage != LaunchStage.app) return OnboardingFlow(startAt: stage);
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      extendBody: true,
+      backgroundColor: Colors.transparent,
+      body: IndexedStack(
+        index: currentIndex,
+        children: _buildTabs(currentIndex),
+      ),
+      bottomNavigationBar: AppNavBar(
+        currentIndex: currentIndex,
+        onSelected: (index) =>
+            ref.read(activeTabProvider.notifier).setActiveTab(index),
+        items: [
+          AppNavItem(
+            icon: Icons.map_outlined,
+            selectedIcon: Icons.map,
+            label: t('nav_map'),
+          ),
+          AppNavItem(
+            icon: Icons.directions_bus_outlined,
+            selectedIcon: Icons.directions_bus,
+            label: t('nav_transit'),
+          ),
+          AppNavItem(
+            icon: Icons.school_outlined,
+            selectedIcon: Icons.school,
+            label: t('nav_hub'),
+          ),
+          AppNavItem(
+            icon: Icons.settings_outlined,
+            selectedIcon: Icons.settings,
+            label: t('nav_settings'),
+          ),
+        ],
+      ),
+    );
+  }
+}

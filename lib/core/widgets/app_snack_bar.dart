@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+/// Floating, rounded message bar shared by every screen that reports a
+/// transient message, so they all look and behave the same.
+void showAppSnackBar(
+  ScaffoldMessengerState messenger,
+  ColorScheme scheme,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  final hasAction = actionLabel != null && onAction != null;
+
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.inverseSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        duration: Duration(seconds: hasAction ? 6 : 4),
+        content: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: scheme.onInverseSurface, fontSize: 14),
+              ),
+            ),
+            if (hasAction) ...[
+              const SizedBox(width: 16),
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.inversePrimary,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  messenger.hideCurrentSnackBar();
+                  onAction();
+                },
+                child: Text(
+                  actionLabel,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+}

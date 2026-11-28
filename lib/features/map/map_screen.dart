@@ -1,0 +1,1062 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart' as geo;
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
+import 'package:url_launcher/url_launcher.dart' as launcher;
+
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/features/map/map_constants.dart';
+import 'package:the_blue_pocket/features/map/services/location_puck_image.dart';
+import 'package:the_blue_pocket/features/map/widgets/center_on_me_button.dart';
+import 'package:the_blue_pocket/features/map/widgets/map_search_bar.dart';
+import 'package:the_blue_pocket/features/map/widgets/poi_detail_sheet.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/campus_data.dart';
+import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
+import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/active_tab_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/map_focus_provider.dart';
+
+class MapScreen extends ConsumerStatefulWidget {
+  const MapScreen({super.key});
+
+  @override
+  ConsumerState<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends ConsumerState<MapScreen>
+    with WidgetsBindingObserver {
+  MapboxMap? _mapboxMap;
+  String? _currentStyleUri;
+  Timer? _filterDebounceTimer;
+  Timer? _popAnimationTimer;
+  PoiMarker? _activeSearchPoi;
+
+  final ValueNotifier<bool> _isLocating = ValueNotifier(false);
+
+  final Map<String, PoiMarker> _annotationToPoiMap = {};
+
+  Offset? _tapDownPosition;
+  bool _initialStyleSet = false;
+
+  bool _pendingLocationSettingsReturn = false;
+
+  bool _locationPuckEnabled = false;
+
+  Campus get _selectedCampus => campuses[ref.read(campusProvider)];
+
+  late final CameraViewportState _initialViewport;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initialViewport = CameraViewportState(
+      center: Point(coordinates: _selectedCampus.center),
+      zoom: _selectedCampus.zoom,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final targetStyle = isDark ? kCustomStyleDark : kCustomStyleLight;
+
+    if (!_initialStyleSet) {
+      _currentStyleUri = targetStyle;
+      _initialStyleSet = true;
+      return;
+    }
+
+    if (_currentStyleUri != targetStyle) {
+      _currentStyleUri = targetStyle;
+      _mapboxMap?.loadStyleURI(targetStyle);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    final isMapTabVisible = ref.read(activeTabProvider) == kMapTabIndex;
+
+    if (state == AppLifecycleState.resumed &&
+        _pendingLocationSettingsReturn &&
+        isMapTabVisible) {
+      _pendingLocationSettingsReturn = false;
+
+      Future.microtask(() {
+        if (mounted) _centerOnUserLocation();
+      });
+      return;
+    }
+
+    if (!_locationPuckEnabled) return;
+
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _mapboxMap?.location.updateSettings(
+        LocationComponentSettings(enabled: false),
+      );
+    } else if (state == AppLifecycleState.resumed && isMapTabVisible) {
+      _enableLocationPuck();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _filterDebounceTimer?.cancel();
+    _popAnimationTimer?.cancel();
+    _isLocating.dispose();
+    super.dispose();
+  }
+
+  String _generateGeoJson() {
+    final allPois = campusPois[ref.read(campusProvider)] ?? [];
+    final t = ref.read(localeProvider.notifier).t;
+    final poiFilter = ref.read(poiFilterProvider);
+
+    _annotationToPoiMap.clear();
+    final List<Map<String, dynamic>> features = [];
+
+    for (int i = 0; i < allPois.length; i++) {
+      final poi = allPois[i];
+      if (!(poiFilter[poi.category] ?? true)) continue;
+
+      final id = "poi_$i";
+      _annotationToPoiMap[id] = poi;
+
+      features.add({
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [poi.position.lng, poi.position.lat],
+        },
+        "properties": {
+          "id": id,
+          "name": t(poi.labelKey),
+          "category": poi.category.name,
+          "icon": poi.mapboxIcon ?? poi.category.name,
+        },
+      });
+    }
+
+    return jsonEncode({"type": "FeatureCollection", "features": features});
+  }
+
+  Future<void> _enableLocationPuck() async {
+    if (_mapboxMap == null) return;
+
+    try {
+      final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+
+      final permission = await geo.Geolocator.checkPermission();
+
+      if (permission == geo.LocationPermission.whileInUse ||
+          permission == geo.LocationPermission.always) {
+        if (!mounted) return;
+        final dpr = View.of(context).devicePixelRatio;
+        final puck = await LocationPuckImages.build(devicePixelRatio: dpr);
+        if (!mounted || _mapboxMap == null) return;
+
+        await _mapboxMap!.location.updateSettings(
+          LocationComponentSettings(
+            enabled: true,
+            // Rotates with the compass heading. Use PuckBearing.COURSE for
+            // direction of travel.
+            puckBearingEnabled: true,
+            puckBearing: PuckBearing.HEADING,
+            showAccuracyRing: true,
+            accuracyRingColor: 0x261A73E8,
+            accuracyRingBorderColor: 0x661A73E8,
+            pulsingEnabled: false,
+            locationPuck: LocationPuck(
+              locationPuck2D: LocationPuck2D(
+                // Only the bearing layer rotates, so the arrow lives there; top
+                // and shadow stay transparent to hide the default dot.
+                topImage: puck.transparent,
+                bearingImage: puck.arrow,
+                shadowImage: puck.transparent,
+                // Keep the arrow a readable size across zoom levels.
+                scaleExpression: '["interpolate", ["linear"], ["zoom"], 12, 0.6, 18, 1.0, 22, 1.2]',
+              ),
+            ),
+          ),
+        );
+        _locationPuckEnabled = true;
+      }
+    } catch (e) {
+      debugPrint("Error enabling location puck: $e");
+    }
+  }
+
+  Future<void> _showActiveSearchPin(PoiMarker poi) async {
+    _activeSearchPoi = poi;
+
+    final t = ref.read(localeProvider.notifier).t;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final textColor = (isDark ? Colors.white : Colors.black).toARGB32();
+    final textHaloColor = (isDark ? Colors.black : Colors.white).toARGB32();
+
+    final geoJson = jsonEncode({
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [poi.position.lng, poi.position.lat],
+          },
+          "properties": {
+            "name": t(poi.labelKey),
+            "icon": poi.mapboxIcon ?? poi.category.name,
+          },
+        },
+      ],
+    });
+
+    try {
+      final sourceExists = await _mapboxMap!.styleSourceExists(
+        kSourceActivePin,
+      );
+
+      if (!sourceExists) {
+        await _mapboxMap!.addSource(
+          GeoJsonSource(id: kSourceActivePin, data: geoJson),
+        );
+
+        await _mapboxMap!.addLayer(
+          SymbolLayer(
+            id: kLayerActivePin,
+            sourceId: kSourceActivePin,
+            iconImageExpression: ['get', 'icon'],
+            iconSize: kBaseIconSize,
+            iconAnchor: IconAnchor.CENTER,
+            textFieldExpression: ['get', 'name'],
+            textSize: 11.0,
+            textOffset: [0.0, 1.8],
+            textColor: textColor,
+            textHaloColor: textHaloColor,
+            textHaloWidth: 2.0,
+            iconAllowOverlap: true,
+            textAllowOverlap: true,
+            iconIgnorePlacement: true,
+            textIgnorePlacement: true,
+          ),
+        );
+
+        await _setActivePinTransition(300);
+      } else {
+        await _mapboxMap!.setStyleSourceProperty(
+          kSourceActivePin,
+          'data',
+          geoJson,
+        );
+      }
+
+      await Future.wait([
+        _mapboxMap!.setStyleLayerProperty(kLayerActivePin, 'icon-opacity', 1.0),
+        _mapboxMap!.setStyleLayerProperty(kLayerActivePin, 'text-opacity', 1.0),
+      ]);
+
+      await _popActivePin();
+    } catch (e) {
+      debugPrint("Error showing active pin: $e");
+    }
+  }
+
+  Future<void> _setActivePinTransition(int durationMs) async {
+    final transition = {'duration': durationMs, 'delay': 0};
+
+    await Future.wait([
+      _mapboxMap!.setStyleLayerProperty(
+        kLayerActivePin,
+        'icon-opacity-transition',
+        transition,
+      ),
+      _mapboxMap!.setStyleLayerProperty(
+        kLayerActivePin,
+        'text-opacity-transition',
+        transition,
+      ),
+    ]);
+  }
+
+  Future<void> _setIconSizeTransition(int durationMs) async {
+    if (_mapboxMap == null) return;
+
+    try {
+      await _mapboxMap!.setStyleLayerProperty(
+        kLayerActivePin,
+        'icon-size-transition',
+        {'duration': durationMs, 'delay': 0},
+      );
+    } catch (e) {
+      debugPrint(
+        "icon-size-transition unsupported, size will snap instead of animate: $e",
+      );
+    }
+  }
+
+  Future<void> _popActivePin() async {
+    if (_mapboxMap == null) return;
+
+    _popAnimationTimer?.cancel();
+
+    try {
+      await _setIconSizeTransition(0);
+      await _mapboxMap!.setStyleLayerProperty(
+        kLayerActivePin,
+        'icon-size',
+        kBaseIconSize,
+      );
+
+      await _setIconSizeTransition(180);
+      await _mapboxMap!.setStyleLayerProperty(
+        kLayerActivePin,
+        'icon-size',
+        kActivePeakSize,
+      );
+
+      _popAnimationTimer = Timer(const Duration(milliseconds: 180), () async {
+        if (!mounted || _mapboxMap == null) return;
+
+        await _setIconSizeTransition(120);
+        await _mapboxMap!.setStyleLayerProperty(
+          kLayerActivePin,
+          'icon-size',
+          kActiveRestSize,
+        );
+      });
+    } catch (e) {
+      debugPrint("Error popping active pin: $e");
+    }
+  }
+
+  Future<void> _hideActiveSearchPin() async {
+    if (_activeSearchPoi == null) return;
+
+    _popAnimationTimer?.cancel();
+
+    final targetPoi = _activeSearchPoi!;
+    _activeSearchPoi = null;
+
+    final isCategoryVisible =
+        ref.read(poiFilterProvider)[targetPoi.category] ?? true;
+
+    try {
+      if (isCategoryVisible) {
+        await _setActivePinTransition(0);
+
+        await Future.wait([
+          _mapboxMap!.setStyleLayerProperty(
+            kLayerActivePin,
+            'icon-opacity',
+            0.0,
+          ),
+          _mapboxMap!.setStyleLayerProperty(
+            kLayerActivePin,
+            'text-opacity',
+            0.0,
+          ),
+        ]);
+
+        await _mapboxMap!.setStyleSourceProperty(
+          kSourceActivePin,
+          'data',
+          kEmptyFeatureCollection,
+        );
+
+        await _setActivePinTransition(300);
+      } else {
+        await Future.wait([
+          _mapboxMap!.setStyleLayerProperty(
+            kLayerActivePin,
+            'icon-opacity',
+            0.0,
+          ),
+          _mapboxMap!.setStyleLayerProperty(
+            kLayerActivePin,
+            'text-opacity',
+            0.0,
+          ),
+        ]);
+
+        Future.delayed(const Duration(milliseconds: 300), () async {
+          if (!mounted || _activeSearchPoi != null) return;
+
+          await _mapboxMap!.setStyleSourceProperty(
+            kSourceActivePin,
+            'data',
+            kEmptyFeatureCollection,
+          );
+        });
+      }
+    } catch (e) {
+      debugPrint("Error hiding active pin: $e");
+    }
+  }
+
+  bool _suppressCampusCenterFlyTo = false;
+
+  void _onCampusChanged(int newIndex) {
+    final newCampus = campuses[newIndex];
+
+    if (_suppressCampusCenterFlyTo) {
+      _suppressCampusCenterFlyTo = false;
+    } else {
+      _mapboxMap?.flyTo(
+        CameraOptions(
+          center: Point(coordinates: newCampus.center),
+          zoom: newCampus.zoom,
+          bearing: 0.0,
+        ),
+        MapAnimationOptions(duration: 650),
+      );
+    }
+
+    _syncAnnotations();
+  }
+
+  void _onFilterChanged() {
+    _filterDebounceTimer?.cancel();
+
+    _filterDebounceTimer = Timer(const Duration(milliseconds: 200), () {
+      if (mounted) _syncAnnotations();
+    });
+  }
+
+  void _onLocaleChanged() {
+    _syncAnnotations();
+
+    if (_activeSearchPoi != null) {
+      _refreshActivePinLabel(_activeSearchPoi!);
+    }
+  }
+
+  Future<void> _refreshActivePinLabel(PoiMarker poi) async {
+    if (_mapboxMap == null) return;
+
+    final t = ref.read(localeProvider.notifier).t;
+
+    final geoJson = jsonEncode({
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [poi.position.lng, poi.position.lat],
+          },
+          "properties": {
+            "name": t(poi.labelKey),
+            "icon": poi.mapboxIcon ?? poi.category.name,
+          },
+        },
+      ],
+    });
+
+    try {
+      final sourceExists = await _mapboxMap!.styleSourceExists(
+        kSourceActivePin,
+      );
+
+      if (sourceExists) {
+        await _mapboxMap!.setStyleSourceProperty(
+          kSourceActivePin,
+          'data',
+          geoJson,
+        );
+      }
+    } catch (e) {
+      debugPrint("Error refreshing active pin label: $e");
+    }
+  }
+
+  Future<void> _onMapCreated(MapboxMap mapboxMap) async {
+    _mapboxMap = mapboxMap;
+
+    final double systemBottomInset = MediaQuery.of(context).padding.bottom;
+    final double totalBottomMargin = systemBottomInset + 10.0;
+
+    await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
+
+    await mapboxMap.compass.updateSettings(
+      CompassSettings(
+        enabled: true,
+        position: OrnamentPosition.BOTTOM_RIGHT,
+        marginBottom: totalBottomMargin + 70.0,
+        marginRight: 19.0,
+      ),
+    );
+
+    await mapboxMap.logo.updateSettings(
+      LogoSettings(
+        position: OrnamentPosition.BOTTOM_LEFT,
+        marginBottom: totalBottomMargin,
+        marginLeft: 15.0,
+      ),
+    );
+
+    await mapboxMap.attribution.updateSettings(
+      AttributionSettings(
+        position: OrnamentPosition.BOTTOM_LEFT,
+        marginBottom: totalBottomMargin,
+        marginLeft: 100.0,
+      ),
+    );
+
+    await _enableLocationPuck();
+  }
+
+  void _handleMapTap(Offset localPosition) async {
+    if (_mapboxMap == null) return;
+
+    try {
+      final screenCoordinate = ScreenCoordinate(
+        x: localPosition.dx,
+        y: localPosition.dy,
+      );
+
+      final features = await _mapboxMap!.queryRenderedFeatures(
+        RenderedQueryGeometry.fromScreenCoordinate(screenCoordinate),
+        RenderedQueryOptions(layerIds: [kLayerCampusPoi]),
+      );
+
+      if (features.isNotEmpty) {
+        final queriedFeature = features.first?.queriedFeature;
+        if (queriedFeature == null) return;
+
+        final featureMap = Map<String, dynamic>.from(
+          queriedFeature.feature as Map,
+        );
+
+        if (featureMap.containsKey('properties')) {
+          final properties = Map<String, dynamic>.from(
+            featureMap['properties'] as Map,
+          );
+
+          final clickedId = properties['id']?.toString();
+          final tappedPoi = _annotationToPoiMap[clickedId];
+
+          if (tappedPoi != null) {
+            _showActiveSearchPin(tappedPoi);
+
+            _showPoiDetailSheet(tappedPoi, zoom: 17.5, flyDurationMs: 650);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error handling map tap: $e");
+    }
+  }
+
+  Future<void> _applyMapBounds(MapboxMap mapboxMap) async {
+    await mapboxMap.setBounds(
+      CameraBoundsOptions(
+        bounds: CoordinateBounds(
+          southwest: Point(
+            coordinates: Position(kCampusBounds.swLng, kCampusBounds.swLat),
+          ),
+          northeast: Point(
+            coordinates: Position(kCampusBounds.neLng, kCampusBounds.neLat),
+          ),
+          infiniteBounds: false,
+        ),
+        minZoom: 13,
+        maxZoom: 18.0,
+      ),
+    );
+  }
+
+  Future<void> _syncAnnotations() async {
+    if (_mapboxMap == null) return;
+
+    final geoJsonString = _generateGeoJson();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final textColor = (isDark ? Colors.white : Colors.black).toARGB32();
+    final textHaloColor = (isDark ? Colors.black : Colors.white).toARGB32();
+
+    try {
+      final sourceExists = await _mapboxMap!.styleSourceExists(
+        kSourceCampusPois,
+      );
+
+      if (sourceExists) {
+        await _mapboxMap!.setStyleSourceProperty(
+          kSourceCampusPois,
+          'data',
+          geoJsonString,
+        );
+      } else {
+        await _mapboxMap!.addSource(
+          GeoJsonSource(id: kSourceCampusPois, data: geoJsonString),
+        );
+      }
+
+      final poiLayerExists = await _mapboxMap!.styleLayerExists(
+        kLayerCampusPoi,
+      );
+
+      if (!poiLayerExists) {
+        await _mapboxMap!.addLayer(
+          SymbolLayer(
+            id: kLayerCampusPoi,
+            sourceId: kSourceCampusPois,
+            iconImageExpression: ['get', 'icon'],
+            iconSize: kBaseIconSize,
+            iconAnchor: IconAnchor.CENTER,
+            iconAllowOverlap: false,
+            iconIgnorePlacement: false,
+            textFieldExpression: ['get', 'name'],
+            textSize: 11.0,
+            textOffset: [0.0, 1.8],
+            textColor: textColor,
+            textHaloColor: textHaloColor,
+            textHaloWidth: 1.5,
+            textAllowOverlap: false,
+            textOptional: true,
+            textOpacityExpression: [
+              'interpolate',
+              ['linear'],
+              ['zoom'],
+              15.0,
+              0.0,
+              15.4,
+              1.0,
+            ],
+          ),
+        );
+      } else {
+        await _mapboxMap!.setStyleLayerProperty(
+          kLayerCampusPoi,
+          'text-color',
+          textColor,
+        );
+
+        await _mapboxMap!.setStyleLayerProperty(
+          kLayerCampusPoi,
+          'text-halo-color',
+          textHaloColor,
+        );
+      }
+    } catch (e) {
+      debugPrint("Error syncing annotations: $e");
+    }
+  }
+
+  Future<void> _onStyleLoaded(StyleLoadedEventData event) async {
+    if (!mounted || _mapboxMap == null) return;
+
+    await _applyMapBounds(_mapboxMap!);
+    await _syncAnnotations();
+  }
+
+  Future<void> _showPoiDetailSheet(
+    PoiMarker poi, {
+    double? zoom,
+    int flyDurationMs = 350,
+  }) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    var isFirstHeight = true;
+
+    await showGlassModalBottomSheet(
+      context: context,
+      onHeightChanged: (height) {
+        final firstMove = isFirstHeight;
+        isFirstHeight = false;
+
+        _centerPoiAboveSheet(
+          poi,
+          height,
+          zoom: firstMove ? zoom : null,
+          durationMs: firstMove ? flyDurationMs : 350,
+        );
+      },
+      builder: (context) => PoiDetailSheet(
+        poi: poi,
+        onOpenInMaps: () {
+          Navigator.pop(context);
+          _openInMapsApp(poi);
+        },
+      ),
+    );
+
+    if (mounted) {
+      FocusManager.instance.primaryFocus?.unfocus();
+
+      _hideActiveSearchPin();
+
+      _mapboxMap?.flyTo(
+        CameraOptions(
+          center: Point(
+            coordinates: Position(poi.position.lng, poi.position.lat),
+          ),
+          padding: MbxEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0),
+        ),
+        MapAnimationOptions(duration: 400),
+      );
+    }
+  }
+
+  void _centerPoiAboveSheet(
+    PoiMarker poi,
+    double sheetHeight, {
+    double? zoom,
+    int durationMs = 350,
+  }) {
+    if (!mounted || _mapboxMap == null) return;
+
+    const double breathingRoom = 16.0;
+    const double minVisibleBand = 96.0;
+
+    final double topPadding =
+        kSearchBarTopOffset + kSearchBarCollapsedHeight + breathingRoom;
+
+    final double screenHeight = MediaQuery.of(context).size.height;
+
+    final double maxBottomPadding = (screenHeight - topPadding - minVisibleBand)
+        .clamp(0.0, screenHeight);
+
+    final double bottomPadding = (sheetHeight + breathingRoom).clamp(
+      0.0,
+      maxBottomPadding,
+    );
+
+    _mapboxMap!.flyTo(
+      CameraOptions(
+        center: Point(
+          coordinates: Position(poi.position.lng, poi.position.lat),
+        ),
+        zoom: zoom,
+        padding: MbxEdgeInsets(
+          top: topPadding,
+          left: 0.0,
+          bottom: bottomPadding,
+          right: 0.0,
+        ),
+      ),
+      MapAnimationOptions(duration: durationMs),
+    );
+  }
+
+  void _onCampusSelected(int index) {
+    if (ref.read(campusProvider) == index) return;
+
+    ref.read(campusProvider.notifier).setCampus(index);
+  }
+
+  void _handleMapFocusRequest(MapFocusRequest request) {
+    ref.read(mapFocusProvider.notifier).consume();
+    _onPoiSearched(request.poi, request.campusIndex);
+  }
+
+  void _onPoiSearched(PoiMarker poi, int campusIndex) {
+    _showActiveSearchPin(poi);
+
+    if (ref.read(campusProvider) != campusIndex) {
+      // The POI fly-to below already handles the camera transition.
+      _suppressCampusCenterFlyTo = true;
+      ref.read(campusProvider.notifier).setCampus(campusIndex);
+    }
+
+    _showPoiDetailSheet(poi, zoom: 17.5, flyDurationMs: 800);
+  }
+
+  Future<void> _centerOnUserLocation() async {
+    if (_isLocating.value) return;
+    _isLocating.value = true;
+    final t = ref.read(localeProvider.notifier).t;
+
+    try {
+      final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
+
+      if (!serviceEnabled) {
+        _showMessage(
+          t('map_err_enable_location'),
+          actionLabel: t('map_action_open_settings'),
+          onAction: () {
+            _pendingLocationSettingsReturn = true;
+            geo.Geolocator.openLocationSettings();
+          },
+        );
+        return;
+      }
+
+      geo.LocationPermission permission =
+          await geo.Geolocator.checkPermission();
+
+      if (permission == geo.LocationPermission.denied) {
+        permission = await geo.Geolocator.requestPermission();
+      }
+
+      if (permission == geo.LocationPermission.deniedForever) {
+        _showMessage(
+          t('map_err_permission_denied_forever'),
+          actionLabel: t('map_action_open_settings'),
+          onAction: () {
+            _pendingLocationSettingsReturn = true;
+            geo.Geolocator.openAppSettings();
+          },
+        );
+        return;
+      }
+
+      if (permission == geo.LocationPermission.denied) {
+        _showMessage(t('map_err_permission_denied'));
+        return;
+      }
+
+      await _enableLocationPuck();
+
+      final position = await geo.Geolocator.getCurrentPosition(
+        locationSettings: const geo.LocationSettings(
+          accuracy: geo.LocationAccuracy.high,
+          distanceFilter: 10,
+          // Fail fast when a GPS fix is unavailable.
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+
+      if (!mounted) return;
+
+      final bool isOutsideBounds =
+          position.longitude < kCampusBounds.swLng ||
+          position.longitude > kCampusBounds.neLng ||
+          position.latitude < kCampusBounds.swLat ||
+          position.latitude > kCampusBounds.neLat;
+
+      if (isOutsideBounds) {
+        _showMessage(t('map_err_outside_bounds'));
+        // The SnackBar's live region alone doesn't reliably announce here.
+        _announce(t('map_err_outside_bounds'));
+
+        _mapboxMap?.flyTo(
+          CameraOptions(
+            center: Point(coordinates: _selectedCampus.center),
+            zoom: _selectedCampus.zoom,
+            bearing: 0.0,
+          ),
+          MapAnimationOptions(duration: 1000),
+        );
+      } else {
+        _mapboxMap?.flyTo(
+          CameraOptions(
+            center: Point(
+              coordinates: Position(position.longitude, position.latitude),
+            ),
+            zoom: _selectedCampus.zoom,
+            bearing: 0.0,
+          ),
+          MapAnimationOptions(duration: 1000),
+        );
+
+        _announceNearbyPois(position);
+      }
+    } on TimeoutException {
+      _showMessage(t('map_err_location_timeout'));
+    } catch (e, st) {
+      debugPrint('Locate-me failed: $e\n$st');
+      _showMessage(t('map_err_get_location'));
+    } finally {
+      if (mounted) _isLocating.value = false;
+    }
+  }
+
+  static const int _kNearbyAnnounceMax = 3;
+  static const double _kNearbyAnnounceRadiusMeters = 300;
+
+  void _announce(String message) {
+    if (!mounted) return;
+    if (!MediaQuery.supportsAnnounceOf(context)) return;
+
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.of(context),
+    );
+  }
+
+  void _announceNearbyPois(geo.Position userPosition) {
+    if (!mounted) return;
+
+    final t = ref.read(localeProvider.notifier).t;
+    final poiFilter = ref.read(poiFilterProvider);
+    final allPois = campusPois[ref.read(campusProvider)] ?? [];
+
+    final nearby = <({PoiMarker poi, double distanceMeters})>[];
+
+    for (final poi in allPois) {
+      if (!(poiFilter[poi.category] ?? true)) continue;
+
+      final distanceMeters = geo.Geolocator.distanceBetween(
+        userPosition.latitude,
+        userPosition.longitude,
+        poi.position.lat.toDouble(),
+        poi.position.lng.toDouble(),
+      );
+
+      if (distanceMeters <= _kNearbyAnnounceRadiusMeters) {
+        nearby.add((poi: poi, distanceMeters: distanceMeters));
+      }
+    }
+
+    nearby.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+
+    final message = nearby.isEmpty
+        ? t('map_nearby_announcement_empty')
+        : t('map_nearby_announcement', {
+            'list': nearby
+                .take(_kNearbyAnnounceMax)
+                .map((entry) => t(entry.poi.labelKey))
+                .join(', '),
+          });
+
+    _announce(message);
+  }
+
+  Future<void> _openInMapsApp(PoiMarker poi) async {
+    // Apple Maps on iOS, Google Maps elsewhere.
+    final lat = poi.position.lat;
+    final lng = poi.position.lng;
+    final uri = defaultTargetPlatform == TargetPlatform.iOS
+        ? Uri.parse('https://maps.apple.com/?daddr=$lat,$lng&dirflg=w')
+        : Uri.parse(
+            'https://www.google.com/maps/dir/?api=1'
+            '&destination=$lat,$lng&travelmode=walking',
+          );
+
+    try {
+      final launched = await launcher.launchUrl(
+        uri,
+        mode: launcher.LaunchMode.externalApplication,
+      );
+
+      if (!mounted) return;
+
+      if (!launched) {
+        _showMessage(ref.read(localeProvider.notifier).t('map_err_open_maps'));
+      }
+    } catch (e, st) {
+      debugPrint('Open maps failed: $e\n$st');
+      if (!mounted) return;
+      _showMessage(
+        ref.read(localeProvider.notifier).t('map_err_open_maps_detail'),
+      );
+    }
+  }
+
+  void _showMessage(
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    if (!mounted) return;
+    showAppSnackBar(
+      ScaffoldMessenger.of(context),
+      Theme.of(context).colorScheme,
+      message,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(campusProvider, (previous, next) => _onCampusChanged(next));
+
+    ref.listen(poiFilterProvider, (previous, next) => _onFilterChanged());
+
+    ref.listen(localeProvider, (previous, next) => _onLocaleChanged());
+
+    ref.listen(mapFocusProvider, (previous, next) {
+      if (next != null) _handleMapFocusRequest(next);
+    });
+
+    ref.listen(activeTabProvider, (previous, next) {
+      final isNowVisible = next == kMapTabIndex;
+      final wasVisible = (previous ?? kMapTabIndex) == kMapTabIndex;
+
+      if (isNowVisible == wasVisible) return;
+
+      if (!isNowVisible) {
+        _mapboxMap?.location.updateSettings(
+          LocationComponentSettings(enabled: false),
+        );
+      } else if (_locationPuckEnabled) {
+        _enableLocationPuck();
+      }
+    });
+
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: SafeArea(
+        bottom: false,
+        child: Stack(
+          children: [
+            Listener(
+              onPointerDown: (event) {
+                FocusScope.of(context).unfocus();
+                _tapDownPosition = event.localPosition;
+              },
+              onPointerUp: (event) {
+                if (_tapDownPosition == null) return;
+
+                final distance =
+                    (event.localPosition - _tapDownPosition!).distance;
+
+                if (distance > 10) return;
+
+                _handleMapTap(event.localPosition);
+              },
+              child: MapWidget(
+                viewport: _initialViewport,
+                onMapCreated: _onMapCreated,
+                onStyleLoadedListener: _onStyleLoaded,
+                styleUri: _currentStyleUri ?? kCustomStyleLight,
+              ),
+            ),
+            Positioned(
+              top: kSearchBarTopOffset,
+              left: 16,
+              right: 16,
+              child: MapSearchBar(
+                campuses: campuses,
+                onCampusSelected: _onCampusSelected,
+                allCampusPois: campusPois,
+                onPoiSelected: _onPoiSearched,
+              ),
+            ),
+            // Kept in the Stack so the keyboard and search UI don't move it,
+            // unlike Scaffold.floatingActionButton.
+            Positioned(
+              right: 16,
+              bottom: 16 + bottomInset,
+              child: CenterOnMeButton(
+                isLocating: _isLocating,
+                onPressed: _centerOnUserLocation,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

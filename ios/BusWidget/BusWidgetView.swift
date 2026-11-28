@@ -1,0 +1,360 @@
+import SwiftUI
+import WidgetKit
+
+// MARK: - Background
+
+/// The card background, drawn once and shared by every iOS version. Matches
+/// bus_widget_background.xml: a diagonal gradient (Android angle 135 runs from
+/// the bottom-right corner to the top-left, so the lighter blue sits top-left)
+/// with a 1pt hairline border. `ContainerRelativeShape` follows the system's
+/// own widget corner radius instead of guessing one.
+struct BusWidgetBackground: View {
+    var body: some View {
+        ZStack {
+            ContainerRelativeShape()
+                .fill(LinearGradient(
+                    colors: [BusWidgetColors.bgTop, BusWidgetColors.bgBottom],
+                    startPoint: .bottomTrailing,
+                    endPoint: .topLeading
+                ))
+            ContainerRelativeShape()
+                .strokeBorder(BusWidgetColors.border, lineWidth: 1)
+        }
+    }
+}
+
+// MARK: - Root view
+
+struct BusWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: BusWidgetEntry
+
+    /// systemSmall is too narrow for the one-row header, so it stacks it.
+    private var compact: Bool { family == .systemSmall }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Whole-widget tap, like Android's root click: opens the Transit
+            // tab on the pinned route. Link views inside override it in their
+            // own area (the refresh button); systemSmall supports only this.
+            .widgetURL(openURL)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch entry.content.body {
+        case .empty(let title, let bodyText):
+            EmptyStateView(title: title, bodyText: bodyText)
+        case .status, .stops:
+            card
+        }
+    }
+
+    private var openURL: URL {
+        let fallback = URL(string: BusWidgetKeys.openTransitURL)!
+        guard var components = URLComponents(string: BusWidgetKeys.openTransitURL) else { return fallback }
+        let routeId = entry.content.routeId
+        if !routeId.isEmpty {
+            components.queryItems = [URLQueryItem(name: "routeId", value: routeId)]
+        }
+        return components.url ?? fallback
+    }
+
+    // MARK: Capacity
+
+    /// How many stop rows and whether the bus chip fit is decided by what the
+    /// widget can actually hold: the iOS counterpart of Android's
+    /// BusWidgetCapacity. Candidates run from most to least content, in the
+    /// same priority Android uses (the first stop row, then the bus chip,
+    /// then further rows); ViewThatFits shows the first one that fits the
+    /// height. Row candidates are capped at 8, like Android.
+    private var card: some View {
+        ViewThatFits(in: .vertical) {
+            plan(rows: 8, chip: true)
+            plan(rows: 7, chip: true)
+            plan(rows: 6, chip: true)
+            plan(rows: 5, chip: true)
+            plan(rows: 4, chip: true)
+            plan(rows: 3, chip: true)
+            plan(rows: 2, chip: true)
+            plan(rows: 1, chip: true)
+            plan(rows: 1, chip: false)
+            plan(rows: 0, chip: false)
+        }
+    }
+
+    private func plan(rows: Int, chip: Bool) -> some View {
+        let data = entry.content
+        return VStack(alignment: .leading, spacing: 0) {
+            HeaderView(content: data, compact: compact)
+            Spacer(minLength: 0)
+            BodyView(content: data.body, maxRows: rows, showChip: chip)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+// MARK: - Header
+
+/// Icon chip, route name over the "Updated" stamp, status pill, refresh.
+/// Mirrors the header row of bus_widget.xml.
+private struct HeaderView: View {
+    let content: BusWidgetContent
+    let compact: Bool
+
+    var body: some View {
+        if compact {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    IconChip()
+                    TitleBlock(content: content)
+                }
+                StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
+            }
+        } else {
+            HStack(spacing: 0) {
+                IconChip()
+                TitleBlock(content: content)
+                    .padding(.leading, 8)
+                    .layoutPriority(0)
+                StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
+                    .padding(.leading, 6)
+                    .layoutPriority(1)
+                RefreshButton(label: content.refreshLabel)
+                    .padding(.leading, 2)
+            }
+        }
+    }
+}
+
+private struct IconChip: View {
+    var body: some View {
+        Image(systemName: "bus.fill")
+            .font(.system(size: 11))
+            .foregroundStyle(BusWidgetColors.textPrimary)
+            .frame(width: 22, height: 22)
+            .background(Circle().fill(BusWidgetColors.iconChipBg))
+            .accessibilityHidden(true)
+    }
+}
+
+private struct TitleBlock: View {
+    let content: BusWidgetContent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(content.routeName)
+                .font(.system(size: 12, weight: .bold))
+                .tracking(0.24)
+                .foregroundStyle(BusWidgetColors.textSecondary)
+                .lineLimit(2)
+            if !content.updatedAtText.isEmpty {
+                Text(content.updatedAtText)
+                    .font(.system(size: 10))
+                    .foregroundStyle(BusWidgetColors.textMuted)
+                    .lineLimit(2)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct StatusBadge: View {
+    let label: String
+    let tone: BadgeTone
+
+    var body: some View {
+        if !label.isEmpty {
+            Text(label)
+                .font(.system(size: 10, weight: .bold))
+                .tracking(0.3)
+                .foregroundStyle(BusWidgetColors.badgeFg(tone))
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(BusWidgetColors.badgeBg(tone)))
+                .overlay(Capsule().strokeBorder(BusWidgetColors.badgeStroke(tone), lineWidth: 1))
+                .frame(maxWidth: 112, alignment: .trailing)
+        }
+    }
+}
+
+/// Opens the app on `thebluepocket://refreshWidget`; Flutter re-pushes a fresh
+/// snapshot. (Link is not available in systemSmall, so compact hides it.)
+private struct RefreshButton: View {
+    let label: String
+
+    var body: some View {
+        Link(destination: URL(string: BusWidgetKeys.refreshWidgetURL)!) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(BusWidgetColors.textPrimary)
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+}
+
+// MARK: - Body
+
+/// Everything under the header. Mirrors `status_message` / `stops_section` in
+/// bus_widget.xml; `maxRows` / `showChip` come from the capacity plan.
+private struct BodyView: View {
+    let content: BusWidgetBody
+    let maxRows: Int
+    let showChip: Bool
+
+    var body: some View {
+        switch content {
+        case .empty:
+            EmptyView()
+        case .status(let message):
+            Text(message)
+                .font(.system(size: 12))
+                .lineSpacing(3)
+                .foregroundStyle(BusWidgetColors.textSecondary)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+        case .stops(let caption, let stopName, let headline, let rows, let busRow):
+            StopsSection(
+                caption: caption, stopName: stopName, headline: headline,
+                rows: Array(rows.prefix(maxRows)),
+                busRow: showChip ? busRow : nil
+            )
+        }
+    }
+}
+
+private struct StopsSection: View {
+    let caption: String
+    let stopName: String
+    let headline: String
+    let rows: [StopRow]
+    let busRow: BusRow?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Next stop + live countdown.
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if !caption.isEmpty {
+                        Text(caption)
+                            .font(.system(size: 9.5, weight: .bold))
+                            .tracking(0.57)
+                            .foregroundStyle(BusWidgetColors.nextBusRowFg)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    Text(stopName)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(BusWidgetColors.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(headline)
+                    .font(.system(size: 21, weight: .bold))
+                    .foregroundStyle(BusWidgetColors.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .padding(.top, 8)
+            .accessibilityElement(children: .combine)
+
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                StopRowView(row: row)
+                    .padding(.top, index == 0 ? 8 : 5)
+            }
+
+            if let busRow = busRow {
+                BusRowView(row: busRow)
+                    .padding(.top, 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct StopRowView: View {
+    let row: StopRow
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(row.name)
+                .font(.system(size: 11.5))
+                .foregroundStyle(BusWidgetColors.textMuted)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(row.time)
+                .font(.system(size: 11.5, weight: .bold))
+                .foregroundStyle(BusWidgetColors.textMuted)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The highlighted "Next Bus" / "Following Bus" chip.
+private struct BusRowView: View {
+    let row: BusRow
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "bus.fill")
+                .font(.system(size: 12))
+            Text(row.label.uppercased())
+                .font(.system(size: 11.5, weight: .bold))
+                .tracking(0.46)
+                .lineLimit(1)
+            Spacer(minLength: 6)
+            Text(row.time)
+                .font(.system(size: 12.5, weight: .bold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(BusWidgetColors.busRowFg(isNextBus: row.isNextBus))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 8).fill(BusWidgetColors.busRowBg(isNextBus: row.isNextBus)))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(BusWidgetColors.busRowStroke(isNextBus: row.isNextBus), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Empty state
+
+/// No route pinned: icon chip, short title, one line of guidance, centered
+/// like bus_widget.xml's `empty_group`.
+private struct EmptyStateView: View {
+    let title: String
+    let bodyText: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "bus.fill")
+                .font(.system(size: 16))
+                .foregroundStyle(BusWidgetColors.textPrimary.opacity(0.85))
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(BusWidgetColors.iconChipBg))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.system(size: 13.5, weight: .bold))
+                .foregroundStyle(BusWidgetColors.textPrimary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+            Text(bodyText)
+                .font(.system(size: 11))
+                .foregroundStyle(BusWidgetColors.textSecondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}

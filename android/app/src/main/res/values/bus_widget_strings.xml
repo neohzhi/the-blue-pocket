@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bus_widget_title">Bus Timetable</string>
+    <string name="bus_widget_description">See your pinned bus route\'s next stops and times at a glance. Based on the timetable, not live tracking.</string>
+    <string name="bus_widget_refresh_description">Refresh bus schedule</string>
+    <string name="bus_widget_stale_suffix"> · May be outdated</string>
+
+    <string name="bus_widget_badge_no_service">No service</string>
+    <string name="bus_widget_empty_title">No route pinned</string>
+    <string name="bus_widget_empty_body">Open The Blue Pocket and pin a bus route to see it here.</string>
+
+    <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
+    <string name="bus_widget_preview_route">Route B</string>
+    <string name="bus_widget_preview_badge">Current Bus</string>
+    <string name="bus_widget_preview_caption">Next Stop</string>
+    <string name="bus_widget_preview_stop">PTSFP Library</string>
+    <string name="bus_widget_preview_eta">5:20 PM · Arriving in 4 min</string>
+    <string name="bus_widget_preview_row_name">Lecture Hall (DK)</string>
+    <string name="bus_widget_preview_row_time">5:25 PM</string>
+    <string name="bus_widget_preview_bus_label">Next Bus</string>
+    <string name="bus_widget_preview_bus_time">5:30 PM</string>
+    <string name="bus_widget_preview_updated">Updated 5:16 PM</string>
+</resources>

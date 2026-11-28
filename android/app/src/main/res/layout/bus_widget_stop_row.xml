@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One "stop name .... time" row. Added into @id/stops_container of
+  bus_widget.xml at runtime by BusWidgetProvider.bindStops().
+
+  Spacing is baked in as top padding (5dp) because RemoteViews cannot set
+  margins on API < 31; the 3dp margin on the container makes the first row's
+  gap 8dp. BusWidgetCapacity mirrors these numbers: keep them in sync.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="5dp"
+    android:orientation="horizontal"
+    android:gravity="top">
+
+    <TextView
+        android:id="@+id/stop_row_name"
+        android:importantForAccessibility="no"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textColor="@color/bus_widget_text_muted"
+        android:textSize="11.5sp"
+        tools:text="Faculty of Mechanical Engineering &amp; Technology (FKTM)" />
+
+    <TextView
+        android:id="@+id/stop_row_time"
+        android:importantForAccessibility="no"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        android:textColor="@color/bus_widget_text_muted"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        tools:text="11:20 AM" />
+</LinearLayout>

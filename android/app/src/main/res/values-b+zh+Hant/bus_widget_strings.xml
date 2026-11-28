@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bus_widget_title">巴士時刻表</string>
+    <string name="bus_widget_description">一目了然地查看您已固定巴士路線的後續站點與時間。依據時刻表，並非即時追蹤。</string>
+    <string name="bus_widget_refresh_description">重新整理巴士時刻表</string>
+    <string name="bus_widget_stale_suffix"> · 可能已過時</string>
+
+    <string name="bus_widget_badge_no_service">無服務</string>
+    <string name="bus_widget_empty_title">未固定路線</string>
+    <string name="bus_widget_empty_body">開啟 The Blue Pocket 並固定一條巴士路線，即可在此查看。</string>
+
+    <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
+    <string name="bus_widget_preview_route">B 路線</string>
+    <string name="bus_widget_preview_badge">目前班車</string>
+    <string name="bus_widget_preview_caption">下一站</string>
+    <string name="bus_widget_preview_stop">PTSFP Library</string>
+    <string name="bus_widget_preview_eta">5:20 PM · 4 分鐘後到站</string>
+    <string name="bus_widget_preview_row_name">講堂 (DK)</string>
+    <string name="bus_widget_preview_row_time">5:25 PM</string>
+    <string name="bus_widget_preview_bus_label">下一班車</string>
+    <string name="bus_widget_preview_bus_time">5:30 PM</string>
+    <string name="bus_widget_preview_updated">更新於 5:16 PM</string>
+</resources>

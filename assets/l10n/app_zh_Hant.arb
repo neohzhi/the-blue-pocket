@@ -1,0 +1,500 @@
+{
+  "@@locale": "zh_Hant",
+  "nav_map": "校園地圖",
+  "nav_transit": "巴士追蹤",
+  "nav_hub": "學生中心",
+  "nav_settings": "設定",
+  "consent_title": "開始之前",
+  "consent_body": "{appName} 是一款專為 UniMAP 學生打造的獨立、非官方校園輔助應用程式。我們與校方沒有任何關聯，也未獲得校方的官方認可。",
+  "@consent_body": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "consent_tos": "服務條款",
+  "consent_privacy": "隱私政策",
+  "consent_checkbox": "我已閱讀並同意服務條款和隱私政策。",
+  "consent_agree": "同意並繼續",
+  "consent_docs_english_note": "請注意：官方法律文件以英文提供。",
+  "consent_err_save": "未能儲存您的選擇，請再試一次。",
+  "campus_pauh_putra": "Pauh Putra",
+  "campus_unicity": "Uniciti Alam",
+  "campus_kangar": "Kangar City",
+  "campus_simpang_empat": "Simpang Empat",
+  "campus_others": "其他",
+  "place_bus_terminal_pauh": "中央巴士總站 (PFI)",
+  "place_pfi_1": "Tunku Abdul Rahman 學生宿舍 (PFI 1 / KKTAR)",
+  "place_pfi_2": "Tuanku Tengku Fauziah 學生宿舍 (PFI 2 / KKTTF)",
+  "place_irc": "國際學生宿舍 (IRC)",
+  "place_dk": "講堂 (DK)",
+  "place_dewan_ilmu": "Dewan Ilmu 禮堂",
+  "place_ptsfp": "Tuanku Syed Faizuddin Putra 圖書館 (PTSFP)",
+  "place_canselori": "Canselori 行政樓",
+  "place_dewan_tuanku_canselor": "Dewan Tuanku Canselor 大禮堂",
+  "place_student_affairs": "學生事務與校友處 (HEPA)",
+  "place_bumita": "Pauh Putra 學生宿舍 (Bumita)",
+  "place_cafeteria_pfi_2": "PFI 2 食堂",
+  "place_fkc": "智慧計算學院 (FKC)",
+  "place_imk": "工程數學研究所 (IMK)",
+  "place_fkten": "電子工程與技術學院 (FKTEN)",
+  "place_fkte": "電氣工程與技術學院 (FKTE)",
+  "place_fktm": "機械工程與技術學院 (FKTM)",
+  "place_pku": "校醫療中心 (PKU)",
+  "place_tasik_alumni": "校友湖",
+  "place_pasar_pauh": "Pauh Putra 市集",
+  "place_human_dev_center": "伊斯蘭與人類發展中心",
+  "place_fktm_fkte": "機械 / 電氣工程學院 (FKTM / FKTE)",
+  "place_kwsp_admin": "KWSP 行政處",
+  "place_pusat_koko": "課外活動中心",
+  "place_dewan_kg": "Kubang Gajah 多用途禮堂",
+  "place_paintball_park": "彩彈射擊場",
+  "place_markas_palapes": "Palapes 後備軍官指揮部 (ROTU)",
+  "place_seriab_admin": "Seriab 行政處",
+  "place_kptag": "Tan Sri Aishah Ghani 學生宿舍 (KKG / KPTAG)",
+  "place_fktk": "化學工程與技術學院 (FKTK)",
+  "place_fkta": "土木工程與技術學院 (FKTA)",
+  "place_kppj_1": "Jejawi 學習綜合大樓 1 號 (KPPJ 1 / IKOM)",
+  "place_kppj_2": "Jejawi 學習綜合大樓 2 號 (KPPJ 2 / Muhibbah)",
+  "place_kppj_3": "Jejawi 學習綜合大樓 3 號 (KPPJ 3 / Dragon)",
+  "place_pssk": "社會科學與人文圖書館 (PSSK)",
+  "place_ikdm": "IKOM / Kubang Gajah / Dragon / Muhibbah",
+  "place_dragon_muhibbah": "Dragon / Muhibbah (KPPJ 3 / KPPJ 2)",
+  "place_unicity_fitness": "Unicity 健身房",
+  "place_kpua": "Uniciti Alam 學生宿舍 (KPUA)",
+  "place_INSAT": "可持續農業科技研究所 (INSAT)",
+  "place_fpk": "商業與傳播學院 (FPK)",
+  "place_kptaab": "Tun Abdullah Ahmad Badawi 學生宿舍 (KKI / KPTAAB)",
+  "place_bus_terminal_simpang4": "Simpang Empat 巴士總站",
+  "place_cmart": "C-Mart (亞婁 / Arau)",
+  "place_kangar_jaya": "Kangar Jaya",
+  "place_pusat_sukan": "體育中心 (Pusat Sukan)",
+  "map_switch_campus": "切換校區",
+  "map_center_on_me": "定位到我的位置",
+  "map_search_hint": "搜尋建築或地點...",
+  "map_dialog_open_in_maps": "在地圖中開啟",
+  "map_err_enable_location": "請開啟定位服務以使用此功能。",
+  "map_err_permission_denied": "定位權限已被拒絕。",
+  "map_err_permission_denied_forever": "此應用程式的位置服務已關閉。請前往裝置的「設定」中重新開啟。",
+  "map_action_open_settings": "前往設定",
+  "map_err_location_timeout": "未能及時獲取您的定位，請重試。",
+  "map_err_get_location": "無法獲取目前位置，請重試。",
+  "map_err_outside_bounds": "看起來您目前不在校園範圍內，因此我們已將地圖定位到您選擇的校區。",
+  "map_nearby_announcement": "地圖已定位到您的位置。附近：{list}。",
+  "@map_nearby_announcement": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "map_nearby_announcement_empty": "地圖已定位到您的位置。附近沒有相關地點。",
+  "map_err_open_maps": "無法開啟地圖應用程式。",
+  "map_err_open_maps_detail": "無法開啟地圖應用程式。",
+  "map_search_no_results": "找不到符合的地點",
+  "map_search_clear": "清除搜尋",
+  "common_dismiss": "關閉",
+  "map_search_current_suffix": "（目前）",
+  "map_search_result_one": "1 個結果",
+  "map_search_results_count": "{count} 個結果",
+  "@map_search_results_count": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "transit_title": "巴士追蹤",
+  "transit_notice_main": "巴士時間以營運方提供的時刻表為準，並非即時巴士追蹤，實際情況可能會有變動。建議提前 15 分鐘到達候車站。",
+  "transit_notice_friday_on": "因週五祈禱，{break_time} 期間將暫停服務。",
+  "@transit_notice_friday_on": {
+    "placeholders": {
+      "break_time": {}
+    }
+  },
+  "transit_route_a": "A 路線",
+  "transit_route_b": "B 路線",
+  "transit_route_c": "IRC 路線：IRC → Campus Alam",
+  "transit_route_c_return": "IRC 路線：Campus Alam → IRC",
+  "transit_route_pauh_putra_wangulu": "Pauh Putra → Wang Ulu",
+  "transit_route_pauh_putra_simpang_4": "Pauh Putra → Simpang Empat",
+  "transit_route_pauh_putra_uniciti": "Pauh Putra → Uniciti Alam",
+  "transit_route_pauh_putra_cmart": "Pauh Putra → C-Mart Arau",
+  "transit_route_irc_pusat_sukan": "IRC / Bumita → Pusat Sukan",
+  "transit_route_pusat_sukan_irc": "Pusat Sukan → IRC / Bumita",
+  "transit_route_pfi_pusat_sukan": "PFI 1 / PFI 2 → Pusat Sukan",
+  "transit_route_pusat_sukan_pfi": "Pusat Sukan → PFI 1 / PFI 2",
+  "transit_route_wangulu_pauh_putra": "Wang Ulu → Pauh Putra",
+  "transit_route_wangulu_kubang_gajah": "Wang Ulu → Kubang Gajah",
+  "transit_route_kubang_gajah_wangulu": "Kubang Gajah → Wang Ulu",
+  "transit_route_wangulu_kangar_jaya": "Wang Ulu → Kangar Jaya",
+  "transit_route_ikom_uniciti": "IKOM Jejawi → Uniciti Alam",
+  "transit_route_kubang_gajah_simpang_4": "Kubang Gajah → Simpang Empat",
+  "transit_route_uniciti_pauh_putra": "Uniciti Alam → Pauh Putra",
+  "transit_route_uniciti_ikom": "Uniciti Alam → IKOM Jejawi",
+  "transit_route_uniciti_kangar_jaya": "Uniciti Alam → Kangar Jaya",
+  "transit_route_simpang_4_pauh_putra": "Simpang Empat → Pauh Putra",
+  "transit_route_simpang_4_kubang_gajah": "Simpang Empat → Kubang Gajah",
+  "transit_route_simpang_4_kangar_jaya": "Simpang Empat → Kangar Jaya",
+  "transit_route_kangar_jaya_wangulu": "Kangar Jaya → Wang Ulu",
+  "transit_route_kangar_jaya_uniciti": "Kangar Jaya → Uniciti Alam",
+  "transit_route_kangar_jaya_simpang_4": "Kangar Jaya → Simpang Empat",
+  "transit_route_cmart_pauh_putra": "C-Mart Arau → Pauh Putra",
+  "transit_no_services": "今日該路線無班車運行。",
+  "transit_service_starts": "今日巴士將於 {time} 開始運行。",
+  "@transit_service_starts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_service_ended": "今日巴士服務已結束。末班車已在 {time} 發車。",
+  "@transit_service_ended": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_current_bus": "目前班車",
+  "transit_next_bus": "下一班車",
+  "widget_following_bus": "再下一班車",
+  "widget_next_stop": "下一站",
+  "widget_departing_from": "發車站",
+  "transit_departs_in": "{min} 分鐘後發車",
+  "@transit_departs_in": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "transit_route_completed": "行程已結束",
+  "transit_route_sequence": "路線順序",
+  "transit_departure_point": "始發站",
+  "transit_final_stop": "終點站",
+  "transit_stop": "站點",
+  "transit_stop_map_confirm_title": "在地圖上查看？",
+  "transit_stop_map_confirm_body": "前往校園地圖上的 {stop}？",
+  "@transit_stop_map_confirm_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_map_confirm_action": "在地圖上查看",
+  "transit_stop_no_pin": "{stop} 尚未在地圖上標註，暫時無法顯示位置。",
+  "@transit_stop_no_pin": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_pick_destination_title": "選擇目的地",
+  "transit_stop_pick_destination_body": "{stop} 涵蓋多個地點，您想前往哪一個？",
+  "@transit_stop_pick_destination_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "action_cancel": "取消",
+  "transit_swap_direction": "切換",
+  "widget_pin_button": "固定到主畫面",
+  "widget_unpin_button": "從主畫面移除",
+  "widget_pin_button_short": "小工具",
+  "widget_unpin_button_short": "取消固定",
+  "widget_pin_awaiting_button_short": "確認中…",
+  "widget_pin_awaiting_semantic_label": "正在確認小工具是否已新增到主畫面",
+  "widget_pin_confirm_snackbar": "已將 {route} 固定到主畫面",
+  "@widget_pin_confirm_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_pin_manual_snackbar": "從主畫面的小工具選擇器中新增小工具後，{route} 即會顯示",
+  "@widget_pin_manual_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_unpin_confirm_snackbar": "已從主畫面移除",
+  "widget_updated_at_label": "更新於 {time}",
+  "@widget_updated_at_label": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_empty_title": "尚未固定路線",
+  "widget_empty_body": "開啟 The Blue Pocket 並固定一條巴士路線，即可在此顯示。",
+  "widget_open_action": "開啟",
+  "widget_refresh_action": "重新整理",
+  "widget_badge_paused": "暫停服務",
+  "widget_badge_ended": "已結束",
+  "widget_badge_no_service": "無服務",
+  "widget_duration_minutes": "{min} 分鐘",
+  "@widget_duration_minutes": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "widget_duration_hours": "{hr} 小時",
+  "@widget_duration_hours": {
+    "placeholders": {
+      "hr": {}
+    }
+  },
+  "widget_duration_hours_minutes": "{hr} 小時 {min} 分鐘",
+  "@widget_duration_hours_minutes": {
+    "placeholders": {
+      "hr": {},
+      "min": {}
+    }
+  },
+  "widget_arrive_eta_now": "{time} · 即將到站",
+  "@widget_arrive_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_arrive_eta_in": "{time} · {duration} 後到站",
+  "@widget_arrive_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "widget_depart_eta_now": "{time} · 正在發車",
+  "@widget_depart_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_depart_eta_in": "{time} · {duration} 後發車",
+  "@widget_depart_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "hub_title": "學生中心",
+  "hub_secure_note": "在應用程式內安全開啟。您的登入資訊由您與 UniMAP 之間處理。",
+  "hub_section_academic": "學術與實用工具",
+  "hub_section_social": "官方社群媒體",
+  "hub_section_emergency": "緊急聯絡",
+  "hub_link_urlearn_title": "URLearn",
+  "hub_link_urlearn_subtitle": "UniMAP URLearn / LMS 平臺",
+  "hub_link_osi_title": "OSI 入口網站",
+  "hub_link_osi_subtitle": "線上學生資訊系統",
+  "hub_link_course_reg_title": "選課註冊",
+  "hub_link_course_reg_subtitle": "學生選課註冊",
+  "hub_link_course_prereg_title": "預選課註冊",
+  "hub_link_course_prereg_subtitle": "學生預選課註冊",
+  "hub_link_website_title": "官方網站",
+  "hub_link_website_subtitle": "新聞、活動與校園資訊",
+  "hub_link_calendar_title": "校歷",
+  "hub_link_calendar_subtitle": "大學重要日期與日程安排",
+  "hub_link_complaint_title": "投訴與意見回饋",
+  "hub_link_complaint_subtitle": "提交您的投訴或意見",
+  "hub_link_library_title": "圖書檢索系統",
+  "hub_link_library_subtitle": "查詢並管理您的圖書館借閱帳戶",
+  "hub_link_eaduan_title": "e-Aduan（宿舍報修）",
+  "hub_link_eaduan_subtitle": "回報所在宿舍（住宿學院）的損壞問題",
+  "hub_link_urpay_title": "URPay",
+  "hub_link_urpay_subtitle": "UniMAP 無現金支付平台",
+  "hub_link_national_title": "國家緊急熱線 (999)",
+  "hub_link_national_subtitle": "救護車、警察和消防",
+  "hub_link_security_title": "UniMAP 保安處 (Bilik Gerakan)",
+  "hub_link_security_subtitle": "24/7 全天候校園保安專線",
+  "hub_link_health_title": "UniMAP 健康中心 (PKU)",
+  "hub_link_health_subtitle": "校園緊急醫療響應",
+  "hub_link_htf_title": "端姑法茲亞醫院 (HTF)",
+  "hub_link_htf_subtitle": "玻璃市主要公立醫院",
+  "hub_err_open": "無法開啟 {title}。",
+  "@hub_err_open": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_add": "將 {title} 新增到主畫面",
+  "@hub_shortcut_add": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_added_state": "{title} 已在您的主畫面上",
+  "@hub_shortcut_added_state": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_awaiting": "正在等待您的確認…",
+  "hub_shortcut_added_snackbar": "已將 {title} 新增到主畫面",
+  "@hub_shortcut_added_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_already_snackbar": "{title} 已在您的主畫面上。長按其圖示即可移除。",
+  "@hub_shortcut_already_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_failed_snackbar": "無法新增捷徑。您的桌面啟動器可能不支援。",
+  "hub_shortcut_disabled_message": "此捷徑已不再可用。請更新 The Blue Pocket 以恢復。",
+  "settings_widgets_header": "主畫面",
+  "settings_widgets_row": "小工具與捷徑",
+  "ws_title": "小工具與捷徑",
+  "ws_intro": "將巴士時刻表和常用入口網站放到主畫面，一鍵即達。",
+  "ws_bus_header": "巴士時刻表小工具",
+  "ws_bus_route_label": "路線",
+  "ws_portals_header": "入口網站捷徑",
+  "ws_portals_unsupported": "您的桌面啟動器不允許應用程式新增捷徑。請長按 The Blue Pocket 圖示，將選單中的入口網站拖到主畫面。",
+  "ws_portal_add": "新增",
+  "ws_portal_added": "已新增",
+  "ws_quick_header": "快速連結小工具",
+  "ws_quick_added": "快速連結小工具已在您的主畫面上",
+  "ws_howto_header": "如何新增小工具",
+  "ws_howto_1": "長按主畫面上的空白處。",
+  "ws_howto_2": "點按角落的 + 按鈕。",
+  "ws_howto_3": "搜尋「The Blue Pocket」並選擇一個小工具。",
+  "ws_howto_4": "點按「新增小工具」，然後點「完成」。",
+  "settings_hub_links_row": "自訂中心連結",
+  "hubcustom_title": "自訂中心連結",
+  "hubcustom_intro": "選擇學生中心顯示哪些入口網站，以及它們的順序。",
+  "hubcustom_tip": "長按某一行可拖動排序，也可使用箭頭按鈕。",
+  "hubcustom_min_one": "至少要保留一個入口網站。",
+  "hubcustom_reset": "恢復預設",
+  "hubcustom_reset_snackbar": "已恢復預設的中心連結",
+  "hubcustom_move_up": "將 {title} 上移",
+  "@hubcustom_move_up": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_move_down": "將 {title} 下移",
+  "@hubcustom_move_down": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_moved_announcement": "{title} 已移至第 {position} 位，共 {total} 項",
+  "@hubcustom_moved_announcement": {
+    "placeholders": {
+      "title": {},
+      "position": {},
+      "total": {}
+    }
+  },
+  "settings_title": "設定",
+  "settings_language_header": "語言",
+  "settings_map_filters_header": "地圖篩選",
+  "settings_theme_header": "外觀",
+  "theme_system": "跟隨系統",
+  "theme_light": "淺色",
+  "theme_dark": "深色",
+  "settings_about_header": "關於",
+  "settings_about_app": "關於本應用程式",
+  "settings_legal": "法律與隱私",
+  "about_title": "關於",
+  "about_version_label": "版本 {version}",
+  "@about_version_label": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "about_tagline": "您的校園生活助手",
+  "about_description": "The Blue Pocket 將校園地圖、巴士時刻表與重要學生服務整合在一個簡單易用的應用程式中，讓馬來西亞玻璃市大學（UniMAP）的校園生活變得更加輕鬆順暢。無需註冊帳號，也沒有廣告。",
+  "about_features_header": "功能",
+  "about_feature_maps_title": "校園地圖",
+  "about_feature_maps_desc": "瀏覽 UniMAP 校區的互動地圖，幫助您更直觀地瞭解建築物與設施的位置。",
+  "about_feature_transit_title": "巴士時刻表",
+  "about_feature_transit_desc": "一目瞭然地查看校園與宿舍接駁巴士的路線與發車時間。時間依據營運方時刻表，並非即時追蹤。",
+  "about_feature_hub_title": "學生中心",
+  "about_feature_hub_desc": "無需離開應用程式，即可輕鬆前往 UniMAP 官方入口網站、校歷與支援服務。",
+  "about_feature_emergency_title": "緊急聯絡",
+  "about_feature_emergency_desc": "在需要時，快速獲取校園保安、醫療服務與國家緊急熱線的聯絡方式。",
+  "about_feedback_label": "傳送意見回饋",
+  "about_email_launch_failed": "我們無法開啟您的郵件應用程式，請直接傳送郵件至 {email} 與我們聯絡。",
+  "@about_email_launch_failed": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "about_feature_widgets_title": "小工具與捷徑",
+  "about_feature_widgets_desc": "將常用巴士路線固定到主畫面小工具；在 Android 上，還可為常用入口新增一鍵捷徑。",
+  "about_independent_note": "The Blue Pocket 是由學生獨立開發的應用程式，與 UniMAP 無隸屬關係，未獲其認可，也不是 UniMAP 的官方應用程式。",
+  "legal_licenses": "開放原始碼授權",
+  "legal_licenses_other": "其他聲明",
+  "about_email_copy": "複製",
+  "about_email_copied": "電子郵件地址已複製",
+  "about_version_copied": "版本號已複製",
+  "legal_title": "法律與條款",
+  "legal_hub_intro": "請查閱我們的隱私政策和服務條款，瞭解我們如何保護您的資料，以及使用本應用程式時適用的條款。",
+  "legal_privacy_policy": "隱私政策",
+  "legal_terms": "服務條款",
+  "poi_category_academic": "學術教學",
+  "poi_category_services": "行政與服務",
+  "poi_category_food": "餐飲",
+  "poi_category_residential": "宿舍",
+  "poi_mon": "週一",
+  "poi_tue": "週二",
+  "poi_wed": "週三",
+  "poi_thu": "週四",
+  "poi_fri": "週五",
+  "poi_sat": "週六",
+  "poi_sun": "週日",
+  "poi_desc_dine_in": "堂食",
+  "poi_desc_takeaway": "外帶",
+  "poi_desc_halal": "清真",
+  "poi_desc_aircon": "冷氣",
+  "lang_name_en": "英語",
+  "lang_name_ms": "馬來語",
+  "lang_name_ta": "泰米爾語",
+  "lang_name_zh": "簡體中文",
+  "lang_name_zhHant": "繁體中文",
+  "language_changed_announcement": "語言已切換為{language}",
+  "@language_changed_announcement": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "onboarding_continue": "繼續",
+  "onboarding_step_of": "第 {current} 步，共 {total} 步",
+  "@onboarding_step_of": {
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "intro_skip": "跳過",
+  "intro_next": "下一步",
+  "intro_get_started": "開始使用",
+  "intro_done": "完成",
+  "intro_sample_tag": "範例",
+  "intro_sample_stop": "站點 {n}",
+  "@intro_sample_stop": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "intro1_title": "校園，盡在口袋",
+  "intro1_body": "在校園地圖上尋找地點，並讓常用的 UniMAP 連結一點即達。",
+  "intro1_preview_label": "校園地圖和學生中心連結範例",
+  "intro2_title": "巴士時間一目瞭然",
+  "intro2_body": "查看所選路線的後續班次，還可將路線固定到主畫面小工具。",
+  "intro2_preview_label": "含站點的巴士路線範例",
+  "intro3_title": "您的資料，由您決定",
+  "intro3_point1": "無需帳號。您的設定儲存在本裝置上。",
+  "intro3_point2": "僅當您點按「將地圖定位到我」按鈕時，應用程式才會要求位置權限。允許後，應用程式開啟期間地圖會顯示您的位置。",
+  "intro3_point3": "地圖由 Mapbox 載入，Mapbox 可能會收到裝置和網路資訊，例如您的 IP 位址。",
+  "intro3_point4": "只有在您選擇開啟時，連結和地點才會在應用程式外開啟。",
+  "intro3_consent_given": "您已接受目前的服務條款和隱私政策。",
+  "intro3_consent_pending": "您尚未接受目前的服務條款和隱私政策。",
+  "consent_updated_notice": "我們更新了服務條款和隱私政策。請查看並接受，以繼續使用本應用程式。",
+  "consent_decline_hint": "如果您不同意，將無法使用本應用程式。您可以隨時關閉應用程式。",
+  "legal_copy": "複製文字",
+  "legal_copied": "已複製到剪貼簿",
+  "legal_email_support": "寄信聯絡支援",
+  "legal_email_copied": "找不到郵件應用程式。已複製地址：{email}",
+  "@legal_email_copied": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "settings_replay_intro": "重播介紹",
+  "settings_data_header": "您的資料",
+  "settings_reset_data": "重設應用程式資料",
+  "reset_title": "重設應用程式資料？",
+  "reset_body": "這會清除儲存在本裝置上的設定和選擇，包括語言、主題、地圖篩選、已固定的巴士路線，以及您對條款和隱私政策的同意。您將再次看到歡迎和同意頁面。此操作無法復原。",
+  "reset_confirm": "重設",
+  "reset_error": "無法重設應用程式資料，請再試一次。"
+}

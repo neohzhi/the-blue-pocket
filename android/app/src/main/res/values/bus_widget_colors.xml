@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light-mode palette. Mirrors lib/core/app_backdrop.dart's UniMapColors so
+  the widget reads as an extension of the app, not a separate product.
+  A values-night/ variant overrides these for dark mode (Android applies
+  it automatically based on system theme, same as the app's ThemeMode).
+-->
+<resources>
+    <color name="bus_widget_bg_top">#1E3557</color>      <!-- UniMapColors.primaryNavy -->
+    <color name="bus_widget_bg_bottom">#2B4C7E</color>   <!-- UniMapColors.primaryBlue -->
+    <color name="bus_widget_border">#3DFFFFFF</color>     <!-- white @ ~24% -->
+
+    <color name="bus_widget_text_primary">#FFFFFFFF</color>
+    <color name="bus_widget_text_secondary">#D9E8EEF5</color> <!-- icyBlue @ ~85% -->
+    <color name="bus_widget_text_muted">#8CE8EEF5</color>     <!-- icyBlue @ ~55% -->
+
+    <!-- Icon chip: quiet gold-tinted circle behind the header glyph -->
+    <color name="bus_widget_icon_chip_bg">#26C59B27</color> <!-- accentGold @ ~15% -->
+
+    <!-- Status badges: one shared recipe (same shape, 1dp outline, ~30% fill,
+         light text); only the hue differs. Tuned to read on the navy card. -->
+    <color name="bus_widget_badge_primary_bg">#40C59B27</color>      <!-- gold (next bus) -->
+    <color name="bus_widget_badge_primary_stroke">#99C59B27</color>
+    <color name="bus_widget_badge_primary_fg">#FFE7BD</color>
+    <color name="bus_widget_badge_secondary_bg">#4D5AB0F0</color>      <!-- sky blue (current bus) -->
+    <color name="bus_widget_badge_secondary_stroke">#995AB0F0</color>
+    <color name="bus_widget_badge_secondary_fg">#E3F2FF</color>
+    <color name="bus_widget_badge_muted_bg">#2EFFFFFF</color>      <!-- neutral (ended / no service) -->
+    <color name="bus_widget_badge_muted_stroke">#59FFFFFF</color>
+    <color name="bus_widget_badge_muted_fg">#E8EEF5</color>
+    <color name="bus_widget_badge_alert_bg">#4DE2725B</color>      <!-- coral (paused) -->
+    <color name="bus_widget_badge_alert_stroke">#99E2725B</color>
+    <color name="bus_widget_badge_alert_fg">#FFE9DC</color>
+
+    <!-- Next-bus row: a gold chip that sets it apart from the stop rows -->
+    <color name="bus_widget_next_bus_row_bg">#47C59B27</color>
+    <color name="bus_widget_next_bus_row_stroke">#CCC59B27</color>
+    <color name="bus_widget_next_bus_row_fg">#FFE7BD</color>
+</resources>

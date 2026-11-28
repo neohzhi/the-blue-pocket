@@ -1,0 +1,500 @@
+{
+  "@@locale": "ta",
+  "nav_map": "வளாக வரைபடம்",
+  "nav_transit": "பேருந்து",
+  "nav_hub": "மாணவர் மையம்",
+  "nav_settings": "அமைப்புகள்",
+  "consent_title": "தொடங்குவதற்கு முன்",
+  "consent_body": "{appName} என்பது UniMAP மாணவர்களுக்கான சுயாதீனமான, அதிகாரப்பூர்வமற்ற துணைச் செயலி. பல்கலைக்கழகத்துடன் எங்களுக்குத் தொடர்பு இல்லை; அவர்களின் அங்கீகாரமும் இல்லை.",
+  "@consent_body": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "consent_tos": "சேவை விதிமுறைகள்",
+  "consent_privacy": "தனியுரிமைக் கொள்கை",
+  "consent_checkbox": "சேவை விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் படித்து ஏற்றுக்கொள்கிறேன்.",
+  "consent_agree": "ஒப்புக்கொண்டு தொடரவும்",
+  "consent_docs_english_note": "குறிப்பு: அதிகாரப்பூர்வ சட்ட ஆவணங்கள் ஆங்கிலத்தில் வழங்கப்படுகின்றன.",
+  "consent_err_save": "உங்கள் தேர்வைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "campus_pauh_putra": "Pauh Putra",
+  "campus_unicity": "Uniciti Alam",
+  "campus_kangar": "Kangar City",
+  "campus_simpang_empat": "Simpang Empat",
+  "campus_others": "மற்றவை",
+  "place_bus_terminal_pauh": "மத்தியப் பேருந்து நிலையம் (PFI)",
+  "place_pfi_1": "Tunku Abdul Rahman தங்கும் கல்லூரி (PFI 1 / KKTAR)",
+  "place_pfi_2": "Tuanku Tengku Fauziah தங்கும் கல்லூரி (PFI 2 / KKTTF)",
+  "place_irc": "அனைத்துலகத் தங்கும் கல்லூரி (IRC)",
+  "place_dk": "விரிவுரை மண்டபம் (DK)",
+  "place_dewan_ilmu": "Dewan Ilmu மண்டபம்",
+  "place_ptsfp": "Tuanku Syed Faizuddin Putra நூலகம் (PTSFP)",
+  "place_canselori": "Canselori நிர்வாகக் கட்டடம்",
+  "place_dewan_tuanku_canselor": "Dewan Tuanku Canselor பெருமண்டபம்",
+  "place_student_affairs": "மாணவர் விவகாரம் & முன்னாள் மாணவர் துறை (HEPA)",
+  "place_bumita": "Pauh Putra தங்கும் கல்லூரி (Bumita)",
+  "place_cafeteria_pfi_2": "PFI 2 உணவகம்",
+  "place_fkc": "அறிவார்ந்த கணினியியல் பீடம் (FKC)",
+  "place_imk": "பொறியியல் கணிதவியல் நிறுவனம் (IMK)",
+  "place_fkten": "மின்னணுப் பொறியியல் & தொழில்நுட்பப் பீடம் (FKTEN)",
+  "place_fkte": "மின்சாரப் பொறியியல் & தொழில்நுட்பப் பீடம் (FKTE)",
+  "place_fktm": "இயந்திரப் பொறியியல் & தொழில்நுட்பப் பீடம் (FKTM)",
+  "place_pku": "பல்கலைக்கழக சுகாதார மையம் (PKU)",
+  "place_tasik_alumni": "முன்னாள் மாணவர் ஏரி",
+  "place_pasar_pauh": "Pauh Putra சந்தை",
+  "place_human_dev_center": "இஸ்லாமிய & மனிதவள மேம்பாட்டு மையம்",
+  "place_fktm_fkte": "FKTM / FKTE",
+  "place_kwsp_admin": "KWSP நிர்வாகம்",
+  "place_pusat_koko": "இணைப்பாடச் செயல்பாட்டு மையம்",
+  "place_dewan_kg": "Kubang Gajah பல்நோக்கு மண்டபம்",
+  "place_paintball_park": "பெயின்ட்பால் பூங்கா",
+  "place_markas_palapes": "Palapes தலைமையகம் (ROTU)",
+  "place_seriab_admin": "Seriab நிர்வாகம்",
+  "place_kptag": "Tan Sri Aishah Ghani தங்கும் கல்லூரி (KKG / KPTAG)",
+  "place_fktk": "இரசாயனப் பொறியியல் & தொழில்நுட்பப் பீடம் (FKTK)",
+  "place_fkta": "சிவில் பொறியியல் & தொழில்நுட்பப் பீடம் (FKTA)",
+  "place_kppj_1": "Jejawi கற்றல் வளாகம் 1 (KPPJ 1 / IKOM)",
+  "place_kppj_2": "Jejawi கற்றல் வளாகம் 2 (KPPJ 2 / Muhibbah)",
+  "place_kppj_3": "Jejawi கற்றல் வளாகம் 3 (KPPJ 3 / Dragon)",
+  "place_pssk": "சமூக அறிவியல் & மனிதநேய நூலகம் (PSSK)",
+  "place_ikdm": "IKOM / Kubang Gajah / Dragon / Muhibbah",
+  "place_dragon_muhibbah": "Dragon / Muhibbah (KPPJ 3 / KPPJ 2)",
+  "place_unicity_fitness": "Unicity உடற்பயிற்சிக் கூடம்",
+  "place_kpua": "Uniciti Alam தங்கும் கல்லூரி (KPUA)",
+  "place_INSAT": "நிலையான வேளாண் தொழில்நுட்ப நிறுவனம் (INSAT)",
+  "place_fpk": "வணிக & தொடர்பியல் பீடம் (FPK)",
+  "place_kptaab": "Tun Abdullah Ahmad Badawi தங்கும் கல்லூரி (KKI / KPTAAB)",
+  "place_bus_terminal_simpang4": "Simpang Empat பேருந்து நிலையம்",
+  "place_cmart": "C-Mart (Arau)",
+  "place_kangar_jaya": "Kangar Jaya",
+  "place_pusat_sukan": "விளையாட்டு மையம் (Pusat Sukan)",
+  "map_switch_campus": "வளாகத்தை மாற்று",
+  "map_center_on_me": "என் இருப்பிடத்தில் மையப்படுத்து",
+  "map_search_hint": "இடங்களைத் தேடுக...",
+  "map_dialog_open_in_maps": "வரைபடச் செயலியில் திற",
+  "map_err_enable_location": "இந்த வசதியைப் பயன்படுத்த இருப்பிடச் சேவையை இயக்கவும்.",
+  "map_err_permission_denied": "இருப்பிட அனுமதி மறுக்கப்பட்டது.",
+  "map_err_permission_denied_forever": "இந்தச் செயலிக்கான இருப்பிட அணுகல் முடக்கப்பட்டுள்ளது. உங்கள் சாதன அமைப்புகளில் அதை இயக்கலாம்.",
+  "map_action_open_settings": "அமைப்புகளைத் திற",
+  "map_err_location_timeout": "உங்கள் இருப்பிடத்தைக் குறித்த நேரத்தில் கண்டறிய முடியவில்லை. மீண்டும் முயலவும்.",
+  "map_err_get_location": "உங்கள் தற்போதைய இருப்பிடத்தைக் கண்டறிய முடியவில்லை. மீண்டும் முயலவும்.",
+  "map_err_outside_bounds": "நீங்கள் வளாக வரைபடப் பகுதிக்கு வெளியே இருப்பதாகத் தெரிகிறது, எனவே நீங்கள் தேர்ந்தெடுத்த வளாகத்தில் வரைபடத்தை மையப்படுத்தியுள்ளோம்.",
+  "map_nearby_announcement": "வரைபடம் உங்கள் இருப்பிடத்தில் மையப்படுத்தப்பட்டது. அருகில்: {list}.",
+  "@map_nearby_announcement": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "map_nearby_announcement_empty": "வரைபடம் உங்கள் இருப்பிடத்தில் மையப்படுத்தப்பட்டது. அருகில் குறிப்பிடத்தக்க இடங்கள் இல்லை.",
+  "map_err_open_maps": "வரைபடச் செயலியைத் திறக்க முடியவில்லை.",
+  "map_err_open_maps_detail": "வரைபடச் செயலியைத் திறக்க முடியவில்லை.",
+  "map_search_no_results": "பொருந்தும் இடங்கள் இல்லை",
+  "map_search_clear": "தேடலை அழி",
+  "common_dismiss": "மூடு",
+  "map_search_current_suffix": "(தற்போதைய)",
+  "map_search_result_one": "1 முடிவு",
+  "map_search_results_count": "{count} முடிவுகள்",
+  "@map_search_results_count": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "transit_title": "பேருந்து கண்காணிப்பு",
+  "transit_notice_main": "பேருந்து நேரங்கள் இயக்குநர்களின் அட்டவணையைப் பின்பற்றுகின்றன; இது நேரடிப் பேருந்துக் கண்காணிப்பு அல்ல, எனவே மாறக்கூடும். உங்கள் பேருந்து நிறுத்தத்திற்கு சுமார் 15 நிமிடம் முன்னதாக வர முயலவும்.",
+  "transit_notice_friday_on": "வெள்ளிக்கிழமைத் தொழுகைக்காக {break_time} முதல் சேவை இடைநிறுத்தப்படும்.",
+  "@transit_notice_friday_on": {
+    "placeholders": {
+      "break_time": {}
+    }
+  },
+  "transit_route_a": "வழித்தடம் A",
+  "transit_route_b": "வழித்தடம் B",
+  "transit_route_c": "வழித்தடம் IRC: IRC → Campus Alam Zone",
+  "transit_route_c_return": "வழித்தடம் IRC: Campus Alam Zone → IRC",
+  "transit_route_pauh_putra_wangulu": "Pauh Putra → Wang Ulu",
+  "transit_route_pauh_putra_simpang_4": "Pauh Putra → Simpang Empat",
+  "transit_route_pauh_putra_uniciti": "Pauh Putra → Uniciti Alam",
+  "transit_route_pauh_putra_cmart": "Pauh Putra → C-Mart Arau",
+  "transit_route_irc_pusat_sukan": "IRC / Bumita → Pusat Sukan",
+  "transit_route_pusat_sukan_irc": "Pusat Sukan → IRC / Bumita",
+  "transit_route_pfi_pusat_sukan": "PFI 1 / PFI 2 → Pusat Sukan",
+  "transit_route_pusat_sukan_pfi": "Pusat Sukan → PFI 1 / PFI 2",
+  "transit_route_wangulu_pauh_putra": "Wang Ulu → Pauh Putra",
+  "transit_route_wangulu_kubang_gajah": "Wang Ulu → Kubang Gajah",
+  "transit_route_kubang_gajah_wangulu": "Kubang Gajah → Wang Ulu",
+  "transit_route_wangulu_kangar_jaya": "Wang Ulu → Kangar Jaya",
+  "transit_route_ikom_uniciti": "IKOM Jejawi → Uniciti Alam",
+  "transit_route_kubang_gajah_simpang_4": "Kubang Gajah → Simpang Empat",
+  "transit_route_uniciti_pauh_putra": "Uniciti Alam → Pauh Putra",
+  "transit_route_uniciti_ikom": "Uniciti Alam → IKOM Jejawi",
+  "transit_route_uniciti_kangar_jaya": "Uniciti Alam → Kangar Jaya",
+  "transit_route_simpang_4_pauh_putra": "Simpang Empat → Pauh Putra",
+  "transit_route_simpang_4_kubang_gajah": "Simpang Empat → Kubang Gajah",
+  "transit_route_simpang_4_kangar_jaya": "Simpang Empat → Kangar Jaya",
+  "transit_route_kangar_jaya_wangulu": "Kangar Jaya → Wang Ulu",
+  "transit_route_kangar_jaya_uniciti": "Kangar Jaya → Uniciti Alam",
+  "transit_route_kangar_jaya_simpang_4": "Kangar Jaya → Simpang Empat",
+  "transit_route_cmart_pauh_putra": "C-Mart Arau → Pauh Putra",
+  "transit_no_services": "இன்று இந்த வழித்தடத்தில் பேருந்துகள் இயங்கவில்லை.",
+  "transit_service_starts": "இன்று பேருந்துகள் {time} மணிக்கு இயங்கத் தொடங்கும்.",
+  "@transit_service_starts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_service_ended": "இன்றைய பேருந்துச் சேவை முடிந்துவிட்டது. கடைசிப் பேருந்து {time} மணிக்குப் புறப்பட்டது.",
+  "@transit_service_ended": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_current_bus": "தற்போதைய பேருந்து",
+  "transit_next_bus": "அடுத்த பேருந்து",
+  "widget_following_bus": "அதற்கடுத்த பேருந்து",
+  "widget_next_stop": "அடுத்த நிறுத்தம்",
+  "widget_departing_from": "புறப்படுமிடம்",
+  "transit_departs_in": "{min} நிமிடத்தில் புறப்படும்",
+  "@transit_departs_in": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "transit_route_completed": "சேவை முடிந்தது",
+  "transit_route_sequence": "வழித்தட வரிசை",
+  "transit_departure_point": "புறப்படும் இடம்",
+  "transit_final_stop": "இறுதி நிறுத்தம்",
+  "transit_stop": "நிறுத்தம்",
+  "transit_stop_map_confirm_title": "வரைபடத்தில் பார்க்கவா?",
+  "transit_stop_map_confirm_body": "வளாக வரைபடத்தில் {stop} இடத்திற்குச் செல்லவா?",
+  "@transit_stop_map_confirm_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_map_confirm_action": "வரைபடத்தில் பார்",
+  "transit_stop_no_pin": "{stop} இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை, எனவே இப்போது அதைக் காட்ட முடியாது.",
+  "@transit_stop_no_pin": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_pick_destination_title": "சேருமிடத்தைத் தேர்ந்தெடுக்கவும்",
+  "transit_stop_pick_destination_body": "{stop} பல இடங்களை உள்ளடக்கியது. எங்கு செல்ல விரும்புகிறீர்கள்?",
+  "@transit_stop_pick_destination_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "action_cancel": "ரத்துசெய்",
+  "transit_swap_direction": "மாற்று",
+  "widget_pin_button": "முகப்புத் திரையில் இணை",
+  "widget_unpin_button": "முகப்புத் திரையிலிருந்து நீக்கு",
+  "widget_pin_button_short": "விட்ஜெட்",
+  "widget_unpin_button_short": "நீக்கு",
+  "widget_pin_awaiting_button_short": "உறுதிசெய்கிறது…",
+  "widget_pin_awaiting_semantic_label": "விட்ஜெட் உங்கள் முகப்புத் திரையில் சேர்க்கப்பட்டதா என உறுதிசெய்கிறது",
+  "widget_pin_confirm_snackbar": "{route} உங்கள் முகப்புத் திரையில் இணைக்கப்பட்டது",
+  "@widget_pin_confirm_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_pin_manual_snackbar": "உங்கள் முகப்புத் திரையின் விட்ஜெட் தேர்வியிலிருந்து விட்ஜெட்டைச் சேர்த்ததும் {route} காட்டப்படும்",
+  "@widget_pin_manual_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_unpin_confirm_snackbar": "முகப்புத் திரையிலிருந்து நீக்கப்பட்டது",
+  "widget_updated_at_label": "புதுப்பிக்கப்பட்டது: {time}",
+  "@widget_updated_at_label": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_empty_title": "எந்த வழித்தடமும் இணைக்கப்படவில்லை",
+  "widget_empty_body": "The Blue Pocket-ஐத் திறந்து, ஒரு பேருந்து வழித்தடத்தை இணைத்தால் அது இங்கே தெரியும்.",
+  "widget_open_action": "திற",
+  "widget_refresh_action": "புதுப்பி",
+  "widget_badge_paused": "இடைநிறுத்தம்",
+  "widget_badge_ended": "முடிந்தது",
+  "widget_badge_no_service": "சேவை இல்லை",
+  "widget_duration_minutes": "{min} நிமி",
+  "@widget_duration_minutes": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "widget_duration_hours": "{hr} மணி",
+  "@widget_duration_hours": {
+    "placeholders": {
+      "hr": {}
+    }
+  },
+  "widget_duration_hours_minutes": "{hr} மணி {min} நிமி",
+  "@widget_duration_hours_minutes": {
+    "placeholders": {
+      "hr": {},
+      "min": {}
+    }
+  },
+  "widget_arrive_eta_now": "{time} · இப்போது வருகிறது",
+  "@widget_arrive_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_arrive_eta_in": "{time} · {duration} கழித்து வரும்",
+  "@widget_arrive_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "widget_depart_eta_now": "{time} · இப்போது புறப்படுகிறது",
+  "@widget_depart_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_depart_eta_in": "{time} · {duration} கழித்துப் புறப்படும்",
+  "@widget_depart_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "hub_title": "மாணவர் மையம்",
+  "hub_secure_note": "செயலிக்குள்ளேயே பாதுகாப்பாகத் திறக்கும். உங்கள் உள்நுழைவு விவரங்கள் உங்களுக்கும் UniMAP-க்கும் இடையில் மட்டுமே கையாளப்படுகின்றன.",
+  "hub_section_academic": "கல்வி & பயன்பாடுகள்",
+  "hub_section_social": "அதிகாரப்பூர்வ சமூக ஊடகங்கள்",
+  "hub_section_emergency": "அவசரத் தொடர்புகள்",
+  "hub_link_urlearn_title": "URLearn",
+  "hub_link_urlearn_subtitle": "UniMAP URLearn / LMS போர்ட்டல்",
+  "hub_link_osi_title": "OSI போர்ட்டல்",
+  "hub_link_osi_subtitle": "இணைய மாணவர் தகவல் அமைப்பு",
+  "hub_link_course_reg_title": "பாடப் பதிவு",
+  "hub_link_course_reg_subtitle": "மாணவர்களுக்கான பாடப் பதிவு",
+  "hub_link_course_prereg_title": "பாட முன்பதிவு",
+  "hub_link_course_prereg_subtitle": "மாணவர்களுக்கான பாட முன்பதிவு",
+  "hub_link_website_title": "அதிகாரப்பூர்வ இணையதளம்",
+  "hub_link_website_subtitle": "செய்திகள், நிகழ்வுகள், வளாகத் தகவல்கள்",
+  "hub_link_calendar_title": "கல்வி நாட்காட்டி",
+  "hub_link_calendar_subtitle": "முக்கியமான கல்வித் தேதிகளும் அட்டவணைகளும்",
+  "hub_link_complaint_title": "புகார்கள்",
+  "hub_link_complaint_subtitle": "உங்கள் புகார்களையும் பரிந்துரைகளையும் சமர்ப்பிக்கவும்",
+  "hub_link_library_title": "நூலகப் பட்டியல்",
+  "hub_link_library_subtitle": "உங்கள் நூலகக் கணக்கைச் சரிபார்த்து நிர்வகிக்கவும்",
+  "hub_link_eaduan_title": "e-Aduan (விடுதி)",
+  "hub_link_eaduan_subtitle": "உங்கள் தங்குமிடக் கல்லூரியில் உள்ள சேதங்களைப் புகாரளிக்கவும்",
+  "hub_link_urpay_title": "URPay",
+  "hub_link_urpay_subtitle": "UniMAP-இன் பணமில்லாக் கட்டணத் தளம்",
+  "hub_link_national_title": "தேசிய அவசர எண் (999)",
+  "hub_link_national_subtitle": "ஆம்புலன்ஸ், காவல்துறை, தீயணைப்பு & மீட்பு",
+  "hub_link_security_title": "UniMAP பாதுகாப்பு (Bilik Gerakan)",
+  "hub_link_security_subtitle": "24/7 வளாகப் பாதுகாப்பு முதன்மை எண்",
+  "hub_link_health_title": "UniMAP சுகாதார மையம் (PKU)",
+  "hub_link_health_subtitle": "வளாக அவசர மருத்துவ உதவி",
+  "hub_link_htf_title": "Hospital Tuanku Fauziah (HTF)",
+  "hub_link_htf_subtitle": "பெர்லிஸ் மாநிலத்தின் முதன்மை அரசு மருத்துவமனை",
+  "hub_err_open": "{title}-ஐத் திறக்க முடியவில்லை.",
+  "@hub_err_open": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_add": "{title}-ஐ முகப்புத் திரையில் சேர்",
+  "@hub_shortcut_add": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_added_state": "{title} உங்கள் முகப்புத் திரையில் உள்ளது",
+  "@hub_shortcut_added_state": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_awaiting": "உங்கள் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது…",
+  "hub_shortcut_added_snackbar": "{title} உங்கள் முகப்புத் திரையில் சேர்க்கப்பட்டது",
+  "@hub_shortcut_added_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_already_snackbar": "{title} ஏற்கனவே உங்கள் முகப்புத் திரையில் உள்ளது. நீக்க, அங்குள்ள அதன் ஐகானை அழுத்திப் பிடிக்கவும்.",
+  "@hub_shortcut_already_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_failed_snackbar": "குறுக்குவழியைச் சேர்க்க முடியவில்லை. உங்கள் லாஞ்சர் இதை ஆதரிக்காமல் இருக்கலாம்.",
+  "hub_shortcut_disabled_message": "இந்தக் குறுக்குவழி இனி கிடைக்காது. மீண்டும் பெற The Blue Pocket-ஐப் புதுப்பிக்கவும்.",
+  "settings_widgets_header": "முகப்புத் திரை",
+  "settings_widgets_row": "விட்ஜெட்கள் & குறுக்குவழிகள்",
+  "ws_title": "விட்ஜெட்கள் & குறுக்குவழிகள்",
+  "ws_intro": "பேருந்து அட்டவணையையும் உங்களுக்குப் பிடித்த போர்ட்டல்களையும் முகப்புத் திரையில் வைத்து, ஒரே தொடுதலில் திறக்கலாம்.",
+  "ws_bus_header": "பேருந்து அட்டவணை விட்ஜெட்",
+  "ws_bus_route_label": "வழித்தடம்",
+  "ws_portals_header": "போர்ட்டல் குறுக்குவழிகள்",
+  "ws_portals_unsupported": "உங்கள் லாஞ்சர் செயலிகள் குறுக்குவழிகளைச் சேர்க்க அனுமதிக்கவில்லை. அதற்குப் பதிலாக, The Blue Pocket ஐகானை அழுத்திப் பிடித்து, மெனுவிலிருந்து ஒரு போர்ட்டலை முகப்புத் திரைக்கு இழுத்துவிடவும்.",
+  "ws_portal_add": "சேர்",
+  "ws_portal_added": "சேர்க்கப்பட்டது",
+  "ws_quick_header": "விரைவு இணைப்புகள் விட்ஜெட்",
+  "ws_quick_added": "விரைவு இணைப்புகள் விட்ஜெட் உங்கள் முகப்புத் திரையில் உள்ளது",
+  "ws_howto_header": "விட்ஜெட்டைச் சேர்ப்பது எப்படி",
+  "ws_howto_1": "முகப்புத் திரையில் காலியான இடத்தை அழுத்திப் பிடிக்கவும்.",
+  "ws_howto_2": "மேல் மூலையிலுள்ள + பொத்தானைத் தட்டவும்.",
+  "ws_howto_3": "“The Blue Pocket” எனத் தேடி, ஒரு விட்ஜெட்டைத் தேர்ந்தெடுக்கவும்.",
+  "ws_howto_4": "“விட்ஜெட்டைச் சேர்” என்பதைத் தட்டி, பிறகு “முடிந்தது” என்பதைத் தட்டவும்.",
+  "settings_hub_links_row": "மைய இணைப்புகளைத் தனிப்பயனாக்கு",
+  "hubcustom_title": "மைய இணைப்புகளைத் தனிப்பயனாக்கு",
+  "hubcustom_intro": "மாணவர் மையத்தில் எந்த போர்ட்டல்கள் எந்த வரிசையில் தோன்ற வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "hubcustom_tip": "ஒரு வரிசையை அழுத்திப் பிடித்து இழுக்கவும் அல்லது அம்புக்குறி பொத்தான்களைப் பயன்படுத்தவும்.",
+  "hubcustom_min_one": "குறைந்தது ஒரு போர்ட்டலாவது தெரிய வேண்டும்.",
+  "hubcustom_reset": "இயல்புநிலைக்கு மீட்டமை",
+  "hubcustom_reset_snackbar": "மைய இணைப்புகள் இயல்புநிலைக்கு மீட்டமைக்கப்பட்டன",
+  "hubcustom_move_up": "{title}-ஐ மேலே நகர்த்து",
+  "@hubcustom_move_up": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_move_down": "{title}-ஐ கீழே நகர்த்து",
+  "@hubcustom_move_down": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_moved_announcement": "{title} {total}-இல் {position}-ஆம் இடத்திற்கு நகர்த்தப்பட்டது",
+  "@hubcustom_moved_announcement": {
+    "placeholders": {
+      "title": {},
+      "position": {},
+      "total": {}
+    }
+  },
+  "settings_title": "அமைப்புகள்",
+  "settings_language_header": "மொழி",
+  "settings_map_filters_header": "வரைபட வடிகட்டிகள்",
+  "settings_theme_header": "தோற்றம்",
+  "theme_system": "சாதன இயல்பு",
+  "theme_light": "ஒளி",
+  "theme_dark": "இருள்",
+  "settings_about_header": "பற்றி",
+  "settings_about_app": "இந்தச் செயலி பற்றி",
+  "settings_legal": "சட்டம் & தனியுரிமை",
+  "about_title": "பற்றி",
+  "about_version_label": "பதிப்பு {version}",
+  "@about_version_label": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "about_tagline": "உங்கள் வளாகத் துணை",
+  "about_description": "The Blue Pocket வளாக வரைபடங்கள், பேருந்து அட்டவணைகள், அத்தியாவசிய மாணவர் சேவைகள் ஆகியவற்றை ஓரிடத்தில் இணைத்து, மலேசிய பெர்லிஸ் பல்கலைக்கழக (UniMAP) மாணவர்கள் வளாக வாழ்க்கையில் எளிதாக வலம்வர உதவுகிறது. கணக்கு அல்லது பதிவு தேவையில்லை; விளம்பரங்களும் இல்லை.",
+  "about_features_header": "அம்சங்கள்",
+  "about_feature_maps_title": "வளாக வரைபடங்கள்",
+  "about_feature_maps_desc": "கட்டடங்களும் வசதிகளும் எங்கே உள்ளன என்பதை நன்கு அறிய, UniMAP வளாகங்களின் ஊடாடும் வரைபடங்களைப் பார்க்கவும்.",
+  "about_feature_transit_title": "பேருந்து அட்டவணைகள்",
+  "about_feature_transit_desc": "வளாகம் மற்றும் விடுதிப் பேருந்துகளின் வழித்தடங்களையும் புறப்படும் நேரங்களையும் ஒரே பார்வையில் அறியலாம். நேரங்கள் இயக்குநர்களின் அட்டவணையைப் பின்பற்றுகின்றன; இது நேரலைக் கண்காணிப்பு அல்ல.",
+  "about_feature_hub_title": "மாணவர் மையம்",
+  "about_feature_hub_desc": "செயலியை விட்டு வெளியேறாமலே UniMAP-இன் அதிகாரப்பூர்வ போர்ட்டல்கள், கல்வி நாட்காட்டி, ஆதரவு சேவைகளை அணுகலாம்.",
+  "about_feature_emergency_title": "அவசரத் தொடர்புகள்",
+  "about_feature_emergency_desc": "தேவைப்படும்போது வளாகப் பாதுகாப்பு, சுகாதார சேவைகள், தேசிய அவசர எண்களை விரைவாகத் தொடர்புகொள்ளலாம்.",
+  "about_feedback_label": "கருத்தை அனுப்பு",
+  "about_email_launch_failed": "உங்கள் மின்னஞ்சல் செயலியைத் திறக்க முடியவில்லை. {email} முகவரிக்கு நேரடியாகத் தொடர்புகொள்ளவும்.",
+  "@about_email_launch_failed": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "about_feature_widgets_title": "விட்ஜெட்டுகளும் குறுக்குவழிகளும்",
+  "about_feature_widgets_desc": "உங்கள் வழக்கமான பேருந்து வழித்தடத்தை முகப்புத் திரை விட்ஜெட்டில் பொருத்தலாம்; Android-இல் அடிக்கடி பயன்படுத்தும் போர்ட்டல்களுக்கு ஒரே தொடுதல் குறுக்குவழிகளையும் சேர்க்கலாம்.",
+  "about_independent_note": "The Blue Pocket என்பது மாணவர்களால் உருவாக்கப்பட்ட ஒரு சுயாதீனச் செயலி. இது UniMAP-உடன் இணைந்தது அல்ல; அதனால் அங்கீகரிக்கப்பட்டதும் அல்ல; UniMAP-இன் அதிகாரப்பூர்வச் செயலியும் அல்ல.",
+  "legal_licenses": "திறந்தமூல உரிமங்கள்",
+  "legal_licenses_other": "பிற அறிவிப்புகள்",
+  "about_email_copy": "நகலெடு",
+  "about_email_copied": "மின்னஞ்சல் முகவரி நகலெடுக்கப்பட்டது",
+  "about_version_copied": "பதிப்பு நகலெடுக்கப்பட்டது",
+  "legal_title": "சட்டம் & விதிமுறைகள்",
+  "legal_hub_intro": "உங்கள் தரவை நாங்கள் எவ்வாறு பாதுகாக்கிறோம், செயலியைப் பயன்படுத்துவதற்கு என்ன விதிமுறைகள் பொருந்தும் என்பதை அறிய, எங்கள் தனியுரிமைக் கொள்கையையும் சேவை விதிமுறைகளையும் படிக்கவும்.",
+  "legal_privacy_policy": "தனியுரிமைக் கொள்கை",
+  "legal_terms": "சேவை விதிமுறைகள்",
+  "poi_category_academic": "கல்வி",
+  "poi_category_services": "சேவைகள்",
+  "poi_category_food": "உணவு",
+  "poi_category_residential": "தங்குமிடம்",
+  "poi_mon": "திங்கள்",
+  "poi_tue": "செவ்வாய்",
+  "poi_wed": "புதன்",
+  "poi_thu": "வியாழன்",
+  "poi_fri": "வெள்ளி",
+  "poi_sat": "சனி",
+  "poi_sun": "ஞாயிறு",
+  "poi_desc_dine_in": "உணவகத்தில் சாப்பிடலாம்",
+  "poi_desc_takeaway": "எடுத்துச் செல்லலாம்",
+  "poi_desc_halal": "ஹலால்",
+  "poi_desc_aircon": "குளிரூட்டப்பட்டது",
+  "lang_name_en": "ஆங்கிலம்",
+  "lang_name_ms": "மலாய்",
+  "lang_name_ta": "தமிழ்",
+  "lang_name_zh": "சீனம் (எளிமையாக்கப்பட்டது)",
+  "lang_name_zhHant": "சீனம் (மரபுவழி)",
+  "language_changed_announcement": "மொழி {language} ஆக மாற்றப்பட்டது",
+  "@language_changed_announcement": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "onboarding_continue": "தொடரவும்",
+  "onboarding_step_of": "படி {current} / {total}",
+  "@onboarding_step_of": {
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "intro_skip": "தவிர்",
+  "intro_next": "அடுத்து",
+  "intro_get_started": "தொடங்குவோம்",
+  "intro_done": "முடிந்தது",
+  "intro_sample_tag": "மாதிரி",
+  "intro_sample_stop": "நிறுத்தம் {n}",
+  "@intro_sample_stop": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "intro1_title": "உங்கள் வளாகம், உங்கள் பாக்கெட்டில்",
+  "intro1_body": "வளாக வரைபடத்தில் இடங்களைக் கண்டறிந்து, உங்கள் UniMAP இணைப்புகளை ஒரே தொடுதலில் அணுகுங்கள்.",
+  "intro1_preview_label": "வளாக வரைபடம் மற்றும் மாணவர் மையம் இணைப்புகளின் மாதிரி",
+  "intro2_title": "பேருந்து நேரங்கள் ஒரே பார்வையில்",
+  "intro2_body": "உங்கள் வழித்தடத்தின் வரவிருக்கும் பேருந்துகளைப் பார்க்கலாம்; ஒரு வழித்தடத்தை முகப்புத் திரை விட்ஜெட்டில் பொருத்தலாம்.",
+  "intro2_preview_label": "நிறுத்தங்களுடன் கூடிய பேருந்து வழித்தடத்தின் மாதிரி",
+  "intro3_title": "உங்கள் தரவு, உங்கள் தேர்வு",
+  "intro3_point1": "கணக்கு தேவையில்லை. உங்கள் அமைப்புகள் இந்தச் சாதனத்தில் சேமிக்கப்படும்.",
+  "intro3_point2": "வரைபடத்தை உங்கள் இருப்பிடத்திற்கு மையப்படுத்தும் பொத்தானைத் தட்டும்போது மட்டுமே செயலி இருப்பிட அனுமதியைக் கேட்கும். அனுமதித்த பின், செயலி திறந்திருக்கும் போது வரைபடம் உங்கள் இருப்பிடத்தைக் காட்டும்.",
+  "intro3_point3": "வரைபடம் Mapbox இலிருந்து ஏற்றப்படுகிறது; உங்கள் IP முகவரி போன்ற சாதனம் மற்றும் பிணைய விவரங்களை Mapbox பெறலாம்.",
+  "intro3_point4": "இணைப்புகளும் இடங்களும் நீங்கள் திறக்கத் தேர்ந்தெடுக்கும்போது மட்டுமே செயலிக்கு வெளியே திறக்கும்.",
+  "intro3_consent_given": "தற்போதைய சேவை விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்றுக்கொண்டுள்ளீர்கள்.",
+  "intro3_consent_pending": "தற்போதைய சேவை விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் நீங்கள் இன்னும் ஏற்கவில்லை.",
+  "consent_updated_notice": "சேவை விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் புதுப்பித்துள்ளோம். செயலியைத் தொடர்ந்து பயன்படுத்த அவற்றைப் பார்த்து ஏற்கவும்.",
+  "consent_decline_hint": "நீங்கள் ஒப்புக்கொள்ளாவிட்டால் செயலியைப் பயன்படுத்த முடியாது. எப்போது வேண்டுமானாலும் செயலியை மூடலாம்.",
+  "legal_copy": "உரையை நகலெடு",
+  "legal_copied": "கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது",
+  "legal_email_support": "ஆதரவுக்கு மின்னஞ்சல்",
+  "legal_email_copied": "மின்னஞ்சல் செயலி இல்லை. முகவரி நகலெடுக்கப்பட்டது: {email}",
+  "@legal_email_copied": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "settings_replay_intro": "அறிமுகத்தை மீண்டும் காண்க",
+  "settings_data_header": "உங்கள் தரவு",
+  "settings_reset_data": "செயலி தரவை மீட்டமை",
+  "reset_title": "செயலி தரவை மீட்டமைக்கவா?",
+  "reset_body": "இது இந்தச் சாதனத்தில் சேமிக்கப்பட்ட அமைப்புகளையும் தேர்வுகளையும் அழிக்கும்: மொழி, தீம், வரைபட வடிகட்டிகள், பொருத்தப்பட்ட பேருந்து வழித்தடம், மற்றும் விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கைக்கான உங்கள் ஒப்புதல் உட்பட. வரவேற்பு மற்றும் ஒப்புதல் திரைகளை மீண்டும் காண்பீர்கள். இதை மீளமைக்க முடியாது.",
+  "reset_confirm": "மீட்டமை",
+  "reset_error": "செயலி தரவை மீட்டமைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+}

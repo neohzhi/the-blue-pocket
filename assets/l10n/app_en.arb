@@ -1,0 +1,500 @@
+{
+  "@@locale": "en",
+  "nav_map": "Campus Map",
+  "nav_transit": "Transit",
+  "nav_hub": "Student Hub",
+  "nav_settings": "Settings",
+  "consent_title": "Before you get started",
+  "consent_body": "{appName} is an independent, unofficial companion app for UniMAP students. We are not affiliated with or endorsed by the university.",
+  "@consent_body": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "consent_tos": "Terms of Service",
+  "consent_privacy": "Privacy Policy",
+  "consent_checkbox": "I have read and agree to the Terms of Service and Privacy Policy.",
+  "consent_agree": "Agree & Continue",
+  "consent_docs_english_note": "Please note: The official legal documents are provided in English.",
+  "consent_err_save": "We couldn't save your choice. Please try again.",
+  "campus_pauh_putra": "Pauh Putra",
+  "campus_unicity": "Uniciti Alam",
+  "campus_kangar": "Kangar City",
+  "campus_simpang_empat": "Simpang Empat",
+  "campus_others": "Others",
+  "place_bus_terminal_pauh": "Central Bus Station (PFI)",
+  "place_pfi_1": "Tunku Abdul Rahman Residential College (PFI 1 / KKTAR)",
+  "place_pfi_2": "Tuanku Tengku Fauziah Residential College (PFI 2 / KKTTF)",
+  "place_irc": "International Residential College (IRC)",
+  "place_dk": "Lecture Hall (DK)",
+  "place_dewan_ilmu": "Dewan Ilmu",
+  "place_ptsfp": "Tuanku Syed Faizuddin Putra Library (PTSFP)",
+  "place_canselori": "Canselori",
+  "place_dewan_tuanku_canselor": "Dewan Tuanku Canselor",
+  "place_student_affairs": "Student Affairs & Alumni Department (HEPA)",
+  "place_bumita": "Pauh Putra Residential College (Bumita)",
+  "place_cafeteria_pfi_2": "Cafeteria PFI 2",
+  "place_fkc": "Faculty of Intelligent Computing (FKC)",
+  "place_imk": "Institute of Engineering Mathematics (IMK)",
+  "place_fkten": "Faculty of Electronic Engineering & Technology (FKTEN)",
+  "place_fkte": "Faculty of Electrical Engineering & Technology (FKTE)",
+  "place_fktm": "Faculty of Mechanical Engineering & Technology (FKTM)",
+  "place_pku": "University Health Centre (PKU)",
+  "place_tasik_alumni": "Alumni Lake",
+  "place_pasar_pauh": "Pauh Putra Market",
+  "place_human_dev_center": "Islamic and Human Development Centre",
+  "place_fktm_fkte": "FKTM / FKTE",
+  "place_kwsp_admin": "KWSP Administration",
+  "place_pusat_koko": "Co-curricular Centre",
+  "place_dewan_kg": "Kubang Gajah Multipurpose Hall",
+  "place_paintball_park": "Paintball Park",
+  "place_markas_palapes": "Palapes Headquarters (ROTU)",
+  "place_seriab_admin": "Seriab Administration",
+  "place_kptag": "Tan Sri Aishah Ghani Residential College (KKG / KPTAG)",
+  "place_fktk": "Faculty of Chemical Engineering and Technology (FKTK)",
+  "place_fkta": "Faculty of Civil Engineering and Technology (FKTA)",
+  "place_kppj_1": "Jejawi Learning Complex 1 (KPPJ 1 / IKOM)",
+  "place_kppj_2": "Jejawi Learning Complex 2 (KPPJ 2 / Muhibbah)",
+  "place_kppj_3": "Jejawi Learning Complex 3 (KPPJ 3 / Dragon)",
+  "place_pssk": "Social Sciences and Humanities Library (PSSK)",
+  "place_ikdm": "IKOM / Kubang Gajah / Dragon / Muhibbah",
+  "place_dragon_muhibbah": "Dragon / Muhibbah (KPPJ 3 / KPPJ 2)",
+  "place_unicity_fitness": "Unicity Fitness",
+  "place_kpua": "Uniciti Alam Residential College (KPUA)",
+  "place_INSAT": "Institute of Sustainable Agrotechnology (INSAT)",
+  "place_fpk": "Faculty of Business and Communication (FPK)",
+  "place_kptaab": "Tun Abdullah Ahmad Badawi Residential College (KKI / KPTAAB)",
+  "place_bus_terminal_simpang4": "Simpang Empat Bus Station",
+  "place_cmart": "C-Mart (Arau)",
+  "place_kangar_jaya": "Kangar Jaya",
+  "place_pusat_sukan": "Sports Centre (Pusat Sukan)",
+  "map_switch_campus": "Switch campus",
+  "map_center_on_me": "Center on my location",
+  "map_search_hint": "Search places...",
+  "map_dialog_open_in_maps": "Open in Maps",
+  "map_err_enable_location": "Please enable location services to use this feature.",
+  "map_err_permission_denied": "Location permission denied.",
+  "map_err_permission_denied_forever": "Location access is turned off for this app. You can enable it in your device Settings.",
+  "map_action_open_settings": "Open Settings",
+  "map_err_location_timeout": "We couldn't pinpoint your location in time. Please try again.",
+  "map_err_get_location": "Unable to find your current location. Please try again.",
+  "map_err_outside_bounds": "Looks like you're outside the campus map area, so we've centered the map on your selected campus instead.",
+  "map_nearby_announcement": "Centered on your location. Nearby: {list}.",
+  "@map_nearby_announcement": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "map_nearby_announcement_empty": "Centered on your location. No points of interest nearby.",
+  "map_err_open_maps": "Could not open the maps app.",
+  "map_err_open_maps_detail": "Could not open the maps app.",
+  "map_search_no_results": "No matching locations found",
+  "map_search_clear": "Clear search",
+  "common_dismiss": "Dismiss",
+  "map_search_current_suffix": "(Current)",
+  "map_search_result_one": "1 result",
+  "map_search_results_count": "{count} results",
+  "@map_search_results_count": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "transit_title": "Transit Tracker",
+  "transit_notice_main": "Bus times follow the operators' schedule and are not live bus tracking, so they may change. Try to arrive at your bus stop about 15 minutes early.",
+  "transit_notice_friday_on": "Service is paused from {break_time} for Friday prayers.",
+  "@transit_notice_friday_on": {
+    "placeholders": {
+      "break_time": {}
+    }
+  },
+  "transit_route_a": "Route A",
+  "transit_route_b": "Route B",
+  "transit_route_c": "Route IRC: IRC → Campus Alam Zone",
+  "transit_route_c_return": "Route IRC: Campus Alam Zone → IRC",
+  "transit_route_pauh_putra_wangulu": "Pauh Putra → Wang Ulu",
+  "transit_route_pauh_putra_simpang_4": "Pauh Putra → Simpang Empat",
+  "transit_route_pauh_putra_uniciti": "Pauh Putra → Uniciti Alam",
+  "transit_route_pauh_putra_cmart": "Pauh Putra → C-Mart Arau",
+  "transit_route_irc_pusat_sukan": "IRC / Bumita → Pusat Sukan",
+  "transit_route_pusat_sukan_irc": "Pusat Sukan → IRC / Bumita",
+  "transit_route_pfi_pusat_sukan": "PFI 1 / PFI 2 → Pusat Sukan",
+  "transit_route_pusat_sukan_pfi": "Pusat Sukan → PFI 1 / PFI 2",
+  "transit_route_wangulu_pauh_putra": "Wang Ulu → Pauh Putra",
+  "transit_route_wangulu_kubang_gajah": "Wang Ulu → Kubang Gajah",
+  "transit_route_kubang_gajah_wangulu": "Kubang Gajah → Wang Ulu",
+  "transit_route_wangulu_kangar_jaya": "Wang Ulu → Kangar Jaya",
+  "transit_route_ikom_uniciti": "IKOM Jejawi → Uniciti Alam",
+  "transit_route_kubang_gajah_simpang_4": "Kubang Gajah → Simpang Empat",
+  "transit_route_uniciti_pauh_putra": "Uniciti Alam → Pauh Putra",
+  "transit_route_uniciti_ikom": "Uniciti Alam → IKOM Jejawi",
+  "transit_route_uniciti_kangar_jaya": "Uniciti Alam → Kangar Jaya",
+  "transit_route_simpang_4_pauh_putra": "Simpang Empat → Pauh Putra",
+  "transit_route_simpang_4_kubang_gajah": "Simpang Empat → Kubang Gajah",
+  "transit_route_simpang_4_kangar_jaya": "Simpang Empat → Kangar Jaya",
+  "transit_route_kangar_jaya_wangulu": "Kangar Jaya → Wang Ulu",
+  "transit_route_kangar_jaya_uniciti": "Kangar Jaya → Uniciti Alam",
+  "transit_route_kangar_jaya_simpang_4": "Kangar Jaya → Simpang Empat",
+  "transit_route_cmart_pauh_putra": "C-Mart Arau → Pauh Putra",
+  "transit_no_services": "No buses are running on this route today.",
+  "transit_service_starts": "Buses start running at {time} today.",
+  "@transit_service_starts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_service_ended": "Bus service has ended for today. The last bus departed at {time}.",
+  "@transit_service_ended": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_current_bus": "Current Bus",
+  "transit_next_bus": "Next Bus",
+  "widget_following_bus": "Following Bus",
+  "widget_next_stop": "Next Stop",
+  "widget_departing_from": "Departing",
+  "transit_departs_in": "Departs in {min} min",
+  "@transit_departs_in": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "transit_route_completed": "Service Ended",
+  "transit_route_sequence": "Route Sequence",
+  "transit_departure_point": "Departure Point",
+  "transit_final_stop": "Final Stop",
+  "transit_stop": "Stop",
+  "transit_stop_map_confirm_title": "View on map?",
+  "transit_stop_map_confirm_body": "Jump to {stop} on the campus map?",
+  "@transit_stop_map_confirm_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_map_confirm_action": "View on Map",
+  "transit_stop_no_pin": "{stop} hasn't been pinned yet, so we can't show it on the map right now.",
+  "@transit_stop_no_pin": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_pick_destination_title": "Choose a destination",
+  "transit_stop_pick_destination_body": "{stop} covers a few different spots. Where would you like to go?",
+  "@transit_stop_pick_destination_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "action_cancel": "Cancel",
+  "transit_swap_direction": "Swap",
+  "widget_pin_button": "Pin to Home Screen",
+  "widget_unpin_button": "Remove from Home Screen",
+  "widget_pin_button_short": "Widget",
+  "widget_unpin_button_short": "Unpin",
+  "widget_pin_awaiting_button_short": "Confirming…",
+  "widget_pin_awaiting_semantic_label": "Confirming whether the widget was added to your Home Screen",
+  "widget_pin_confirm_snackbar": "{route} pinned to your Home Screen",
+  "@widget_pin_confirm_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_pin_manual_snackbar": "{route} will show once you add the widget from your Home Screen's widget picker",
+  "@widget_pin_manual_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_unpin_confirm_snackbar": "Removed from your Home Screen",
+  "widget_updated_at_label": "Updated {time}",
+  "@widget_updated_at_label": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_empty_title": "No route pinned",
+  "widget_empty_body": "Open The Blue Pocket and pin a bus route to see it here.",
+  "widget_open_action": "Open",
+  "widget_refresh_action": "Refresh",
+  "widget_badge_paused": "Paused",
+  "widget_badge_ended": "Ended",
+  "widget_badge_no_service": "No service",
+  "widget_duration_minutes": "{min} min",
+  "@widget_duration_minutes": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "widget_duration_hours": "{hr} hr",
+  "@widget_duration_hours": {
+    "placeholders": {
+      "hr": {}
+    }
+  },
+  "widget_duration_hours_minutes": "{hr} hr {min} min",
+  "@widget_duration_hours_minutes": {
+    "placeholders": {
+      "hr": {},
+      "min": {}
+    }
+  },
+  "widget_arrive_eta_now": "{time} · Arriving now",
+  "@widget_arrive_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_arrive_eta_in": "{time} · Arriving in {duration}",
+  "@widget_arrive_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "widget_depart_eta_now": "{time} · Departing now",
+  "@widget_depart_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_depart_eta_in": "{time} · Departing in {duration}",
+  "@widget_depart_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "hub_title": "Student Hub",
+  "hub_secure_note": "Opens securely within the app. Your login details are handled between you and UniMAP.",
+  "hub_section_academic": "Academic & Utilities",
+  "hub_section_social": "Official Social Media",
+  "hub_section_emergency": "Emergency Contacts",
+  "hub_link_urlearn_title": "URLearn",
+  "hub_link_urlearn_subtitle": "UniMAP URLearn / LMS Portal",
+  "hub_link_osi_title": "OSI Portal",
+  "hub_link_osi_subtitle": "Online Student Information System",
+  "hub_link_course_reg_title": "Course Registration",
+  "hub_link_course_reg_subtitle": "Course registration for students",
+  "hub_link_course_prereg_title": "Course Pre-Registration",
+  "hub_link_course_prereg_subtitle": "Course pre-registration for students",
+  "hub_link_website_title": "Official Website",
+  "hub_link_website_subtitle": "News, events, and campus info",
+  "hub_link_calendar_title": "Academic Calendar",
+  "hub_link_calendar_subtitle": "Important Academic Dates and Schedules",
+  "hub_link_complaint_title": "Complaints",
+  "hub_link_complaint_subtitle": "Submit your complaints and suggestions",
+  "hub_link_library_title": "Library Catalog",
+  "hub_link_library_subtitle": "Check and manage your library account",
+  "hub_link_eaduan_title": "e-Aduan (Hostel)",
+  "hub_link_eaduan_subtitle": "Report damage in your residential college",
+  "hub_link_urpay_title": "URPay",
+  "hub_link_urpay_subtitle": "UniMAP's cashless payment portal",
+  "hub_link_national_title": "National Emergency (999)",
+  "hub_link_national_subtitle": "Ambulance, Police, and Fire & Rescue",
+  "hub_link_security_title": "UniMAP Security (Bilik Gerakan)",
+  "hub_link_security_subtitle": "Primary 24/7 campus security line",
+  "hub_link_health_title": "UniMAP Health Centre (PKU)",
+  "hub_link_health_subtitle": "Campus emergency medical response",
+  "hub_link_htf_title": "Hospital Tuanku Fauziah (HTF)",
+  "hub_link_htf_subtitle": "Main public hospital in Perlis",
+  "hub_err_open": "Could not open {title}.",
+  "@hub_err_open": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_add": "Add {title} to Home Screen",
+  "@hub_shortcut_add": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_added_state": "{title} is on your Home Screen",
+  "@hub_shortcut_added_state": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_awaiting": "Waiting for your confirmation…",
+  "hub_shortcut_added_snackbar": "{title} added to your Home Screen",
+  "@hub_shortcut_added_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_already_snackbar": "{title} is already on your Home Screen. Press and hold its icon there to remove it.",
+  "@hub_shortcut_already_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_failed_snackbar": "Couldn't add the shortcut. Your launcher may not support it.",
+  "hub_shortcut_disabled_message": "This shortcut is no longer available. Update The Blue Pocket to get it back.",
+  "settings_widgets_header": "Home Screen",
+  "settings_widgets_row": "Widgets & Shortcuts",
+  "ws_title": "Widgets & Shortcuts",
+  "ws_intro": "Put the bus timetable and your favourite portals on your Home Screen, one tap away.",
+  "ws_bus_header": "Bus Timetable Widget",
+  "ws_bus_route_label": "Route",
+  "ws_portals_header": "Portal Shortcuts",
+  "ws_portals_unsupported": "Your launcher doesn't let apps add shortcuts. Press and hold The Blue Pocket icon and drag a portal from the menu onto your Home Screen instead.",
+  "ws_portal_add": "Add",
+  "ws_portal_added": "Added",
+  "ws_quick_header": "Quick Links Widget",
+  "ws_quick_added": "The Quick Links widget is on your Home Screen",
+  "ws_howto_header": "How to add a widget",
+  "ws_howto_1": "Press and hold an empty spot on your Home Screen.",
+  "ws_howto_2": "Tap the + button in the top corner.",
+  "ws_howto_3": "Search for \"The Blue Pocket\" and pick a widget.",
+  "ws_howto_4": "Tap Add Widget, then Done.",
+  "settings_hub_links_row": "Customize Hub Links",
+  "hubcustom_title": "Customize Hub Links",
+  "hubcustom_intro": "Choose which portals appear in the Student Hub, and in what order.",
+  "hubcustom_tip": "Press and hold a row to drag it, or use the arrow buttons.",
+  "hubcustom_min_one": "At least one portal must stay visible.",
+  "hubcustom_reset": "Reset to default",
+  "hubcustom_reset_snackbar": "Hub links reset to default",
+  "hubcustom_move_up": "Move {title} up",
+  "@hubcustom_move_up": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_move_down": "Move {title} down",
+  "@hubcustom_move_down": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_moved_announcement": "{title} moved to position {position} of {total}",
+  "@hubcustom_moved_announcement": {
+    "placeholders": {
+      "title": {},
+      "position": {},
+      "total": {}
+    }
+  },
+  "settings_title": "Settings",
+  "settings_language_header": "Language",
+  "settings_map_filters_header": "Map Filters",
+  "settings_theme_header": "Appearance",
+  "theme_system": "System",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "settings_about_header": "About",
+  "settings_about_app": "About This App",
+  "settings_legal": "Legal & Privacy",
+  "about_title": "About",
+  "about_version_label": "Version {version}",
+  "@about_version_label": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "about_tagline": "Your Campus Companion",
+  "about_description": "The Blue Pocket brings campus maps, bus schedules, and essential student services together in one place, making it easier for Universiti Malaysia Perlis (UniMAP) students to navigate campus life. No account or sign-up is needed, and there are no ads.",
+  "about_features_header": "Features",
+  "about_feature_maps_title": "Campus Maps",
+  "about_feature_maps_desc": "Explore interactive maps of UniMAP campuses to get a better sense of where buildings and facilities are located.",
+  "about_feature_transit_title": "Transit Schedules",
+  "about_feature_transit_desc": "Check campus and hostel bus routes and departure times at a glance. Times follow the operators' timetable and are not live tracking.",
+  "about_feature_hub_title": "Student Hub",
+  "about_feature_hub_desc": "Access official UniMAP portals, the academic calendar, and support services without leaving the app.",
+  "about_feature_emergency_title": "Emergency Contacts",
+  "about_feature_emergency_desc": "Quickly reach campus security, health services, and national emergency lines when you need them.",
+  "about_feedback_label": "Send Feedback",
+  "about_email_launch_failed": "We couldn't open your email app. Please reach out to us directly at {email}.",
+  "@about_email_launch_failed": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "about_feature_widgets_title": "Widgets & Shortcuts",
+  "about_feature_widgets_desc": "Pin your regular bus route to a home screen widget and, on Android, add one-tap shortcuts to the portals you use most.",
+  "about_independent_note": "The Blue Pocket is an independent, student-developed app. It is not affiliated with, endorsed by, or an official application of UniMAP.",
+  "legal_licenses": "Open-Source Licenses",
+  "legal_licenses_other": "Other notices",
+  "about_email_copy": "Copy",
+  "about_email_copied": "Email address copied",
+  "about_version_copied": "Version copied",
+  "legal_title": "Legal & Terms",
+  "legal_hub_intro": "Review our Privacy Policy and Terms of Service to understand how we protect your data and the terms that apply to your use of the app.",
+  "legal_privacy_policy": "Privacy Policy",
+  "legal_terms": "Terms of Service",
+  "poi_category_academic": "Academic",
+  "poi_category_services": "Services",
+  "poi_category_food": "Food",
+  "poi_category_residential": "Residential",
+  "poi_mon": "Monday",
+  "poi_tue": "Tuesday",
+  "poi_wed": "Wednesday",
+  "poi_thu": "Thursday",
+  "poi_fri": "Friday",
+  "poi_sat": "Saturday",
+  "poi_sun": "Sunday",
+  "poi_desc_dine_in": "Dine-in",
+  "poi_desc_takeaway": "Takeaway",
+  "poi_desc_halal": "Halal",
+  "poi_desc_aircon": "Air Conditioned",
+  "lang_name_en": "English",
+  "lang_name_ms": "Malay",
+  "lang_name_ta": "Tamil",
+  "lang_name_zh": "Chinese (Simplified)",
+  "lang_name_zhHant": "Chinese (Traditional)",
+  "language_changed_announcement": "Language changed to {language}",
+  "@language_changed_announcement": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "onboarding_continue": "Continue",
+  "onboarding_step_of": "Step {current} of {total}",
+  "@onboarding_step_of": {
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "intro_skip": "Skip",
+  "intro_next": "Next",
+  "intro_get_started": "Get started",
+  "intro_done": "Done",
+  "intro_sample_tag": "SAMPLE",
+  "intro_sample_stop": "Stop {n}",
+  "@intro_sample_stop": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "intro1_title": "Your campus, in your pocket",
+  "intro1_body": "Find places on the campus map and keep your UniMAP links one tap away.",
+  "intro1_preview_label": "Sample of the campus map and Student Hub links",
+  "intro2_title": "Bus times at a glance",
+  "intro2_body": "See upcoming buses for your route, and pin a route to a home-screen widget.",
+  "intro2_preview_label": "Sample of a bus route with stops",
+  "intro3_title": "Your data, your choice",
+  "intro3_point1": "No account is needed. Your settings are saved on this device.",
+  "intro3_point2": "The app asks for location permission only when you tap the button that centers the map on you. Once you allow it, the map shows your position while the app is open.",
+  "intro3_point3": "The map is loaded from Mapbox, which may receive device and network details such as your IP address.",
+  "intro3_point4": "Links and places open outside the app only when you choose to open them.",
+  "intro3_consent_given": "You have accepted the current Terms of Service and Privacy Policy.",
+  "intro3_consent_pending": "You have not accepted the current Terms of Service and Privacy Policy yet.",
+  "consent_updated_notice": "We updated the Terms of Service and Privacy Policy. Please review and accept them to keep using the app.",
+  "consent_decline_hint": "If you don't agree, you can't use the app. You can close it at any time.",
+  "legal_copy": "Copy text",
+  "legal_copied": "Copied to clipboard",
+  "legal_email_support": "Email support",
+  "legal_email_copied": "No mail app found. Address copied: {email}",
+  "@legal_email_copied": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "settings_replay_intro": "Replay intro",
+  "settings_data_header": "Your data",
+  "settings_reset_data": "Reset app data",
+  "reset_title": "Reset app data?",
+  "reset_body": "This erases the settings and choices saved on this device, including your language, theme, map filters, pinned bus route and your acceptance of the Terms and Privacy Policy. You'll see the welcome and consent screens again. This can't be undone.",
+  "reset_confirm": "Reset",
+  "reset_error": "Couldn't reset the app data. Please try again."
+}
