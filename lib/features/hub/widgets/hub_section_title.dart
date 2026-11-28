@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bold heading above a group of hub links.
 class HubSectionTitle extends StatelessWidget {

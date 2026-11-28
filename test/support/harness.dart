@@ -3,8 +3,10 @@
 // Imports into lib/ are relative so the tests do not depend on the package
 // name; switch them to `package:<your_package>/...` if you prefer (and silence
 // avoid_relative_lib_imports otherwise).
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

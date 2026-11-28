@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A POI category; picks the default pin icon and drives the Settings show/hide
 /// filters.

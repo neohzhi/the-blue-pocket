@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Numbered instructions, used where the platform can't add a widget for the user.
 class HowToSteps extends StatelessWidget {

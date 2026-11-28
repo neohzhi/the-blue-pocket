@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart'
     show LicenseEntry, LicenseParagraph, LicenseRegistry, visibleForTesting;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
