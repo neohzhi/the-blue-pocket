@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
+
+import 'package:the_blue_pocket/shared/campus/poi_category.dart';
+import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
+
+final List<PoiMarker> unicityPois = [
+  PoiMarker(
+    'place_unicity_fitness',
+    Position(100.257229, 6.650264),
+    PoiCategory.services,
+    flutterIcon: Icons.sports_gymnastics_rounded,
+    operatingHours: [
+      PoiHours(
+        startDayKey: 'poi_mon',
+        endDayKey: 'poi_sat',
+        timeString: '3:00 AM - 11:00 PM',
+      ),
+    ],
+  ),
+  PoiMarker(
+    'place_kpua',
+    Position(100.256698, 6.649105),
+    PoiCategory.residential,
+    flutterIcon: Icons.single_bed_rounded,
+  ),
+  PoiMarker(
+    'place_INSAT',
+    Position(100.260919, 6.652650),
+    PoiCategory.academic,
+    flutterIcon: Icons.agriculture_rounded,
+    operatingHours: [
+      PoiHours(
+        startDayKey: 'poi_mon',
+        endDayKey: 'poi_fri',
+        timeString: '8:00 AM - 5:00 PM',
+      ),
+    ],
+  ),
+  PoiMarker(
+    'place_fpk',
+    Position(100.256537, 6.649681),
+    PoiCategory.academic,
+    flutterIcon: Icons.school_rounded,
+  ),
+];

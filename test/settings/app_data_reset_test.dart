@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:the_blue_pocket/core/theme/theme_provider.dart';
+import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
+import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
+import 'package:the_blue_pocket/features/settings/app_data_reset.dart';
+import 'package:the_blue_pocket/features/settings/settings_screen.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
+
+import '../support/harness.dart';
+
+class _NoShortcuts implements PortalShortcutPlatform {
+  @override
+  Future<bool> isPinSupported() async => false;
+  @override
+  Future<bool> requestPin(PortalShortcutSpec spec) async => false;
+  @override
+  Future<Set<String>> pinnedIds() async => <String>{};
+  @override
+  Future<bool> sync({
+    required List<PortalShortcutSpec> specs,
+    required List<String> dynamicIds,
+    required String disabledMessage,
+  }) async => true;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
+  Future<ProviderContainer> loadedContainer() async {
+    SharedPreferences.setMockInitialValues({
+      ConsentNotifier.acceptedVersionKey: kTermsVersion,
+      ConsentNotifier.acceptedAtKey: '2026-11-15T09:30:00.000Z',
+      IntroSeenNotifier.key: true,
+      'language_confirmed': true,
+      'theme_mode': 'dark',
+      'campus_index': 1,
+      'unimap_app_language': 'ms',
+    });
+    final container = ProviderContainer(
+      overrides: [
+        portalShortcutPlatformProvider.overrideWithValue(_NoShortcuts()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await Future.wait([
+      container.read(consentProvider.notifier).load(),
+      container.read(languageConfirmedProvider.notifier).load(),
+      container.read(introSeenProvider.notifier).load(),
+      container.read(themeProvider.notifier).load(),
+      container.read(campusProvider.notifier).load(),
+      container.read(localeProvider.notifier).load(),
+    ]);
+    return container;
+  }
+
+  test('loaded state is what the test starts from', () async {
+    final container = await loadedContainer();
+    expect(container.read(consentProvider), kTermsVersion);
+    expect(container.read(themeProvider), ThemeMode.dark);
+    expect(container.read(campusProvider), 1);
+    expect(container.read(localeProvider), AppLanguage.ms);
+  });
+
+  test(
+    'reset erases storage and returns every setting to its default',
+    () async {
+      final container = await loadedContainer();
+
+      final done = await resetAppData(container);
+
+      expect(done, isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), isEmpty);
+
+      expect(
+        container.read(consentProvider),
+        0,
+        reason: 'consent is cleared so the gate shows again',
+      );
+      expect(container.read(languageConfirmedProvider), isFalse);
+      expect(container.read(introSeenProvider), isFalse);
+      expect(container.read(themeProvider), ThemeMode.system);
+      expect(container.read(campusProvider), 0);
+      expect(container.read(localeProvider), AppLanguage.en);
+    },
+  );
+
+  test('nothing writes defaults back after a reset', () async {
+    final container = await loadedContainer();
+    await resetAppData(container);
+
+    // Read everything again, as the first-run screens do.
+    container
+      ..read(themeProvider)
+      ..read(campusProvider)
+      ..read(consentProvider);
+    await Future<void>.delayed(Duration.zero);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty);
+  });
+
+  testWidgets('Settings asks first, and Cancel changes nothing', (
+    tester,
+  ) async {
+    await pumpApp(tester, const SettingsScreen(), size: const Size(360, 900));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(ConsentNotifier.acceptedVersionKey, kTermsVersion);
+
+    await tester.scrollUntilVisible(
+      find.text('Reset app data'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Reset app data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset app data?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(prefs.getInt(ConsentNotifier.acceptedVersionKey), kTermsVersion);
+  });
+
+  testWidgets('Settings has Replay intro', (tester) async {
+    await pumpApp(tester, const SettingsScreen(), size: const Size(360, 900));
+    await tester.scrollUntilVisible(
+      find.text('Replay intro'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Replay intro'), findsOneWidget);
+  });
+}

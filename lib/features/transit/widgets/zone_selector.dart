@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+
+class ZoneSelector extends StatefulWidget {
+  final List<String> zones;
+  final String selectedZone;
+  final String Function(String zone) labelFor;
+  final ValueChanged<String> onSelected;
+
+  const ZoneSelector({
+    super.key,
+    required this.zones,
+    required this.selectedZone,
+    required this.labelFor,
+    required this.onSelected,
+  });
+
+  @override
+  State<ZoneSelector> createState() => _ZoneSelectorState();
+}
+
+class _ZoneSelectorState extends State<ZoneSelector> {
+  static const double _chipHPadding = 14;
+  static const double _chipGap = 8;
+
+  final Map<String, GlobalKey> _chipKeys = {};
+
+  GlobalKey _keyFor(String zone) =>
+      _chipKeys.putIfAbsent(zone, () => GlobalKey());
+
+  @override
+  void initState() {
+    super.initState();
+    _revealSelected(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant ZoneSelector oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedZone != widget.selectedZone) {
+      _revealSelected();
+    }
+  }
+
+  /// Keeps the selected chip visible when the zone changes from outside the
+  /// row (deep link, widget tap, swapping route direction).
+  void _revealSelected({bool animate = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _chipKeys[widget.selectedZone]?.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.5,
+        duration: animate ? const Duration(milliseconds: 250) : Duration.zero,
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget chip(String zone) {
+      final isSelected = widget.selectedZone == zone;
+
+      return Semantics(
+        key: _keyFor(zone),
+        button: true,
+        selected: isSelected,
+        child: GlassCard(
+          borderRadius: 20,
+          enableBlur: false,
+          padding: EdgeInsets.zero,
+          fillColor: isSelected
+              ? scheme.primary.withValues(alpha: 0.20)
+              : Colors.white.withValues(alpha: 0.15),
+          showShadow: false,
+          onTap: () => widget.onSelected(zone),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _chipHPadding,
+              vertical: 8,
+            ),
+            child: Text(
+              widget.labelFor(zone),
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? scheme.primary : scheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Always a single, horizontally scrollable row: it keeps a fixed height
+    // regardless of text scale or label length instead of wrapping onto
+    // extra rows and pushing the schedule down.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < widget.zones.length; i++) ...[
+            if (i > 0) const SizedBox(width: _chipGap),
+            chip(widget.zones[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}

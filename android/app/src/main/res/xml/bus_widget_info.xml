@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  minWidth/minHeight ~ a 4x2 cell area on most launchers' 5-6 column grids.
+  resizeMode lets the user shrink/grow it; the layout above degrades
+  gracefully (single-line ellipsized text, no fixed pixel content) down to
+  about 2x2 cells.
+
+  Widget-picker preview, in both formats Android supports, so every
+  supported OS version shows a real, on-brand preview instead of a blank
+  swatch or the bare launcher icon:
+    - previewLayout (API 31+): a "generated preview" — the system inflates
+      @layout/bus_widget_preview live, so it automatically follows the
+      device's current light/dark theme and any display scaling, exactly
+      like the real widget does.
+    - previewImage (all API levels; the only option below API 31): a static
+      bitmap at @drawable/bus_widget_preview, provided per-density with a
+      values-night-style dark variant (drawable-night-*), pixel-matched to
+      bus_widget_preview.xml so both paths render the same design.
+  Both attributes are safe to declare together — each OS version simply
+  ignores whichever one it doesn't understand.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="90dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/bus_widget"
+    android:previewLayout="@layout/bus_widget_preview"
+    android:previewImage="@drawable/bus_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:description="@string/bus_widget_description" />

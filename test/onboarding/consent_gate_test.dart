@@ -1,0 +1,173 @@
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:the_blue_pocket/features/consent/launch_stage.dart';
+import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
+import 'package:the_blue_pocket/features/onboarding/onboarding_flow.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
+
+import '../support/harness.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
+  Future<void> pumpFlow(
+    WidgetTester tester,
+    LaunchStage startAt, {
+    double scale = 1.0,
+  }) => pumpApp(
+    tester,
+    OnboardingFlow(startAt: startAt),
+    textScale: scale,
+    size: const Size(360, 640),
+  );
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(OnboardingFlow)));
+
+  FilledButton agreeButton(WidgetTester tester) => tester.widget<FilledButton>(
+    find.widgetWithText(FilledButton, 'Agree & Continue'),
+  );
+
+  group('consent screen', () {
+    testWidgets('the box starts unticked and the button is disabled', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.consent);
+
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+      expect(agreeButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('ticking the box enables the button; unticking disables it', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.consent);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(agreeButton(tester).onPressed, isNotNull);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(agreeButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('tapping the label toggles the box', (tester) async {
+      await pumpFlow(tester, LaunchStage.consent);
+
+      await tester.tap(find.textContaining('I have read and agree to the'));
+      await tester.pump();
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    });
+
+    testWidgets('tapping a link opens the document and does not toggle', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.consent);
+
+      // The inline links are the document names inside the checkbox label.
+      final label = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            w.text.toPlainText().startsWith('I have read and agree'),
+      );
+      final links = <TextSpan>[];
+      tester.widget<RichText>(label).text.visitChildren((span) {
+        if (span is TextSpan && span.recognizer != null) links.add(span);
+        return true;
+      });
+      expect(links.map((s) => s.text), ['Terms of Service', 'Privacy Policy']);
+
+      (links.first.recognizer! as TapGestureRecognizer).onTap!();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Terms of Service for The Blue Pocket'), findsOneWidget);
+      // Back on the consent screen, the box is still unticked.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
+    testWidgets('the row is at least 48dp tall', (tester) async {
+      await pumpFlow(tester, LaunchStage.consent);
+      final row = find.ancestor(
+        of: find.byType(Checkbox),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(row.first).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('agreeing records the current version and timestamp', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.consent);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+
+      await tester.tap(find.text('Agree & Continue'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(containerOf(tester).read(consentProvider), kTermsVersion);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt(ConsentNotifier.acceptedVersionKey), kTermsVersion);
+      expect(prefs.getString(ConsentNotifier.acceptedAtKey), isNotNull);
+    });
+
+    testWidgets('lays out at 2x text on a 360dp phone', (tester) async {
+      await pumpFlow(tester, LaunchStage.consent, scale: 2.0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('re-consent leads with the "we updated" notice, no Back', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.reconsent);
+
+      expect(
+        find.textContaining('We updated the Terms of Service'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    });
+  });
+
+  group('first-run order', () {
+    testWidgets('starts on language, then the intro, then consent', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.language);
+      expect(find.text('Agree & Continue'), findsNothing);
+      expect(find.text('Skip'), findsNothing);
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Skip'), findsOneWidget, reason: 'intro slides');
+
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(find.text('Agree & Continue'), findsOneWidget);
+    });
+
+    testWidgets('Back from consent returns to the intro, not the app', (
+      tester,
+    ) async {
+      await pumpFlow(tester, LaunchStage.consent);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Get started'),
+        findsOneWidget,
+        reason: 'intro opens on its last slide',
+      );
+      expect(find.text('Agree & Continue'), findsNothing);
+    });
+  });
+}

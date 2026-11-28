@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RemoteViews-safe layout: only FrameLayout / LinearLayout / TextView /
+  ImageView are used, since AppWidget hosts can't inflate arbitrary custom
+  views (no ConstraintLayout, no app Views).
+
+  One layout serves every route (all routes alike):
+    - @+id/empty_group      no route pinned yet
+    - @+id/status_message   a full-sentence status (no service today / service
+                            ended / starts later / Friday prayer break); it
+                            replaces the stop list entirely
+    - @+id/stops_section    the live view: the next stop with a countdown,
+                            then as many following stops as fit (aligned
+                            "stop name .... time" rows added at runtime into
+                            @+id/stops_container) and the next-bus chip
+
+  BusWidgetProvider toggles visibility from widget_has_pin and whether the
+  state needs a status sentence - see bindContentState().
+
+  Hierarchy: header (route + update stamp + bus badge + refresh) -> next
+  stop + countdown (headline, the one thing to read at a glance) ->
+  following stop / bus rows.
+
+  Balanced for 4x2 on a Pixel: the header is ONE row that carries the update
+  stamp (so it can never be pushed off the bottom), and the body sits between
+  two equal-weight spacers, so extra height from a tall launcher cell is split
+  above and below the content instead of pooling as a blank band at the
+  bottom. In a short cell the spacers collapse to zero and the fixed margins
+  keep the rows apart; whatever has to give way is the lowest-priority row at
+  the bottom, never the header. Stop names may wrap to 2 lines.
+
+  Dynamic stops: the number of rows is NOT fixed here. The provider estimates
+  how many fit (BusWidgetCapacity) from the widget's size, font scale and the
+  real text, then adds that many bus_widget_stop_row views. The container is
+  intentionally empty in XML: anything placed in it here would be a real child
+  at runtime (a blank row above the generated ones).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bus_widget_background"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="12dp">
+
+    <!-- CONTENT STATE -->
+    <LinearLayout
+        android:id="@+id/content_group"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:importantForAccessibility="yes">
+
+        <!-- Header (single row): icon chip | route name over update stamp |
+             bus badge | refresh (full 48dp touch target; the small negative
+             end margin only pulls its glyph in toward the card edge). The update stamp is 1 line
+             normally; it may wrap to 2 only when the "May be outdated" suffix
+             or a long translation needs the room, so that warning is never
+             ellipsized away. The badge is a short label, capped at 112dp and
+             ellipsized, so a long string can never squeeze the route name out
+             of the header. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <FrameLayout
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bus_widget_icon_chip">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_bus_widget"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/route_name"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.02"
+                    tools:text="Route B" />
+
+                <TextView
+                    android:id="@+id/updated_at"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_muted"
+                    android:textSize="10sp"
+                    tools:text="Updated 5:16 PM" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/badge_label"
+                android:importantForAccessibility="no"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bus_widget_badge_primary"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:maxLines="1"
+                android:maxWidth="112dp"
+                android:ellipsize="end"
+                android:textColor="@color/bus_widget_badge_primary_fg"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.03"
+                tools:text="CURRENT BUS" />
+
+            <ImageView
+                android:id="@+id/refresh_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="-8dp"
+                android:padding="14dp"
+                android:src="@drawable/ic_refresh_widget"
+                android:scaleType="fitCenter"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:focusable="true"
+                android:contentDescription="@string/bus_widget_refresh_description" />
+        </LinearLayout>
+
+        <!-- Top spacer: shares leftover height equally with the bottom spacer. -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Status message: shown instead of either mode section for the
+             no-service / service-ended / service-starts-later / Friday
+             prayer-break-paused states. -->
+        <TextView
+            android:id="@+id/status_message"
+            android:importantForAccessibility="no"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:lineSpacingExtra="3dp"
+            android:textColor="@color/bus_widget_text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Service is paused from 12:30 PM – 2:30 PM for Friday prayers."
+            tools:visibility="visible" />
+
+        <!-- STOPS SECTION: next stop + live countdown, then the following stops.
+             Used by every route. -->
+        <LinearLayout
+            android:id="@+id/stops_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:id="@+id/eta_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <!-- The stop the countdown refers to, with a caption saying what
+                     it is ("NEXT STOP" / "DEPARTING FROM"). -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="top">
+
+                    <TextView
+                        android:id="@+id/eta_stop_caption"
+                        android:importantForAccessibility="no"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="1"
+                        android:textColor="@color/bus_widget_next_bus_row_fg"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.06"
+                        tools:text="NEXT STOP" />
+
+                    <TextView
+                        android:id="@+id/eta_stop_name"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:textColor="@color/bus_widget_text_secondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="PTSFP Library" />
+                </LinearLayout>
+
+                <!-- Headline of the card: when the bus reaches (or leaves) that
+                     stop. Re-rendered by BusWidgetProvider on every tick. -->
+                <TextView
+                    android:id="@+id/eta_line"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_primary"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-medium"
+                    tools:text="10:45 AM · Arriving in 4 min" />
+            </LinearLayout>
+
+            <!-- FOLLOWING STOPS: a runtime-sized list. BusWidgetProvider adds one
+                 bus_widget_stop_row per stop that fits the widget's current
+                 height (see BusWidgetCapacity), so a tall widget lists more
+                 stops and a short one fewer. Hidden when there are none. -->
+            <LinearLayout
+                android:id="@+id/stops_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <!-- BUS ROW: the next / following bus. A different element from the
+                 stop rows (chip + icon + uppercase label) so it stands out. The
+                 background and colors are set by BusWidgetProvider.bindBusRow. -->
+            <LinearLayout
+                android:id="@+id/bus_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bus_widget_next_bus_row"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/bus_row_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_bus_widget"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/bus_row_label"
+                    android:importantForAccessibility="no"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_next_bus_row_fg"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.04"
+                    tools:text="NEXT BUS" />
+
+                <TextView
+                    android:id="@+id/bus_row_time"
+                    android:importantForAccessibility="no"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:maxLines="1"
+                    android:textColor="@color/bus_widget_next_bus_row_fg"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    tools:text="8:15 AM" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- EMPTY STATE -->
+    <LinearLayout
+        android:id="@+id/empty_group"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bus_widget_icon_chip">
+
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_bus_widget"
+                android:alpha="0.85"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/empty_title"
+            android:importantForAccessibility="no"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="@color/bus_widget_text_primary"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            tools:text="No route pinned" />
+
+        <TextView
+            android:id="@+id/empty_body"
+            android:importantForAccessibility="no"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:lineSpacingExtra="1dp"
+            android:textColor="@color/bus_widget_text_secondary"
+            android:textSize="11sp"
+            android:gravity="center"
+            tools:text="Open The Blue Pocket and pin a bus route to see it here." />
+    </LinearLayout>
+
+</FrameLayout>

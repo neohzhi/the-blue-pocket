@@ -1,0 +1,500 @@
+{
+  "@@locale": "ms",
+  "nav_map": "Peta Kampus",
+  "nav_transit": "Transit",
+  "nav_hub": "Hab Pelajar",
+  "nav_settings": "Tetapan",
+  "consent_title": "Sebelum anda mula",
+  "consent_body": "{appName} ialah aplikasi bebas dan tidak rasmi untuk pelajar UniMAP. Kami tidak berafiliasi dengan atau mendapat sokongan rasmi daripada pihak universiti.",
+  "@consent_body": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
+  "consent_tos": "Terma Perkhidmatan",
+  "consent_privacy": "Dasar Privasi",
+  "consent_checkbox": "Saya telah membaca dan bersetuju dengan Terma Perkhidmatan dan Dasar Privasi.",
+  "consent_agree": "Setuju & Teruskan",
+  "consent_docs_english_note": "Sila ambil maklum: Dokumen perundangan rasmi disediakan dalam Bahasa Inggeris.",
+  "consent_err_save": "Pilihan anda tidak dapat disimpan. Sila cuba lagi.",
+  "campus_pauh_putra": "Pauh Putra",
+  "campus_unicity": "Uniciti Alam",
+  "campus_kangar": "Kangar City",
+  "campus_simpang_empat": "Simpang Empat",
+  "campus_others": "Lain-lain",
+  "place_bus_terminal_pauh": "Hentian Bas Pusat (PFI)",
+  "place_pfi_1": "Kolej Kediaman Tunku Abdul Rahman (PFI 1 / KKTAR)",
+  "place_pfi_2": "Kolej Kediaman Tuanku Tengku Fauziah (PFI 2 / KKTTF)",
+  "place_irc": "Kolej Kediaman Antarabangsa (IRC)",
+  "place_dk": "Dewan Kuliah (DK)",
+  "place_dewan_ilmu": "Dewan Ilmu",
+  "place_ptsfp": "Perpustakaan Tuanku Syed Faizuddin Putra (PTSFP)",
+  "place_canselori": "Kompleks Canselori",
+  "place_dewan_tuanku_canselor": "Dewan Tuanku Canselor",
+  "place_student_affairs": "Jabatan Hal Ehwal Pelajar & Alumni (HEPA)",
+  "place_bumita": "Kolej Kediaman Pauh Putra (Bumita)",
+  "place_cafeteria_pfi_2": "Kafeteria PFI 2",
+  "place_fkc": "Fakulti Komputeran Cerdas (FKC)",
+  "place_imk": "Institut Matematik Kejuruteraan (IMK)",
+  "place_fkten": "Fakulti Kejuruteraan & Teknologi Elektronik (FKTEN)",
+  "place_fkte": "Fakulti Kejuruteraan & Teknologi Elektrik (FKTE)",
+  "place_fktm": "Fakulti Teknologi Kejuruteraan Mekanikal (FKTM)",
+  "place_pku": "Pusat Kesihatan Universiti (PKU)",
+  "place_tasik_alumni": "Tasik Alumni",
+  "place_pasar_pauh": "Pasar Tani Pauh Putra",
+  "place_human_dev_center": "Pusat Islam dan Pembangunan Insan",
+  "place_fktm_fkte": "FKTM / FKTE",
+  "place_kwsp_admin": "Pentadbiran KWSP",
+  "place_pusat_koko": "Pusat Kokurikulum",
+  "place_dewan_kg": "Dewan Serbaguna Kubang Gajah",
+  "place_paintball_park": "Paintball Park",
+  "place_markas_palapes": "Markas Palapes UniMAP (ROTU)",
+  "place_seriab_admin": "Pentadbiran Seriab",
+  "place_kptag": "Kolej Kediaman Tan Sri Aishah Ghani (KKG / KPTAG)",
+  "place_fktk": "Fakulti Kejuruteraan dan Teknologi Kimia (FKTK)",
+  "place_fkta": "Fakulti Kejuruteraan dan Teknologi Awam (FKTA)",
+  "place_kppj_1": "Kompleks Pusat Pengajian Jejawi 1 (KPPJ 1 / IKOM)",
+  "place_kppj_2": "Kompleks Pusat Pengajian Jejawi 2 (KPPJ 2 / Muhibbah)",
+  "place_kppj_3": "Kompleks Pusat Pengajian Jejawi 3 (KPPJ 3 / Dragon)",
+  "place_pssk": "Perpustakaan Sains Sosial dan Kemanusiaan (PSSK)",
+  "place_ikdm": "IKOM / Kubang Gajah / Dragon / Muhibbah",
+  "place_dragon_muhibbah": "Dragon / Muhibbah (KPPJ 3 / KPPJ 2)",
+  "place_unicity_fitness": "Unicity Fitness",
+  "place_kpua": "Kolej Kediaman Uniciti Alam (KPUA)",
+  "place_INSAT": "Institut Agroteknologi Lestari (INSAT)",
+  "place_fpk": "Fakulti Perniagaan dan Komunikasi (FPK)",
+  "place_kptaab": "Kolej Kediaman Tun Abdullah Ahmad Badawi (KKI / KPTAAB)",
+  "place_bus_terminal_simpang4": "Hentian Bas Simpang Empat",
+  "place_cmart": "C-Mart (Arau)",
+  "place_kangar_jaya": "Kangar Jaya",
+  "place_pusat_sukan": "Pusat Sukan",
+  "map_switch_campus": "Tukar kampus",
+  "map_center_on_me": "Pusatkan pada lokasi saya",
+  "map_search_hint": "Cari tempat...",
+  "map_dialog_open_in_maps": "Buka dalam Peta",
+  "map_err_enable_location": "Sila aktifkan perkhidmatan lokasi untuk menggunakan ciri ini.",
+  "map_err_permission_denied": "Kebenaran lokasi ditolak.",
+  "map_err_permission_denied_forever": "Akses lokasi untuk aplikasi ini telah dimatikan. Anda boleh mengaktifkannya semula di Tetapan peranti anda.",
+  "map_action_open_settings": "Buka Tetapan",
+  "map_err_location_timeout": "Gagal mendapatkan lokasi anda tepat pada masanya. Sila cuba lagi.",
+  "map_err_get_location": "Tidak dapat mendapatkan lokasi semasa anda. Sila cuba lagi.",
+  "map_err_outside_bounds": "Nampaknya anda berada di luar kawasan peta kampus, jadi kami telah memusatkan peta pada kampus pilihan anda.",
+  "map_nearby_announcement": "Peta dipusatkan pada lokasi anda. Berdekatan: {list}.",
+  "@map_nearby_announcement": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "map_nearby_announcement_empty": "Peta dipusatkan pada lokasi anda. Tiada tempat menarik berdekatan.",
+  "map_err_open_maps": "Tidak dapat membuka aplikasi peta.",
+  "map_err_open_maps_detail": "Tidak dapat membuka aplikasi peta.",
+  "map_search_no_results": "Tiada lokasi yang sepadan ditemui",
+  "map_search_clear": "Kosongkan carian",
+  "common_dismiss": "Tutup",
+  "map_search_current_suffix": "(Semasa)",
+  "map_search_result_one": "1 keputusan",
+  "map_search_results_count": "{count} keputusan",
+  "@map_search_results_count": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "transit_title": "Penjejak Transit",
+  "transit_notice_main": "Masa bas mengikut jadual pengendali dan bukan penjejakan bas secara langsung, jadi ia mungkin berubah. Anda dinasihatkan untuk berada di hentian bas kira-kira 15 minit lebih awal.",
+  "transit_notice_friday_on": "Perkhidmatan dihentikan sementara bermula {break_time} bagi memberi laluan kepada solat Jumaat.",
+  "@transit_notice_friday_on": {
+    "placeholders": {
+      "break_time": {}
+    }
+  },
+  "transit_route_a": "Laluan A",
+  "transit_route_b": "Laluan B",
+  "transit_route_c": "Laluan IRC: IRC → Zon Kampus Alam",
+  "transit_route_c_return": "Laluan IRC: Zon Kampus Alam → IRC",
+  "transit_route_pauh_putra_wangulu": "Pauh Putra → Wang Ulu",
+  "transit_route_pauh_putra_simpang_4": "Pauh Putra → Simpang Empat",
+  "transit_route_pauh_putra_uniciti": "Pauh Putra → Uniciti Alam",
+  "transit_route_pauh_putra_cmart": "Pauh Putra → C-Mart Arau",
+  "transit_route_irc_pusat_sukan": "IRC / Bumita → Pusat Sukan",
+  "transit_route_pusat_sukan_irc": "Pusat Sukan → IRC / Bumita",
+  "transit_route_pfi_pusat_sukan": "PFI 1 / PFI 2 → Pusat Sukan",
+  "transit_route_pusat_sukan_pfi": "Pusat Sukan → PFI 1 / PFI 2",
+  "transit_route_wangulu_pauh_putra": "Wang Ulu → Pauh Putra",
+  "transit_route_wangulu_kubang_gajah": "Wang Ulu → Kubang Gajah",
+  "transit_route_kubang_gajah_wangulu": "Kubang Gajah → Wang Ulu",
+  "transit_route_wangulu_kangar_jaya": "Wang Ulu → Kangar Jaya",
+  "transit_route_ikom_uniciti": "IKOM Jejawi → Uniciti Alam",
+  "transit_route_kubang_gajah_simpang_4": "Kubang Gajah → Simpang Empat",
+  "transit_route_uniciti_pauh_putra": "Uniciti Alam → Pauh Putra",
+  "transit_route_uniciti_ikom": "Uniciti Alam → IKOM Jejawi",
+  "transit_route_uniciti_kangar_jaya": "Uniciti Alam → Kangar Jaya",
+  "transit_route_simpang_4_pauh_putra": "Simpang Empat → Pauh Putra",
+  "transit_route_simpang_4_kubang_gajah": "Simpang Empat → Kubang Gajah",
+  "transit_route_simpang_4_kangar_jaya": "Simpang Empat → Kangar Jaya",
+  "transit_route_kangar_jaya_wangulu": "Kangar Jaya → Wang Ulu",
+  "transit_route_kangar_jaya_uniciti": "Kangar Jaya → Uniciti Alam",
+  "transit_route_kangar_jaya_simpang_4": "Kangar Jaya → Simpang Empat",
+  "transit_route_cmart_pauh_putra": "C-Mart Arau → Pauh Putra",
+  "transit_no_services": "Tiada bas yang beroperasi untuk laluan ini hari ini.",
+  "transit_service_starts": "Bas mula beroperasi pada {time} hari ini.",
+  "@transit_service_starts": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_service_ended": "Perkhidmatan bas telah tamat untuk hari ini. Bas terakhir bertolak pada {time}.",
+  "@transit_service_ended": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "transit_current_bus": "Bas Sekarang",
+  "transit_next_bus": "Bas Seterusnya",
+  "widget_following_bus": "Bas Berikutnya",
+  "widget_next_stop": "Seterusnya",
+  "widget_departing_from": "Bertolak",
+  "transit_departs_in": "Bertolak dalam {min} minit",
+  "@transit_departs_in": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "transit_route_completed": "Perkhidmatan Tamat",
+  "transit_route_sequence": "Susunan Laluan",
+  "transit_departure_point": "Tempat Bertolak",
+  "transit_final_stop": "Hentian Akhir",
+  "transit_stop": "Hentian",
+  "transit_stop_map_confirm_title": "Lihat di peta?",
+  "transit_stop_map_confirm_body": "Pergi ke {stop} pada peta kampus?",
+  "@transit_stop_map_confirm_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_map_confirm_action": "Lihat di Peta",
+  "transit_stop_no_pin": "{stop} belum ditanda pada peta, jadi lokasinya tidak dapat dipaparkan buat masa ini.",
+  "@transit_stop_no_pin": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "transit_stop_pick_destination_title": "Pilih destinasi",
+  "transit_stop_pick_destination_body": "{stop} merangkumi beberapa lokasi. Anda ingin ke mana?",
+  "@transit_stop_pick_destination_body": {
+    "placeholders": {
+      "stop": {}
+    }
+  },
+  "action_cancel": "Batal",
+  "transit_swap_direction": "Tukar",
+  "widget_pin_button": "Sematkan pada Skrin Utama",
+  "widget_unpin_button": "Alih keluar daripada Skrin Utama",
+  "widget_pin_button_short": "Widget",
+  "widget_unpin_button_short": "Nyahsemat",
+  "widget_pin_awaiting_button_short": "Mengesahkan…",
+  "widget_pin_awaiting_semantic_label": "Mengesahkan sama ada widget telah ditambah pada Skrin Utama anda",
+  "widget_pin_confirm_snackbar": "{route} disematkan pada Skrin Utama anda",
+  "@widget_pin_confirm_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_pin_manual_snackbar": "{route} akan dipaparkan selepas anda menambah widget melalui pemilih widget pada Skrin Utama",
+  "@widget_pin_manual_snackbar": {
+    "placeholders": {
+      "route": {}
+    }
+  },
+  "widget_unpin_confirm_snackbar": "Dialih keluar daripada Skrin Utama anda",
+  "widget_updated_at_label": "Dikemas kini {time}",
+  "@widget_updated_at_label": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_empty_title": "Tiada laluan disematkan",
+  "widget_empty_body": "Buka The Blue Pocket dan sematkan laluan bas untuk memaparkannya di sini.",
+  "widget_open_action": "Buka",
+  "widget_refresh_action": "Muat Semula",
+  "widget_badge_paused": "Dijeda",
+  "widget_badge_ended": "Tamat",
+  "widget_badge_no_service": "Tiada servis",
+  "widget_duration_minutes": "{min} min",
+  "@widget_duration_minutes": {
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "widget_duration_hours": "{hr} jam",
+  "@widget_duration_hours": {
+    "placeholders": {
+      "hr": {}
+    }
+  },
+  "widget_duration_hours_minutes": "{hr} jam {min} min",
+  "@widget_duration_hours_minutes": {
+    "placeholders": {
+      "hr": {},
+      "min": {}
+    }
+  },
+  "widget_arrive_eta_now": "{time} · Tiba sekarang",
+  "@widget_arrive_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_arrive_eta_in": "{time} · Tiba dalam {duration}",
+  "@widget_arrive_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "widget_depart_eta_now": "{time} · Bertolak sekarang",
+  "@widget_depart_eta_now": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "widget_depart_eta_in": "{time} · Bertolak dalam {duration}",
+  "@widget_depart_eta_in": {
+    "placeholders": {
+      "time": {},
+      "duration": {}
+    }
+  },
+  "hub_title": "Hab Pelajar",
+  "hub_secure_note": "Dibuka dengan selamat di dalam aplikasi. Maklumat log masuk anda dikendalikan antara anda dan UniMAP.",
+  "hub_section_academic": "Akademik & Utiliti",
+  "hub_section_social": "Media Sosial Rasmi",
+  "hub_section_emergency": "Talian Kecemasan",
+  "hub_link_urlearn_title": "URLearn",
+  "hub_link_urlearn_subtitle": "Portal URLearn / LMS UniMAP",
+  "hub_link_osi_title": "Portal OSI",
+  "hub_link_osi_subtitle": "Sistem Maklumat Pelajar Dalam Talian",
+  "hub_link_course_reg_title": "Pendaftaran Kursus",
+  "hub_link_course_reg_subtitle": "Pendaftaran kursus untuk pelajar",
+  "hub_link_course_prereg_title": "Pra-Pendaftaran Kursus",
+  "hub_link_course_prereg_subtitle": "Pra-pendaftaran kursus untuk pelajar",
+  "hub_link_website_title": "Laman Web Rasmi",
+  "hub_link_website_subtitle": "Berita, acara dan maklumat kampus",
+  "hub_link_calendar_title": "Kalendar Akademik",
+  "hub_link_calendar_subtitle": "Tarikh dan jadual penting akademik",
+  "hub_link_complaint_title": "Aduan",
+  "hub_link_complaint_subtitle": "Kemukakan aduan atau cadangan anda",
+  "hub_link_library_title": "Katalog Perpustakaan",
+  "hub_link_library_subtitle": "Semak dan urus akaun perpustakaan anda",
+  "hub_link_eaduan_title": "e-Aduan (Kolej Kediaman)",
+  "hub_link_eaduan_subtitle": "Laporkan kerosakan di kolej kediaman anda",
+  "hub_link_urpay_title": "URPay",
+  "hub_link_urpay_subtitle": "Portal pembayaran tanpa tunai UniMAP",
+  "hub_link_national_title": "Kecemasan Kebangsaan (999)",
+  "hub_link_national_subtitle": "Ambulans, Polis dan Bomba",
+  "hub_link_security_title": "Keselamatan UniMAP (Bilik Gerakan)",
+  "hub_link_security_subtitle": "Talian utama keselamatan kampus 24/7",
+  "hub_link_health_title": "Pusat Kesihatan UniMAP (PKU)",
+  "hub_link_health_subtitle": "Respons perubatan kecemasan kampus",
+  "hub_link_htf_title": "Hospital Tuanku Fauziah (HTF)",
+  "hub_link_htf_subtitle": "Hospital awam utama di Perlis",
+  "hub_err_open": "Tidak dapat membuka {title}.",
+  "@hub_err_open": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_add": "Tambah {title} ke Skrin Utama",
+  "@hub_shortcut_add": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_added_state": "{title} ada pada Skrin Utama anda",
+  "@hub_shortcut_added_state": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_awaiting": "Menunggu pengesahan anda…",
+  "hub_shortcut_added_snackbar": "{title} telah ditambah ke Skrin Utama anda",
+  "@hub_shortcut_added_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_already_snackbar": "{title} sudah ada pada Skrin Utama anda. Tekan dan tahan ikonnya di sana untuk membuangnya.",
+  "@hub_shortcut_already_snackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hub_shortcut_failed_snackbar": "Tidak dapat menambah pintasan. Pelancar anda mungkin tidak menyokongnya.",
+  "hub_shortcut_disabled_message": "Pintasan ini tidak lagi tersedia. Kemas kini The Blue Pocket untuk mendapatkannya semula.",
+  "settings_widgets_header": "Skrin Utama",
+  "settings_widgets_row": "Widget & Pintasan",
+  "ws_title": "Widget & Pintasan",
+  "ws_intro": "Letakkan jadual bas dan portal kegemaran anda pada Skrin Utama, hanya satu sentuhan.",
+  "ws_bus_header": "Widget Jadual Bas",
+  "ws_bus_route_label": "Laluan",
+  "ws_portals_header": "Pintasan Portal",
+  "ws_portals_unsupported": "Pelancar anda tidak membenarkan aplikasi menambah pintasan. Sebaliknya, tekan dan tahan ikon The Blue Pocket dan seret portal dari menu ke Skrin Utama anda.",
+  "ws_portal_add": "Tambah",
+  "ws_portal_added": "Ditambah",
+  "ws_quick_header": "Widget Pautan Pantas",
+  "ws_quick_added": "Widget Pautan Pantas ada pada Skrin Utama anda",
+  "ws_howto_header": "Cara menambah widget",
+  "ws_howto_1": "Tekan dan tahan ruang kosong pada Skrin Utama anda.",
+  "ws_howto_2": "Ketik butang + di penjuru atas.",
+  "ws_howto_3": "Cari \"The Blue Pocket\" dan pilih widget.",
+  "ws_howto_4": "Ketik Tambah Widget, kemudian Selesai.",
+  "settings_hub_links_row": "Sesuaikan Pautan Hab",
+  "hubcustom_title": "Sesuaikan Pautan Hab",
+  "hubcustom_intro": "Pilih portal yang dipaparkan dalam Hab Pelajar dan susunannya.",
+  "hubcustom_tip": "Tekan dan tahan satu baris untuk menyeretnya, atau gunakan butang anak panah.",
+  "hubcustom_min_one": "Sekurang-kurangnya satu portal mesti kekal kelihatan.",
+  "hubcustom_reset": "Tetapkan semula ke asal",
+  "hubcustom_reset_snackbar": "Pautan Hab ditetapkan semula ke asal",
+  "hubcustom_move_up": "Alihkan {title} ke atas",
+  "@hubcustom_move_up": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_move_down": "Alihkan {title} ke bawah",
+  "@hubcustom_move_down": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "hubcustom_moved_announcement": "{title} dialihkan ke kedudukan {position} daripada {total}",
+  "@hubcustom_moved_announcement": {
+    "placeholders": {
+      "title": {},
+      "position": {},
+      "total": {}
+    }
+  },
+  "settings_title": "Tetapan",
+  "settings_language_header": "Bahasa",
+  "settings_map_filters_header": "Penapis Peta",
+  "settings_theme_header": "Penampilan",
+  "theme_system": "Sistem",
+  "theme_light": "Cerah",
+  "theme_dark": "Gelap",
+  "settings_about_header": "Perihal",
+  "settings_about_app": "Perihal Aplikasi Ini",
+  "settings_legal": "Perundangan & Privasi",
+  "about_title": "Perihal",
+  "about_version_label": "Versi {version}",
+  "@about_version_label": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "about_tagline": "Rakan Kampus Anda",
+  "about_description": "The Blue Pocket menggabungkan peta kampus, jadual bas dan perkhidmatan penting pelajar dalam satu aplikasi yang mudah digunakan, membantu pelajar Universiti Malaysia Perlis (UniMAP) menjalani kehidupan kampus dengan lebih lancar. Tiada akaun atau pendaftaran diperlukan, dan tiada iklan.",
+  "about_features_header": "Ciri-ciri",
+  "about_feature_maps_title": "Peta Kampus",
+  "about_feature_maps_desc": "Terokai peta interaktif kampus UniMAP untuk mendapatkan gambaran yang lebih jelas tentang lokasi bangunan dan fasiliti.",
+  "about_feature_transit_title": "Jadual Transit",
+  "about_feature_transit_desc": "Semak laluan bas dan waktu bertolak bagi bas kampus dan bas ulang-alik asrama dengan mudah. Waktu mengikut jadual operator dan bukan penjejakan secara langsung.",
+  "about_feature_hub_title": "Hab Pelajar",
+  "about_feature_hub_desc": "Akses portal rasmi UniMAP, kalendar akademik dan perkhidmatan sokongan tanpa perlu keluar daripada aplikasi.",
+  "about_feature_emergency_title": "Talian Kecemasan",
+  "about_feature_emergency_desc": "Dapatkan nombor keselamatan kampus, perkhidmatan kesihatan dan talian kecemasan negara dengan cepat apabila diperlukan.",
+  "about_feedback_label": "Hantar Maklum Balas",
+  "about_email_launch_failed": "Kami tidak dapat membuka aplikasi e-mel anda. Sila hubungi kami terus di {email}.",
+  "@about_email_launch_failed": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "about_feature_widgets_title": "Widget & Pintasan",
+  "about_feature_widgets_desc": "Sematkan laluan bas pilihan anda pada widget skrin utama dan, pada Android, tambah pintasan satu ketik ke portal yang paling kerap anda gunakan.",
+  "about_independent_note": "The Blue Pocket ialah aplikasi bebas yang dibangunkan oleh pelajar. Aplikasi ini tidak berafiliasi dengan, tidak disokong oleh, dan bukan aplikasi rasmi UniMAP.",
+  "legal_licenses": "Lesen Sumber Terbuka",
+  "legal_licenses_other": "Notis lain",
+  "about_email_copy": "Salin",
+  "about_email_copied": "Alamat e-mel disalin",
+  "about_version_copied": "Versi disalin",
+  "legal_title": "Perundangan & Terma",
+  "legal_hub_intro": "Semak Dasar Privasi dan Terma Perkhidmatan kami untuk memahami cara kami melindungi data anda serta terma yang terpakai pada penggunaan aplikasi ini.",
+  "legal_privacy_policy": "Dasar Privasi",
+  "legal_terms": "Terma Perkhidmatan",
+  "poi_category_academic": "Akademik",
+  "poi_category_services": "Perkhidmatan",
+  "poi_category_food": "Makanan",
+  "poi_category_residential": "Kediaman",
+  "poi_mon": "Isnin",
+  "poi_tue": "Selasa",
+  "poi_wed": "Rabu",
+  "poi_thu": "Khamis",
+  "poi_fri": "Jumaat",
+  "poi_sat": "Sabtu",
+  "poi_sun": "Ahad",
+  "poi_desc_dine_in": "Dine-in",
+  "poi_desc_takeaway": "Bungkus",
+  "poi_desc_halal": "Halal",
+  "poi_desc_aircon": "Berhawa Dingin",
+  "lang_name_en": "Inggeris",
+  "lang_name_ms": "Bahasa Melayu",
+  "lang_name_ta": "Tamil",
+  "lang_name_zh": "Cina (Ringkas)",
+  "lang_name_zhHant": "Cina (Tradisional)",
+  "language_changed_announcement": "Bahasa ditukar kepada {language}",
+  "@language_changed_announcement": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "onboarding_continue": "Teruskan",
+  "onboarding_step_of": "Langkah {current} daripada {total}",
+  "@onboarding_step_of": {
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "intro_skip": "Langkau",
+  "intro_next": "Seterusnya",
+  "intro_get_started": "Mula",
+  "intro_done": "Selesai",
+  "intro_sample_tag": "CONTOH",
+  "intro_sample_stop": "Perhentian {n}",
+  "@intro_sample_stop": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "intro1_title": "Kampus anda dalam poket",
+  "intro1_body": "Cari tempat pada peta kampus dan simpan pautan UniMAP anda hanya satu ketikan.",
+  "intro1_preview_label": "Contoh peta kampus dan pautan Hab Pelajar",
+  "intro2_title": "Waktu bas sekilas pandang",
+  "intro2_body": "Lihat bas akan datang untuk laluan anda, dan semat satu laluan pada widget skrin utama.",
+  "intro2_preview_label": "Contoh laluan bas dengan perhentian",
+  "intro3_title": "Data anda, pilihan anda",
+  "intro3_point1": "Tiada akaun diperlukan. Tetapan anda disimpan pada peranti ini.",
+  "intro3_point2": "Aplikasi hanya meminta kebenaran lokasi apabila anda menekan butang yang memusatkan peta pada anda. Setelah dibenarkan, peta menunjukkan kedudukan anda semasa aplikasi dibuka.",
+  "intro3_point3": "Peta dimuatkan daripada Mapbox, yang mungkin menerima butiran peranti dan rangkaian seperti alamat IP anda.",
+  "intro3_point4": "Pautan dan tempat dibuka di luar aplikasi hanya apabila anda memilih untuk membukanya.",
+  "intro3_consent_given": "Anda telah menerima Terma Perkhidmatan dan Dasar Privasi semasa.",
+  "intro3_consent_pending": "Anda belum menerima Terma Perkhidmatan dan Dasar Privasi semasa.",
+  "consent_updated_notice": "Kami telah mengemas kini Terma Perkhidmatan dan Dasar Privasi. Sila semak dan terima untuk terus menggunakan aplikasi.",
+  "consent_decline_hint": "Jika anda tidak bersetuju, anda tidak boleh menggunakan aplikasi ini. Anda boleh menutupnya pada bila-bila masa.",
+  "legal_copy": "Salin teks",
+  "legal_copied": "Disalin ke papan klip",
+  "legal_email_support": "E-mel sokongan",
+  "legal_email_copied": "Tiada aplikasi e-mel ditemui. Alamat disalin: {email}",
+  "@legal_email_copied": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "settings_replay_intro": "Main semula pengenalan",
+  "settings_data_header": "Data anda",
+  "settings_reset_data": "Tetap semula data aplikasi",
+  "reset_title": "Tetap semula data aplikasi?",
+  "reset_body": "Ini memadam tetapan dan pilihan yang disimpan pada peranti ini, termasuk bahasa, tema, penapis peta, laluan bas yang disemat dan persetujuan anda terhadap Terma dan Dasar Privasi. Anda akan melihat skrin selamat datang dan persetujuan semula. Tindakan ini tidak boleh dibatalkan.",
+  "reset_confirm": "Tetap semula",
+  "reset_error": "Data aplikasi tidak dapat ditetapkan semula. Sila cuba lagi."
+}

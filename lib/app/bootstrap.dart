@@ -1,0 +1,110 @@
+import 'dart:async' show unawaited;
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
+import 'package:workmanager/workmanager.dart';
+
+import 'package:the_blue_pocket/app/app.dart';
+import 'package:the_blue_pocket/app/config_error_app.dart';
+import 'package:the_blue_pocket/app/platform_route_sink.dart';
+import 'package:the_blue_pocket/core/config/app_info.dart';
+import 'package:the_blue_pocket/core/theme/theme_provider.dart';
+import 'package:the_blue_pocket/env/env.dart';
+import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
+import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
+import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
+import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
+import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
+import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
+import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
+
+/// Initialises plugins and persisted state, then starts the app. Called from `main()`.
+Future<void> bootstrap() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Registered first so it runs before the navigator's own handler.
+  WidgetsBinding.instance.addObserver(PlatformRouteSink());
+
+  // Logs uncaught errors. The place to attach a crash reporter (update the
+  // privacy policy and Play Data safety form if you do).
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('FlutterError: ${details.exceptionAsString()}');
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Uncaught error: $error\n$stack');
+    return true;
+  };
+
+  // Every t() call reads these tables (assets/l10n/*.arb), so they load first.
+  // Never throws: a failure is logged and strings fall back to English / raw keys.
+  await ensureTranslationsLoaded();
+
+  // A missing token is a build/config problem: show a readable screen rather
+  // than a blank window in release.
+  if (Env.mapboxAccessToken.isEmpty) {
+    runApp(const ConfigErrorApp());
+    return;
+  }
+
+  MapboxOptions.setAccessToken(Env.mapboxAccessToken);
+
+  try {
+    await BusWidgetService.init();
+  } catch (e, st) {
+    debugPrint('BusWidgetService.init failed: $e\n$st');
+  }
+
+  try {
+    await Workmanager().initialize(widgetRefreshCallbackDispatcher);
+  } catch (e, st) {
+    debugPrint('Workmanager().initialize failed: $e\n$st');
+  }
+
+  final container = ProviderContainer();
+
+  // Each load() handles its own storage errors, so one failure doesn't block
+  // the others or app start.
+  await Future.wait([
+    container.read(campusProvider.notifier).load(),
+    container.read(localeProvider.notifier).load(),
+    container.read(poiFilterProvider.notifier).load(),
+    container.read(themeProvider.notifier).load(),
+    container.read(consentProvider.notifier).load(),
+    container.read(languageConfirmedProvider.notifier).load(),
+    container.read(introSeenProvider.notifier).load(),
+    container.read(pinnedRouteProvider.notifier).load(),
+    container.read(transitSelectionProvider.notifier).load(),
+    container.read(portalShortcutsProvider.notifier).load(),
+    container.read(hubLayoutProvider.notifier).load(),
+    AppInfo.load(),
+  ]);
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const TheBluePocketApp(),
+    ),
+  );
+
+  // Not needed to show the first frame, so it runs after it: publishes the app
+  // icon's long-press portal shortcuts and refreshes the labels of any the user has
+  // pinned, now and whenever the language changes. A no-op when nothing changed
+  // since the last successful sync.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    container.listen<AppLanguage>(
+      localeProvider,
+      (previous, next) => unawaited(
+        container.read(portalShortcutsProvider.notifier).syncDefinitions(),
+      ),
+      fireImmediately: true,
+    );
+  });
+}

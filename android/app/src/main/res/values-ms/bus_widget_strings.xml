@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bus_widget_title">Jadual Bas</string>
+    <string name="bus_widget_description">Lihat perhentian dan waktu seterusnya bagi laluan bas yang disematkan. Berdasarkan jadual, bukan penjejakan langsung.</string>
+    <string name="bus_widget_refresh_description">Muat semula jadual bas</string>
+    <string name="bus_widget_stale_suffix"> · Mungkin lapuk</string>
+
+    <string name="bus_widget_badge_no_service">Tiada servis</string>
+    <string name="bus_widget_empty_title">Tiada laluan disematkan</string>
+    <string name="bus_widget_empty_body">Buka The Blue Pocket dan sematkan laluan bas untuk melihatnya di sini.</string>
+
+    <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
+    <string name="bus_widget_preview_route">Laluan B</string>
+    <string name="bus_widget_preview_badge">Bas Sekarang</string>
+    <string name="bus_widget_preview_caption">Perhentian Seterusnya</string>
+    <string name="bus_widget_preview_stop">PTSFP Library</string>
+    <string name="bus_widget_preview_eta">5:20 PM · Tiba dalam 4 min</string>
+    <string name="bus_widget_preview_row_name">Dewan Kuliah (DK)</string>
+    <string name="bus_widget_preview_row_time">5:25 PM</string>
+    <string name="bus_widget_preview_bus_label">Bas Seterusnya</string>
+    <string name="bus_widget_preview_bus_time">5:30 PM</string>
+    <string name="bus_widget_preview_updated">Dikemas kini 5:16 PM</string>
+</resources>

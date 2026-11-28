@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bus_widget_title">பேருந்து அட்டவணை</string>
+    <string name="bus_widget_description">உங்கள் இணைக்கப்பட்ட பேருந்து வழித்தடத்தின் அடுத்த நிறுத்தங்களையும் நேரங்களையும் ஒரே பார்வையில் காணலாம். அட்டவணையின் அடிப்படையிலானது; நேரடிக் கண்காணிப்பு அல்ல.</string>
+    <string name="bus_widget_refresh_description">பேருந்து அட்டவணையைப் புதுப்பி</string>
+    <string name="bus_widget_stale_suffix"> · காலாவதியாக இருக்கலாம்</string>
+
+    <string name="bus_widget_badge_no_service">சேவை இல்லை</string>
+    <string name="bus_widget_empty_title">எந்த வழித்தடமும் இணைக்கப்படவில்லை</string>
+    <string name="bus_widget_empty_body">The Blue Pocket-ஐத் திறந்து, ஒரு பேருந்து வழித்தடத்தை இணைத்தால் அது இங்கே தெரியும்.</string>
+
+    <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
+    <string name="bus_widget_preview_route">வழித்தடம் B</string>
+    <string name="bus_widget_preview_badge">தற்போதைய பேருந்து</string>
+    <string name="bus_widget_preview_caption">அடுத்த நிறுத்தம்</string>
+    <string name="bus_widget_preview_stop">PTSFP Library</string>
+    <string name="bus_widget_preview_eta">5:20 PM · 4 நிமிடத்தில் வருகிறது</string>
+    <string name="bus_widget_preview_row_name">விரிவுரை மண்டபம் (DK)</string>
+    <string name="bus_widget_preview_row_time">5:25 PM</string>
+    <string name="bus_widget_preview_bus_label">அடுத்த பேருந்து</string>
+    <string name="bus_widget_preview_bus_time">5:30 PM</string>
+    <string name="bus_widget_preview_updated">புதுப்பிக்கப்பட்டது: 5:16 PM</string>
+</resources>

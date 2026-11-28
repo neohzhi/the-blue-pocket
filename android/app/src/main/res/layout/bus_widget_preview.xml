@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static "generated preview" shown in the Android 12+ (API 31+) widget
+  picker via bus_widget_info.xml's android:previewLayout. The system
+  inflates this layout directly (no RemoteViews/BusWidgetProvider involved),
+  so this is the ONE layout where real android:text (not tools:text) is
+  correct. Text comes from bus_widget_preview_* string resources, so the
+  preview follows the device language like the live widget does.
+
+  Mirrors the live widget's 4x2 design (bus_widget.xml): single-row header
+  carrying the update stamp (48dp refresh), then the current-bus state with a
+  countdown headline, one following-stop row and the next-bus chip, centred
+  between two equal-weight spacers like the live card. Same
+  drawables/colors as the live widget (including values-night/), so light and
+  dark both match automatically.
+
+  Keep it in sync with bus_widget.xml, and re-render the static PNG fallbacks
+  (drawable*/bus_widget_preview.png) when this changes.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bus_widget_background"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:importantForAccessibility="no">
+
+        <!-- Header: chip | route over update stamp | badge | refresh glyph -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <FrameLayout
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bus_widget_icon_chip">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_bus_widget"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.02"
+                    android:text="@string/bus_widget_preview_route" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_muted"
+                    android:textSize="10sp"
+                    android:text="@string/bus_widget_preview_updated" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bus_widget_badge_secondary"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:maxLines="1"
+                android:maxWidth="100dp"
+                android:ellipsize="end"
+                android:textAllCaps="true"
+                android:textColor="@color/bus_widget_badge_secondary_fg"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.03"
+                android:text="@string/bus_widget_preview_badge" />
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="-8dp"
+                android:padding="14dp"
+                android:src="@drawable/ic_refresh_widget"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Next stop + countdown headline -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="top">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginTop="2dp"
+                    android:maxLines="1"
+                    android:textAllCaps="true"
+                    android:textColor="@color/bus_widget_next_bus_row_fg"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    android:text="@string/bus_widget_preview_caption" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/bus_widget_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:text="@string/bus_widget_preview_stop" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/bus_widget_text_primary"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/bus_widget_preview_eta" />
+        </LinearLayout>
+
+        <!-- Following stop row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="top">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textColor="@color/bus_widget_text_muted"
+                android:textSize="11.5sp"
+                android:text="@string/bus_widget_preview_row_name" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:textColor="@color/bus_widget_text_muted"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:text="@string/bus_widget_preview_row_time" />
+        </LinearLayout>
+
+        <!-- Next-bus chip -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bus_widget_next_bus_row">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_bus_widget"
+                android:tint="@color/bus_widget_next_bus_row_fg"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textAllCaps="true"
+                android:textColor="@color/bus_widget_next_bus_row_fg"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04"
+                android:text="@string/bus_widget_preview_bus_label" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:textColor="@color/bus_widget_next_bus_row_fg"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:text="@string/bus_widget_preview_bus_time" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+</FrameLayout>

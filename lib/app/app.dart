@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:the_blue_pocket/app/root_shell.dart';
+import 'package:the_blue_pocket/core/theme/app_theme.dart';
+import 'package:the_blue_pocket/core/theme/theme_provider.dart';
+import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+
+class TheBluePocketApp extends ConsumerWidget {
+  const TheBluePocketApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeProvider);
+    final language = ref.watch(localeProvider);
+
+    return MaterialApp(
+      title: 'The Blue Pocket',
+      debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
+
+      locale: language.locale,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: [for (final l in AppLanguage.values) l.locale],
+
+      theme: buildAppTheme(
+        brightness: Brightness.light,
+        primary: UniMapColors.primaryBlue,
+        secondary: UniMapColors.accentGoldMuted,
+        surface: UniMapColors.surfaceLight,
+      ),
+      darkTheme: buildAppTheme(
+        brightness: Brightness.dark,
+        primary: UniMapColors.primaryBlueLight,
+        secondary: UniMapColors.accentGold,
+        surface: UniMapColors.surfaceDark,
+      ),
+
+      home: const RootShell(),
+    );
+  }
+}

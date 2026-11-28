@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Quiet gold-tinted circle behind the header's bus glyph: a small bit of
+  polish so the icon reads as a deliberate mark rather than a bare glyph
+  floating next to the route name. Purely decorative: no id, nothing here
+  is touched from BusWidgetProvider.kt.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/bus_widget_icon_chip_bg" />
+</shape>
