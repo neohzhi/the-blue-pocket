@@ -61,6 +61,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _initialViewport = CameraViewportState(
       center: Point(coordinates: _selectedCampus.center),
       zoom: _selectedCampus.zoom,
+      pitch: 45,
     );
   }
 
@@ -422,6 +423,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           center: Point(coordinates: newCampus.center),
           zoom: newCampus.zoom,
           bearing: 0.0,
+          pitch: 45,
         ),
         MapAnimationOptions(duration: 650),
       );
