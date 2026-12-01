@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    uses: https://github.com/neohzhi/flutter-ci-templates/.github/workflows/reusable-android-apk.yml@main
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-apk.yml@main
     with:
       app-name: the_blue_pocket
     secrets:
