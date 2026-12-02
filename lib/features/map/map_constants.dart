@@ -60,7 +60,7 @@ const double kSearchBarCollapsedHeight = 52.0;
 // counts as "on campus", so the location arrow can be tested from anywhere.
 // Release builds always enforce the bounds, whatever this says. Set it to
 // false (or delete it and its two uses in map_screen.dart) when testing ends.
-const bool _kIgnoreBoundsWhileTesting = true;
+const bool _kIgnoreBoundsWhileTesting = false;
 const bool kIgnoreCampusBounds = !kReleaseMode && _kIgnoreBoundsWhileTesting;
 
 const ({double swLng, double swLat, double neLng, double neLat}) kCampusBounds =

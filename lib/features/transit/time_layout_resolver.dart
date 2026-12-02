@@ -14,10 +14,9 @@ import 'package:the_blue_pocket/features/transit/widgets/stop_row.dart';
 /// does not fit.
 const List<(int, int)> _kWrapTiers = [(2, 1), (3, 2), (4, 2)];
 
-// Card padding (18 + 18) and border (1.2 + 1.2) around the header, plus the
-// stop row's own 1px transparent border on each side.
-const double _kCardInnerChrome = 36 + 2 * 1.2;
-const double _kStopRowBorder = 2;
+// Card padding (18 + 18) and border (1 + 1) around the header.
+const double _kCardInnerChrome = 36 + 2 * 1.0;
+const double _kStopRowBorder = 0;
 
 /// Picks one [TimeLayout] for the whole schedule section.
 ///
@@ -35,13 +34,13 @@ TimeLayout resolveTimeLayout(
   required List<RouteStop> stops,
   required String Function(String key) translate,
   required String Function(TimeOfDay) formatTime,
+  String? countdownSample,
 }) {
   if (!sectionWidth.isFinite || departures.isEmpty) return TimeLayout.natural;
 
   final headerWidth = sectionWidth - _kCardInnerChrome;
   final stopWidth = headerWidth - _kStopRowBorder;
 
-  final headerTimes = {for (final d in departures) formatTime(d)};
   final stopTimes = {
     for (final d in departures)
       for (final s in stops)
@@ -57,10 +56,13 @@ TimeLayout resolveTimeLayout(
     return width;
   }
 
-  final headerTimeWidth = widest(
-    headerTimes,
-    BusSequenceCard.departureTimeStyle,
-  );
+  final headerTimeWidth = countdownSample != null
+      ? measureTextWidth(
+          context,
+          countdownSample,
+          BusSequenceCard.countdownStyle,
+        )
+      : 0.0;
   final stopTimeWidth = widest(stopTimes, StopRow.timeStyle);
 
   bool fits(int nameLines, int badgeLines) {

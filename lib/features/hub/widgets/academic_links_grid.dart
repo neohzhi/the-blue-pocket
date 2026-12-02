@@ -50,7 +50,6 @@ class AcademicLinksGrid extends StatelessWidget {
                         child: i < rows[r].length
                             ? AcademicGridCard(
                                 title: t(rows[r][i].titleKey),
-                                subtitle: t(rows[r][i].subtitleKey),
                                 icon: rows[r][i].icon,
                                 onTap: () => onOpen(rows[r][i]),
                               )

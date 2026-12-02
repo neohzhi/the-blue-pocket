@@ -19,20 +19,15 @@ class EmergencyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final cardFill = Color.alphaBlend(
-      scheme.error.withValues(alpha: isDark ? 0.15 : 0.07),
-      isDark
-          ? scheme.surface.withValues(alpha: 0.96)
-          : Colors.white.withValues(alpha: 0.96),
-    );
 
     return GlassCard(
       onTap: onTap,
-      borderRadius: 18,
+      borderRadius: 16,
       enableBlur: false,
-      fillColor: cardFill,
+      border: Border.all(
+        color: scheme.error.withValues(alpha: 0.28),
+        width: 1.0,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
@@ -40,7 +35,7 @@ class EmergencyCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: scheme.error.withValues(alpha: 0.15),
+              color: scheme.error.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -54,8 +49,8 @@ class EmergencyCard extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                     color: scheme.onSurface,
                   ),
                 ),
@@ -64,21 +59,21 @@ class EmergencyCard extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
-                    fontSize: 11.5,
+                    fontSize: 12,
                   ),
                 ),
               ],
             ),
           ),
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              color: scheme.error.withValues(alpha: 0.15),
+              color: scheme.error,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(Icons.call, size: 16, color: scheme.error),
+            child: Icon(Icons.call_rounded, size: 17, color: scheme.onError),
           ),
         ],
       ),

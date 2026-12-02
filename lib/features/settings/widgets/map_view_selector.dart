@@ -33,7 +33,7 @@ class MapViewSelector extends ConsumerWidget {
       ),
       (
         MapViewMode.tilted,
-        Icons.view_in_ar_outlined,
+        Icons.layers_outlined,
         t('settings_map_view_3d'),
         t('settings_map_view_3d_desc'),
       ),

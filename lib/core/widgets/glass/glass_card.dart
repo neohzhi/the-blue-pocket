@@ -100,6 +100,7 @@ class _GlassCardState extends State<GlassCard>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool doBlur = widget.enableBlur && widget.blur > 0;
     final defaultFill =
@@ -107,10 +108,8 @@ class _GlassCardState extends State<GlassCard>
         (doBlur
             ? (isDark
                   ? UniMapColors.surfaceDarkCard.withValues(alpha: 0.65)
-                  : Colors.white.withValues(alpha: 0.70))
-            : (isDark
-                  ? UniMapColors.surfaceDarkCard.withValues(alpha: 0.94)
-                  : Colors.white.withValues(alpha: 0.94)));
+                  : Colors.white.withValues(alpha: 0.78))
+            : (isDark ? UniMapColors.surfaceDarkCard : Colors.white));
 
     final radius = BorderRadius.circular(widget.borderRadius);
 
@@ -122,10 +121,14 @@ class _GlassCardState extends State<GlassCard>
         border:
             widget.border ??
             Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.45),
-              width: 1.2,
+              color: doBlur
+                  ? (isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : scheme.outlineVariant.withValues(alpha: 0.35))
+                  : (isDark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : scheme.outlineVariant.withValues(alpha: 0.45)),
+              width: 1.0,
             ),
       ),
       // Gives descendants (ListTile, InkWell, Switch) a Material ancestor.

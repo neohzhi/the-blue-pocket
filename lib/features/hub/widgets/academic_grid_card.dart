@@ -5,14 +5,12 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 
 class AcademicGridCard extends StatelessWidget {
   final String title;
-  final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
 
   const AcademicGridCard({
     super.key,
     required this.title,
-    required this.subtitle,
     required this.icon,
     required this.onTap,
   });
@@ -23,17 +21,12 @@ class AcademicGridCard extends StatelessWidget {
 
     return GlassCard(
       onTap: onTap,
-      borderRadius: 18,
+      borderRadius: 16,
       enableBlur: false,
-      padding: const EdgeInsets.all(12),
-      // Content is top-aligned so the title always starts at the same
-      // y-offset (directly below the icon row) regardless of how many lines
-      // the sibling card's subtitle wraps to. Extra height from a taller
-      // sibling becomes empty space at the bottom instead of pushing the
-      // title down.
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -57,31 +50,15 @@ class AcademicGridCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontSize: 11,
-                  height: 1.2,
-                ),
-              ),
-            ],
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              height: 1.25,
+            ),
           ),
         ],
       ),

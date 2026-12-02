@@ -137,17 +137,11 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        leading: Icon(
-                          Icons.directions_bus_filled_rounded,
-                          color: isSelected
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
-                        ),
                         title: Text(
                           t(route.nameKey),
                           style: TextStyle(
                             fontWeight: isSelected
-                                ? FontWeight.bold
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                             color: isSelected
                                 ? scheme.primary
@@ -155,7 +149,10 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
                           ),
                         ),
                         trailing: isSelected
-                            ? Icon(Icons.check_circle, color: scheme.primary)
+                            ? Icon(
+                                Icons.check_circle_rounded,
+                                color: scheme.primary,
+                              )
                             : null,
                       ),
                     ),

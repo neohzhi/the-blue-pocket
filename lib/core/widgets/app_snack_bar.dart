@@ -6,6 +6,7 @@ void showAppSnackBar(
   ScaffoldMessengerState messenger,
   ColorScheme scheme,
   String message, {
+  IconData? icon,
   String? actionLabel,
   VoidCallback? onAction,
 }) {
@@ -24,6 +25,10 @@ void showAppSnackBar(
         content: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: scheme.inversePrimary),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Text(
                 message,
