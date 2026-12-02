@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart';
 import 'package:url_launcher/url_launcher.dart' as standard_launcher;
 
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Opens [rawUrl] in a custom tab (http/https) or hands it to the platform (tel:, mailto:, ...).
@@ -39,8 +40,10 @@ Future<void> openExternalLink(
   } catch (e, st) {
     debugPrint('Open link failed ($title): $e\n$st');
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('hub_err_open', {'title': title}))),
+      showAppSnackBar(
+        ScaffoldMessenger.of(context),
+        Theme.of(context).colorScheme,
+        t('hub_err_open', {'title': title}),
       );
     }
   }

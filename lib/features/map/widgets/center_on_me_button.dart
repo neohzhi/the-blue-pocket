@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/map/locate_mode.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// The "locate me" button. One tap cycles: centre on me -> follow my heading
 /// -> back to centred. The label always names what the next tap does, and the
 /// icon changes shape (not just colour) with the state.
-class CenterOnMeButton extends ConsumerStatefulWidget {
+class CenterOnMeButton extends ConsumerWidget {
   final ValueListenable<bool> isLocating;
   final ValueListenable<LocateMode> mode;
   final VoidCallback onPressed;
@@ -22,67 +23,21 @@ class CenterOnMeButton extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CenterOnMeButton> createState() => _CenterOnMeButtonState();
-}
-
-class _CenterOnMeButtonState extends ConsumerState<CenterOnMeButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _spinController;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _spinController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-      upperBound: double.infinity,
-    );
-  }
-
-  @override
-  void dispose() {
-    _spinController.dispose();
-    super.dispose();
-  }
-
-  void _handleTap() {
-    // The spin belongs to the "find me" step only, and is skipped when the
-    // system asks for less motion.
-    if (widget.mode.value == LocateMode.idle &&
-        !prefersReducedMotion(context)) {
-      _spinOnce();
-    }
-    widget.onPressed();
-  }
-
-  // Always animate to the next full rotation.
-  void _spinOnce() {
-    final baseTurn = _spinController.isAnimating
-        ? _spinController.value.floorToDouble() + 1.0
-        : _spinController.value.floorToDouble();
-
-    final nextTurn = baseTurn + 1.0;
-
-    _spinController.animateTo(nextTurn, curve: Curves.easeInOutCubic);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
     final scheme = Theme.of(context).colorScheme;
     final reducedMotion = prefersReducedMotion(context);
 
     return ValueListenableBuilder<bool>(
-      valueListenable: widget.isLocating,
-      builder: (context, isLocating, _) {
+      valueListenable: isLocating,
+      builder: (context, locating, _) {
         return ValueListenableBuilder<LocateMode>(
-          valueListenable: widget.mode,
-          builder: (context, mode, _) {
-            final following = mode == LocateMode.following;
+          valueListenable: mode,
+          builder: (context, currentMode, _) {
+            final following = currentMode == LocateMode.following;
 
             // What the next tap does.
-            final String label = switch (mode) {
+            final String label = switch (currentMode) {
               LocateMode.idle => t('map_center_on_me'),
               LocateMode.centered =>
                 reducedMotion
@@ -91,30 +46,48 @@ class _CenterOnMeButtonState extends ConsumerState<CenterOnMeButton>
               LocateMode.following => t('map_stop_following'),
             };
 
-            final IconData icon = switch (mode) {
-              LocateMode.idle => Icons.location_searching,
-              LocateMode.centered => Icons.my_location,
+            final IconData icon = switch (currentMode) {
+              LocateMode.idle => Icons.location_searching_rounded,
+              LocateMode.centered => Icons.my_location_rounded,
               LocateMode.following => Icons.navigation_rounded,
             };
 
-            return FloatingActionButton(
-              onPressed: isLocating ? null : _handleTap,
-              tooltip: label,
-              backgroundColor: following ? scheme.primary : null,
-              foregroundColor: following ? scheme.onPrimary : null,
-              child: isLocating
-                  ? SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        semanticsLabel: t('map_center_on_me'),
-                      ),
-                    )
-                  : RotationTransition(
-                      turns: _spinController,
-                      child: Icon(icon),
-                    ),
+            return Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: GlassCard(
+                borderRadius: 28,
+                enableBlur: false,
+                padding: EdgeInsets.zero,
+                fillColor: following ? scheme.primary : null,
+                semanticLabel: label,
+                enabled: !locating,
+                onTap: onPressed,
+                child: SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: Center(
+                    child: locating
+                        ? SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: following
+                                  ? scheme.onPrimary
+                                  : scheme.primary,
+                              semanticsLabel: t('map_center_on_me'),
+                            ),
+                          )
+                        : Icon(
+                            icon,
+                            color: following
+                                ? scheme.onPrimary
+                                : scheme.onSurface,
+                          ),
+                  ),
+                ),
+              ),
             );
           },
         );

@@ -49,27 +49,37 @@ class PoiDetailSheet extends ConsumerWidget {
     final bool hasHours =
         poi.operatingHours != null && poi.operatingHours!.isNotEmpty;
 
-    final String hoursText = hasHours
-        ? poi.operatingHours!
-              .map((hours) {
-                if (hours.endDayKey != null) {
-                  return '${t(hours.startDayKey)} - '
-                      '${t(hours.endDayKey!)}\n'
-                      '${hours.timeString}';
-                }
-
-                return '${t(hours.startDayKey)}\n'
-                    '${hours.timeString}';
-              })
-              .join('\n')
-        : '';
-
     final String descText =
         poi.description != null && poi.description!.isNotEmpty
         ? poi.description!.map((key) => t(key)).join(' • ')
         : '';
 
     final bool hasInfo = descText.isNotEmpty;
+
+    final categoryBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: poi.imageAsset != null
+            ? scheme.surface.withValues(alpha: 0.9)
+            : scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_getIcon(poi), size: 14, color: scheme.primary),
+          const SizedBox(width: 6),
+          Text(
+            t(poi.category.labelKey),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: scheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -81,18 +91,18 @@ class PoiDetailSheet extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 20),
-                  height: 120,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      if (poi.imageAsset != null)
+                if (poi.imageAsset != null) ...[
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    height: 140,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      children: [
                         Positioned.fill(
                           child: ExcludeSemantics(
                             child: Image.asset(
@@ -103,70 +113,35 @@ class PoiDetailSheet extends ConsumerWidget {
                                   Center(
                                     child: Icon(
                                       _getIcon(poi),
-                                      size: 48,
+                                      size: 40,
                                       color: scheme.primary.withValues(
-                                        alpha: 0.7,
+                                        alpha: 0.6,
                                       ),
                                     ),
                                   ),
                             ),
                           ),
-                        )
-                      else
-                        Center(
-                          child: Icon(
-                            _getIcon(poi),
-                            size: 48,
-                            color: scheme.primary.withValues(alpha: 0.7),
-                          ),
                         ),
-                      Positioned(
-                        top: 12,
-                        right: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.surface.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _getIcon(poi),
-                                size: 14,
-                                color: scheme.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                t(poi.category.labelKey).toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: scheme.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                        Positioned(top: 12, right: 12, child: categoryBadge),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                ],
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (poi.imageAsset == null) ...[
+                        categoryBadge,
+                        const SizedBox(height: 10),
+                      ],
                       Text(
                         t(poi.labelKey),
                         style: TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -200,14 +175,43 @@ class PoiDetailSheet extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
-                                      child: Text(
-                                        hoursText,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          height: 1.35,
-                                          fontWeight: FontWeight.w500,
-                                          color: scheme.onSurface,
-                                        ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          for (
+                                            var i = 0;
+                                            i < poi.operatingHours!.length;
+                                            i++
+                                          ) ...[
+                                            if (i > 0)
+                                              const SizedBox(height: 6),
+                                            Text(
+                                              poi.operatingHours![i].endDayKey !=
+                                                      null
+                                                  ? '${t(poi.operatingHours![i].startDayKey)} - ${t(poi.operatingHours![i].endDayKey!)}'
+                                                  : t(
+                                                      poi
+                                                          .operatingHours![i]
+                                                          .startDayKey,
+                                                    ),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: scheme.onSurfaceVariant,
+                                              ),
+                                            ),
+                                            Text(
+                                              poi.operatingHours![i].timeString,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                height: 1.35,
+                                                fontWeight: FontWeight.w500,
+                                                color: scheme.onSurface,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                     ),
                                   ],

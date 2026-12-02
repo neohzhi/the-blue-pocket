@@ -8,6 +8,7 @@ import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/core/config/app_info.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_shadows.dart';
@@ -53,27 +54,18 @@ class AboutScreen extends ConsumerWidget {
       launched = false;
     }
     if (launched || !context.mounted) return;
+    final scheme = Theme.of(context).colorScheme;
 
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            t('about_email_launch_failed').replaceAll('{email}', kSupportEmail),
-          ),
-          action: SnackBarAction(
-            label: t('about_email_copy'),
-            onPressed: () async {
-              await Clipboard.setData(const ClipboardData(text: kSupportEmail));
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(content: Text(t('about_email_copied'))),
-                );
-            },
-          ),
-        ),
-      );
+    showAppSnackBar(
+      messenger,
+      scheme,
+      t('about_email_launch_failed').replaceAll('{email}', kSupportEmail),
+      actionLabel: t('about_email_copy'),
+      onAction: () async {
+        await Clipboard.setData(const ClipboardData(text: kSupportEmail));
+        showAppSnackBar(messenger, scheme, t('about_email_copied'));
+      },
+    );
   }
 
   Future<void> _copyVersion(
@@ -81,12 +73,11 @@ class AboutScreen extends ConsumerWidget {
     String Function(String) t,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final scheme = Theme.of(context).colorScheme;
     await Clipboard.setData(
       ClipboardData(text: '$kAppName ${AppInfo.version}'),
     );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(t('about_version_copied'))));
+    showAppSnackBar(messenger, scheme, t('about_version_copied'));
   }
 
   @override
@@ -311,9 +302,23 @@ class _AppHeader extends StatelessWidget {
             onTap: onCopyVersion,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                versionLabel,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    versionLabel,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.copy_rounded,
+                    size: 14,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
+                  ),
+                ],
               ),
             ),
           ),

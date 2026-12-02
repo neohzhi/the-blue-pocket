@@ -159,6 +159,8 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.delete_outline_rounded,
                   iconColor: UniMapAccents.red,
                   label: t('settings_reset_data'),
+                  showChevron: false,
+                  destructive: true,
                   onTap: () => _resetAppData(context, ref),
                 ),
               ),

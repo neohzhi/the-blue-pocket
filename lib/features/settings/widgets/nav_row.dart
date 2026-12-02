@@ -15,6 +15,12 @@ class NavRow extends StatelessWidget {
   /// Extra screen-reader hint.
   final String? hint;
 
+  /// Whether to show the trailing navigation chevron.
+  final bool showChevron;
+
+  /// Styles the row label in the error color for destructive actions.
+  final bool destructive;
+
   const NavRow({
     super.key,
     required this.icon,
@@ -23,6 +29,8 @@ class NavRow extends StatelessWidget {
     required this.onTap,
     this.trailing,
     this.hint,
+    this.showChevron = true,
+    this.destructive = false,
   });
 
   @override
@@ -50,8 +58,8 @@ class NavRow extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 15.5,
-                        color: scheme.onSurface,
+                        fontSize: 15,
+                        color: destructive ? scheme.error : scheme.onSurface,
                       ),
                     ),
                   ),
@@ -60,12 +68,13 @@ class NavRow extends StatelessWidget {
                   ExcludeSemantics(child: trailing!),
                   const SizedBox(width: 8),
                 ],
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.chevron_right,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                if (showChevron)
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
