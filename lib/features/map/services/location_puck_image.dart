@@ -8,40 +8,62 @@ import 'dart:ui' as ui;
 ///
 /// Drawn pointing up (north); Mapbox rotates the bearing layer to the device
 /// heading.
+///
+/// The puck lies flat on the ground, so a tilted camera foreshortens it. The
+/// [tilted] variant, used by the 3D map view, compensates:
+///
+/// * the image is larger, so the arrow and beam stay readable at an angle;
+/// * the arrow is drawn as two shaded facets (a folded-paper look), which
+///   rotates with the arrow and reads as a solid object under tilt;
+/// * a soft ground shadow sits under it, which does not rotate, so it always
+///   falls toward the bottom of the screen like the other 3D objects.
 class LocationPuckImages {
-  const LocationPuckImages({required this.arrow, required this.transparent});
+  const LocationPuckImages({
+    required this.arrow,
+    required this.transparent,
+    required this.shadow,
+  });
 
   /// Rotating layer: beam + arrow. Goes in `LocationPuck2D.bearingImage`.
   final Uint8List arrow;
 
-  /// 1x1 transparent PNG. Used for `topImage` / `shadowImage` so Mapbox does
-  /// not fall back to its default blue dot / shadow.
+  /// 1x1 transparent PNG. Used for `topImage` so Mapbox does not fall back to
+  /// its default blue dot.
   final Uint8List transparent;
 
-  static LocationPuckImages? _cache;
-  static double? _cachedDpr;
+  /// Goes in `LocationPuck2D.shadowImage`. Transparent in the flat variant.
+  final Uint8List shadow;
 
-  /// Builds (and caches) the puck images for the given device pixel ratio.
+  static final Map<String, LocationPuckImages> _cache = {};
+
+  /// Builds (and caches) the puck images for a device pixel ratio and view.
   static Future<LocationPuckImages> build({
     required double devicePixelRatio,
-    double logicalSize = 76,
+    bool tilted = false,
     ui.Color color = const ui.Color(0xFF1A73E8),
   }) async {
-    if (_cache != null && _cachedDpr == devicePixelRatio) return _cache!;
+    final key = '${devicePixelRatio.toStringAsFixed(2)}_$tilted';
+    final cached = _cache[key];
+    if (cached != null) return cached;
 
-    final arrow = await _drawArrow(
-      size: (logicalSize * devicePixelRatio).round(),
-      color: color,
-    );
+    final logicalSize = tilted ? 92.0 : 76.0;
+    final size = (logicalSize * devicePixelRatio).round();
+
+    final arrow = await _drawArrow(size: size, color: color, tilted: tilted);
     final transparent = await _drawTransparentPixel();
+    final shadow = tilted ? await _drawShadow(size: size) : transparent;
 
-    _cachedDpr = devicePixelRatio;
-    return _cache = LocationPuckImages(arrow: arrow, transparent: transparent);
+    return _cache[key] = LocationPuckImages(
+      arrow: arrow,
+      transparent: transparent,
+      shadow: shadow,
+    );
   }
 
   static Future<Uint8List> _drawArrow({
     required int size,
     required ui.Color color,
+    required bool tilted,
   }) async {
     final s = size.toDouble();
     final recorder = ui.PictureRecorder();
@@ -65,11 +87,16 @@ class LocationPuckImages {
     canvas.drawPath(beamPath, beamPaint);
 
     final r = s * 0.19; // arrow "radius"; total height is ~1.8 * r
+    final tip = ui.Offset(c.dx, c.dy - r);
+    final right = ui.Offset(c.dx + r * 0.82, c.dy + r * 0.82);
+    final notch = ui.Offset(c.dx, c.dy + r * 0.36);
+    final left = ui.Offset(c.dx - r * 0.82, c.dy + r * 0.82);
+
     final arrowPath = ui.Path()
-      ..moveTo(c.dx, c.dy - r)
-      ..lineTo(c.dx + r * 0.82, c.dy + r * 0.82)
-      ..lineTo(c.dx, c.dy + r * 0.36)
-      ..lineTo(c.dx - r * 0.82, c.dy + r * 0.82)
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(right.dx, right.dy)
+      ..lineTo(notch.dx, notch.dy)
+      ..lineTo(left.dx, left.dy)
       ..close();
 
     canvas.save();
@@ -97,6 +124,31 @@ class LocationPuckImages {
       ..style = ui.PaintingStyle.fill;
     canvas.drawPath(arrowPath, fill);
 
+    if (tilted) {
+      // Two facets split along the centre line, lit from the upper left.
+      final leftFacet = ui.Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(left.dx, left.dy)
+        ..lineTo(notch.dx, notch.dy)
+        ..close();
+      final rightFacet = ui.Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(right.dx, right.dy)
+        ..lineTo(notch.dx, notch.dy)
+        ..close();
+
+      canvas.drawPath(
+        leftFacet,
+        ui.Paint()
+          ..color = ui.Color.lerp(color, const ui.Color(0xFFFFFFFF), 0.30)!,
+      );
+      canvas.drawPath(
+        rightFacet,
+        ui.Paint()
+          ..color = ui.Color.lerp(color, const ui.Color(0xFF000000), 0.22)!,
+      );
+    }
+
     // Rounded fill corners (fill + thin same-colour stroke).
     canvas.drawPath(
       arrowPath,
@@ -109,6 +161,26 @@ class LocationPuckImages {
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(size, size);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  }
+
+  /// Soft ground shadow, nudged toward the bottom of the screen.
+  static Future<Uint8List> _drawShadow({required int size}) async {
+    final s = size.toDouble();
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+
+    final centre = ui.Offset(s / 2, s / 2 + s * 0.06);
+    canvas.drawOval(
+      ui.Rect.fromCenter(center: centre, width: s * 0.36, height: s * 0.26),
+      ui.Paint()
+        ..color = const ui.Color(0x59000000)
+        ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, s * 0.05),
+    );
+
+    final image = await recorder.endRecording().toImage(size, size);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     return bytes!.buffer.asUint8List();

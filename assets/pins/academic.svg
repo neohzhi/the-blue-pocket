@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>academic</title>
+  <ellipse cx="32" cy="60.6" rx="6" ry="2" fill="#0F141C" opacity=".22"/>
+  <path d="M32 61 C30 58.5 11 40.5 11 26 A21 21 0 1 1 53 26 C53 40.5 34 58.5 32 61 Z" fill="none" stroke="#0F141C" stroke-opacity=".30" stroke-width="5.2" stroke-linejoin="round"/>
+  <path d="M32 61 C30 58.5 11 40.5 11 26 A21 21 0 1 1 53 26 C53 40.5 34 58.5 32 61 Z" fill="#fff" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M32 61 C30 58.5 11 40.5 11 26 A21 21 0 1 1 53 26 C53 40.5 34 58.5 32 61 Z" fill="#335F9E"/>
+  <circle cx="32" cy="26" r="14.6" fill="#fff"/>
+  <path d="M32 17.2 L45.5 23.2 L32 29.2 L18.5 23.2 Z" fill="#1E3557"/>
+  <path d="M24.6 27.4 V31.6 C24.6 33.9 27.9 35.4 32 35.4 C36.1 35.4 39.4 33.9 39.4 31.6 V27.4 L32 30.7 Z" fill="#1E3557"/>
+  <path d="M44 24 V31" stroke="#1E3557" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <circle cx="44" cy="32.4" r="1.7" fill="#1E3557"/>
+</svg>
