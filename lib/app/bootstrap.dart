@@ -23,6 +23,7 @@ import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dar
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
 
@@ -74,6 +75,7 @@ Future<void> bootstrap() async {
   // the others or app start.
   await Future.wait([
     container.read(campusProvider.notifier).load(),
+    container.read(mapViewModeProvider.notifier).load(),
     container.read(localeProvider.notifier).load(),
     container.read(poiFilterProvider.notifier).load(),
     container.read(themeProvider.notifier).load(),

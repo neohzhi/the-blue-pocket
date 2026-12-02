@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/core/theme/theme_provider.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
@@ -49,6 +50,7 @@ Future<bool> resetAppData(ProviderContainer container) async {
     ..invalidate(themeProvider)
     ..invalidate(localeProvider)
     ..invalidate(campusProvider)
+    ..invalidate(mapViewModeProvider)
     ..invalidate(poiFilterProvider)
     ..invalidate(languageConfirmedProvider)
     ..invalidate(introSeenProvider)

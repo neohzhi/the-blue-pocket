@@ -13,6 +13,7 @@ import 'package:the_blue_pocket/features/settings/app_data_reset.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/features/settings/widgets/category_filter_list.dart';
 import 'package:the_blue_pocket/features/settings/widgets/language_selector.dart';
+import 'package:the_blue_pocket/features/settings/widgets/map_view_selector.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/features/settings/widgets/theme_selector.dart';
@@ -57,6 +58,13 @@ class SettingsScreen extends ConsumerWidget {
             SettingsSection(
               title: t('settings_language_header'),
               child: const LanguageSelector(),
+            ),
+
+            const SizedBox(height: 28),
+
+            SettingsSection(
+              title: t('settings_map_view_header'),
+              child: const MapViewSelector(),
             ),
 
             const SizedBox(height: 28),

@@ -10,9 +10,12 @@ import 'package:geolocator/geolocator.dart' as geo;
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/features/map/locate_mode.dart';
 import 'package:the_blue_pocket/features/map/map_constants.dart';
+import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/features/map/services/location_puck_image.dart';
 import 'package:the_blue_pocket/features/map/widgets/center_on_me_button.dart';
 import 'package:the_blue_pocket/features/map/widgets/map_search_bar.dart';
@@ -40,6 +43,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
   PoiMarker? _activeSearchPoi;
 
   final ValueNotifier<bool> _isLocating = ValueNotifier(false);
+  final ValueNotifier<LocateMode> _locateMode = ValueNotifier(LocateMode.idle);
+  final ViewportController _viewportController = ViewportController();
+  StreamSubscription<geo.ServiceStatus>? _serviceStatusSub;
+
+  /// Blocks overlapping taps while a mode change is still being set up.
+  bool _modeBusy = false;
+
+  /// Whether follow mode turns the map with the heading. Fixed per follow
+  /// session, because it depends on the reduce-motion setting at the time.
+  bool _followRotates = true;
+
+  /// Camera pitch for the chosen 2D/3D view.
+  double get _pitch => ref.read(mapViewModeProvider).pitch;
 
   final Map<String, PoiMarker> _annotationToPoiMap = {};
 
@@ -61,7 +77,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _initialViewport = CameraViewportState(
       center: Point(coordinates: _selectedCampus.center),
       zoom: _selectedCampus.zoom,
-      pitch: 45,
+      pitch: _pitch,
     );
   }
 
@@ -89,6 +105,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
     super.didChangeAppLifecycleState(state);
 
     final isMapTabVisible = ref.read(activeTabProvider) == kMapTabIndex;
+
+    // The puck is switched off in the background, so there is nothing to follow.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _resetLocateMode();
+    }
 
     if (state == AppLifecycleState.resumed &&
         _pendingLocationSettingsReturn &&
@@ -118,7 +140,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _filterDebounceTimer?.cancel();
     _popAnimationTimer?.cancel();
+    _serviceStatusSub?.cancel();
     _isLocating.dispose();
+    _locateMode.dispose();
+    _viewportController.dispose();
     super.dispose();
   }
 
@@ -168,7 +193,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
           permission == geo.LocationPermission.always) {
         if (!mounted) return;
         final dpr = View.of(context).devicePixelRatio;
-        final puck = await LocationPuckImages.build(devicePixelRatio: dpr);
+        final puck = await LocationPuckImages.build(
+          devicePixelRatio: dpr,
+          tilted: ref.read(mapViewModeProvider).isTilted,
+        );
         if (!mounted || _mapboxMap == null) return;
 
         await _mapboxMap!.location.updateSettings(
@@ -185,10 +213,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
             locationPuck: LocationPuck(
               locationPuck2D: LocationPuck2D(
                 // Only the bearing layer rotates, so the arrow lives there; top
-                // and shadow stay transparent to hide the default dot.
+                // stays transparent to hide the default dot. The shadow is
+                // drawn only in the 3D view.
                 topImage: puck.transparent,
                 bearingImage: puck.arrow,
-                shadowImage: puck.transparent,
+                shadowImage: puck.shadow,
                 // Keep the arrow a readable size across zoom levels.
                 scaleExpression: '["interpolate", ["linear"], ["zoom"], 12, 0.6, 18, 1.0, 22, 1.2]',
               ),
@@ -199,6 +228,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     } catch (e) {
       debugPrint("Error enabling location puck: $e");
+    }
+  }
+
+  /// Mapbox Standard hides symbols that sit behind 3D buildings. Keep pins and
+  /// labels fully visible instead of letting buildings cut them off.
+  Future<void> _keepSymbolsAboveBuildings(String layerId) async {
+    try {
+      await _mapboxMap!.setStyleLayerProperty(
+        layerId,
+        'icon-occlusion-opacity',
+        1.0,
+      );
+      await _mapboxMap!.setStyleLayerProperty(
+        layerId,
+        'text-occlusion-opacity',
+        1.0,
+      );
+    } catch (e) {
+      debugPrint("Occlusion override unsupported for $layerId: $e");
     }
   }
 
@@ -244,10 +292,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
             sourceId: kSourceActivePin,
             iconImageExpression: ['get', 'icon'],
             iconSize: kBaseIconSize,
-            iconAnchor: IconAnchor.CENTER,
+            iconAnchor: IconAnchor.BOTTOM,
             textFieldExpression: ['get', 'name'],
             textSize: 11.0,
-            textOffset: [0.0, 1.8],
+            textAnchor: TextAnchor.TOP,
+            textOffset: [0.0, 0.3],
             textColor: textColor,
             textHaloColor: textHaloColor,
             textHaloWidth: 2.0,
@@ -258,6 +307,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         );
 
+        await _keepSymbolsAboveBuildings(kLayerActivePin);
         await _setActivePinTransition(300);
       } else {
         await _mapboxMap!.setStyleSourceProperty(
@@ -418,12 +468,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_suppressCampusCenterFlyTo) {
       _suppressCampusCenterFlyTo = false;
     } else {
+      _resetLocateMode();
       _mapboxMap?.flyTo(
         CameraOptions(
           center: Point(coordinates: newCampus.center),
           zoom: newCampus.zoom,
           bearing: 0.0,
-          pitch: 45,
+          pitch: _pitch,
         ),
         MapAnimationOptions(duration: 650),
       );
@@ -520,6 +571,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ),
     );
 
+    await _applyViewModeToStyle(ref.read(mapViewModeProvider));
     await _enableLocationPuck();
   }
 
@@ -575,7 +627,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           northeast: Point(
             coordinates: Position(kCampusBounds.neLng, kCampusBounds.neLat),
           ),
-          infiniteBounds: false,
+          infiniteBounds: kIgnoreCampusBounds,
         ),
         minZoom: 13,
         maxZoom: 18.0,
@@ -620,12 +672,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
             sourceId: kSourceCampusPois,
             iconImageExpression: ['get', 'icon'],
             iconSize: kBaseIconSize,
-            iconAnchor: IconAnchor.CENTER,
+            iconAnchor: IconAnchor.BOTTOM,
             iconAllowOverlap: false,
             iconIgnorePlacement: false,
             textFieldExpression: ['get', 'name'],
             textSize: 11.0,
-            textOffset: [0.0, 1.8],
+            textAnchor: TextAnchor.TOP,
+            textOffset: [0.0, 0.3],
             textColor: textColor,
             textHaloColor: textHaloColor,
             textHaloWidth: 1.5,
@@ -642,6 +695,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ],
           ),
         );
+        await _keepSymbolsAboveBuildings(kLayerCampusPoi);
       } else {
         await _mapboxMap!.setStyleLayerProperty(
           kLayerCampusPoi,
@@ -664,6 +718,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (!mounted || _mapboxMap == null) return;
 
     await _applyMapBounds(_mapboxMap!);
+    // A style load resets import settings, so re-apply 3D on/off every time.
+    await _applyViewModeToStyle(ref.read(mapViewModeProvider));
     await _syncAnnotations();
   }
 
@@ -702,6 +758,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       FocusManager.instance.primaryFocus?.unfocus();
 
       _hideActiveSearchPin();
+      _resetLocateMode();
 
       _mapboxMap?.flyTo(
         CameraOptions(
@@ -722,6 +779,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     int durationMs = 350,
   }) {
     if (!mounted || _mapboxMap == null) return;
+
+    _resetLocateMode();
 
     const double breathingRoom = 16.0;
     const double minVisibleBand = 96.0;
@@ -777,6 +836,270 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
 
     _showPoiDetailSheet(poi, zoom: 17.5, flyDurationMs: 800);
+  }
+
+  /// Animation length that respects the system "reduce motion" setting.
+  int _motionMs(int ms) => prefersReducedMotion(context) ? 0 : ms;
+
+  /// Keeps the user's zoom when it is already close, never zooms out past the
+  /// campus view and never beyond the map's maximum.
+  Future<double> _zoomForLocate() async {
+    final campusZoom = _selectedCampus.zoom.toDouble();
+    final lower = campusZoom < kFollowMaxZoom ? campusZoom : kFollowMaxZoom;
+    try {
+      final camera = await _mapboxMap?.getCameraState();
+      if (camera == null) return lower;
+      return camera.zoom.clamp(lower, kFollowMaxZoom).toDouble();
+    } catch (_) {
+      return lower;
+    }
+  }
+
+  FollowPuckViewportState _followState(double zoom) => FollowPuckViewportState(
+    zoom: zoom,
+    pitch: _pitch,
+    bearing: _followRotates
+        ? const FollowPuckViewportStateBearingHeading()
+        : const FollowPuckViewportStateBearingConstant(0),
+  );
+
+  ViewportTransition get _followTransition => _followRotates
+      ? const DefaultViewportTransition()
+      : const ImmediateViewportTransition();
+
+  /// Switches the map between the flat 2D view and the tilted 3D view.
+  Future<void> _applyViewMode(MapViewMode mode) async {
+    final map = _mapboxMap;
+    if (map == null) return;
+
+    // Read the context before any await.
+    final tiltMs = _motionMs(600);
+
+    await _applyViewModeToStyle(mode);
+    if (!mounted) return;
+
+    try {
+      if (_locateMode.value == LocateMode.following) {
+        // The follow camera owns the pitch, so give it the new one.
+        final zoom = await _zoomForLocate();
+        if (!mounted || _locateMode.value != LocateMode.following) return;
+        _viewportController.moveTo(
+          _followState(zoom),
+          transition: _followTransition,
+          completion: (_) {},
+        );
+      } else {
+        await map.flyTo(
+          CameraOptions(pitch: mode.pitch),
+          MapAnimationOptions(duration: tiltMs),
+        );
+      }
+    } catch (e) {
+      debugPrint('Changing map view failed: $e');
+    }
+
+    // Swap the location arrow for the flat or the tilt-aware one.
+    if (mounted && _locationPuckEnabled) await _enableLocationPuck();
+  }
+
+  /// The parts of the 2D/3D choice that live in the map itself: whether the
+  /// user may tilt, and whether 3D buildings are drawn.
+  Future<void> _applyViewModeToStyle(MapViewMode mode) async {
+    final map = _mapboxMap;
+    if (map == null) return;
+
+    try {
+      // In 2D there is nothing to tilt toward, and a stray two-finger drag
+      // should not break the flat view.
+      await map.gestures.updateSettings(
+        GesturesSettings(pitchEnabled: mode.isTilted),
+      );
+    } catch (e) {
+      debugPrint('Updating tilt gesture failed: $e');
+    }
+
+    try {
+      // Mapbox Standard setting. Styles without it ignore the call.
+      await map.setStyleImportConfigProperty(
+        'basemap',
+        'show3dObjects',
+        mode.isTilted,
+      );
+    } catch (e) {
+      debugPrint('Toggling 3D objects failed: $e');
+    }
+  }
+
+  void _onLocatePressed() async {
+    if (_modeBusy || _isLocating.value || _mapboxMap == null) return;
+
+    switch (nextLocateMode(_locateMode.value)) {
+      case LocateMode.centered:
+        if (_locateMode.value == LocateMode.following) {
+          await _stopFollowing();
+        } else {
+          await _centerOnUserLocation();
+        }
+      case LocateMode.following:
+        await _startFollowing();
+      case LocateMode.idle:
+        _resetLocateMode();
+    }
+  }
+
+  /// Ends centred/following because the camera moved away from the user.
+  /// Safe to call at any time, including when already idle.
+  void _resetLocateMode() {
+    final wasFollowing = _locateMode.value == LocateMode.following;
+
+    _serviceStatusSub?.cancel();
+    _serviceStatusSub = null;
+
+    if (_locateMode.value != LocateMode.idle) {
+      _locateMode.value = afterCameraMovedAway(_locateMode.value);
+    }
+
+    if (wasFollowing && mounted) {
+      // Hand the camera back; jump, don't animate.
+      _viewportController.moveTo(
+        const IdleViewportState(),
+        transition: null,
+        completion: (_) {},
+      );
+    }
+  }
+
+  /// Any one-finger drag or two-finger gesture is the user taking the camera.
+  void _handleMapPointerMove(PointerMoveEvent event) {
+    if (_locateMode.value == LocateMode.idle) return;
+
+    final down = _tapDownPosition;
+    if (down == null) return;
+
+    if ((event.localPosition - down).distance > kUserGestureSlop) {
+      _resetLocateMode();
+    }
+  }
+
+  Future<void> _startFollowing() async {
+    final map = _mapboxMap;
+    if (map == null) return;
+
+    _modeBusy = true;
+    // Read everything that needs the BuildContext before the first await.
+    final t = ref.read(localeProvider.notifier).t;
+    final reducedMotion = prefersReducedMotion(context);
+
+    try {
+      // Location may have been switched off since the last tap.
+      final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
+      final permission = await geo.Geolocator.checkPermission();
+      final granted =
+          permission == geo.LocationPermission.whileInUse ||
+          permission == geo.LocationPermission.always;
+
+      if (!mounted) return;
+
+      if (!serviceEnabled || !granted) {
+        _resetLocateMode();
+        _showMessage(t('map_err_follow_failed'));
+        return;
+      }
+
+      if (!_locationPuckEnabled) await _enableLocationPuck();
+      if (!mounted) return;
+
+      if (!_locationPuckEnabled) {
+        _resetLocateMode();
+        _showMessage(t('map_err_follow_failed'));
+        return;
+      }
+
+      final zoom = await _zoomForLocate();
+      if (!mounted) return;
+
+      // Heading-up turns the map continuously, which is a problem for people
+      // who asked the system for reduced motion. They get north-up following.
+      _followRotates = !reducedMotion;
+      _viewportController.moveTo(
+        _followState(zoom),
+        transition: _followTransition,
+        completion: (_) {},
+      );
+
+      _locateMode.value = LocateMode.following;
+      _watchLocationService();
+      _announce(
+        t(
+          reducedMotion
+              ? 'map_announce_following_location'
+              : 'map_announce_following_heading',
+        ),
+      );
+    } catch (e, st) {
+      debugPrint('Start following failed: $e\n$st');
+      if (mounted) {
+        _resetLocateMode();
+        _showMessage(t('map_err_follow_failed'));
+      }
+    } finally {
+      _modeBusy = false;
+    }
+  }
+
+  /// Back to a north-up camera on the user.
+  Future<void> _stopFollowing() async {
+    final map = _mapboxMap;
+    if (map == null) return;
+
+    _modeBusy = true;
+    final t = ref.read(localeProvider.notifier).t;
+
+    try {
+      _serviceStatusSub?.cancel();
+      _serviceStatusSub = null;
+
+      _viewportController.moveTo(
+        const IdleViewportState(),
+        transition: null,
+        completion: (_) {},
+      );
+
+      await map.flyTo(
+        CameraOptions(bearing: 0.0, pitch: _pitch),
+        MapAnimationOptions(duration: _motionMs(500)),
+      );
+
+      if (!mounted) return;
+      _locateMode.value = LocateMode.centered;
+      _announce(t('map_announce_follow_stopped'));
+    } catch (e, st) {
+      debugPrint('Stop following failed: $e\n$st');
+      if (mounted) _resetLocateMode();
+    } finally {
+      _modeBusy = false;
+    }
+  }
+
+  /// Leaves follow mode if the user turns location services off meanwhile.
+  void _watchLocationService() {
+    _serviceStatusSub?.cancel();
+    try {
+      _serviceStatusSub = geo.Geolocator.getServiceStatusStream().listen((
+        status,
+      ) {
+        if (!mounted || status != geo.ServiceStatus.disabled) return;
+        if (_locateMode.value != LocateMode.following) return;
+
+        final t = ref.read(localeProvider.notifier).t;
+        _resetLocateMode();
+        _showMessage(t('map_err_follow_service_off'));
+        _announce(t('map_err_follow_service_off'));
+      }, onError: (Object e) => debugPrint('Service status stream: $e'));
+    } catch (e) {
+      // Not available on every platform; following still works without it.
+      debugPrint('Service status stream unavailable: $e');
+    }
   }
 
   Future<void> _centerOnUserLocation() async {
@@ -837,36 +1160,45 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (!mounted) return;
 
       final bool isOutsideBounds =
-          position.longitude < kCampusBounds.swLng ||
-          position.longitude > kCampusBounds.neLng ||
-          position.latitude < kCampusBounds.swLat ||
-          position.latitude > kCampusBounds.neLat;
+          !kIgnoreCampusBounds &&
+          (position.longitude < kCampusBounds.swLng ||
+              position.longitude > kCampusBounds.neLng ||
+              position.latitude < kCampusBounds.swLat ||
+              position.latitude > kCampusBounds.neLat);
 
       if (isOutsideBounds) {
         _showMessage(t('map_err_outside_bounds'));
         // The SnackBar's live region alone doesn't reliably announce here.
         _announce(t('map_err_outside_bounds'));
 
+        _resetLocateMode();
         _mapboxMap?.flyTo(
           CameraOptions(
             center: Point(coordinates: _selectedCampus.center),
             zoom: _selectedCampus.zoom,
             bearing: 0.0,
+            pitch: _pitch,
           ),
-          MapAnimationOptions(duration: 1000),
+          MapAnimationOptions(duration: _motionMs(1000)),
         );
       } else {
+        final zoom = await _zoomForLocate();
+        if (!mounted) return;
+
         _mapboxMap?.flyTo(
           CameraOptions(
             center: Point(
               coordinates: Position(position.longitude, position.latitude),
             ),
-            zoom: _selectedCampus.zoom,
+            zoom: zoom,
             bearing: 0.0,
+            pitch: _pitch,
           ),
-          MapAnimationOptions(duration: 1000),
+          MapAnimationOptions(duration: _motionMs(1000)),
         );
 
+        _locateMode.value = LocateMode.centered;
+        _announce(t('map_announce_centered'));
         _announceNearbyPois(position);
       }
     } on TimeoutException {
@@ -989,6 +1321,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (next != null) _handleMapFocusRequest(next);
     });
 
+    ref.listen(mapViewModeProvider, (previous, next) {
+      if (previous == next) return;
+      _applyViewMode(next);
+    });
+
     ref.listen(activeTabProvider, (previous, next) {
       final isNowVisible = next == kMapTabIndex;
       final wasVisible = (previous ?? kMapTabIndex) == kMapTabIndex;
@@ -996,6 +1333,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (isNowVisible == wasVisible) return;
 
       if (!isNowVisible) {
+        _resetLocateMode();
         _mapboxMap?.location.updateSettings(
           LocationComponentSettings(enabled: false),
         );
@@ -1018,6 +1356,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 FocusScope.of(context).unfocus();
                 _tapDownPosition = event.localPosition;
               },
+              onPointerMove: _handleMapPointerMove,
               onPointerUp: (event) {
                 if (_tapDownPosition == null) return;
 
@@ -1030,6 +1369,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
               },
               child: MapWidget(
                 viewport: _initialViewport,
+                viewportController: _viewportController,
                 onMapCreated: _onMapCreated,
                 onStyleLoadedListener: _onStyleLoaded,
                 styleUri: _currentStyleUri ?? kCustomStyleLight,
@@ -1053,7 +1393,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
               bottom: 16 + bottomInset,
               child: CenterOnMeButton(
                 isLocating: _isLocating,
-                onPressed: _centerOnUserLocation,
+                mode: _locateMode,
+                onPressed: _onLocatePressed,
               ),
             ),
           ],
