@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/animated_state_switcher.dart';
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
@@ -27,40 +28,21 @@ class PinToHomeScreenButton extends ConsumerStatefulWidget {
 }
 
 class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
-    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+    with WidgetsBindingObserver {
   String? _awaitingConfirmationForRouteId;
   bool _awaitingConfirmation = false;
   bool _tapInFlight = false;
-
-  late final AnimationController _spinController;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
-    _spinController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-      upperBound: double.infinity,
-    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _spinController.dispose();
     super.dispose();
-  }
-
-  void _spinOnce() {
-    final baseTurn = _spinController.isAnimating
-        ? _spinController.value.floorToDouble() + 1.0
-        : _spinController.value.floorToDouble();
-
-    final nextTurn = baseTurn + 1.0;
-
-    _spinController.animateTo(nextTurn, curve: Curves.easeInOutCubic);
   }
 
   @override
@@ -115,8 +97,6 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
   }
 
   Future<void> _togglePin(bool isPinned) async {
-    _spinOnce();
-
     final t = ref.read(localeProvider.notifier).t;
     final notifier = ref.read(pinnedRouteProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
@@ -178,23 +158,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     ColorScheme scheme,
     String message,
   ) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: scheme.inverseSurface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          duration: const Duration(seconds: 3),
-          content: Text(
-            message,
-            style: TextStyle(color: scheme.onInverseSurface, fontSize: 14),
-          ),
-        ),
-      );
+    showAppSnackBar(ScaffoldMessenger.of(context), scheme, message);
   }
 
   @override
@@ -235,29 +199,26 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          RotationTransition(
-            turns: _spinController,
-            child: AnimatedStateSwitcher(
-              stateKey: (_awaitingConfirmation, isPinned),
-              child: _awaitingConfirmation
-                  ? SizedBox(
-                      key: const ValueKey('awaiting'),
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: labelColor,
-                      ),
-                    )
-                  : Icon(
-                      isPinned
-                          ? Icons.push_pin_rounded
-                          : Icons.push_pin_outlined,
-                      key: ValueKey(isPinned),
+          AnimatedStateSwitcher(
+            stateKey: (_awaitingConfirmation, isPinned),
+            child: _awaitingConfirmation
+                ? SizedBox(
+                    key: const ValueKey('awaiting'),
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
                       color: labelColor,
-                      size: 18,
                     ),
-            ),
+                  )
+                : Icon(
+                    isPinned
+                        ? Icons.push_pin_rounded
+                        : Icons.push_pin_outlined,
+                    key: ValueKey(isPinned),
+                    color: labelColor,
+                    size: 18,
+                  ),
           ),
           const SizedBox(width: 8),
           Flexible(

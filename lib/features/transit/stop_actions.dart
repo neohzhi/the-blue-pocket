@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -240,35 +241,10 @@ class _DialogActions extends StatelessWidget {
 }
 
 void showStopMessage(BuildContext context, String message) {
-  final scheme = Theme.of(context).colorScheme;
-
-  ScaffoldMessenger.of(context)
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.inverseSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        duration: const Duration(seconds: 4),
-        content: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.info_outline_rounded,
-              size: 18,
-              color: scheme.onInverseSurface,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: scheme.onInverseSurface, fontSize: 14),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  showAppSnackBar(
+    ScaffoldMessenger.of(context),
+    Theme.of(context).colorScheme,
+    message,
+    icon: Icons.info_outline_rounded,
+  );
 }

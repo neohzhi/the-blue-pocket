@@ -96,6 +96,7 @@ class ScheduleSection extends ConsumerWidget {
               stops: route.stops,
               translate: t,
               formatTime: fmt,
+              countdownSample: t('transit_departs_in', {'min': '59'}),
             );
             return TimeLayoutScope(layout: layout, child: cards);
           },

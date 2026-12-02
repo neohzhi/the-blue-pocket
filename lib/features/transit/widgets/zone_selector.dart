@@ -61,6 +61,7 @@ class _ZoneSelectorState extends State<ZoneSelector> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget chip(String zone) {
       final isSelected = widget.selectedZone == zone;
@@ -74,8 +75,16 @@ class _ZoneSelectorState extends State<ZoneSelector> {
           enableBlur: false,
           padding: EdgeInsets.zero,
           fillColor: isSelected
-              ? scheme.primary.withValues(alpha: 0.20)
-              : Colors.white.withValues(alpha: 0.15),
+              ? scheme.primary.withValues(alpha: isDark ? 0.24 : 0.14)
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.white),
+          border: Border.all(
+            color: isSelected
+                ? scheme.primary.withValues(alpha: 0.45)
+                : scheme.outlineVariant.withValues(alpha: isDark ? 0.25 : 0.5),
+            width: 1.0,
+          ),
           showShadow: false,
           onTap: () => widget.onSelected(zone),
           child: Padding(
@@ -89,7 +98,7 @@ class _ZoneSelectorState extends State<ZoneSelector> {
               softWrap: false,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 color: isSelected ? scheme.primary : scheme.onSurface,
               ),
             ),

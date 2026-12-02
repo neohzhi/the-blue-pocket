@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
+import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/widgets/animated_state_switcher.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
@@ -26,9 +28,9 @@ class BusSequenceCard extends ConsumerWidget {
     fontSize: 12,
     fontWeight: FontWeight.w700,
   );
-  static const TextStyle departureTimeStyle = TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.bold,
+  static const TextStyle countdownStyle = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
   );
 
   const BusSequenceCard({
@@ -62,7 +64,11 @@ class BusSequenceCard extends ConsumerWidget {
         ? t('transit_route_completed')
         : badgeLabel;
 
-    final displayBadgeColor = isCompleted ? scheme.outline : badgeColor;
+    final isDark = theme.brightness == Brightness.dark;
+    final cardSurface = isDark ? UniMapColors.surfaceDarkCard : Colors.white;
+    final displayBadgeColor = isCompleted
+        ? scheme.outline
+        : accessibleAccent(badgeColor, cardSurface, minContrast: 4.5);
 
     final headerTextColor = isCompleted
         ? scheme.onSurfaceVariant.withAlpha(120)
@@ -80,23 +86,6 @@ class BusSequenceCard extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (countdownText != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Align(
-                    alignment: stacked
-                        ? Alignment.centerLeft
-                        : Alignment.centerRight,
-                    child: Text(
-                      countdownText,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
               BusHeader(
                 stacked: stacked,
                 badge: AnimatedStateSwitcher(
@@ -121,25 +110,23 @@ class BusSequenceCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                time: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: headerTextColor,
-                  ),
-                  child: Text(formatTime(departureTime)),
-                ),
+                time: countdownText == null
+                    ? null
+                    : Text(
+                        countdownText,
+                        style: countdownStyle.copyWith(color: scheme.primary),
+                      ),
               ),
               const SizedBox(height: 14),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.easeOutCubic,
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: headerTextColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isCompleted
+                      ? headerTextColor
+                      : scheme.onSurfaceVariant,
                 ),
                 child: Text(t('transit_route_sequence')),
               ),
