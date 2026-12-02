@@ -15,6 +15,8 @@ Future<T?> showGlassModalBottomSheet<T>({
   bool isScrollControlled = true,
   double maxHeightRatio = 0.85,
   ValueChanged<double>? onHeightChanged,
+  Color? barrierColor,
+  AnimationStyle? sheetAnimationStyle,
 }) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final screenHeight = MediaQuery.of(context).size.height;
@@ -23,7 +25,8 @@ Future<T?> showGlassModalBottomSheet<T>({
     context: context,
     isScrollControlled: isScrollControlled,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.45),
+    sheetAnimationStyle: sheetAnimationStyle,
     constraints: BoxConstraints(maxHeight: screenHeight * maxHeightRatio),
     builder: (ctx) {
       final card = Container(

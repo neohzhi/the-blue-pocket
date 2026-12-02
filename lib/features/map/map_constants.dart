@@ -13,9 +13,35 @@ const String kLayerCampusPoi = 'campus-poi-layer';
 const String kEmptyFeatureCollection =
     '{"type":"FeatureCollection","features":[]}';
 
-const double kBaseIconSize = 0.5;
-const double kActivePeakSize = 0.90;
-const double kActiveRestSize = 0.75;
+// Pin sizes. The pin image is 64 px tall, so 0.62 is about 40 dp tall and 26 dp
+// wide, close to the standard map marker, with a glyph big enough to read.
+// The selected pin rests 1.3x bigger and overshoots by ~12% on the way there.
+const double kBaseIconSize = 0.62;
+const double kActivePeakSize = 0.92;
+const double kActiveRestSize = 0.80;
+
+/// Length of each half of the selected-pin pop (grow, then settle), in ms.
+const int kPinPopMs = 140;
+
+/// Fade length for the selected pin. Short, so it reads as a pop and not a
+/// slow fade-in over the pin underneath.
+const int kPinFadeMs = 160;
+
+/// How far from a tap, in logical px, a pin still counts as tapped. The pin is
+/// only ~26 dp wide, below the 48 dp touch target Android recommends.
+const double kPinTapRadius = 24.0;
+
+/// Camera and sheet timing for opening a place from the map.
+const int kPoiFlyMs = 520;
+const double kPoiTapZoom = 17.5;
+const double kSheetHeightGuess = 0.42; // of screen height, until measured
+const double kSheetHeightTolerance = 24.0;
+const double kPoiSheetScrimAlpha = 0.14;
+
+/// Android only. Renders the map as a texture, so Flutter widgets that
+/// animate over it (the place sheet, the search bar) don't stall the map.
+/// Set to false to go back to the plugin default if the map misbehaves.
+const bool kAndroidMapTextureMode = true;
 
 /// Camera tilt for the 3D campus view and for follow mode.
 const double kMapPitch = 45.0;
@@ -34,7 +60,7 @@ const double kSearchBarCollapsedHeight = 52.0;
 // counts as "on campus", so the location arrow can be tested from anywhere.
 // Release builds always enforce the bounds, whatever this says. Set it to
 // false (or delete it and its two uses in map_screen.dart) when testing ends.
-const bool _kIgnoreBoundsWhileTesting = false;
+const bool _kIgnoreBoundsWhileTesting = true;
 const bool kIgnoreCampusBounds = !kReleaseMode && _kIgnoreBoundsWhileTesting;
 
 const ({double swLng, double swLat, double neLng, double neLat}) kCampusBounds =

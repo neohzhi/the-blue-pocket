@@ -5,6 +5,27 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
 
+/// Width, in physical pixels, that POI photos are decoded at. Without it a
+/// full-size photo is decoded when the sheet opens, which stalls the first
+/// frames of the sheet animation.
+int poiImageCacheWidth(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+        .round();
+
+/// Decodes a POI's photo ahead of the sheet, off the UI thread. Safe to call
+/// without awaiting; failures are ignored (the sheet has its own fallback).
+Future<void> precachePoiImage(BuildContext context, PoiMarker poi) async {
+  final asset = poi.imageAsset;
+  if (asset == null) return;
+
+  try {
+    await precacheImage(
+      ResizeImage(AssetImage(asset), width: poiImageCacheWidth(context)),
+      context,
+    );
+  } catch (_) {}
+}
+
 /// Shows e.g. "250 m away · ~3 min walk" from the last known position, or the
 /// category name when none is available. Never prompts for permission or starts
 /// a location fix.
@@ -77,6 +98,7 @@ class PoiDetailSheet extends ConsumerWidget {
                             child: Image.asset(
                               poi.imageAsset!,
                               fit: BoxFit.cover,
+                              cacheWidth: poiImageCacheWidth(context),
                               errorBuilder: (context, error, stackTrace) =>
                                   Center(
                                     child: Icon(

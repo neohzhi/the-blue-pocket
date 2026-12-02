@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   /// Whether follow mode turns the map with the heading. Fixed per follow
   /// session, because it depends on the reduce-motion setting at the time.
   bool _followRotates = true;
+
+  /// Height of the place sheet the last time it was measured. The camera uses
+  /// it as its first guess, so it can start moving before the sheet exists.
+  double? _lastSheetHeight;
 
   /// Camera pitch for the chosen 2D/3D view.
   double get _pitch => ref.read(mapViewModeProvider).pitch;
@@ -250,14 +255,67 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
-  Future<void> _showActiveSearchPin(PoiMarker poi) async {
-    _activeSearchPoi = poi;
+  /// Creates the selected-pin source and layer once per style load, so a tap
+  /// only has to update data and never builds anything.
+  Future<void> _ensureActivePinLayer() async {
+    final map = _mapboxMap;
+    if (map == null || !mounted) return;
 
-    final t = ref.read(localeProvider.notifier).t;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final textColor = (isDark ? Colors.white : Colors.black).toARGB32();
     final textHaloColor = (isDark ? Colors.black : Colors.white).toARGB32();
+
+    try {
+      if (!await map.styleSourceExists(kSourceActivePin)) {
+        await map.addSource(
+          GeoJsonSource(id: kSourceActivePin, data: kEmptyFeatureCollection),
+        );
+      }
+
+      if (await map.styleLayerExists(kLayerActivePin)) return;
+
+      await map.addLayer(
+        SymbolLayer(
+          id: kLayerActivePin,
+          sourceId: kSourceActivePin,
+          iconImageExpression: ['get', 'icon'],
+          iconSize: kBaseIconSize,
+          iconAnchor: IconAnchor.BOTTOM,
+          textFieldExpression: ['get', 'name'],
+          textSize: 12.0,
+          textAnchor: TextAnchor.TOP,
+          textOffset: [0.0, 0.3],
+          textColor: textColor,
+          textHaloColor: textHaloColor,
+          textHaloWidth: 2.0,
+          iconAllowOverlap: true,
+          textAllowOverlap: true,
+          iconIgnorePlacement: true,
+          textIgnorePlacement: true,
+        ),
+      );
+
+      await _keepSymbolsAboveBuildings(kLayerActivePin);
+
+      // Set once here; a tap then needs only plain property changes.
+      await Future.wait([
+        _setActivePinTransition(kPinFadeMs),
+        _setIconSizeTransition(kPinPopMs),
+      ]);
+    } catch (e) {
+      debugPrint("Error preparing active pin layer: $e");
+    }
+  }
+
+  Future<void> _showActiveSearchPin(PoiMarker poi) async {
+    final map = _mapboxMap;
+    if (map == null) return;
+
+    _activeSearchPoi = poi;
+    _popAnimationTimer?.cancel();
+
+    final t = ref.read(localeProvider.notifier).t;
+    final reducedMotion = prefersReducedMotion(context);
 
     final geoJson = jsonEncode({
       "type": "FeatureCollection",
@@ -277,52 +335,35 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
 
     try {
-      final sourceExists = await _mapboxMap!.styleSourceExists(
-        kSourceActivePin,
-      );
-
-      if (!sourceExists) {
-        await _mapboxMap!.addSource(
-          GeoJsonSource(id: kSourceActivePin, data: geoJson),
-        );
-
-        await _mapboxMap!.addLayer(
-          SymbolLayer(
-            id: kLayerActivePin,
-            sourceId: kSourceActivePin,
-            iconImageExpression: ['get', 'icon'],
-            iconSize: kBaseIconSize,
-            iconAnchor: IconAnchor.BOTTOM,
-            textFieldExpression: ['get', 'name'],
-            textSize: 11.0,
-            textAnchor: TextAnchor.TOP,
-            textOffset: [0.0, 0.3],
-            textColor: textColor,
-            textHaloColor: textHaloColor,
-            textHaloWidth: 2.0,
-            iconAllowOverlap: true,
-            textAllowOverlap: true,
-            iconIgnorePlacement: true,
-            textIgnorePlacement: true,
-          ),
-        );
-
-        await _keepSymbolsAboveBuildings(kLayerActivePin);
-        await _setActivePinTransition(300);
-      } else {
-        await _mapboxMap!.setStyleSourceProperty(
-          kSourceActivePin,
-          'data',
-          geoJson,
-        );
+      // Normally created at style load; this is only a safety net.
+      if (!await map.styleSourceExists(kSourceActivePin)) {
+        await _ensureActivePinLayer();
       }
 
+      // One batch, so everything lands in the same frame. The pin then grows
+      // natively; no Dart code runs during the grow.
       await Future.wait([
-        _mapboxMap!.setStyleLayerProperty(kLayerActivePin, 'icon-opacity', 1.0),
-        _mapboxMap!.setStyleLayerProperty(kLayerActivePin, 'text-opacity', 1.0),
+        map.setStyleSourceProperty(kSourceActivePin, 'data', geoJson),
+        map.setStyleLayerProperty(kLayerActivePin, 'icon-opacity', 1.0),
+        map.setStyleLayerProperty(kLayerActivePin, 'text-opacity', 1.0),
+        map.setStyleLayerProperty(
+          kLayerActivePin,
+          'icon-size',
+          reducedMotion ? kActiveRestSize : kActivePeakSize,
+        ),
       ]);
 
-      await _popActivePin();
+      if (reducedMotion) return;
+
+      // The only Dart-side step: settle from the peak to the resting size.
+      _popAnimationTimer = Timer(const Duration(milliseconds: kPinPopMs), () {
+        if (!mounted || _activeSearchPoi == null) return;
+        _mapboxMap?.setStyleLayerProperty(
+          kLayerActivePin,
+          'icon-size',
+          kActiveRestSize,
+        );
+      });
     } catch (e) {
       debugPrint("Error showing active pin: $e");
     }
@@ -361,41 +402,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
-  Future<void> _popActivePin() async {
-    if (_mapboxMap == null) return;
-
-    _popAnimationTimer?.cancel();
-
-    try {
-      await _setIconSizeTransition(0);
-      await _mapboxMap!.setStyleLayerProperty(
-        kLayerActivePin,
-        'icon-size',
-        kBaseIconSize,
-      );
-
-      await _setIconSizeTransition(180);
-      await _mapboxMap!.setStyleLayerProperty(
-        kLayerActivePin,
-        'icon-size',
-        kActivePeakSize,
-      );
-
-      _popAnimationTimer = Timer(const Duration(milliseconds: 180), () async {
-        if (!mounted || _mapboxMap == null) return;
-
-        await _setIconSizeTransition(120);
-        await _mapboxMap!.setStyleLayerProperty(
-          kLayerActivePin,
-          'icon-size',
-          kActiveRestSize,
-        );
-      });
-    } catch (e) {
-      debugPrint("Error popping active pin: $e");
-    }
-  }
-
   Future<void> _hideActiveSearchPin() async {
     if (_activeSearchPoi == null) return;
 
@@ -409,7 +415,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     try {
       if (isCategoryVisible) {
-        await _setActivePinTransition(0);
+        await Future.wait([_setActivePinTransition(0), _setIconSizeTransition(0)]);
 
         await Future.wait([
           _mapboxMap!.setStyleLayerProperty(
@@ -430,7 +436,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
           kEmptyFeatureCollection,
         );
 
-        await _setActivePinTransition(300);
+        // Back to the base size while invisible, so the next pop grows from
+        // the size of an ordinary pin.
+        await _mapboxMap!.setStyleLayerProperty(
+          kLayerActivePin,
+          'icon-size',
+          kBaseIconSize,
+        );
+
+        await Future.wait([
+          _setActivePinTransition(kPinFadeMs),
+          _setIconSizeTransition(kPinPopMs),
+        ]);
       } else {
         await Future.wait([
           _mapboxMap!.setStyleLayerProperty(
@@ -452,6 +469,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
             kSourceActivePin,
             'data',
             kEmptyFeatureCollection,
+          );
+          await _mapboxMap!.setStyleLayerProperty(
+            kLayerActivePin,
+            'icon-size',
+            kBaseIconSize,
           );
         });
       }
@@ -579,41 +601,98 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_mapboxMap == null) return;
 
     try {
-      final screenCoordinate = ScreenCoordinate(
-        x: localPosition.dx,
-        y: localPosition.dy,
+      final tappedPoi = await _poiNearTap(localPosition);
+      if (tappedPoi == null || !mounted) return;
+
+      HapticFeedback.selectionClick();
+
+      _showActiveSearchPin(tappedPoi);
+      _showPoiDetailSheet(
+        tappedPoi,
+        zoom: kPoiTapZoom,
+        flyDurationMs: kPoiFlyMs,
+        nearby: true,
       );
-
-      final features = await _mapboxMap!.queryRenderedFeatures(
-        RenderedQueryGeometry.fromScreenCoordinate(screenCoordinate),
-        RenderedQueryOptions(layerIds: [kLayerCampusPoi]),
-      );
-
-      if (features.isNotEmpty) {
-        final queriedFeature = features.first?.queriedFeature;
-        if (queriedFeature == null) return;
-
-        final featureMap = Map<String, dynamic>.from(
-          queriedFeature.feature as Map,
-        );
-
-        if (featureMap.containsKey('properties')) {
-          final properties = Map<String, dynamic>.from(
-            featureMap['properties'] as Map,
-          );
-
-          final clickedId = properties['id']?.toString();
-          final tappedPoi = _annotationToPoiMap[clickedId];
-
-          if (tappedPoi != null) {
-            _showActiveSearchPin(tappedPoi);
-
-            _showPoiDetailSheet(tappedPoi, zoom: 17.5, flyDurationMs: 650);
-          }
-        }
-      }
     } catch (e) {
       debugPrint("Error handling map tap: $e");
+    }
+  }
+
+  /// The pin closest to a tap, searching a [kPinTapRadius] box around it
+  /// rather than the single touched pixel, so a thumb doesn't have to land on
+  /// the ~26 dp wide pin exactly.
+  Future<PoiMarker?> _poiNearTap(Offset tap) async {
+    final map = _mapboxMap;
+    if (map == null) return null;
+
+    final features = await map.queryRenderedFeatures(
+      RenderedQueryGeometry.fromScreenBox(
+        ScreenBox(
+          min: ScreenCoordinate(
+            x: tap.dx - kPinTapRadius,
+            y: tap.dy - kPinTapRadius,
+          ),
+          max: ScreenCoordinate(
+            x: tap.dx + kPinTapRadius,
+            y: tap.dy + kPinTapRadius,
+          ),
+        ),
+      ),
+      RenderedQueryOptions(layerIds: [kLayerCampusPoi]),
+    );
+
+    final candidates = <PoiMarker>[];
+    final points = <Point>[];
+
+    for (final item in features) {
+      final Map<String?, Object?>? raw = item?.queriedFeature.feature;
+      if (raw == null) continue;
+
+      final properties = raw['properties'];
+      final geometry = raw['geometry'];
+      if (properties is! Map || geometry is! Map) continue;
+
+      final poi = _annotationToPoiMap[properties['id']?.toString()];
+      final coordinates = geometry['coordinates'];
+      if (poi == null || coordinates is! List || coordinates.length < 2) {
+        continue;
+      }
+      if (candidates.contains(poi)) continue;
+
+      candidates.add(poi);
+      points.add(
+        Point(
+          coordinates: Position(
+            (coordinates[0] as num).toDouble(),
+            (coordinates[1] as num).toDouble(),
+          ),
+        ),
+      );
+    }
+
+    if (candidates.isEmpty) return null;
+    if (candidates.length == 1) return candidates.first;
+
+    // Several pins in reach: take the one whose body is nearest the tap. A
+    // pin's coordinate is its tip, so its visual centre sits above it.
+    try {
+      final pixels = await map.pixelsForCoordinates(points);
+      const double bodyCentreOffset = kBaseIconSize * 64 / 2;
+
+      var best = 0;
+      var bestDistance = double.infinity;
+      for (var i = 0; i < pixels.length; i++) {
+        final dx = pixels[i].x - tap.dx;
+        final dy = pixels[i].y - bodyCentreOffset - tap.dy;
+        final distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = i;
+        }
+      }
+      return candidates[best];
+    } catch (_) {
+      return candidates.first;
     }
   }
 
@@ -676,7 +755,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             iconAllowOverlap: false,
             iconIgnorePlacement: false,
             textFieldExpression: ['get', 'name'],
-            textSize: 11.0,
+            textSize: 12.0,
             textAnchor: TextAnchor.TOP,
             textOffset: [0.0, 0.3],
             textColor: textColor,
@@ -721,29 +800,58 @@ class _MapScreenState extends ConsumerState<MapScreen>
     // A style load resets import settings, so re-apply 3D on/off every time.
     await _applyViewModeToStyle(ref.read(mapViewModeProvider));
     await _syncAnnotations();
+    // After the POI layer, so the selected pin draws on top of it.
+    await _ensureActivePinLayer();
   }
 
   Future<void> _showPoiDetailSheet(
     PoiMarker poi, {
     double? zoom,
     int flyDurationMs = 350,
+    bool nearby = false,
   }) async {
     FocusManager.instance.primaryFocus?.unfocus();
 
-    var isFirstHeight = true;
+    final reducedMotion = prefersReducedMotion(context);
+
+    // Decode the photo while the camera is already moving.
+    unawaited(precachePoiImage(context, poi));
+
+    // Start the camera now, using the last measured sheet height as a guess,
+    // instead of waiting for the sheet to be built and laid out. Camera, pin
+    // and sheet then start together and finish within a beat of each other.
+    final double estimate =
+        _lastSheetHeight ??
+        MediaQuery.sizeOf(context).height * kSheetHeightGuess;
+    var appliedHeight = estimate;
+
+    _centerPoiAboveSheet(
+      poi,
+      estimate,
+      zoom: zoom,
+      durationMs: flyDurationMs,
+      ease: nearby,
+    );
 
     await showGlassModalBottomSheet(
       context: context,
+      barrierColor: Colors.black.withValues(alpha: kPoiSheetScrimAlpha),
+      sheetAnimationStyle: reducedMotion
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: Duration(milliseconds: 320),
+              reverseDuration: Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            ),
       onHeightChanged: (height) {
-        final firstMove = isFirstHeight;
-        isFirstHeight = false;
+        _lastSheetHeight = height;
 
-        _centerPoiAboveSheet(
-          poi,
-          height,
-          zoom: firstMove ? zoom : null,
-          durationMs: firstMove ? flyDurationMs : 350,
-        );
+        // Only correct the camera if the guess was visibly off.
+        if ((height - appliedHeight).abs() < kSheetHeightTolerance) return;
+        appliedHeight = height;
+
+        _centerPoiAboveSheet(poi, height, durationMs: 300, ease: true);
       },
       builder: (context) => PoiDetailSheet(
         poi: poi,
@@ -760,24 +868,41 @@ class _MapScreenState extends ConsumerState<MapScreen>
       _hideActiveSearchPin();
       _resetLocateMode();
 
-      _mapboxMap?.flyTo(
+      _mapboxMap?.easeTo(
         CameraOptions(
           center: Point(
             coordinates: Position(poi.position.lng, poi.position.lat),
           ),
           padding: MbxEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0),
         ),
-        MapAnimationOptions(duration: 400),
+        MapAnimationOptions(duration: _motionMs(350)),
       );
     }
   }
 
-  void _centerPoiAboveSheet(
+  /// Keeps the zoom the user already has when it is closer than [minZoom], so
+  /// opening a place never zooms them back out.
+  Future<double> _zoomForPoi(double minZoom) async {
+    try {
+      final camera = await _mapboxMap?.getCameraState();
+      if (camera == null) return minZoom;
+      return camera.zoom.clamp(minZoom, kFollowMaxZoom).toDouble();
+    } catch (_) {
+      return minZoom;
+    }
+  }
+
+  /// Moves the camera so [poi] sits in the visible band above the sheet.
+  /// [ease] gives a steady ease for a pin that is already on screen; the
+  /// default fly adds a zoom-out arc that suits far jumps (search, campus
+  /// changes) but looks floaty for a short hop.
+  Future<void> _centerPoiAboveSheet(
     PoiMarker poi,
     double sheetHeight, {
     double? zoom,
     int durationMs = 350,
-  }) {
+    bool ease = false,
+  }) async {
     if (!mounted || _mapboxMap == null) return;
 
     _resetLocateMode();
@@ -788,7 +913,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final double topPadding =
         kSearchBarTopOffset + kSearchBarCollapsedHeight + breathingRoom;
 
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
 
     final double maxBottomPadding = (screenHeight - topPadding - minVisibleBand)
         .clamp(0.0, screenHeight);
@@ -798,21 +923,27 @@ class _MapScreenState extends ConsumerState<MapScreen>
       maxBottomPadding,
     );
 
-    _mapboxMap!.flyTo(
-      CameraOptions(
-        center: Point(
-          coordinates: Position(poi.position.lng, poi.position.lat),
-        ),
-        zoom: zoom,
-        padding: MbxEdgeInsets(
-          top: topPadding,
-          left: 0.0,
-          bottom: bottomPadding,
-          right: 0.0,
-        ),
+    final int ms = _motionMs(durationMs);
+    final double? targetZoom = zoom == null ? null : await _zoomForPoi(zoom);
+    if (!mounted || _mapboxMap == null) return;
+
+    final camera = CameraOptions(
+      center: Point(coordinates: Position(poi.position.lng, poi.position.lat)),
+      zoom: targetZoom,
+      padding: MbxEdgeInsets(
+        top: topPadding,
+        left: 0.0,
+        bottom: bottomPadding,
+        right: 0.0,
       ),
-      MapAnimationOptions(duration: durationMs),
     );
+    final animation = MapAnimationOptions(duration: ms);
+
+    if (ease) {
+      _mapboxMap!.easeTo(camera, animation);
+    } else {
+      _mapboxMap!.flyTo(camera, animation);
+    }
   }
 
   void _onCampusSelected(int index) {
@@ -1085,17 +1216,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _watchLocationService() {
     _serviceStatusSub?.cancel();
     try {
-      _serviceStatusSub = geo.Geolocator.getServiceStatusStream().listen((
-        status,
-      ) {
-        if (!mounted || status != geo.ServiceStatus.disabled) return;
-        if (_locateMode.value != LocateMode.following) return;
+      _serviceStatusSub = geo.Geolocator.getServiceStatusStream().listen(
+        (status) {
+          if (!mounted || status != geo.ServiceStatus.disabled) return;
+          if (_locateMode.value != LocateMode.following) return;
 
-        final t = ref.read(localeProvider.notifier).t;
-        _resetLocateMode();
-        _showMessage(t('map_err_follow_service_off'));
-        _announce(t('map_err_follow_service_off'));
-      }, onError: (Object e) => debugPrint('Service status stream: $e'));
+          final t = ref.read(localeProvider.notifier).t;
+          _resetLocateMode();
+          _showMessage(t('map_err_follow_service_off'));
+          _announce(t('map_err_follow_service_off'));
+        },
+        onError: (Object e) => debugPrint('Service status stream: $e'),
+      );
     } catch (e) {
       // Not available on every platform; following still works without it.
       debugPrint('Service status stream unavailable: $e');
@@ -1162,9 +1294,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       final bool isOutsideBounds =
           !kIgnoreCampusBounds &&
           (position.longitude < kCampusBounds.swLng ||
-              position.longitude > kCampusBounds.neLng ||
-              position.latitude < kCampusBounds.swLat ||
-              position.latitude > kCampusBounds.neLat);
+          position.longitude > kCampusBounds.neLng ||
+          position.latitude < kCampusBounds.swLat ||
+          position.latitude > kCampusBounds.neLat);
 
       if (isOutsideBounds) {
         _showMessage(t('map_err_outside_bounds'));
@@ -1370,6 +1502,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
               child: MapWidget(
                 viewport: _initialViewport,
                 viewportController: _viewportController,
+                textureView: kAndroidMapTextureMode ? true : null,
+                androidHostingMode: kAndroidMapTextureMode
+                    // ignore: experimental_member_use
+                    ? AndroidPlatformViewHostingMode.TLHC_VD
+                    // ignore: experimental_member_use
+                    : AndroidPlatformViewHostingMode.HC,
                 onMapCreated: _onMapCreated,
                 onStyleLoadedListener: _onStyleLoaded,
                 styleUri: _currentStyleUri ?? kCustomStyleLight,
