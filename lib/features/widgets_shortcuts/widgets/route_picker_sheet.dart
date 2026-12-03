@@ -6,6 +6,20 @@ import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
+sealed class _PickerItem {
+  const _PickerItem();
+}
+
+final class _ZoneHeaderItem extends _PickerItem {
+  final String zone;
+  const _ZoneHeaderItem(this.zone);
+}
+
+final class _RouteItem extends _PickerItem {
+  final RouteDefinition route;
+  const _RouteItem(this.route);
+}
+
 const Map<String, String> _zoneKeys = {
   'Pauh Putra': 'campus_pauh_putra',
   'Kangar': 'campus_kangar',
@@ -22,9 +36,20 @@ Future<String?> showRoutePickerSheet(
   required String selectedRouteId,
 }) {
   // Zones in the Transit screen's order, then any zone it doesn't list.
+  final routesByZone = <String, List<RouteDefinition>>{};
+  for (final route in allRoutes) {
+    (routesByZone[route.hub] ??= []).add(route);
+  }
   final zones = [
     ...kTransitZones,
-    ...{for (final r in allRoutes) r.hub}.difference(kTransitZones.toSet()),
+    ...routesByZone.keys.toSet().difference(kTransitZones.toSet()),
+  ];
+  final items = <_PickerItem>[
+    for (final zone in zones)
+      if (routesByZone[zone] case final routes?) ...[
+        _ZoneHeaderItem(zone),
+        for (final route in routes) _RouteItem(route),
+      ],
   ];
 
   return showGlassModalBottomSheet<String>(
@@ -88,16 +113,14 @@ Future<String?> showRoutePickerSheet(
         );
       }
 
-      return ListView(
+      return ListView.builder(
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        children: [
-          for (final zone in zones) ...[
-            if (allRoutes.any((r) => r.hub == zone)) header(zone),
-            for (final route in allRoutes.where((r) => r.hub == zone))
-              tile(route),
-          ],
-        ],
+        itemCount: items.length,
+        itemBuilder: (context, index) => switch (items[index]) {
+          _ZoneHeaderItem(:final zone) => header(zone),
+          _RouteItem(:final route) => tile(route),
+        },
       );
     },
   );

@@ -4,7 +4,6 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
-import 'package:workmanager/workmanager.dart';
 
 import 'package:the_blue_pocket/app/app.dart';
 import 'package:the_blue_pocket/app/config_error_app.dart';
@@ -16,6 +15,7 @@ import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
+import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
@@ -57,23 +57,20 @@ Future<void> bootstrap() async {
 
   MapboxOptions.setAccessToken(Env.mapboxAccessToken);
 
-  try {
-    await BusWidgetService.init();
-  } catch (e, st) {
-    debugPrint('BusWidgetService.init failed: $e\n$st');
-  }
-
-  try {
-    await Workmanager().initialize(widgetRefreshCallbackDispatcher);
-  } catch (e, st) {
-    debugPrint('Workmanager().initialize failed: $e\n$st');
-  }
-
   final container = ProviderContainer();
+
+  Future<void> initBusWidget() async {
+    try {
+      await BusWidgetService.init();
+    } catch (e, st) {
+      debugPrint('BusWidgetService.init failed: $e\n$st');
+    }
+  }
 
   // Each load() handles its own storage errors, so one failure doesn't block
   // the others or app start.
   await Future.wait([
+    initBusWidget(),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),
     container.read(localeProvider.notifier).load(),
@@ -86,6 +83,7 @@ Future<void> bootstrap() async {
     container.read(transitSelectionProvider.notifier).load(),
     container.read(portalShortcutsProvider.notifier).load(),
     container.read(hubLayoutProvider.notifier).load(),
+    container.read(hubSecureBannerProvider.notifier).load(),
     AppInfo.load(),
   ]);
 
@@ -96,11 +94,11 @@ Future<void> bootstrap() async {
     ),
   );
 
-  // Not needed to show the first frame, so it runs after it: publishes the app
-  // icon's long-press portal shortcuts and refreshes the labels of any the user has
-  // pinned, now and whenever the language changes. A no-op when nothing changed
-  // since the last successful sync.
+  // Not needed to show the first frame, so it runs after it: initializes
+  // background widget refresh, publishes the app icon's long-press portal
+  // shortcuts, and refreshes pinned shortcut labels when the language changes.
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(BusWidgetService.ensureWorkmanagerInitialized());
     container.listen<AppLanguage>(
       localeProvider,
       (previous, next) => unawaited(

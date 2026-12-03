@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/hub/hub_launcher.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
+import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
 import 'package:the_blue_pocket/features/hub/widgets/academic_links_grid.dart';
 import 'package:the_blue_pocket/features/hub/widgets/emergency_card.dart';
 import 'package:the_blue_pocket/features/hub/widgets/hub_section_title.dart';
@@ -14,51 +14,12 @@ import 'package:the_blue_pocket/features/hub/widgets/secure_banner.dart';
 import 'package:the_blue_pocket/features/hub/widgets/social_links_row.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
-class HubScreen extends ConsumerStatefulWidget {
+class HubScreen extends ConsumerWidget {
   const HubScreen({super.key});
-
-  @override
-  ConsumerState<HubScreen> createState() => _HubScreenState();
-}
-
-class _HubScreenState extends ConsumerState<HubScreen> {
-  bool _showSecureBanner = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadBannerState();
-  }
-
-  Future<void> _loadBannerState() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-
-      if (mounted) {
-        setState(() {
-          _showSecureBanner = !(prefs.getBool('hide_secure_banner') ?? false);
-        });
-      }
-    } catch (_) {
-      // Keep the banner visible if local storage is unavailable.
-    }
-  }
-
-  Future<void> _dismissBanner() async {
-    setState(() {
-      _showSecureBanner = false;
-    });
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('hide_secure_banner', true);
-    } catch (_) {
-      // The dismissal still applies for the current session.
-    }
-  }
 
   Future<void> _launchUrlString(
     BuildContext context,
+    WidgetRef ref,
     String rawUrl,
     String title,
   ) => openExternalLink(
@@ -69,29 +30,26 @@ class _HubScreenState extends ConsumerState<HubScreen> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
+    final showSecureBanner = ref.watch(hubSecureBannerProvider);
     final scheme = Theme.of(context).colorScheme;
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('hub_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('hub_title')), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, 4, 16, dynamicBottomPadding),
           children: [
-            if (_showSecureBanner) ...[
+            if (showSecureBanner) ...[
               SecureBanner(
                 message: t('hub_secure_note'),
                 dismissLabel: t('common_dismiss'),
-                onDismiss: _dismissBanner,
+                onDismiss: () =>
+                    ref.read(hubSecureBannerProvider.notifier).dismiss(),
               ),
               const SizedBox(height: 20),
             ],
@@ -104,7 +62,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               links: ref.watch(visibleAcademicLinksProvider),
               t: t,
               onOpen: (link) =>
-                  _launchUrlString(context, link.url, t(link.titleKey)),
+                  _launchUrlString(context, ref, link.url, t(link.titleKey)),
             ),
             const SizedBox(height: 24),
             HubSectionTitle(
@@ -118,7 +76,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
                 subtitle: t(link.subtitleKey),
                 icon: link.icon,
                 onTap: () =>
-                    _launchUrlString(context, link.url, t(link.titleKey)),
+                    _launchUrlString(context, ref, link.url, t(link.titleKey)),
               ),
               const SizedBox(height: 10),
             ],
@@ -132,7 +90,7 @@ class _HubScreenState extends ConsumerState<HubScreen> {
               links: kSocialLinks,
               onOpen: (link) {
                 HapticFeedback.selectionClick();
-                _launchUrlString(context, link.url, link.name);
+                _launchUrlString(context, ref, link.url, link.name);
               },
             ),
           ],

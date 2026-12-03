@@ -26,6 +26,17 @@ class BusWidgetService {
   static const String prefsLanguageKey = 'unimap_app_language';
 
   static bool _initialized = false;
+  static Future<void>? _workmanagerInitFuture;
+
+  /// Initializes Workmanager once, deduplicating concurrent callers so
+  /// post-frame startup and early pin/resume actions cannot race.
+  static Future<void> ensureWorkmanagerInitialized() =>
+      _workmanagerInitFuture ??= Workmanager()
+          .initialize(widgetRefreshCallbackDispatcher)
+          .catchError((Object e, StackTrace st) {
+            _workmanagerInitFuture = null;
+            debugPrint('Workmanager().initialize failed: $e\n$st');
+          });
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -93,6 +104,7 @@ class BusWidgetService {
   /// vitals).
   static Future<void> schedulePeriodicRefresh() async {
     try {
+      await ensureWorkmanagerInitialized();
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getInt(_scheduleVersionKey) != _scheduleVersion) {
         // `ExistingPeriodicWorkPolicy.keep` would otherwise preserve the
@@ -115,6 +127,7 @@ class BusWidgetService {
 
   static Future<void> cancelPeriodicRefresh() async {
     try {
+      await ensureWorkmanagerInitialized();
       await Workmanager().cancelByUniqueName(_periodicRefreshUniqueName);
     } catch (_) {}
   }
