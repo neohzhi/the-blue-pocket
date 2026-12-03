@@ -25,6 +25,7 @@ class _ZoneSelectorState extends State<ZoneSelector> {
   static const double _chipGap = 8;
 
   final Map<String, GlobalKey> _chipKeys = {};
+  final ScrollController _rowController = ScrollController();
 
   GlobalKey _keyFor(String zone) =>
       _chipKeys.putIfAbsent(zone, () => GlobalKey());
@@ -33,6 +34,12 @@ class _ZoneSelectorState extends State<ZoneSelector> {
   void initState() {
     super.initState();
     _revealSelected(animate: false);
+  }
+
+  @override
+  void dispose() {
+    _rowController.dispose();
+    super.dispose();
   }
 
   @override
@@ -45,16 +52,42 @@ class _ZoneSelectorState extends State<ZoneSelector> {
 
   /// Keeps the selected chip visible when the zone changes from outside the
   /// row (deep link, widget tap, swapping route direction).
+  ///
+  /// Scrolls only this row's own controller. `Scrollable.ensureVisible`
+  /// would also scroll every ancestor, including the page's vertical list,
+  /// and throw the page back to the top.
   void _revealSelected({bool animate = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _chipKeys[widget.selectedZone]?.currentContext;
-      if (ctx == null || !ctx.mounted) return;
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.5,
-        duration: animate ? const Duration(milliseconds: 250) : Duration.zero,
-        curve: Curves.easeOutCubic,
-      );
+      if (!mounted || !_rowController.hasClients) return;
+      final chipBox =
+          _chipKeys[widget.selectedZone]?.currentContext?.findRenderObject()
+              as RenderBox?;
+      final rowBox = context.findRenderObject() as RenderBox?;
+      if (chipBox == null ||
+          !chipBox.attached ||
+          rowBox == null ||
+          !rowBox.attached) {
+        return;
+      }
+
+      final chipLeft = chipBox.localToGlobal(Offset.zero, ancestor: rowBox).dx;
+      final pos = _rowController.position;
+      final target =
+          (pos.pixels +
+                  chipLeft +
+                  chipBox.size.width / 2 -
+                  rowBox.size.width / 2)
+              .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+
+      if (animate) {
+        _rowController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        );
+      } else {
+        _rowController.jumpTo(target);
+      }
     });
   }
 
@@ -111,6 +144,7 @@ class _ZoneSelectorState extends State<ZoneSelector> {
     // regardless of text scale or label length instead of wrapping onto
     // extra rows and pushing the schedule down.
     return SingleChildScrollView(
+      controller: _rowController,
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [

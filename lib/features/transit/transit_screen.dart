@@ -213,6 +213,9 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          // Own controller: tabs share one route, so a primary list would
+          // share its PrimaryScrollController with the other tabs.
+          primary: false,
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, 8, 16, dynamicBottomPadding),
           children: [

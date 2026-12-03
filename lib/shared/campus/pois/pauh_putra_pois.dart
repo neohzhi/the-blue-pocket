@@ -16,7 +16,6 @@ final List<PoiMarker> pauhPutraPois = [
     'place_dk',
     Position(100.356899, 6.458462),
     PoiCategory.academic,
-    imageAsset: 'assets/images/dk.jpg',
     flutterIcon: Icons.school_rounded,
   ),
   PoiMarker(
