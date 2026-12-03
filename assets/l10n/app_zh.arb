@@ -102,6 +102,8 @@
   "map_nearby_announcement_empty": "地图已定位到您的位置。附近没有兴趣点。",
   "map_err_open_maps": "无法打开地图应用。",
   "map_err_open_maps_detail": "无法打开地图应用。",
+  "map_err_load_failed": "无法加载地图。请检查网络连接后重试。",
+  "map_action_retry": "重试",
   "map_search_no_results": "未找到匹配的地点",
   "map_search_clear": "清除搜索",
   "common_dismiss": "关闭",

@@ -102,6 +102,8 @@
   "map_nearby_announcement_empty": "Peta dipusatkan pada lokasi anda. Tiada tempat menarik berdekatan.",
   "map_err_open_maps": "Tidak dapat membuka aplikasi peta.",
   "map_err_open_maps_detail": "Tidak dapat membuka aplikasi peta.",
+  "map_err_load_failed": "Peta tidak dapat dimuatkan. Semak sambungan internet anda dan cuba lagi.",
+  "map_action_retry": "Cuba lagi",
   "map_search_no_results": "Tiada lokasi yang sepadan ditemui",
   "map_search_clear": "Kosongkan carian",
   "common_dismiss": "Tutup",

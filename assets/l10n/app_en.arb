@@ -102,6 +102,8 @@
   "map_nearby_announcement_empty": "Centered on your location. No points of interest nearby.",
   "map_err_open_maps": "Could not open the maps app.",
   "map_err_open_maps_detail": "Could not open the maps app.",
+  "map_err_load_failed": "Couldn't load the map. Check your connection and try again.",
+  "map_action_retry": "Retry",
   "map_search_no_results": "No matching locations found",
   "map_search_clear": "Clear search",
   "common_dismiss": "Dismiss",

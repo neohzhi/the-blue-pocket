@@ -88,7 +88,6 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
       appBar: AppBar(
         title: Text(
           t('legal_licenses'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

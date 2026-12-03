@@ -35,7 +35,6 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           t('settings_title'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

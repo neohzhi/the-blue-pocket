@@ -793,6 +793,60 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
+  /// Last time the "map could not load" notice was shown. Mapbox reports one
+  /// event per failed tile, so without a cooldown a dead connection would
+  /// re-show the notice every few seconds.
+  DateTime? _lastLoadErrorNoticeAt;
+  static const Duration _loadErrorNoticeCooldown = Duration(seconds: 60);
+
+  /// The base map could not fetch its style, a source or a tile, which in
+  /// practice means no usable connection. Without this the user sees a blank
+  /// map and no explanation. Search and pins keep working (they are local),
+  /// so the message says only that the map itself is the problem.
+  void _onMapLoadError(MapLoadingErrorEventData event) {
+    if (!mounted) return;
+    // Sprite and glyph misses only affect icons and labels, not the base map.
+    if (event.type != MapLoadErrorType.STYLE &&
+        event.type != MapLoadErrorType.SOURCE &&
+        event.type != MapLoadErrorType.TILE) {
+      return;
+    }
+    debugPrint('Map load error (${event.type.name}): ${event.message}');
+
+    // The map tab stays alive behind the others; do not interrupt another tab.
+    if (ref.read(activeTabProvider) != kMapTabIndex) return;
+
+    final now = DateTime.now();
+    final last = _lastLoadErrorNoticeAt;
+    if (last != null && now.difference(last) < _loadErrorNoticeCooldown) {
+      return;
+    }
+    _lastLoadErrorNoticeAt = now;
+
+    final t = ref.read(localeProvider.notifier).t;
+    _showMessage(
+      t('map_err_load_failed'),
+      actionLabel: t('map_action_retry'),
+      onAction: _retryMapLoad,
+    );
+    _announce(t('map_err_load_failed'));
+  }
+
+  /// Reloads the current style, which makes Mapbox request its tiles again.
+  /// [_onStyleLoaded] re-applies bounds, 3D mode and pins afterwards.
+  Future<void> _retryMapLoad() async {
+    final mapboxMap = _mapboxMap;
+    if (mapboxMap == null) return;
+
+    // Allow the notice again if this attempt fails too.
+    _lastLoadErrorNoticeAt = null;
+    try {
+      await mapboxMap.loadStyleURI(_currentStyleUri ?? kCustomStyleLight);
+    } catch (e) {
+      debugPrint('Map retry failed: $e');
+    }
+  }
+
   Future<void> _onStyleLoaded(StyleLoadedEventData event) async {
     if (!mounted || _mapboxMap == null) return;
 
@@ -1510,6 +1564,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     : AndroidPlatformViewHostingMode.HC,
                 onMapCreated: _onMapCreated,
                 onStyleLoadedListener: _onStyleLoaded,
+                onMapLoadErrorListener: _onMapLoadError,
                 styleUri: _currentStyleUri ?? kCustomStyleLight,
               ),
             ),

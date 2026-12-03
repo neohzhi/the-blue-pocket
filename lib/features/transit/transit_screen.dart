@@ -206,7 +206,6 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
       appBar: AppBar(
         title: Text(
           t('transit_title'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

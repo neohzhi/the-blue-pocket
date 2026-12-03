@@ -78,7 +78,6 @@ class _HubScreenState extends ConsumerState<HubScreen> {
       appBar: AppBar(
         title: Text(
           t('hub_title'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

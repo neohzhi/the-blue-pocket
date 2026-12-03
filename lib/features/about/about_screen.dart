@@ -90,7 +90,6 @@ class AboutScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           t('about_title'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

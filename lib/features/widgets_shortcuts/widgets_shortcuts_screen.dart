@@ -114,7 +114,6 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
       appBar: AppBar(
         title: Text(
           t('ws_title'),
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         centerTitle: true,
       ),

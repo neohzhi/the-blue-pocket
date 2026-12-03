@@ -102,6 +102,8 @@
   "map_nearby_announcement_empty": "地圖已定位到您的位置。附近沒有相關地點。",
   "map_err_open_maps": "無法開啟地圖應用程式。",
   "map_err_open_maps_detail": "無法開啟地圖應用程式。",
+  "map_err_load_failed": "無法載入地圖。請檢查網路連線後再試一次。",
+  "map_action_retry": "重試",
   "map_search_no_results": "找不到符合的地點",
   "map_search_clear": "清除搜尋",
   "common_dismiss": "關閉",
