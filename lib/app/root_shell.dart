@@ -160,40 +160,53 @@ class _RootShellState extends ConsumerState<RootShell>
     );
     if (stage != LaunchStage.app) return OnboardingFlow(startAt: stage);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBody: true,
-      backgroundColor: Colors.transparent,
-      body: IndexedStack(
-        index: currentIndex,
-        children: _buildTabs(currentIndex),
-      ),
-      bottomNavigationBar: AppNavBar(
-        currentIndex: currentIndex,
-        onSelected: (index) =>
-            ref.read(activeTabProvider.notifier).setActiveTab(index),
-        items: [
-          AppNavItem(
-            icon: Icons.map_outlined,
-            selectedIcon: Icons.map,
-            label: t('nav_map'),
-          ),
-          AppNavItem(
-            icon: Icons.directions_bus_outlined,
-            selectedIcon: Icons.directions_bus,
-            label: t('nav_transit'),
-          ),
-          AppNavItem(
-            icon: Icons.school_outlined,
-            selectedIcon: Icons.school,
-            label: t('nav_hub'),
-          ),
-          AppNavItem(
-            icon: Icons.settings_outlined,
-            selectedIcon: Icons.settings,
-            label: t('nav_settings'),
-          ),
-        ],
+    // Material navigation: back from a secondary tab returns to the start
+    // destination (Map); only from Map does back leave the app. Routes pushed
+    // above the shell (Settings sub-pages, sheets) handle back themselves,
+    // because only the topmost route's PopScope is consulted.
+    return PopScope(
+      canPop: currentIndex == kMapTabIndex,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        ref.read(activeTabProvider.notifier).setActiveTab(kMapTabIndex);
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        extendBody: true,
+        backgroundColor: Colors.transparent,
+        body: IndexedStack(
+          index: currentIndex,
+          children: _buildTabs(currentIndex),
+        ),
+        bottomNavigationBar: AppNavBar(
+          currentIndex: currentIndex,
+          // The map tab sits over a live platform view; see AppNavBar.
+          blurBackdrop: currentIndex != kMapTabIndex,
+          onSelected: (index) =>
+              ref.read(activeTabProvider.notifier).setActiveTab(index),
+          items: [
+            AppNavItem(
+              icon: Icons.map_outlined,
+              selectedIcon: Icons.map,
+              label: t('nav_map'),
+            ),
+            AppNavItem(
+              icon: Icons.directions_bus_outlined,
+              selectedIcon: Icons.directions_bus,
+              label: t('nav_transit'),
+            ),
+            AppNavItem(
+              icon: Icons.school_outlined,
+              selectedIcon: Icons.school,
+              label: t('nav_hub'),
+            ),
+            AppNavItem(
+              icon: Icons.settings_outlined,
+              selectedIcon: Icons.settings,
+              label: t('nav_settings'),
+            ),
+          ],
+        ),
       ),
     );
   }

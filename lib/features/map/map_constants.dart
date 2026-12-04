@@ -31,8 +31,12 @@ const int kPinFadeMs = 160;
 /// only ~26 dp wide, below the 48 dp touch target Android recommends.
 const double kPinTapRadius = 24.0;
 
-/// Camera and sheet timing for opening a place from the map.
-const int kPoiFlyMs = 520;
+/// Camera and sheet timing for opening a place from the map. The camera eases
+/// for exactly as long as the sheet slides, so the pin and the sheet arrive
+/// (and leave) together instead of the pin drifting after the sheet stops.
+const int kSheetOpenMs = 320;
+const int kSheetCloseMs = 220;
+const int kPoiFlyMs = kSheetOpenMs;
 const double kPoiTapZoom = 17.5;
 const double kSheetHeightGuess = 0.42; // of screen height, until measured
 const double kSheetHeightTolerance = 24.0;
@@ -52,6 +56,17 @@ const double kFollowMaxZoom = 18.0;
 
 /// Finger travel (logical px) before a touch counts as the user moving the map.
 const double kUserGestureSlop = 10.0;
+
+/// Largest finger travel, in logical pixels, that still counts as a tap on
+/// the map (see [MapTapTracker]).
+const double kMapTapSlop = 10.0;
+
+/// Gap between the screen bottom (above the safe area / nav bar) and the
+/// locate button. The compass is stacked above it, so both read this.
+const double kLocateButtonBottomOffset = 16.0;
+
+/// Breathing room between the locate button and the compass above it.
+const double kCompassGapAboveLocateButton = 12.0;
 
 const double kSearchBarTopOffset = 12.0;
 const double kSearchBarCollapsedHeight = 52.0;

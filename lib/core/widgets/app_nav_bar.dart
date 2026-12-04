@@ -32,11 +32,18 @@ class AppNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelected;
 
+  /// Whether to blur what is behind the bar. Turn it off over a live map: the
+  /// map is a platform view that repaints every frame while the camera moves,
+  /// so the blur would be recomputed every frame. The bar is drawn nearly
+  /// opaque instead.
+  final bool blurBackdrop;
+
   const AppNavBar({
     super.key,
     required this.items,
     required this.currentIndex,
     required this.onSelected,
+    this.blurBackdrop = true,
   });
 
   /// Largest text scale applied to the labels. Beyond this the bar would
@@ -118,9 +125,12 @@ class AppNavBar extends StatelessWidget {
         child: GlassCard(
           borderRadius: 28,
           padding: const EdgeInsets.all(4),
+          enableBlur: blurBackdrop,
           fillColor: isDark
-              ? UniMapColors.surfaceDarkCard.withValues(alpha: 0.78)
-              : Colors.white.withValues(alpha: 0.82),
+              ? UniMapColors.surfaceDarkCard.withValues(
+                  alpha: blurBackdrop ? 0.78 : 0.94,
+                )
+              : Colors.white.withValues(alpha: blurBackdrop ? 0.82 : 0.94),
           blur: 24,
           child: LayoutBuilder(
             builder: (context, constraints) {

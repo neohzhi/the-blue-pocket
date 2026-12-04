@@ -15,6 +15,9 @@ class CenterOnMeButton extends ConsumerWidget {
   final ValueListenable<LocateMode> mode;
   final VoidCallback onPressed;
 
+  /// Width and height of the button. The map positions its compass above this.
+  static const double size = 52;
+
   const CenterOnMeButton({
     super.key,
     required this.isLocating,
@@ -64,8 +67,8 @@ class CenterOnMeButton extends ConsumerWidget {
                 enabled: !locating,
                 onTap: onPressed,
                 child: SizedBox(
-                  width: 52,
-                  height: 52,
+                  width: size,
+                  height: size,
                   child: Center(
                     child: locating
                         ? SizedBox(

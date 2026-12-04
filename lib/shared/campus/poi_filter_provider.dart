@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 
 class PoiFilterNotifier extends Notifier<Map<PoiCategory, bool>> {
@@ -14,8 +14,8 @@ class PoiFilterNotifier extends Notifier<Map<PoiCategory, bool>> {
   bool isVisible(PoiCategory category) => state[category] ?? true;
 
   Future<void> load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
+    // Defaults to showing everything if storage is unavailable.
+    await withPrefs('load POI filters', (prefs) async {
       final updated = Map<PoiCategory, bool>.from(state);
       bool hasChanges = false;
 
@@ -29,9 +29,7 @@ class PoiFilterNotifier extends Notifier<Map<PoiCategory, bool>> {
       }
 
       if (hasChanges) state = updated;
-    } catch (_) {
-      // Default to showing everything if storage is unavailable.
-    }
+    });
   }
 
   void setVisible(PoiCategory category, bool value) {
@@ -42,12 +40,11 @@ class PoiFilterNotifier extends Notifier<Map<PoiCategory, bool>> {
   }
 
   Future<void> _saveToPrefs(PoiCategory category, bool value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('$_prefsPrefix${category.name}', value);
-    } catch (_) {
-      // Non-fatal: the choice still applies for this session.
-    }
+    // Non-fatal on failure: the choice still applies for this session.
+    await withPrefs(
+      'save POI filter',
+      (prefs) => prefs.setBool('$_prefsPrefix${category.name}', value),
+    );
   }
 
   void toggle(PoiCategory category) =>

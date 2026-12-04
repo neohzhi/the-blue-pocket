@@ -16,6 +16,7 @@ import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/features/map/locate_mode.dart';
 import 'package:the_blue_pocket/features/map/map_constants.dart';
+import 'package:the_blue_pocket/features/map/map_tap_tracker.dart';
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/features/map/services/location_puck_image.dart';
 import 'package:the_blue_pocket/features/map/widgets/center_on_me_button.dart';
@@ -65,6 +66,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
   final Map<String, PoiMarker> _annotationToPoiMap = {};
 
   Offset? _tapDownPosition;
+
+  /// Separates a deliberate one-finger tap from pinch / two-finger gestures.
+  final MapTapTracker _tapTracker = MapTapTracker(slop: kMapTapSlop);
+
+  /// Bottom safe-area inset the Mapbox ornaments were last laid out for.
+  double? _appliedBottomInset;
+  bool _ornamentsBusy = false;
+  bool _ornamentsDirty = false;
   bool _initialStyleSet = false;
 
   bool _pendingLocationSettingsReturn = false;
@@ -89,6 +98,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
+    // Rotation, a taller nav bar or a changed safe area move the bottom inset;
+    // the ornaments are native views, so they must be told.
+    if (_mapboxMap != null) {
+      _fireAndForget(_applyOrnamentMargins(), 'ornament margins');
+    }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final targetStyle = isDark ? kCustomStyleDark : kCustomStyleLight;
@@ -563,41 +578,94 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Future<void> _onMapCreated(MapboxMap mapboxMap) async {
     _mapboxMap = mapboxMap;
 
-    final double systemBottomInset = MediaQuery.of(context).padding.bottom;
-    final double totalBottomMargin = systemBottomInset + 10.0;
-
     await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
 
-    await mapboxMap.compass.updateSettings(
-      CompassSettings(
-        enabled: true,
-        position: OrnamentPosition.BOTTOM_RIGHT,
-        marginBottom: totalBottomMargin + 70.0,
-        marginRight: 19.0,
-      ),
-    );
-
-    await mapboxMap.logo.updateSettings(
-      LogoSettings(
-        position: OrnamentPosition.BOTTOM_LEFT,
-        marginBottom: totalBottomMargin,
-        marginLeft: 15.0,
-      ),
-    );
-
-    await mapboxMap.attribution.updateSettings(
-      AttributionSettings(
-        position: OrnamentPosition.BOTTOM_LEFT,
-        marginBottom: totalBottomMargin,
-        marginLeft: 100.0,
-      ),
-    );
+    _appliedBottomInset = null;
+    await _applyOrnamentMargins();
 
     await _applyViewModeToStyle(ref.read(mapViewModeProvider));
     await _enableLocationPuck();
   }
 
-  void _handleMapTap(Offset localPosition) async {
+  /// Lays out the Mapbox compass, logo and attribution above the safe area
+  /// and the floating nav bar. Re-run whenever the bottom inset changes.
+  ///
+  /// Calls that arrive while a layout is in flight are folded into one more
+  /// pass, so overlapping inset changes can't interleave native updates and
+  /// leave stale margins behind.
+  Future<void> _applyOrnamentMargins() async {
+    if (_ornamentsBusy) {
+      _ornamentsDirty = true;
+      return;
+    }
+    _ornamentsBusy = true;
+    try {
+      do {
+        _ornamentsDirty = false;
+        await _layoutOrnaments();
+      } while (_ornamentsDirty && mounted);
+    } finally {
+      _ornamentsBusy = false;
+    }
+  }
+
+  Future<void> _layoutOrnaments() async {
+    final map = _mapboxMap;
+    if (map == null || !mounted) return;
+
+    final inset = MediaQuery.paddingOf(context).bottom;
+    if (_appliedBottomInset == inset) return;
+    _appliedBottomInset = inset;
+
+    final double base = inset + 10.0;
+    // The compass sits just above the locate button.
+    final double compassBottom =
+        inset +
+        kLocateButtonBottomOffset +
+        CenterOnMeButton.size +
+        kCompassGapAboveLocateButton;
+
+    try {
+      await map.compass.updateSettings(
+        CompassSettings(
+          enabled: true,
+          position: OrnamentPosition.BOTTOM_RIGHT,
+          marginBottom: compassBottom,
+          marginRight: 19.0,
+        ),
+      );
+      await map.logo.updateSettings(
+        LogoSettings(
+          position: OrnamentPosition.BOTTOM_LEFT,
+          marginBottom: base,
+          marginLeft: 15.0,
+        ),
+      );
+      await map.attribution.updateSettings(
+        AttributionSettings(
+          position: OrnamentPosition.BOTTOM_LEFT,
+          marginBottom: base,
+          marginLeft: 100.0,
+        ),
+      );
+    } catch (e) {
+      // Let the next inset change try again.
+      _appliedBottomInset = null;
+      debugPrint('Error laying out map ornaments: $e');
+    }
+  }
+
+  /// Runs [future] without awaiting it, but logs a failure instead of letting
+  /// it escape as an unhandled async error.
+  void _fireAndForget(Future<void> future, String what) {
+    unawaited(
+      future.catchError((Object e, StackTrace st) {
+        debugPrint('Error in $what: $e');
+      }),
+    );
+  }
+
+  Future<void> _handleMapTap(Offset localPosition) async {
     if (_mapboxMap == null) return;
 
     try {
@@ -606,12 +674,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       HapticFeedback.selectionClick();
 
-      _showActiveSearchPin(tappedPoi);
-      _showPoiDetailSheet(
-        tappedPoi,
-        zoom: kPoiTapZoom,
-        flyDurationMs: kPoiFlyMs,
-        nearby: true,
+      _fireAndForget(_showActiveSearchPin(tappedPoi), 'show search pin');
+      _fireAndForget(
+        _showPoiDetailSheet(
+          tappedPoi,
+          zoom: kPoiTapZoom,
+          flyDurationMs: kPoiFlyMs,
+          nearby: true,
+        ),
+        'show POI sheet',
       );
     } catch (e) {
       debugPrint("Error handling map tap: $e");
@@ -887,17 +958,39 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ease: nearby,
     );
 
+    var cameraRestored = false;
+    void restoreCamera(int durationMs) {
+      if (cameraRestored || !mounted) return;
+      cameraRestored = true;
+
+      _hideActiveSearchPin();
+      _resetLocateMode();
+
+      _mapboxMap?.easeTo(
+        CameraOptions(
+          center: Point(
+            coordinates: Position(poi.position.lng, poi.position.lat),
+          ),
+          padding: MbxEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0),
+        ),
+        MapAnimationOptions(duration: _motionMs(durationMs)),
+      );
+    }
+
     await showGlassModalBottomSheet(
       context: context,
       barrierColor: Colors.black.withValues(alpha: kPoiSheetScrimAlpha),
       sheetAnimationStyle: reducedMotion
           ? AnimationStyle.noAnimation
           : const AnimationStyle(
-              duration: Duration(milliseconds: 320),
-              reverseDuration: Duration(milliseconds: 220),
+              duration: Duration(milliseconds: kSheetOpenMs),
+              reverseDuration: Duration(milliseconds: kSheetCloseMs),
               curve: Curves.easeOutCubic,
               reverseCurve: Curves.easeInCubic,
             ),
+      // Put the map back while the sheet is still sliding away, not after it
+      // has gone, so the pin and the sheet leave together.
+      onDismissStart: () => restoreCamera(kSheetCloseMs),
       onHeightChanged: (height) {
         _lastSheetHeight = height;
 
@@ -918,19 +1011,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     if (mounted) {
       FocusManager.instance.primaryFocus?.unfocus();
-
-      _hideActiveSearchPin();
-      _resetLocateMode();
-
-      _mapboxMap?.easeTo(
-        CameraOptions(
-          center: Point(
-            coordinates: Position(poi.position.lng, poi.position.lat),
-          ),
-          padding: MbxEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0),
-        ),
-        MapAnimationOptions(duration: _motionMs(350)),
-      );
+      // Normally already done when the sheet started leaving; this is the
+      // safety net for a sheet that closed without animating.
+      restoreCamera(350);
     }
   }
 
@@ -1115,7 +1198,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
-  void _onLocatePressed() async {
+  Future<void> _onLocatePressed() async {
     if (_modeBusy || _isLocating.value || _mapboxMap == null) return;
 
     switch (nextLocateMode(_locateMode.value)) {
@@ -1528,7 +1611,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     });
 
-    final double bottomInset = MediaQuery.of(context).padding.bottom;
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -1541,18 +1624,28 @@ class _MapScreenState extends ConsumerState<MapScreen>
               onPointerDown: (event) {
                 FocusScope.of(context).unfocus();
                 _tapDownPosition = event.localPosition;
+                _tapTracker.down(
+                  event.pointer,
+                  event.localPosition.dx,
+                  event.localPosition.dy,
+                  event.timeStamp,
+                );
               },
-              onPointerMove: _handleMapPointerMove,
+              onPointerMove: (event) {
+                _tapTracker.move(event.pointer, event.timeStamp);
+                _handleMapPointerMove(event);
+              },
               onPointerUp: (event) {
-                if (_tapDownPosition == null) return;
-
-                final distance =
-                    (event.localPosition - _tapDownPosition!).distance;
-
-                if (distance > 10) return;
-
-                _handleMapTap(event.localPosition);
+                final isTap = _tapTracker.up(
+                  event.pointer,
+                  event.localPosition.dx,
+                  event.localPosition.dy,
+                );
+                if (isTap) {
+                  _fireAndForget(_handleMapTap(event.localPosition), 'map tap');
+                }
               },
+              onPointerCancel: (event) => _tapTracker.cancel(event.pointer),
               child: MapWidget(
                 viewport: _initialViewport,
                 viewportController: _viewportController,
@@ -1583,7 +1676,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             // unlike Scaffold.floatingActionButton.
             Positioned(
               right: 16,
-              bottom: 16 + bottomInset,
+              bottom: kLocateButtonBottomOffset + bottomInset,
               child: CenterOnMeButton(
                 isLocating: _isLocating,
                 mode: _locateMode,

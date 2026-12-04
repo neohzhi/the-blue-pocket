@@ -26,14 +26,6 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
   String get _selectedZone => ref.read(transitSelectionProvider).zone;
   String? get _selectedRouteId => ref.read(transitSelectionProvider).routeId;
 
-  final Map<String, String> _zoneTranslationKeys = {
-    'Pauh Putra': 'campus_pauh_putra',
-    'Kangar': 'campus_kangar',
-    'Uniciti': 'campus_unicity',
-    'Simpang Empat': 'campus_simpang_empat',
-    'Others': 'campus_others',
-  };
-
   @override
   void initState() {
     super.initState();
@@ -77,9 +69,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
     final t = ref.read(localeProvider.notifier).t;
     final routes = _filteredRoutes;
 
-    final zoneLabel = _zoneTranslationKeys[_selectedZone] != null
-        ? t(_zoneTranslationKeys[_selectedZone]!)
-        : _selectedZone;
+    final zoneLabel = transitZoneLabel(t, _selectedZone);
 
     showGlassModalBottomSheet(
       context: context,
@@ -223,10 +213,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
             ZoneSelector(
               zones: kTransitZones,
               selectedZone: _selectedZone,
-              labelFor: (zone) {
-                final key = _zoneTranslationKeys[zone];
-                return key != null ? t(key) : zone;
-              },
+              labelFor: (zone) => transitZoneLabel(t, zone),
               onSelected: (zone) =>
                   ref.read(transitSelectionProvider.notifier).selectZone(zone),
             ),

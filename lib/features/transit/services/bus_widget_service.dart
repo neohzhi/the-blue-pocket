@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 class BusWidgetService {
   BusWidgetService._();
@@ -227,13 +228,17 @@ class BusWidgetService {
     required DateTime now,
     required Translate t,
   }) async {
-    final timeOfDayNow = TimeOfDay.fromDateTime(now);
-    final schedule = route.getSchedule(now);
+    // [now] is the device's real clock. Timetables, weekdays and the Jumaat
+    // break are all campus (UTC+8) wall-clock concepts, so decide them on
+    // campus time and only convert back to real instants for the native side.
+    final campusNow = toCampusTime(now);
+    final timeOfDayNow = TimeOfDay.fromDateTime(campusNow);
+    final schedule = route.getSchedule(campusNow);
     final (lastBus, nextBus) = bracketingDepartures(schedule, timeOfDayNow);
 
     final isPaused =
         route.hasFridayBreak &&
-        now.weekday == DateTime.friday &&
+        campusNow.weekday == DateTime.friday &&
         isDuringJumaatBreak(timeOfDayNow);
 
     // A bus that has left but not yet reached its last stop is still "live".
@@ -291,10 +296,8 @@ class BusWidgetService {
 
     final departuresRaw = schedule
         .map(
-          (dep) => DateTime(
-            now.year,
-            now.month,
-            now.day,
+          (dep) => campusWallClockToInstant(
+            campusNow,
             dep.hour,
             dep.minute,
           ).millisecondsSinceEpoch.toString(),
@@ -308,18 +311,14 @@ class BusWidgetService {
     var fridayBreakStartEpoch = '';
     var fridayBreakEndEpoch = '';
     var fridayBreakMessage = '';
-    if (route.hasFridayBreak && now.weekday == DateTime.friday) {
-      fridayBreakStartEpoch = DateTime(
-        now.year,
-        now.month,
-        now.day,
+    if (route.hasFridayBreak && campusNow.weekday == DateTime.friday) {
+      fridayBreakStartEpoch = campusWallClockToInstant(
+        campusNow,
         0,
         jumaatBreakStartMin,
       ).millisecondsSinceEpoch.toString();
-      fridayBreakEndEpoch = DateTime(
-        now.year,
-        now.month,
-        now.day,
+      fridayBreakEndEpoch = campusWallClockToInstant(
+        campusNow,
         0,
         jumaatBreakEndMin,
       ).millisecondsSinceEpoch.toString();
@@ -348,7 +347,7 @@ class BusWidgetService {
       kStatusMessage: statusMessage,
       kServiceActive: serviceActive.toString(),
       kUpdatedAt: t('widget_updated_at_label', {
-        'time': formatTimeOfDay12h(timeOfDayNow),
+        'time': formatTimeOfDay12h(TimeOfDay.fromDateTime(now)),
       }),
       kLastRefreshEpoch: now.millisecondsSinceEpoch.toString(),
       kOpenLabel: t('widget_open_action'),

@@ -81,15 +81,31 @@ final pinnedRouteDefinitionProvider = Provider<RouteDefinition?>((ref) {
 /// pinned route. Watch it once near the app root (`RootShell`); it pushes a
 /// snapshot when the pinned route, the clock (every minute via
 /// [currentTimeProvider]) or the language changes.
+///
+/// It reacts through `ref.listen`, so the provider body runs once and the
+/// platform-channel work happens in listener callbacks, not in a build that
+/// Riverpod may re-run for any dependency change.
 final widgetSyncProvider = Provider<void>((ref) {
-  final route = ref.watch(pinnedRouteDefinitionProvider);
-  final t = ref.watch(translationProvider);
+  void sync() {
+    final route = ref.read(pinnedRouteDefinitionProvider);
+    final t = ref.read(translationProvider);
 
-  if (route == null) {
-    BusWidgetService.clear(t: t);
-    return;
+    if (route == null) {
+      BusWidgetService.clear(t: t);
+      return;
+    }
+
+    final now = ref.read(currentTimeProvider).asData?.value ?? DateTime.now();
+    BusWidgetService.pushSnapshot(route: route, now: now, t: t);
   }
 
-  final now = ref.watch(currentTimeProvider).asData?.value ?? DateTime.now();
-  BusWidgetService.pushSnapshot(route: route, now: now, t: t);
+  ref.listen(pinnedRouteDefinitionProvider, (_, _) => sync());
+  ref.listen(translationProvider, (_, _) => sync());
+  // The clock only matters while something is pinned; with nothing pinned
+  // there is no snapshot to refresh, so a tick must not re-clear the widget.
+  ref.listen(currentTimeProvider, (_, _) {
+    if (ref.read(pinnedRouteDefinitionProvider) != null) sync();
+  });
+
+  sync();
 });

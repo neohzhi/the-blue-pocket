@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
 import 'package:the_blue_pocket/features/map/map_constants.dart';
 
 /// How the campus map is drawn.
@@ -23,8 +23,7 @@ class MapViewModeNotifier extends Notifier<MapViewMode> {
   MapViewMode build() => MapViewMode.tilted;
 
   Future<void> load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
+    await withPrefs('load map view mode', (prefs) async {
       final saved = prefs.getString(_prefsKey);
       if (saved == null) return;
 
@@ -34,17 +33,17 @@ class MapViewModeNotifier extends Notifier<MapViewMode> {
           return;
         }
       }
-    } catch (_) {}
+    });
   }
 
   Future<void> setMode(MapViewMode mode) async {
     if (state == mode) return;
     state = mode;
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey, mode.name);
-    } catch (_) {}
+    await withPrefs(
+      'save map view mode',
+      (prefs) => prefs.setString(_prefsKey, mode.name),
+    );
   }
 }
 

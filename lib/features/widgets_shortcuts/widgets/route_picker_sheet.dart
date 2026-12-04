@@ -20,14 +20,6 @@ final class _RouteItem extends _PickerItem {
   const _RouteItem(this.route);
 }
 
-const Map<String, String> _zoneKeys = {
-  'Pauh Putra': 'campus_pauh_putra',
-  'Kangar': 'campus_kangar',
-  'Uniciti': 'campus_unicity',
-  'Simpang Empat': 'campus_simpang_empat',
-  'Others': 'campus_others',
-};
-
 /// Bottom sheet listing every bus route grouped by zone. Resolves to the chosen
 /// route id, or null if dismissed.
 Future<String?> showRoutePickerSheet(
@@ -63,7 +55,7 @@ Future<String?> showRoutePickerSheet(
         child: Semantics(
           header: true,
           child: Text(
-            _zoneKeys[zone] != null ? t(_zoneKeys[zone]!) : zone,
+            transitZoneLabel(t, zone),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,

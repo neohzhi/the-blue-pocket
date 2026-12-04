@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
 
 class ThemeNotifier extends Notifier<ThemeMode> {
   static const _prefsKey = 'theme_mode';
@@ -9,8 +10,7 @@ class ThemeNotifier extends Notifier<ThemeMode> {
   ThemeMode build() => ThemeMode.system;
 
   Future<void> load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
+    await withPrefs('load theme mode', (prefs) async {
       final saved = prefs.getString(_prefsKey);
       if (saved != null) {
         state = ThemeMode.values.firstWhere(
@@ -18,16 +18,16 @@ class ThemeNotifier extends Notifier<ThemeMode> {
           orElse: () => ThemeMode.system,
         );
       }
-    } catch (_) {}
+    });
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (state == mode) return;
     state = mode;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey, mode.name);
-    } catch (_) {}
+    await withPrefs(
+      'save theme mode',
+      (prefs) => prefs.setString(_prefsKey, mode.name),
+    );
   }
 }
 

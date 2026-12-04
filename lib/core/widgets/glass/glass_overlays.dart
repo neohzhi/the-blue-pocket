@@ -8,13 +8,17 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_shadows.dart';
 /// screen, so content is wrapped in `SafeArea(top: false)` here; callers must
 /// not add their own.
 /// [onHeightChanged] reports the whole card's rendered height (e.g. to keep a
-/// map pin clear of the sheet).
+/// map pin clear of the sheet). [onDismissStart] fires once, the moment the
+/// sheet starts leaving (barrier tap, back, or a drag released past the
+/// threshold), not when its exit animation has finished, so things behind it
+/// can move together with it.
 Future<T?> showGlassModalBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
   double maxHeightRatio = 0.85,
   ValueChanged<double>? onHeightChanged,
+  VoidCallback? onDismissStart,
   Color? barrierColor,
   AnimationStyle? sheetAnimationStyle,
 }) {
@@ -81,14 +85,67 @@ Future<T?> showGlassModalBottomSheet<T>({
         ),
       );
 
-      if (onHeightChanged == null) return card;
-
-      return SizeReporter(
-        onSizeChanged: (size) => onHeightChanged(size.height),
-        child: card,
-      );
+      Widget result = card;
+      if (onHeightChanged != null) {
+        result = SizeReporter(
+          onSizeChanged: (size) => onHeightChanged(size.height),
+          child: result,
+        );
+      }
+      if (onDismissStart != null) {
+        result = _DismissStartListener(
+          onDismissStart: onDismissStart,
+          child: result,
+        );
+      }
+      return result;
     },
   );
+}
+
+/// Calls [onDismissStart] once when the enclosing route's animation starts
+/// running in reverse.
+class _DismissStartListener extends StatefulWidget {
+  final VoidCallback onDismissStart;
+  final Widget child;
+
+  const _DismissStartListener({
+    required this.onDismissStart,
+    required this.child,
+  });
+
+  @override
+  State<_DismissStartListener> createState() => _DismissStartListenerState();
+}
+
+class _DismissStartListenerState extends State<_DismissStartListener> {
+  Animation<double>? _animation;
+  bool _fired = false;
+
+  void _onStatus(AnimationStatus status) {
+    if (_fired || status != AnimationStatus.reverse) return;
+    _fired = true;
+    widget.onDismissStart();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == _animation) return;
+    _animation?.removeStatusListener(_onStatus);
+    _animation = animation;
+    _animation?.addStatusListener(_onStatus);
+  }
+
+  @override
+  void dispose() {
+    _animation?.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 Future<T?> showGlassDialog<T>({

@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 
+/// White or black, whichever reads better on [background].
+Color _readableOn(Color background) {
+  final luminance = background.computeLuminance();
+  final onWhite = 1.05 / (luminance + 0.05);
+  final onBlack = (luminance + 0.05) / 0.05;
+  return onWhite >= onBlack ? Colors.white : Colors.black;
+}
+
 ThemeData buildAppTheme({
   required Brightness brightness,
   required Color primary,
@@ -12,6 +20,9 @@ ThemeData buildAppTheme({
     seedColor: UniMapColors.primaryNavy,
     brightness: brightness,
     primary: primary,
+    // fromSeed derives onPrimary from the *seed's* primary, not from an
+    // overridden one, so it must be chosen against the real primary here.
+    onPrimary: _readableOn(primary),
     secondary: secondary,
     surface: surface,
   );
@@ -56,11 +67,7 @@ ThemeData buildAppTheme({
         fontWeight: FontWeight.w500,
         color: scheme.onSurface,
       ),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        height: 1.4,
-        color: scheme.onSurface,
-      ),
+      bodyMedium: TextStyle(fontSize: 14, height: 1.4, color: scheme.onSurface),
       bodySmall: TextStyle(
         fontSize: 12,
         height: 1.35,

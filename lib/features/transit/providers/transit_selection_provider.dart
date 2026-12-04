@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Zones shown as chips on the Transit screen, in display order.
 /// The strings match `RouteDefinition.hub` values.
@@ -14,6 +15,25 @@ const List<String> kTransitZones = [
 ];
 
 const String kDefaultTransitZone = 'Pauh Putra';
+
+/// Translation key for each zone's display name. The one place the zone
+/// strings are mapped to labels; the Transit screen and the route picker both
+/// read it. The zone strings themselves are also what is persisted, so they
+/// must not be renamed.
+const Map<String, String> kTransitZoneLabelKeys = {
+  'Pauh Putra': 'campus_pauh_putra',
+  'Kangar': 'campus_kangar',
+  'Uniciti': 'campus_unicity',
+  'Simpang Empat': 'campus_simpang_empat',
+  'Others': 'campus_others',
+};
+
+/// Display name for [zone] in the current language, or the raw zone string if
+/// it has no label key.
+String transitZoneLabel(Translate t, String zone) {
+  final key = kTransitZoneLabelKeys[zone];
+  return key != null ? t(key) : zone;
+}
 
 class TransitSelection {
   const TransitSelection({this.zone = kDefaultTransitZone, this.routeId});
