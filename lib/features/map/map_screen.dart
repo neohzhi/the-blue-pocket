@@ -681,7 +681,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
       _fireAndForget(
         _showPoiDetailSheet(
           tappedPoi,
-          zoom: kPoiTapZoom,
+          // No zoom: the pin is already on screen, so the camera only shifts it
+          // clear of the sheet and keeps the user's own zoom.
           flyDurationMs: kPoiFlyMs,
           nearby: true,
         ),

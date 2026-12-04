@@ -37,7 +37,6 @@ const double kPinTapRadius = 24.0;
 const int kSheetOpenMs = 320;
 const int kSheetCloseMs = 220;
 const int kPoiFlyMs = kSheetOpenMs;
-const double kPoiTapZoom = 17.5;
 const double kSheetHeightGuess = 0.42; // of screen height, until measured
 const double kSheetHeightTolerance = 24.0;
 const double kPoiSheetScrimAlpha = 0.14;
