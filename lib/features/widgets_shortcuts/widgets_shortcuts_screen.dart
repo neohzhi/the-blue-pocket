@@ -111,12 +111,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('ws_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('ws_title')), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(

@@ -32,12 +32,7 @@ class SettingsScreen extends ConsumerWidget {
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('settings_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('settings_title')), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(

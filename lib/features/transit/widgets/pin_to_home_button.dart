@@ -212,9 +212,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
                     ),
                   )
                 : Icon(
-                    isPinned
-                        ? Icons.push_pin_rounded
-                        : Icons.push_pin_outlined,
+                    isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                     key: ValueKey(isPinned),
                     color: labelColor,
                     size: 18,

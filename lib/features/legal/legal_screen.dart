@@ -18,12 +18,7 @@ class LegalScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('legal_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('legal_title')), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

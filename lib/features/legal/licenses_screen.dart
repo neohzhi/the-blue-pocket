@@ -85,12 +85,7 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('legal_licenses'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('legal_licenses')), centerTitle: true),
       body: SafeArea(
         child: FutureBuilder<GroupedLicenses>(
           future: _future,

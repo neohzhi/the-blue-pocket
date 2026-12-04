@@ -187,7 +187,9 @@ class PoiDetailSheet extends ConsumerWidget {
                                             if (i > 0)
                                               const SizedBox(height: 6),
                                             Text(
-                                              poi.operatingHours![i].endDayKey !=
+                                              poi
+                                                          .operatingHours![i]
+                                                          .endDayKey !=
                                                       null
                                                   ? '${t(poi.operatingHours![i].startDayKey)} - ${t(poi.operatingHours![i].endDayKey!)}'
                                                   : t(

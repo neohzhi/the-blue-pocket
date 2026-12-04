@@ -109,9 +109,7 @@ class _ZoneSelectorState extends State<ZoneSelector> {
           padding: EdgeInsets.zero,
           fillColor: isSelected
               ? scheme.primary.withValues(alpha: isDark ? 0.24 : 0.14)
-              : (isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.white),
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
           border: Border.all(
             color: isSelected
                 ? scheme.primary.withValues(alpha: 0.45)

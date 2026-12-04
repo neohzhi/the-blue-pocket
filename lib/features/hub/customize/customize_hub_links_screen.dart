@@ -77,12 +77,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('hubcustom_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('hubcustom_title')), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(

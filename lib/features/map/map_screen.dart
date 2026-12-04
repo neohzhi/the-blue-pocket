@@ -430,7 +430,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     try {
       if (isCategoryVisible) {
-        await Future.wait([_setActivePinTransition(0), _setIconSizeTransition(0)]);
+        await Future.wait([
+          _setActivePinTransition(0),
+          _setIconSizeTransition(0),
+        ]);
 
         await Future.wait([
           _mapboxMap!.setStyleLayerProperty(
@@ -1353,18 +1356,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _watchLocationService() {
     _serviceStatusSub?.cancel();
     try {
-      _serviceStatusSub = geo.Geolocator.getServiceStatusStream().listen(
-        (status) {
-          if (!mounted || status != geo.ServiceStatus.disabled) return;
-          if (_locateMode.value != LocateMode.following) return;
+      _serviceStatusSub = geo.Geolocator.getServiceStatusStream().listen((
+        status,
+      ) {
+        if (!mounted || status != geo.ServiceStatus.disabled) return;
+        if (_locateMode.value != LocateMode.following) return;
 
-          final t = ref.read(localeProvider.notifier).t;
-          _resetLocateMode();
-          _showMessage(t('map_err_follow_service_off'));
-          _announce(t('map_err_follow_service_off'));
-        },
-        onError: (Object e) => debugPrint('Service status stream: $e'),
-      );
+        final t = ref.read(localeProvider.notifier).t;
+        _resetLocateMode();
+        _showMessage(t('map_err_follow_service_off'));
+        _announce(t('map_err_follow_service_off'));
+      }, onError: (Object e) => debugPrint('Service status stream: $e'));
     } catch (e) {
       // Not available on every platform; following still works without it.
       debugPrint('Service status stream unavailable: $e');
@@ -1431,9 +1433,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       final bool isOutsideBounds =
           !kIgnoreCampusBounds &&
           (position.longitude < kCampusBounds.swLng ||
-          position.longitude > kCampusBounds.neLng ||
-          position.latitude < kCampusBounds.swLat ||
-          position.latitude > kCampusBounds.neLat);
+              position.longitude > kCampusBounds.neLng ||
+              position.latitude < kCampusBounds.swLat ||
+              position.latitude > kCampusBounds.neLat);
 
       if (isOutsideBounds) {
         _showMessage(t('map_err_outside_bounds'));

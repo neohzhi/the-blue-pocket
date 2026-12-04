@@ -87,12 +87,7 @@ class AboutScreen extends ConsumerWidget {
     final version = AppInfo.version;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('about_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('about_title')), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),

@@ -193,12 +193,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          t('transit_title'),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(t('transit_title')), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
