@@ -953,16 +953,23 @@ class _MapScreenState extends ConsumerState<MapScreen>
         MediaQuery.sizeOf(context).height * kSheetHeightGuess;
     var appliedHeight = estimate;
 
+    // True until the sheet starts leaving. Camera moves that were started for
+    // this sheet but finish later (the zoom lookup, a height correction) must
+    // not land after the camera has been put back.
+    var sheetOpen = true;
+
     _centerPoiAboveSheet(
       poi,
       estimate,
       zoom: zoom,
       durationMs: flyDurationMs,
       ease: nearby,
+      isCurrent: () => sheetOpen,
     );
 
     var cameraRestored = false;
     void restoreCamera(int durationMs) {
+      sheetOpen = false;
       if (cameraRestored || !mounted) return;
       cameraRestored = true;
 
@@ -997,11 +1004,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
       onHeightChanged: (height) {
         _lastSheetHeight = height;
 
+        // A report during the exit animation must not pull the camera back up.
+        if (!sheetOpen) return;
+
         // Only correct the camera if the guess was visibly off.
         if ((height - appliedHeight).abs() < kSheetHeightTolerance) return;
         appliedHeight = height;
 
-        _centerPoiAboveSheet(poi, height, durationMs: 300, ease: true);
+        _centerPoiAboveSheet(
+          poi,
+          height,
+          durationMs: 300,
+          ease: true,
+          isCurrent: () => sheetOpen,
+        );
       },
       builder: (context) => PoiDetailSheet(
         poi: poi,
@@ -1042,8 +1058,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     double? zoom,
     int durationMs = 350,
     bool ease = false,
+    bool Function()? isCurrent,
   }) async {
     if (!mounted || _mapboxMap == null) return;
+    if (isCurrent != null && !isCurrent()) return;
 
     _resetLocateMode();
 
@@ -1066,6 +1084,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final int ms = _motionMs(durationMs);
     final double? targetZoom = zoom == null ? null : await _zoomForPoi(zoom);
     if (!mounted || _mapboxMap == null) return;
+    // The sheet may have been dismissed while the camera state was being read.
+    // Moving the camera now would zoom in above a sheet that is already gone.
+    if (isCurrent != null && !isCurrent()) return;
 
     final camera = CameraOptions(
       center: Point(coordinates: Position(poi.position.lng, poi.position.lat)),
