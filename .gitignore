@@ -47,3 +47,5 @@ lib/env/env.g.dart
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+*.zip
