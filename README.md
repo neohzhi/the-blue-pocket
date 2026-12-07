@@ -1,9 +1,12 @@
-# The Blue Pocket
-
-A Flutter companion app for **UniMAP (Universiti Malaysia Perlis)** students—combining an interactive campus map, transit tracker with home-screen widgets, and a customizable student hub.
+<div align="center">
+  <img src="assets/icons/pin_rounded_1024.png" width="96" height="96" alt="The Blue Pocket app icon" />
+  <h1>The Blue Pocket</h1>
+  <p>A Flutter companion app for <strong>UniMAP (Universiti Malaysia Perlis)</strong> students—combining an interactive campus map, transit tracker with home-screen widgets, and a customizable student hub.</p>
+</div>
 
 - **Package Name:** `the_blue_pocket`
 - **Platforms:** Android, iOS (including `BusWidget` WidgetKit extension), Web
+- **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
 
@@ -39,6 +42,7 @@ lib/
 ios/
 └── BusWidget/             # Native iOS WidgetKit extension for bus schedules
 assets/
+├── icons/                 # App icons and social SVG assets
 ├── l10n/                  # ARB files (en, ms, ta, zh, zh_Hant)
 └── pins/                  # SVG map category pins
 docs/
@@ -52,16 +56,25 @@ tool/
 
 ## Tech Stack
 
-- **Framework:** Flutter (Dart SDK `>=3.13.0 <4.0.0`)
+- **Framework:** Flutter (Dart SDK `>=3.14.0 <4.0.0`)
 - **State Management:** `flutter_riverpod`
 - **Maps & Location:** `mapbox_maps_flutter`, `geolocator`
 - **Widgets & Background:** `home_widget`, `workmanager`, native Swift `WidgetKit` (`BusWidget`)
-- **Config & Storage:** `envied`, `shared_preferences`
+- **UI & Localization:** `material_ui`, `cupertino_ui`, `flutter_svg`, `flutter_localizations`
+- **Config & Storage:** `envied`, `shared_preferences`, `package_info_plus`, `url_launcher`, `flutter_custom_tabs`
 - **Codegen & Testing:** `build_runner`, `envied_generator`, `flutter_test`
 
 ---
 
 ## Getting Started
+
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (compatible with Dart `>=3.14.0 <4.0.0`)
+- A local `.env` configuration for Mapbox/environment keys required by `envied`
+- Xcode (for iOS builds) and/or Android Studio / Android SDK (for Android builds)
+
+### Setup & Run
 
 ```bash
 # 1. Install dependencies
