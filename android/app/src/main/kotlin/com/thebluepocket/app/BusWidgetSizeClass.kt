@@ -24,7 +24,7 @@ internal enum class BusWidgetSizeClass { FULL, STRIP, TILE }
 
 internal data class TilePlan(val showHeader: Boolean, val showTitle: Boolean, val titleLines: Int)
 
-internal data class StripPlan(val showSubtitle: Boolean)
+internal data class StripPlan(val titleLines: Int, val showSubtitle: Boolean)
 
 internal object BusWidgetSizeSelector {
 
@@ -117,11 +117,25 @@ internal object BusWidgetSizeSelector {
         return TilePlan(showHeader, showTitle, lines)
     }
 
-    /** A STRIP drops its second text line before it ever clips. */
+    /**
+     * What a STRIP shows at this size. A clipped stop name or status sentence is
+     * worse than a missing route line, so spare height goes to the title's second
+     * line first, then to the subtitle: both, a two-line title alone, or one line
+     * plus subtitle, whichever fits.
+     */
     fun stripPlan(widthDp: Float, heightDp: Float, fontScale: Float): StripPlan {
         val scale = fs(fontScale)
-        val need = STRIP_PAD_V + SAFETY + BusWidgetCapacity.lineHeight(12f, scale) +
-            BusWidgetCapacity.lineHeight(10f, scale)
-        return StripPlan(showSubtitle = w(widthDp) >= STRIP_SUBTITLE_MIN_WIDTH && h(heightDp) >= ceil(need))
+        val height = h(heightDp)
+        val title = BusWidgetCapacity.lineHeight(12f, scale)
+        val sub = BusWidgetCapacity.lineHeight(10f, scale)
+        val base = STRIP_PAD_V + SAFETY
+        val subtitleFitsWidth = w(widthDp) >= STRIP_SUBTITLE_MIN_WIDTH
+        val twoLines = height >= ceil(base + 2 * title)
+        val bothFit = twoLines && height >= ceil(base + 2 * title + sub)
+        val oneLinePlusSubtitle = height >= ceil(base + title + sub)
+        return StripPlan(
+            titleLines = if (twoLines) 2 else 1,
+            showSubtitle = subtitleFitsWidth && (bothFit || (!twoLines && oneLinePlusSubtitle)),
+        )
     }
 }

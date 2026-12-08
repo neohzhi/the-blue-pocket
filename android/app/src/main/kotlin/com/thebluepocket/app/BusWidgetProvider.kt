@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -79,6 +80,8 @@ class BusWidgetProvider : HomeWidgetProvider() {
         private const val KEY_SERVICE_ENDED_MESSAGE = "widget_service_ended_message"
 
         /** "true"/"false" from Dart. Separate from [KEY_STATUS_MESSAGE], which is display text and must not drive scheduling. Missing means active. */
+        /** Text size of a status badge shown as the strip's value (the countdown uses the layout's 18sp). */
+        private const val STRIP_BADGE_SP = 12f
         private const val KEY_SERVICE_ACTIVE = "widget_service_active"
         private const val KEY_STATUS_MESSAGE = "widget_status_message"
     }
@@ -781,11 +784,14 @@ class BusWidgetProvider : HomeWidgetProvider() {
         val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
         views.setTextViewText(R.id.compact_title, c.title)
-        views.setInt(R.id.compact_title, "setMaxLines", if (c.longTitle && !plan.showSubtitle) 2 else 1)
+        views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines)
         val showSubtitle = plan.showSubtitle && c.subtitle.isNotEmpty()
         views.setViewVisibility(R.id.compact_subtitle, if (showSubtitle) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.compact_subtitle, c.subtitle)
         bindCompactValue(context, views, c.value, p.isStale)
+        // A status badge ("NEXT BUS", "ENDED") is a label, not a countdown: keep it small
+        // so the title gets the width.
+        if (c.longTitle) views.setTextViewTextSize(R.id.compact_value, TypedValue.COMPLEX_UNIT_SP, STRIP_BADGE_SP)
         views.setContentDescription(R.id.compact_group, p.describe(emptyList(), null))
         views.setOnClickPendingIntent(R.id.compact_group, launch)
         return views
@@ -930,7 +936,7 @@ class BusWidgetProvider : HomeWidgetProvider() {
                 val plan = BusWidgetSizeSelector.stripPlan(w, h, fontScale)
                 val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
                 views.setTextViewText(R.id.compact_title, title)
-                views.setInt(R.id.compact_title, "setMaxLines", if (plan.showSubtitle) 1 else 2)
+                views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines)
                 views.setViewVisibility(R.id.compact_subtitle, if (plan.showSubtitle) View.VISIBLE else View.GONE)
                 views.setTextViewText(R.id.compact_subtitle, body)
                 views.setViewVisibility(R.id.compact_value, View.GONE)

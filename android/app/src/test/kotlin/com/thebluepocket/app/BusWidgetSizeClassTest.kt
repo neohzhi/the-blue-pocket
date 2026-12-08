@@ -131,10 +131,28 @@ class BusWidgetSizeClassTest {
 
     // ---- strip ------------------------------------------------------------
 
-    @Test fun stripDropsTheSubtitleBeforeItClips() {
-        assertTrue(BusWidgetSizeSelector.stripPlan(320f, 70f, 1f).showSubtitle)
-        assertFalse(BusWidgetSizeSelector.stripPlan(320f, 36f, 1f).showSubtitle)
-        assertFalse(BusWidgetSizeSelector.stripPlan(180f, 70f, 1f).showSubtitle)
-        assertFalse(BusWidgetSizeSelector.stripPlan(320f, 60f, 2f).showSubtitle)
+    @Test fun stripSpendsSpareHeightOnTheTitleBeforeTheSubtitle() {
+        val roomy = BusWidgetSizeSelector.stripPlan(320f, 80f, 1f)
+        assertEquals(2, roomy.titleLines)
+        assertTrue(roomy.showSubtitle)
+        val mid = BusWidgetSizeSelector.stripPlan(320f, 50f, 1f)
+        assertEquals(2, mid.titleLines)
+        assertFalse(mid.showSubtitle)
+        val short = BusWidgetSizeSelector.stripPlan(320f, 36f, 1f)
+        assertEquals(1, short.titleLines)
+        assertFalse(short.showSubtitle)
+    }
+
+    @Test fun stripNeverNeedsMoreHeightThanItHas() {
+        for (fs in listOf(1f, 1.3f, 2f)) for (h in (30..200 step 2).map { it.toFloat() }) {
+            val p = BusWidgetSizeSelector.stripPlan(320f, h, fs)
+            val need = 16f + p.titleLines * BusWidgetCapacity.lineHeight(12f, fs) +
+                (if (p.showSubtitle) BusWidgetCapacity.lineHeight(10f, fs) else 0f)
+            assertTrue("h=$h fs=$fs", p.titleLines == 1 && !p.showSubtitle || need <= h)
+        }
+    }
+
+    @Test fun stripHidesTheSubtitleWhenNarrow() {
+        assertFalse(BusWidgetSizeSelector.stripPlan(180f, 120f, 1f).showSubtitle)
     }
 }
