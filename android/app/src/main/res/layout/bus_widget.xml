@@ -21,6 +21,9 @@
   stop + countdown (headline, the one thing to read at a glance) ->
   following stop / bus rows.
 
+  This is the FULL layout. BusWidgetSizeSelector picks bus_widget_strip.xml or
+  bus_widget_tile.xml instead when the widget is too small for it.
+
   Balanced for 4x2 on a Pixel: the header is ONE row that carries the update
   stamp (so it can never be pushed off the bottom), and the body sits between
   two equal-weight spacers, so extra height from a tall launcher cell is split
@@ -238,6 +241,10 @@
                     android:textSize="21sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="13sp"
+                    android:autoSizeMaxTextSize="21sp"
+                    android:autoSizeStepGranularity="1sp"
                     tools:text="10:45 AM · Arriving in 4 min" />
             </LinearLayout>
 

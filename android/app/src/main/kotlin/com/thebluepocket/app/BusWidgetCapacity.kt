@@ -138,13 +138,24 @@ internal object BusWidgetCapacity {
 
     // ---- Block heights -------------------------------------------------------
 
-    private fun headerHeight(inner: Float, fs: Float, c: Content): Float {
+    /** Width left for the route name / update stamp column of the FULL header, in dp. */
+    fun headerTextColumnWidth(widthDp: Float, fontScale: Float, c: Content): Float {
+        val w = if (widthDp > 0f) widthDp else FALLBACK_WIDTH_DP
+        val fs = if (fontScale > 0f) fontScale else 1f
+        return headerColumnWidth(w - 2 * PAD_H, fs, c)
+    }
+
+    private fun headerColumnWidth(inner: Float, fs: Float, c: Content): Float {
         val badgeW = min(
             BADGE_MAX_WIDTH,
             textWidth(c.badgeText.uppercase(), 10f, fs, bold = true, letterSpacingEm = 0.03f) + BADGE_H_PADDING,
         )
-        val colW = inner - HEADER_CHIP - HEADER_GAP_AFTER_CHIP - HEADER_GAP_BEFORE_BADGE -
+        return inner - HEADER_CHIP - HEADER_GAP_AFTER_CHIP - HEADER_GAP_BEFORE_BADGE -
             badgeW - HEADER_REFRESH_NET
+    }
+
+    private fun headerHeight(inner: Float, fs: Float, c: Content): Float {
+        val colW = headerColumnWidth(inner, fs, c)
         val routeLines = lineCount(c.routeName, 12f, fs, bold = true, widthDp = colW, maxLines = 2)
         val updLines = lineCount(c.updatedText, 10f, fs, bold = false, widthDp = colW, maxLines = 2)
         val text = routeLines * lineHeight(12f, fs) + 1f + updLines * lineHeight(10f, fs)
@@ -160,7 +171,7 @@ internal object BusWidgetCapacity {
 
     // ---- Text estimation -----------------------------------------------------
 
-    private fun lineHeight(sp: Float, fontScale: Float): Float = ceil(sp * fontScale * LINE_FACTOR)
+    internal fun lineHeight(sp: Float, fontScale: Float): Float = ceil(sp * fontScale * LINE_FACTOR)
 
     /** Average Roboto advance in em, by glyph class. Deliberately a touch wide. */
     private fun glyphEm(c: Char): Float = when {

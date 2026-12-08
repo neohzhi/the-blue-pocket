@@ -6,6 +6,7 @@
     <string name="bus_widget_stale_suffix"> · 可能已過時</string>
 
     <string name="bus_widget_badge_no_service">無服務</string>
+    <string name="bus_widget_now_short">現在</string>
     <string name="bus_widget_empty_title">未固定路線</string>
     <string name="bus_widget_empty_body">開啟 The Blue Pocket 並固定一條巴士路線，即可在此查看。</string>
 

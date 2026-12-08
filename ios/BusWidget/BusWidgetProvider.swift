@@ -124,6 +124,7 @@ extension BusWidgetContent {
                 caption: "NEXT STOP",
                 stopName: "PTSFP Library",
                 headline: "5:20 PM · Arriving in 4 min",
+                shortETA: "4 min",
                 rows: [
                     StopRow(name: "Lecture Hall (DK)", time: "5:25 PM"),
                     StopRow(name: "Main Gate", time: "5:32 PM"),

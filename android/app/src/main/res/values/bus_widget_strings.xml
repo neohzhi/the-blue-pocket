@@ -6,6 +6,7 @@
     <string name="bus_widget_stale_suffix"> · May be outdated</string>
 
     <string name="bus_widget_badge_no_service">No service</string>
+    <string name="bus_widget_now_short">Now</string>
     <string name="bus_widget_empty_title">No route pinned</string>
     <string name="bus_widget_empty_body">Open The Blue Pocket and pin a bus route to see it here.</string>
 

@@ -6,6 +6,7 @@
     <string name="bus_widget_stale_suffix"> · காலாவதியாக இருக்கலாம்</string>
 
     <string name="bus_widget_badge_no_service">சேவை இல்லை</string>
+    <string name="bus_widget_now_short">இப்போது</string>
     <string name="bus_widget_empty_title">எந்த வழித்தடமும் இணைக்கப்படவில்லை</string>
     <string name="bus_widget_empty_body">The Blue Pocket-ஐத் திறந்து, ஒரு பேருந்து வழித்தடத்தை இணைத்தால் அது இங்கே தெரியும்.</string>
 

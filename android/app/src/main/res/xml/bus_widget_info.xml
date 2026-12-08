@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   minWidth/minHeight ~ a 4x2 cell area on most launchers' 5-6 column grids.
-  resizeMode lets the user shrink/grow it; the layout above degrades
-  gracefully (single-line ellipsized text, no fixed pixel content) down to
-  about 2x2 cells.
+  The user can shrink it to 2x1 (110 x 40dp) or grow it to a full screen.
+  Three layouts cover that range (see BusWidgetSizeSelector): the full card
+  (bus_widget.xml), a one-row strip for 3x1+ and short 4x2 cells
+  (bus_widget_strip.xml) and a small tile for 2-cell widths
+  (bus_widget_tile.xml). Which one shows is decided per widget at render time
+  from the size the launcher reports, so a resize repaints immediately.
 
   Widget-picker preview, in both formats Android supports, so every
   supported OS version shows a real, on-brand preview instead of a blank
@@ -22,8 +25,8 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
-    android:minResizeHeight="90dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"

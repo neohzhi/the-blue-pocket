@@ -39,7 +39,11 @@ enum BusWidgetBody {
     /// rows and whether the bus chip fit (the iOS counterpart of Android's
     /// BusWidgetCapacity). All text is pre-rendered for the entry's own date,
     /// so a placeholder / gallery preview never depends on App Group data.
-    case stops(caption: String, stopName: String, headline: String, rows: [StopRow], busRow: BusRow?)
+    ///
+    /// `shortETA` is the countdown alone ("4 min" / "Now"), localized like
+    /// `headline`; small surfaces (systemSmall, lock-screen widgets) show it
+    /// instead of the full "10:45 AM · Arriving in 4 min" sentence.
+    case stops(caption: String, stopName: String, headline: String, shortETA: String, rows: [StopRow], busRow: BusRow?)
 }
 
 /// Everything BusWidgetView needs to render one frame, plus everything

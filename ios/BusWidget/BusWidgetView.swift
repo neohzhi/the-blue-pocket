@@ -43,11 +43,15 @@ struct BusWidgetView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch entry.content.body {
-        case .empty(let title, let bodyText):
-            EmptyStateView(title: title, bodyText: bodyText)
-        case .status, .stops:
-            card
+        if family.isAccessory {
+            AccessoryView(content: entry.content)
+        } else {
+            switch entry.content.body {
+            case .empty(let title, let bodyText):
+                EmptyStateView(title: title, bodyText: bodyText)
+            case .status, .stops:
+                card
+            }
         }
     }
 
@@ -221,9 +225,9 @@ private struct BodyView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)
-        case .stops(let caption, let stopName, let headline, let rows, let busRow):
+        case .stops(let caption, let stopName, let headline, let shortETA, let rows, let busRow):
             StopsSection(
-                caption: caption, stopName: stopName, headline: headline,
+                caption: caption, stopName: stopName, headline: headline, shortETA: shortETA,
                 rows: Array(rows.prefix(maxRows)),
                 busRow: showChip ? busRow : nil
             )
@@ -232,11 +236,21 @@ private struct BodyView: View {
 }
 
 private struct StopsSection: View {
+    @Environment(\.widgetFamily) private var family
     let caption: String
     let stopName: String
     let headline: String
+    let shortETA: String
     let rows: [StopRow]
     let busRow: BusRow?
+
+    /// systemSmall is ~130pt of text width: the full "10:45 AM · Arriving in
+    /// 4 min" sentence cannot fit one line there (it used to be truncated
+    /// right where the minutes are), so the hero is the countdown alone and
+    /// VoiceOver still reads the whole sentence.
+    private var heroText: String {
+        family == .systemSmall && !shortETA.isEmpty ? shortETA : headline
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -257,14 +271,16 @@ private struct StopsSection: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(headline)
-                    .font(.system(size: 21, weight: .bold))
+                Text(heroText)
+                    .font(.system(size: family == .systemSmall ? 28 : 21, weight: .bold))
                     .foregroundStyle(BusWidgetColors.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(family == .systemSmall ? 0.6 : 0.7)
+                    .widgetAccentable()
             }
             .padding(.top, 8)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "\(caption) \(stopName). \(headline)"))
 
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 StopRowView(row: row)
@@ -358,3 +374,103 @@ private struct EmptyStateView: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Lock-screen (accessory) widgets
+
+extension WidgetFamily {
+    /// Lock-screen / StandBy-style families: drawn by the system, no custom card.
+    var isAccessory: Bool {
+        switch self {
+        case .accessoryCircular, .accessoryRectangular, .accessoryInline: return true
+        default: return false
+        }
+    }
+}
+
+private extension BusWidgetContent {
+    /// What the tiny surfaces say, from the same content the card uses:
+    /// a title (stop name, status sentence or empty-state title), a detail
+    /// line and one short value (the countdown, or the status badge).
+    var glance: (title: String, detail: String, value: String, multiline: Bool) {
+        switch body {
+        case .empty(let title, let bodyText):
+            return (title, bodyText, "", true)
+        case .status(let message):
+            return (message.isEmpty ? routeName : message, routeName, badgeLabel, true)
+        case .stops(_, let stopName, let headline, let shortETA, _, _):
+            return (stopName, headline, shortETA.isEmpty ? headline : shortETA, false)
+        }
+    }
+}
+
+/// The 2x1 / 3x1 counterpart on the Lock Screen. Semantic fonts on purpose:
+/// the system tunes them to the accessory's rendering mode (and to Dynamic Type).
+private struct AccessoryView: View {
+    @Environment(\.widgetFamily) private var family
+    let content: BusWidgetContent
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular: rectangular
+        case .accessoryInline: inline
+        case .accessoryCircular: circular
+        default: EmptyView()
+        }
+    }
+
+    private var rectangular: some View {
+        let g = content.glance
+        return VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                Image(systemName: "bus.fill")
+                if !content.routeName.isEmpty {
+                    Text(content.routeName).lineLimit(1)
+                }
+            }
+            .font(.caption2.weight(.semibold))
+            Text(g.title)
+                .font(.headline)
+                .lineLimit(g.multiline ? 2 : 1)
+                .minimumScaleFactor(0.8)
+                .widgetAccentable()
+            if !g.detail.isEmpty && !g.multiline {
+                Text(g.detail)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var inline: some View {
+        let g = content.glance
+        let text = g.value.isEmpty || g.multiline ? g.title : "\(g.value) · \(g.title)"
+        return Label {
+            Text(text)
+        } icon: {
+            Image(systemName: "bus.fill")
+        }
+    }
+
+    private var circular: some View {
+        let g = content.glance
+        return ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Image(systemName: "bus.fill")
+                    .font(.caption2)
+                Text(g.value.isEmpty ? g.title : g.value)
+                    .font(.system(.callout, design: .rounded).weight(.bold))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .widgetAccentable()
+            }
+            .padding(4)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+

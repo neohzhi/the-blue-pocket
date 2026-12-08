@@ -7,53 +7,74 @@ struct RouteStop: Equatable {
     let name: String
 }
 
-/// Native fallback strings, mirroring res/values, values-ms and values-zh
-/// bus_widget_strings.xml. Used when Dart has not written a snapshot yet
-/// (widget added straight from the gallery) or wrote an untranslated key.
-/// Picked from the device language, exactly like Android resource lookup, and
-/// kept in code so the extension needs no .strings resource wiring.
+/// Native fallback strings, mirroring res/values, values-ms, values-zh,
+/// values-b+zh+Hant and values-ta bus_widget_strings.xml. Used when Dart has
+/// not written a snapshot yet (widget added straight from the gallery) or
+/// wrote an untranslated key. Picked from the device language, exactly like
+/// Android resource lookup, and kept in code so the extension needs no
+/// .strings resource wiring.
 enum BusWidgetStrings {
-    private enum Lang { case en, ms, zh }
+    private enum Lang { case en, ms, zh, zhHant, ta }
 
     private static var lang: Lang {
         let code = Locale.preferredLanguages.first ?? "en"
         if code.hasPrefix("ms") { return .ms }
-        if code.hasPrefix("zh") { return .zh }
+        if code.hasPrefix("ta") { return .ta }
+        if code.hasPrefix("zh") {
+            // Traditional Chinese: explicit script, or the regions that use it.
+            let traditional = ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"].contains { code.hasPrefix($0) }
+            return traditional ? .zhHant : .zh
+        }
         return .en
     }
 
-    private static func pick(_ en: String, _ ms: String, _ zh: String) -> String {
+    private static func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
         switch lang {
         case .en: return en
         case .ms: return ms
         case .zh: return zh
+        case .zhHant: return zhHant
+        case .ta: return ta
         }
     }
 
-    static var title: String { pick("Bus Timetable", "Jadual Bas", "巴士时刻表") }
+    static var title: String { pick("Bus Timetable", "Jadual Bas", "巴士时刻表", "巴士時刻表", "பேருந்து அட்டவணை") }
 
     static var description: String {
         pick(
             "See your pinned bus route's next stops and times at a glance. Based on the timetable, not live tracking.",
             "Lihat perhentian dan waktu seterusnya bagi laluan bas yang disematkan. Berdasarkan jadual, bukan penjejakan langsung.",
-            "一目了然地查看您固定的巴士路线的后续站点和时间。基于时刻表，并非实时追踪。"
+            "一目了然地查看您固定的巴士路线的后续站点和时间。基于时刻表，并非实时追踪。",
+            "一目了然地查看您已固定巴士路線的後續站點與時間。依據時刻表，並非即時追蹤。",
+            "உங்கள் இணைக்கப்பட்ட பேருந்து வழித்தடத்தின் அடுத்த நிறுத்தங்களையும் நேரங்களையும் ஒரே பார்வையில் காணலாம். அட்டவணையின் அடிப்படையிலானது; நேரடிக் கண்காணிப்பு அல்ல."
         )
     }
 
-    static var staleSuffix: String { pick(" · May be outdated", " · Mungkin lapuk", " · 可能已过时") }
-    static var noService: String { pick("No service", "Tiada servis", "无服务") }
-    static var emptyTitle: String { pick("No route pinned", "Tiada laluan disematkan", "未固定路线") }
+    static var staleSuffix: String {
+        pick(" · May be outdated", " · Mungkin lapuk", " · 可能已过时", " · 可能已過時", " · காலாவதியாக இருக்கலாம்")
+    }
+
+    static var noService: String { pick("No service", "Tiada servis", "无服务", "無服務", "சேவை இல்லை") }
+
+    /// The countdown when the stop is due now; the compact layouts' stand-in for "Arriving now".
+    static var nowShort: String { pick("Now", "Sekarang", "现在", "現在", "இப்போது") }
+
+    static var emptyTitle: String {
+        pick("No route pinned", "Tiada laluan disematkan", "未固定路线", "未固定路線", "எந்த வழித்தடமும் இணைக்கப்படவில்லை")
+    }
 
     static var emptyBody: String {
         pick(
             "Open The Blue Pocket and pin a bus route to see it here.",
             "Buka The Blue Pocket dan sematkan laluan bas untuk melihatnya di sini.",
-            "打开 The Blue Pocket 并固定一条巴士路线，即可在此查看。"
+            "打开 The Blue Pocket 并固定一条巴士路线，即可在此查看。",
+            "開啟 The Blue Pocket 並固定一條巴士路線，即可在此查看。",
+            "The Blue Pocket-ஐத் திறந்து, ஒரு பேருந்து வழித்தடத்தை இணைத்தால் அது இங்கே தெரியும்."
         )
     }
 
     static var refreshDescription: String {
-        pick("Refresh bus schedule", "Muat semula jadual bas", "刷新巴士时刻表")
+        pick("Refresh bus schedule", "Muat semula jadual bas", "刷新巴士时刻表", "重新整理巴士時刻表", "பேருந்து அட்டவணையைப் புதுப்பி")
     }
 }
 
@@ -164,5 +185,17 @@ enum BusWidgetFormatting {
         }
         let durationText = formatDuration(minutes: etaMinutes, store: store)
         return fillTemplate(inTemplate, ["time": time, "duration": durationText])
+    }
+
+    /// The countdown alone ("4 min", "1 hr 5 min" or "Now"), using the same
+    /// due-now rule as `countdownText`. Falls back to nothing when Dart has
+    /// not written the duration templates yet (callers then show the headline).
+    static func shortCountdownText(target: Date, now: Date, nowTemplate: String, store: BusWidgetStore) -> String {
+        let diffMs = epochMs(target) - epochMs(now)
+        let etaMinutes = Int((diffMs + 59_999) / 60_000)
+        if diffMs <= 0 || (etaMinutes <= 1 && !nowTemplate.isEmpty) {
+            return BusWidgetStrings.nowShort
+        }
+        return formatDuration(minutes: etaMinutes, store: store)
     }
 }

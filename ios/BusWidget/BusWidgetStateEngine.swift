@@ -165,6 +165,11 @@ enum BusWidgetStateEngine {
             nowTemplate: store.string(isDeparture ? BusWidgetKeys.departEtaNowTemplate : BusWidgetKeys.arriveEtaNowTemplate),
             store: store
         )
+        let shortETA = BusWidgetFormatting.shortCountdownText(
+            target: target, now: now,
+            nowTemplate: store.string(isDeparture ? BusWidgetKeys.departEtaNowTemplate : BusWidgetKeys.arriveEtaNowTemplate),
+            store: store
+        )
         let caption = store.string(isDeparture ? BusWidgetKeys.departingFromLabel : BusWidgetKeys.nextStopLabel)
 
         // Every stop after the headline stop is a candidate; BusWidgetView
@@ -189,7 +194,7 @@ enum BusWidgetStateEngine {
         return content(
             .stops(
                 caption: caption.uppercased(), stopName: next.name, headline: headline,
-                rows: Array(candidateRows), busRow: busRow
+                shortETA: shortETA, rows: Array(candidateRows), busRow: busRow
             ),
             target
         )

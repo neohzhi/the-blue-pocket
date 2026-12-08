@@ -72,12 +72,6 @@ class BusWidgetProvider : HomeWidgetProvider() {
         private const val KEY_DEPARTURES_RAW = "widget_departures_raw"
         private const val KEY_STOPS_RAW = "widget_stops_raw"
 
-        /** A stop stays "next" for this long after the bus is due, so "Arriving now" is visible. */
-        private const val STOP_DWELL_MS = 60_000L
-
-        /** Before the first bus of the day, only count down once it is this close. */
-        private const val SERVICE_START_COUNTDOWN_MS = 45 * 60_000L
-
         private const val KEY_FRIDAY_BREAK_START_EPOCH_MS = "widget_friday_break_start_epoch_ms"
         private const val KEY_FRIDAY_BREAK_END_EPOCH_MS = "widget_friday_break_end_epoch_ms"
         private const val KEY_FRIDAY_BREAK_MESSAGE = "widget_friday_break_message"
@@ -141,6 +135,10 @@ class BusWidgetProvider : HomeWidgetProvider() {
      * content changes next (null when nothing is time-driven). Shared by the
      * periodic [onUpdate] and by [onAppWidgetOptionsChanged], so a resize
      * repaints with the same code path as a tick.
+     *
+     * The state is resolved once ([resolvePresentation]); the widget's size then
+     * picks which layout draws it ([BusWidgetSizeSelector]), so every size shows
+     * the same facts at the level of detail that fits.
      */
     private fun renderWidget(
         context: Context,
@@ -149,18 +147,27 @@ class BusWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
         options: Bundle? = null,
     ): Long? {
-        val views = RemoteViews(context.packageName, R.layout.bus_widget)
         val hasPin = widgetData.getString("widget_has_pin", "false") == "true"
+        val size = readWidgetSize(context, options ?: appWidgetManager.getAppWidgetOptions(widgetId))
+        val fontScale = context.resources.configuration.fontScale
+        val launch = openAppIntent(context, widgetData, hasPin)
 
+        val views: RemoteViews
         var target: Long? = null
         if (hasPin) {
-            val size = readWidgetSize(context, options ?: appWidgetManager.getAppWidgetOptions(widgetId))
-            target = bindContentState(context, views, widgetData, size)
+            val presentation = resolvePresentation(context, widgetData)
+            target = presentation.nextTargetMs
+            views = bindPinned(context, presentation, size, fontScale, launch)
         } else {
-            bindEmptyState(context, views, widgetData)
+            views = bindEmpty(context, widgetData, size, fontScale, launch)
         }
+        appWidgetManager.updateAppWidget(widgetId, views)
+        return target
+    }
 
-        val routeId = widgetData.getString("widget_route_id", "") ?: ""
+    /** Tapping the widget opens the Transit tab on the pinned route. */
+    private fun openAppIntent(context: Context, data: SharedPreferences, hasPin: Boolean): PendingIntent {
+        val routeId = data.getString("widget_route_id", "") ?: ""
         val launchUri = if (hasPin && routeId.isNotEmpty()) {
             Uri.parse("thebluepocket://openTransit").buildUpon()
                 .appendQueryParameter("routeId", routeId)
@@ -170,23 +177,18 @@ class BusWidgetProvider : HomeWidgetProvider() {
         }
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
-            data = launchUri
+            this.data = launchUri
         }
         // Keep PendingIntent request codes distinct for different routes.
-        val requestCode = routeId.hashCode()
-        val pendingIntentFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        return PendingIntent.getActivity(context, routeId.hashCode(), launchIntent, immutableUpdateFlags())
+    }
+
+    private fun immutableUpdateFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         } else {
             PendingIntent.FLAG_UPDATE_CURRENT
         }
-        val openAppIntent =
-            PendingIntent.getActivity(context, requestCode, launchIntent, pendingIntentFlags)
-        views.setOnClickPendingIntent(R.id.content_group, openAppIntent)
-        views.setOnClickPendingIntent(R.id.empty_group, openAppIntent)
-
-        appWidgetManager.updateAppWidget(widgetId, views)
-        return target
-    }
 
     /**
      * The user resized the widget, rotated the phone, or (un)folded it: the
@@ -327,12 +329,7 @@ class BusWidgetProvider : HomeWidgetProvider() {
             action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, currentWidgetIds(context))
         }
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
-        }
-        return PendingIntent.getBroadcast(context, TICK_REQUEST_CODE, intent, flags)
+        return PendingIntent.getBroadcast(context, TICK_REQUEST_CODE, intent, immutableUpdateFlags())
     }
 
     private fun isSameLocalDay(a: Long, b: Long): Boolean {
@@ -387,109 +384,237 @@ class BusWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    private fun bindContentState(
-        context: Context,
-        views: RemoteViews,
-        data: SharedPreferences,
-        size: WidgetSize?,
-    ): Long? {
-        views.setViewVisibility(R.id.content_group, View.VISIBLE)
-        views.setViewVisibility(R.id.empty_group, View.GONE)
+    // ---- Presentation: what to show, independent of how big the widget is ----
 
+    private data class StopRowData(val name: String, val time: String)
+
+    /** The bus that follows the one on the card, shown as its own highlighted row. */
+    private data class BusRowData(val label: String, val time: String, val isNextBus: Boolean)
+
+    private sealed interface Body {
+        /** A full sentence replaces the stop list (no service / ended / starts later / Friday break). */
+        data class Status(val message: String) : Body
+
+        /** The live card: countdown to the next stop, then the stops after it and the next bus. */
+        data class Live(
+            val caption: String,
+            val stopName: String,
+            /** "10:45 AM · Arriving in 4 min". */
+            val etaLine: String,
+            /** "4 min" / "Now": the countdown alone, for layouts too small for [etaLine]. */
+            val shortEta: String,
+            val rows: List<StopRowData>,
+            val bus: BusRowData?,
+        ) : Body
+
+        /** Header only: nothing left to say (defensive) or no snapshot yet. */
+        object Blank : Body
+    }
+
+    private data class Presentation(
+        val routeName: String,
+        val badgeText: String,
+        val badgeTone: String,
+        val updatedText: String,
+        val isStale: Boolean,
+        val refreshLabel: String,
+        val body: Body,
+        val nextTargetMs: Long?,
+    ) {
+        /** What [BusWidgetCapacity] needs to size the FULL layout; a status sentence stands in for the headline. */
+        fun capacityContent(): BusWidgetCapacity.Content = when (body) {
+            is Body.Live -> BusWidgetCapacity.Content(
+                routeName, updatedText, badgeText, body.caption, body.stopName,
+                body.rows.map { it.name to it.time }, body.bus != null,
+            )
+            is Body.Status -> BusWidgetCapacity.Content(
+                routeName, updatedText, badgeText, "", body.message, emptyList(), false,
+            )
+            is Body.Blank -> BusWidgetCapacity.Content(
+                routeName, updatedText, badgeText, "", "", emptyList(), false,
+            )
+        }
+
+        /** TalkBack text for what is actually drawn. */
+        fun describe(shownRows: List<StopRowData>, shownBus: BusRowData?): String {
+            val parts = mutableListOf(routeName, badgeText)
+            when (body) {
+                is Body.Status -> if (body.message.isNotEmpty()) parts.add(body.message)
+                is Body.Live -> {
+                    parts.add("${body.caption} ${body.stopName}. ${body.etaLine}")
+                    shownRows.forEach { parts.add("${it.name} ${it.time}") }
+                    if (shownBus != null) parts.add("${shownBus.label} ${shownBus.time}")
+                }
+                is Body.Blank -> Unit
+            }
+            parts.add(updatedText)
+            return parts.joinToString(". ")
+        }
+    }
+
+    private data class Countdown(val line: String, val short: String)
+
+    private fun countdown(
+        context: Context,
+        data: SharedPreferences,
+        targetEpochMs: Long,
+        nowMs: Long,
+        inTemplate: String,
+        nowTemplate: String,
+    ): Countdown {
+        val diffMs = targetEpochMs - nowMs
+        val time = formatTime12h(targetEpochMs)
+        val etaMinutes = ((diffMs + 59_999L) / 60_000L).toInt()
+        if (diffMs <= 0 || (etaMinutes <= 1 && nowTemplate.isNotEmpty())) {
+            return Countdown(
+                fillTemplate(nowTemplate, mapOf("time" to time)),
+                context.getString(R.string.bus_widget_now_short),
+            )
+        }
+        val duration = formatDuration(etaMinutes, data)
+        return Countdown(fillTemplate(inTemplate, mapOf("time" to time, "duration" to duration)), duration)
+    }
+
+    /**
+     * Turns the stored snapshot into one [Presentation]. Also keeps the tick
+     * flag current ([setTicking]) and asks Dart for a fresh snapshot when the
+     * stored one is unusable, exactly as the render path always has.
+     */
+    private fun resolvePresentation(context: Context, data: SharedPreferences): Presentation {
         fun s(key: String) = data.getString(key, "") ?: ""
+        val now = System.currentTimeMillis()
 
         val routeName = s("widget_route_name")
         val statusMessage = s(KEY_STATUS_MESSAGE)
         // The pill must be a short label. Snapshots written by older builds put the
         // whole "no buses today" sentence in it (and again in the message below),
-        // so when the two are identical show a short label instead.
-        // Snapshots can also carry an untranslated key (e.g. "widget_badge_no_service")
-        // when a string was missing from the Dart translation table. Never show
-        // that on the pill: fall back to the natively localised label instead.
+        // and snapshots can carry an untranslated key (e.g. "widget_badge_no_service"):
+        // show the natively localised short label in both cases.
         val noServiceLabel = s(KEY_BADGE_NO_SERVICE)
             .takeUnless { it.isEmpty() || looksLikeRawKey(it) }
             ?: context.getString(R.string.bus_widget_badge_no_service)
         val rawBadge = s("widget_badge_label")
-        val badgeLabel = when {
+        val snapshotBadge = when {
             statusMessage.isNotEmpty() && rawBadge.equals(statusMessage, ignoreCase = true) -> noServiceLabel
             looksLikeRawKey(rawBadge) -> noServiceLabel
             else -> rawBadge
         }
-        val badgeTone = s("widget_badge_tone").ifEmpty { "primary" }
-        val updatedAt = s("widget_updated_at")
+        val snapshotTone = s("widget_badge_tone").ifEmpty { "primary" }
         val refreshLabel = s("widget_refresh_label").ifEmpty { "Refresh" }
 
-        views.setTextViewText(R.id.route_name, routeName)
-        views.setTextViewText(R.id.badge_label, badgeLabel.uppercase())
-
-        val lastRefresh = data.getString("widget_last_refresh_epoch_ms", null)?.toLongOrNull() ?: 0L
-        // Timetable data is deterministic within a day, so a same-day snapshot
-        // is accurate. Only flag it as outdated once the date has rolled over
+        // Timetable data is deterministic within a day, so a same-day snapshot is
+        // accurate. Only flag it as outdated once the date has rolled over
         // without a successful refresh.
-        val isStale = lastRefresh > 0L &&
-            !isSameLocalDay(lastRefresh, System.currentTimeMillis())
-        val updatedAtText = if (isStale) {
-            updatedAt + context.getString(R.string.bus_widget_stale_suffix)
-        } else {
-            updatedAt
-        }
-        views.setTextViewText(R.id.updated_at, updatedAtText)
+        val lastRefresh = s(KEY_LAST_REFRESH_EPOCH_MS).toLongOrNull() ?: 0L
+        val isStale = lastRefresh > 0L && !isSameLocalDay(lastRefresh, now)
+        val updatedAt = s("widget_updated_at")
+        val updatedText = if (isStale) updatedAt + context.getString(R.string.bus_widget_stale_suffix) else updatedAt
 
-        applyBadge(context, views, badgeTone)
-
-        val descriptionParts = mutableListOf(routeName, badgeLabel)
+        fun presentation(
+            body: Body,
+            badge: String = snapshotBadge,
+            tone: String = snapshotTone,
+            target: Long? = null,
+        ) = Presentation(routeName, badge.uppercase(), tone, updatedText, isStale, refreshLabel, body, target)
 
         val departures = parseDepartures(s(KEY_DEPARTURES_RAW))
         val stops = parseStops(s(KEY_STOPS_RAW))
-        val nextTarget: Long?
-
         if (departures.isEmpty() || stops.isEmpty()) {
-            // No service today, or a snapshot written before departures/stops
-            // were stored: show Dart's sentence and ask for a fresh snapshot.
-            views.setViewVisibility(R.id.stops_section, View.GONE)
-            if (statusMessage.isNotEmpty()) {
-                views.setViewVisibility(R.id.status_message, View.VISIBLE)
-                views.setTextViewText(R.id.status_message, statusMessage)
-                descriptionParts.add(statusMessage)
-            } else {
-                views.setViewVisibility(R.id.status_message, View.GONE)
+            // No service today, or a snapshot written before departures/stops were
+            // stored: show Dart's sentence, or ask for a fresh snapshot.
+            if (statusMessage.isEmpty()) {
                 requestImmediateSelfHeal(context, data)
+                return presentation(Body.Blank)
             }
-            nextTarget = null
-        } else {
-            nextTarget = bindStopsSection(
-                context, views, data, departures, stops, descriptionParts,
-                size, routeName, updatedAtText,
-            )
+            return presentation(Body.Status(statusMessage))
         }
 
-        descriptionParts.add(updatedAtText)
-        views.setContentDescription(R.id.content_group, descriptionParts.joinToString(". "))
+        val currentBusBadge = usableLabel(s(KEY_CURRENT_BUS_BADGE_LABEL)).ifEmpty { usableLabel(rawBadge) }
+        val nextBusBadge = usableLabel(s(KEY_NEXT_BUS_BADGE_LABEL)).ifEmpty { usableLabel(rawBadge) }
 
-        try {
-            val refreshIntent = HomeWidgetBackgroundIntent.getBroadcast(
-                context,
-                Uri.parse("thebluepocket://refreshWidget"),
-            )
-            views.setOnClickPendingIntent(R.id.refresh_button, refreshIntent)
-        } catch (e: Exception) {
-            Log.e(TAG, "bindContentState: failed to wire refresh button", e)
+        val card = BusWidgetCardResolver.resolve(
+            nowMs = now,
+            departures = departures,
+            stops = stops,
+            fridayBreakStartMs = s(KEY_FRIDAY_BREAK_START_EPOCH_MS).toLongOrNull(),
+            fridayBreakEndMs = s(KEY_FRIDAY_BREAK_END_EPOCH_MS).toLongOrNull(),
+        )
+        return when (card) {
+            is BusWidgetCard.Paused -> {
+                setTicking(data, false)
+                presentation(
+                    Body.Status(s(KEY_FRIDAY_BREAK_MESSAGE)),
+                    badge = usableLabel(s("widget_badge_paused")).ifEmpty { "PAUSED" },
+                    tone = "alert",
+                    target = card.resumesAtMs,
+                )
+            }
+            is BusWidgetCard.Ended -> {
+                setTicking(data, false)
+                presentation(
+                    Body.Status(s(KEY_SERVICE_ENDED_MESSAGE)),
+                    badge = usableLabel(s("widget_badge_ended")).ifEmpty { "ENDED" },
+                    tone = "muted",
+                )
+            }
+            is BusWidgetCard.StartsLater -> {
+                // Hours before the first bus: a sentence reads better than a long
+                // countdown. Nothing changes until the countdown window opens, so
+                // sleep until then instead of waking every minute.
+                setTicking(data, false)
+                presentation(
+                    Body.Status(s(KEY_SERVICE_STARTS_MESSAGE).ifEmpty { formatTime12h(card.firstDepartureMs) }),
+                    badge = nextBusBadge,
+                    tone = "primary",
+                    target = card.countdownOpensAtMs,
+                )
+            }
+            is BusWidgetCard.Exhausted -> presentation(Body.Blank)
+            is BusWidgetCard.Live -> {
+                setTicking(data, true)
+                val cd = countdown(
+                    context, data, card.nextEpochMs, now,
+                    inTemplate = s(if (card.isDeparture) "widget_depart_eta_in_template" else "widget_arrive_eta_in_template"),
+                    nowTemplate = s(if (card.isDeparture) "widget_depart_eta_now_template" else "widget_arrive_eta_now_template"),
+                )
+                val rows = card.following.map {
+                    StopRowData(it.name, formatTime12h(card.baseEpochMs + it.offsetMinutes * 60_000L))
+                }
+                // The bus after the one this card is about. With a bus on the road that is
+                // the genuine "Next Bus"; when the card already shows the next bus it is the
+                // one after it, so it must not be labelled "Next Bus".
+                val busLabel = if (card.isCurrentBus) nextBusBadge else s(KEY_FOLLOWING_BUS_LABEL)
+                val followingBus = card.followingBusMs
+                val bus = if (followingBus != null && busLabel.isNotEmpty()) {
+                    BusRowData(busLabel, formatTime12h(followingBus), isNextBus = card.isCurrentBus)
+                } else {
+                    null
+                }
+                presentation(
+                    Body.Live(
+                        caption = s(if (card.isDeparture) KEY_DEPARTING_FROM_LABEL else KEY_NEXT_STOP_LABEL),
+                        stopName = card.next.name,
+                        etaLine = cd.line,
+                        shortEta = cd.short,
+                        rows = rows,
+                        bus = bus,
+                    ),
+                    badge = if (card.isCurrentBus) currentBusBadge else nextBusBadge,
+                    tone = if (card.isCurrentBus) "secondary" else "primary",
+                    target = card.nextEpochMs,
+                )
+            }
         }
-        views.setContentDescription(R.id.refresh_button, refreshLabel)
-
-        return nextTarget
     }
 
-    private data class Stop(val offsetMinutes: Int, val name: String)
-
     /** Parses the control-character format used for the raw stop list. */
-    private fun parseStops(raw: String): List<Stop> {
+    private fun parseStops(raw: String): List<RouteStop> {
         if (raw.isEmpty()) return emptyList()
         return raw.split('\u001E').mapNotNull { record ->
             val parts = record.split('\u001F')
             val offset = parts.getOrNull(0)?.toIntOrNull()
             val name = parts.getOrNull(1)
-            if (offset != null && name != null) Stop(offset, name) else null
+            if (offset != null && name != null) RouteStop(offset, name) else null
         }
     }
 
@@ -526,29 +651,186 @@ class BusWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    /** Binds a target time to the headline countdown and returns accessible text. */
-    private fun bindCountdown(
-        views: RemoteViews,
-        data: SharedPreferences,
-        targetEpochMs: Long,
-        inTemplate: String,
-        nowTemplate: String,
-    ): String {
-        val diffMs = targetEpochMs - System.currentTimeMillis()
-        views.setViewVisibility(R.id.eta_line, View.VISIBLE)
-
-        val time = formatTime12h(targetEpochMs)
-        val etaMinutes = ((diffMs + 59_999L) / 60_000L).toInt()
-        val text = if (diffMs <= 0 || (etaMinutes <= 1 && nowTemplate.isNotEmpty())) {
-            fillTemplate(nowTemplate, mapOf("time" to time))
-        } else {
-            fillTemplate(
-                inTemplate,
-                mapOf("time" to time, "duration" to formatDuration(etaMinutes, data)),
-            )
+    /**
+     * Tells [scheduleTickAlarm] whether the card needs per-minute repaints. Dart only knows
+     * this as of its last snapshot; the native side knows it at every render (e.g. the last
+     * bus has gone, or the first one is hours away), so it keeps the flag current. Dart
+     * rewrites it on every snapshot, so the two never drift for long.
+     */
+    private fun setTicking(data: SharedPreferences, active: Boolean) {
+        val value = active.toString()
+        if (data.getString(KEY_SERVICE_ACTIVE, "true") != value) {
+            data.edit().putString(KEY_SERVICE_ACTIVE, value).apply()
         }
-        views.setTextViewText(R.id.eta_line, text)
-        return text
+    }
+
+    // ---- Binding: one presentation, three layouts ----------------------------
+
+    private fun bindPinned(
+        context: Context,
+        p: Presentation,
+        size: WidgetSize?,
+        fontScale: Float,
+        launch: PendingIntent,
+    ): RemoteViews {
+        val w = size?.widthDp ?: 0f
+        val h = size?.heightDp ?: 0f
+        val sizeClass = BusWidgetSizeSelector.select(w, h, fontScale, p.capacityContent())
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "layout=$sizeClass size=${w}x${h}dp fontScale=$fontScale")
+        return when (sizeClass) {
+            BusWidgetSizeClass.FULL -> bindFull(context, p, w, h, fontScale, launch)
+            BusWidgetSizeClass.STRIP -> bindStrip(context, p, w, h, fontScale, launch)
+            BusWidgetSizeClass.TILE -> bindTile(context, p, h, fontScale, launch)
+        }
+    }
+
+    private fun bindFull(
+        context: Context,
+        p: Presentation,
+        widthDp: Float,
+        heightDp: Float,
+        fontScale: Float,
+        launch: PendingIntent,
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.bus_widget)
+        views.setViewVisibility(R.id.content_group, View.VISIBLE)
+        views.setViewVisibility(R.id.empty_group, View.GONE)
+        views.setTextViewText(R.id.route_name, p.routeName)
+        views.setTextViewText(R.id.updated_at, p.updatedText)
+        views.setTextViewText(R.id.badge_label, p.badgeText)
+        applyBadge(context, views, p.badgeTone)
+
+        var shownRows: List<StopRowData> = emptyList()
+        var shownBus: BusRowData? = null
+        when (val body = p.body) {
+            is Body.Status -> {
+                views.setViewVisibility(R.id.stops_section, View.GONE)
+                views.setViewVisibility(R.id.status_message, if (body.message.isEmpty()) View.GONE else View.VISIBLE)
+                views.setTextViewText(R.id.status_message, body.message)
+            }
+            is Body.Blank -> {
+                views.setViewVisibility(R.id.stops_section, View.GONE)
+                views.setViewVisibility(R.id.status_message, View.GONE)
+            }
+            is Body.Live -> {
+                views.setViewVisibility(R.id.status_message, View.GONE)
+                views.setViewVisibility(R.id.stops_section, View.VISIBLE)
+                views.setViewVisibility(R.id.eta_row, View.VISIBLE)
+                views.setViewVisibility(R.id.eta_line, View.VISIBLE)
+                views.setTextViewText(R.id.eta_stop_caption, body.caption.uppercase())
+                views.setViewVisibility(R.id.eta_stop_caption, if (body.caption.isEmpty()) View.GONE else View.VISIBLE)
+                views.setTextViewText(R.id.eta_stop_name, body.stopName)
+                views.setTextViewText(R.id.eta_line, body.etaLine)
+
+                // The planner decides how many following stops (and the bus chip) fit.
+                val plan = BusWidgetCapacity.plan(widthDp, heightDp, fontScale, p.capacityContent())
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "stops plan: rows=${plan.stopRows}/${body.rows.size} bus=${plan.showBusRow} spare=${plan.spareDp}dp")
+                }
+                shownRows = body.rows.take(plan.stopRows)
+                shownBus = if (plan.showBusRow) body.bus else null
+                bindStops(context, views, shownRows)
+                bindBusRow(context, views, shownBus)
+            }
+        }
+        views.setContentDescription(R.id.content_group, p.describe(shownRows, shownBus))
+        wireRefresh(context, views, p.refreshLabel)
+        views.setOnClickPendingIntent(R.id.content_group, launch)
+        return views
+    }
+
+    /** The text a compact layout shows, derived from the same presentation as FULL. */
+    private data class CompactText(
+        val title: String,
+        /** Strip: second line under the title. Tile: the route row. */
+        val subtitle: String,
+        val value: String,
+        /** A longer sentence may use two lines for the title. */
+        val longTitle: Boolean,
+    )
+
+    private fun compactText(context: Context, p: Presentation): CompactText {
+        // "May be outdated" without the leading separator, for the one line a compact layout has.
+        val stale = context.getString(R.string.bus_widget_stale_suffix).trim().removePrefix("·").trim()
+        return when (val body = p.body) {
+            is Body.Live -> CompactText(
+                title = body.stopName,
+                subtitle = if (p.isStale) "${p.routeName} · $stale" else "${p.routeName} · ${p.badgeText}",
+                value = body.shortEta.ifEmpty { body.etaLine },
+                longTitle = false,
+            )
+            is Body.Status -> CompactText(
+                title = body.message.ifEmpty { p.routeName },
+                subtitle = if (p.isStale) "${p.routeName} · $stale" else p.routeName,
+                value = p.badgeText,
+                longTitle = true,
+            )
+            is Body.Blank -> CompactText(p.routeName, if (p.isStale) stale else "", p.badgeText, longTitle = false)
+        }
+    }
+
+    private fun bindStrip(
+        context: Context,
+        p: Presentation,
+        widthDp: Float,
+        heightDp: Float,
+        fontScale: Float,
+        launch: PendingIntent,
+    ): RemoteViews {
+        val c = compactText(context, p)
+        val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale)
+        val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
+        views.setTextViewText(R.id.compact_title, c.title)
+        views.setInt(R.id.compact_title, "setMaxLines", if (c.longTitle && !plan.showSubtitle) 2 else 1)
+        val showSubtitle = plan.showSubtitle && c.subtitle.isNotEmpty()
+        views.setViewVisibility(R.id.compact_subtitle, if (showSubtitle) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.compact_subtitle, c.subtitle)
+        bindCompactValue(context, views, c.value, p.isStale)
+        views.setContentDescription(R.id.compact_group, p.describe(emptyList(), null))
+        views.setOnClickPendingIntent(R.id.compact_group, launch)
+        return views
+    }
+
+    private fun bindTile(
+        context: Context,
+        p: Presentation,
+        heightDp: Float,
+        fontScale: Float,
+        launch: PendingIntent,
+    ): RemoteViews {
+        val c = compactText(context, p)
+        val plan = BusWidgetSizeSelector.tilePlan(heightDp, fontScale)
+        val views = RemoteViews(context.packageName, R.layout.bus_widget_tile)
+        views.setViewVisibility(R.id.compact_header, if (plan.showHeader && c.subtitle.isNotEmpty()) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.compact_subtitle, c.subtitle)
+        bindCompactValue(context, views, c.value, p.isStale)
+        views.setViewVisibility(R.id.compact_title, if (plan.showTitle) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.compact_title, c.title)
+        views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines.coerceAtLeast(1))
+        views.setContentDescription(R.id.compact_group, p.describe(emptyList(), null))
+        views.setOnClickPendingIntent(R.id.compact_group, launch)
+        return views
+    }
+
+    /** The countdown / badge. Dimmed when the snapshot is from a previous day, so it never reads as confident. */
+    private fun bindCompactValue(context: Context, views: RemoteViews, value: String, isStale: Boolean) {
+        views.setViewVisibility(R.id.compact_value, if (value.isEmpty()) View.GONE else View.VISIBLE)
+        views.setTextViewText(R.id.compact_value, value)
+        val color = if (isStale) R.color.bus_widget_text_secondary else R.color.bus_widget_text_primary
+        views.setTextColor(R.id.compact_value, ContextCompat.getColor(context, color))
+    }
+
+    private fun wireRefresh(context: Context, views: RemoteViews, refreshLabel: String) {
+        try {
+            val refreshIntent = HomeWidgetBackgroundIntent.getBroadcast(
+                context,
+                Uri.parse("thebluepocket://refreshWidget"),
+            )
+            views.setOnClickPendingIntent(R.id.refresh_button, refreshIntent)
+        } catch (e: Exception) {
+            Log.e(TAG, "wireRefresh: failed to wire refresh button", e)
+        }
+        views.setContentDescription(R.id.refresh_button, refreshLabel)
     }
 
     private fun applyBadge(context: Context, views: RemoteViews, tone: String) {
@@ -569,54 +851,12 @@ class BusWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
-     * Tells [scheduleTickAlarm] whether the card needs per-minute repaints. Dart only knows
-     * this as of its last snapshot; the native side knows it at every render (e.g. the last
-     * bus has gone, or the first one is hours away), so it keeps the flag current. Dart
-     * rewrites it on every snapshot, so the two never drift for long.
-     */
-    private fun setTicking(data: SharedPreferences, active: Boolean) {
-        val value = active.toString()
-        if (data.getString(KEY_SERVICE_ACTIVE, "true") != value) {
-            data.edit().putString(KEY_SERVICE_ACTIVE, value).apply()
-        }
-    }
-
-    /** Swaps the stop list for a single status sentence (paused / ended / starts later). */
-    private fun showStatus(
-        context: Context,
-        views: RemoteViews,
-        message: String,
-        badgeText: String,
-        badgeTone: String,
-        descriptionParts: MutableList<String>,
-    ) {
-        views.setViewVisibility(R.id.stops_section, View.GONE)
-        views.setViewVisibility(R.id.status_message, View.VISIBLE)
-        views.setTextViewText(R.id.status_message, message)
-        views.setTextViewText(R.id.badge_label, badgeText.uppercase())
-        applyBadge(context, views, badgeTone)
-        // descriptionParts[1] was seeded with Dart's fallback badge; keep TalkBack in sync.
-        if (descriptionParts.size > 1) descriptionParts[1] = badgeText
-        if (message.isNotEmpty()) descriptionParts.add(message)
-    }
-
-    private data class StopRowData(val name: String, val time: String)
-
-    /** The bus that follows the one on the card, shown as its own highlighted row. */
-    private data class BusRowData(val label: String, val time: String, val isNextBus: Boolean)
-
-    /**
      * The following stops: one quiet "stop name ...... time" row each, added
      * into the container at runtime. The container is cleared first because the
      * host may re-apply this RemoteViews on top of the previous hierarchy
      * (same layout id), which would otherwise stack old rows under new ones.
      */
-    private fun bindStops(
-        context: Context,
-        views: RemoteViews,
-        rows: List<StopRowData>,
-        descriptionParts: MutableList<String>,
-    ) {
+    private fun bindStops(context: Context, views: RemoteViews, rows: List<StopRowData>) {
         views.removeAllViews(R.id.stops_container)
         if (rows.isEmpty()) {
             views.setViewVisibility(R.id.stops_container, View.GONE)
@@ -628,7 +868,6 @@ class BusWidgetProvider : HomeWidgetProvider() {
             rowViews.setTextViewText(R.id.stop_row_name, row.name)
             rowViews.setTextViewText(R.id.stop_row_time, row.time)
             views.addView(R.id.stops_container, rowViews)
-            descriptionParts.add("${row.name} ${row.time}")
         }
     }
 
@@ -638,12 +877,7 @@ class BusWidgetProvider : HomeWidgetProvider() {
      * bold time. Gold for the Next Bus (same hue as the NEXT BUS badge),
      * neutral for the Following Bus, so no one reads it as another stop.
      */
-    private fun bindBusRow(
-        context: Context,
-        views: RemoteViews,
-        row: BusRowData?,
-        descriptionParts: MutableList<String>,
-    ) {
+    private fun bindBusRow(context: Context, views: RemoteViews, row: BusRowData?) {
         if (row == null) {
             views.setViewVisibility(R.id.bus_row, View.GONE)
             return
@@ -660,186 +894,15 @@ class BusWidgetProvider : HomeWidgetProvider() {
         views.setTextViewText(R.id.bus_row_time, row.time)
         views.setTextColor(R.id.bus_row_label, fg)
         views.setTextColor(R.id.bus_row_time, fg)
-        descriptionParts.add("${row.label} ${row.time}")
     }
 
-    /**
-     * The single renderer for every route: the next stop with a live countdown,
-     * then as many of the following stops as the widget's current size can hold,
-     * then the next bus. The split is decided by [BusWidgetCapacity.plan], so the
-     * card always answers "what's next" and degrades from the bottom up.
-     *
-     * Returns the epoch the card changes next, for tick scheduling.
-     */
-    private fun bindStopsSection(
+    private fun bindEmpty(
         context: Context,
-        views: RemoteViews,
         data: SharedPreferences,
-        departures: List<Long>,
-        stops: List<Stop>,
-        descriptionParts: MutableList<String>,
         size: WidgetSize?,
-        routeName: String,
-        updatedText: String,
-    ): Long? {
-        fun s(key: String) = data.getString(key, "") ?: ""
-
-        val now = System.currentTimeMillis()
-        val currentBusBadge = usableLabel(s(KEY_CURRENT_BUS_BADGE_LABEL))
-            .ifEmpty { usableLabel(s("widget_badge_label")) }
-        val nextBusBadge = usableLabel(s(KEY_NEXT_BUS_BADGE_LABEL))
-            .ifEmpty { usableLabel(s("widget_badge_label")) }
-
-        // Friday prayer break: nothing runs, so say so instead of counting down.
-        val fridayStart = s(KEY_FRIDAY_BREAK_START_EPOCH_MS).toLongOrNull()
-        val fridayEnd = s(KEY_FRIDAY_BREAK_END_EPOCH_MS).toLongOrNull()
-        if (fridayStart != null && fridayEnd != null && now in fridayStart until fridayEnd) {
-            setTicking(data, false)
-            showStatus(
-                context, views,
-                message = s(KEY_FRIDAY_BREAK_MESSAGE),
-                badgeText = usableLabel(s("widget_badge_paused")).ifEmpty { "PAUSED" },
-                badgeTone = "alert",
-                descriptionParts = descriptionParts,
-            )
-            return fridayEnd
-        }
-
-        val tripDurationMs = (stops.maxOfOrNull { it.offsetMinutes } ?: 0) * 60_000L
-
-        // The bus currently on the road, if any (it stays "live" briefly after its last stop).
-        val activeDeparture = departures.lastOrNull { dep ->
-            dep <= now && now < dep + tripDurationMs + STOP_DWELL_MS
-        }
-
-        // Which departure the card is about, and which of its stops are still ahead.
-        val baseEpoch: Long
-        val isCurrentBus: Boolean
-        if (activeDeparture != null) {
-            baseEpoch = activeDeparture
-            isCurrentBus = true
-        } else {
-            val upcoming = departures.firstOrNull { it > now }
-            if (upcoming == null) {
-                setTicking(data, false)
-                showStatus(
-                    context, views,
-                    message = s(KEY_SERVICE_ENDED_MESSAGE),
-                    badgeText = usableLabel(s("widget_badge_ended")).ifEmpty { "ENDED" },
-                    badgeTone = "muted",
-                    descriptionParts = descriptionParts,
-                )
-                return null
-            }
-            val isBeforeFirstBus = upcoming == departures.first()
-            if (isBeforeFirstBus && upcoming - now > SERVICE_START_COUNTDOWN_MS) {
-                // Hours before the first bus: a sentence reads better than a long countdown.
-                // Nothing changes until the countdown window opens, so sleep until then
-                // instead of waking every minute.
-                setTicking(data, false)
-                showStatus(
-                    context, views,
-                    message = s(KEY_SERVICE_STARTS_MESSAGE)
-                        .ifEmpty { formatTime12h(upcoming) },
-                    badgeText = nextBusBadge,
-                    badgeTone = "primary",
-                    descriptionParts = descriptionParts,
-                )
-                return upcoming - SERVICE_START_COUNTDOWN_MS
-            }
-            baseEpoch = upcoming
-            isCurrentBus = false
-        }
-
-        val ahead = stops.filter { baseEpoch + it.offsetMinutes * 60_000L + STOP_DWELL_MS > now }
-        val next = ahead.firstOrNull()
-        if (next == null) {
-            // Defensive: nothing left on this trip; let Dart recompute.
-            views.setViewVisibility(R.id.stops_section, View.GONE)
-            return null
-        }
-
-        setTicking(data, true)
-        views.setViewVisibility(R.id.status_message, View.GONE)
-        views.setViewVisibility(R.id.stops_section, View.VISIBLE)
-
-        // Header: which bus this is.
-        val badgeText = (if (isCurrentBus) currentBusBadge else nextBusBadge).uppercase()
-        views.setTextViewText(R.id.badge_label, badgeText)
-        applyBadge(context, views, if (isCurrentBus) "secondary" else "primary")
-        if (descriptionParts.size > 1) descriptionParts[1] = badgeText
-
-        // Headline: countdown to the next stop. The first stop is a departure.
-        val nextEpoch = baseEpoch + next.offsetMinutes * 60_000L
-        val isDeparture = next == stops.first()
-        val etaLine = bindCountdown(
-            views = views,
-            data = data,
-            targetEpochMs = nextEpoch,
-            inTemplate = s(if (isDeparture) "widget_depart_eta_in_template" else "widget_arrive_eta_in_template"),
-            nowTemplate = s(if (isDeparture) "widget_depart_eta_now_template" else "widget_arrive_eta_now_template"),
-        )
-        views.setViewVisibility(R.id.eta_row, View.VISIBLE)
-        val stopCaption = s(if (isDeparture) KEY_DEPARTING_FROM_LABEL else KEY_NEXT_STOP_LABEL)
-        views.setTextViewText(R.id.eta_stop_caption, stopCaption.uppercase())
-        views.setViewVisibility(R.id.eta_stop_caption, if (stopCaption.isEmpty()) View.GONE else View.VISIBLE)
-        views.setTextViewText(R.id.eta_stop_name, next.name)
-        descriptionParts.add("$stopCaption ${next.name}. $etaLine")
-
-        // Every stop after the headline stop is a candidate; the plan below
-        // decides how many are drawn.
-        val candidateRows = ahead.drop(1)
-            .map { StopRowData(it.name, formatTime12h(baseEpoch + it.offsetMinutes * 60_000L)) }
-
-        // The bus after the one this card is about. With a bus on the road that is
-        // the genuine "Next Bus"; when the card already shows the next bus it is the
-        // one after it, so it must not be labelled "Next Bus".
-        val followingBus = departures.firstOrNull { it > baseEpoch }
-        val busLabel = if (isCurrentBus) nextBusBadge else s(KEY_FOLLOWING_BUS_LABEL)
-        val busCandidate = if (followingBus != null && busLabel.isNotEmpty()) {
-            BusRowData(busLabel, formatTime12h(followingBus), isNextBus = isCurrentBus)
-        } else {
-            null
-        }
-
-        val plan = BusWidgetCapacity.plan(
-            widthDp = size?.widthDp ?: 0f,
-            heightDp = size?.heightDp ?: 0f,
-            fontScale = context.resources.configuration.fontScale,
-            content = BusWidgetCapacity.Content(
-                routeName = routeName,
-                updatedText = updatedText,
-                badgeText = badgeText,
-                captionText = stopCaption,
-                headlineStop = next.name,
-                rows = candidateRows.map { it.name to it.time },
-                hasBusRow = busCandidate != null,
-            ),
-        )
-        if (Log.isLoggable(TAG, Log.DEBUG)) {
-            Log.d(
-                TAG,
-                "stops plan: size=${size?.widthDp}x${size?.heightDp}dp " +
-                    "fontScale=${context.resources.configuration.fontScale} " +
-                    "rows=${plan.stopRows}/${candidateRows.size} bus=${plan.showBusRow} " +
-                    "spare=${plan.spareDp}dp",
-            )
-        }
-
-        bindStops(context, views, candidateRows.take(plan.stopRows), descriptionParts)
-        bindBusRow(context, views, if (plan.showBusRow) busCandidate else null, descriptionParts)
-
-        return nextEpoch
-    }
-
-    private fun bindEmptyState(
-        context: Context,
-        views: RemoteViews,
-        data: SharedPreferences,
-    ) {
-        views.setViewVisibility(R.id.content_group, View.GONE)
-        views.setViewVisibility(R.id.empty_group, View.VISIBLE)
-
+        fontScale: Float,
+        launch: PendingIntent,
+    ): RemoteViews {
         // Before the app has ever written a snapshot (widget added straight from the
         // picker) these keys are missing: fall back to short localized strings.
         val title = (data.getString("widget_empty_title", "") ?: "")
@@ -848,9 +911,44 @@ class BusWidgetProvider : HomeWidgetProvider() {
         val body = (data.getString("widget_empty_body", "") ?: "")
             .takeUnless { it.isEmpty() || looksLikeRawKey(it) }
             ?: context.getString(R.string.bus_widget_empty_body)
+        val description = "$title. $body"
 
-        views.setTextViewText(R.id.empty_title, title)
-        views.setTextViewText(R.id.empty_body, body)
-        views.setContentDescription(R.id.empty_group, "$title. $body")
+        val w = size?.widthDp ?: 0f
+        val h = size?.heightDp ?: 0f
+        return when (BusWidgetSizeSelector.select(w, h, fontScale, null)) {
+            BusWidgetSizeClass.FULL -> {
+                val views = RemoteViews(context.packageName, R.layout.bus_widget)
+                views.setViewVisibility(R.id.content_group, View.GONE)
+                views.setViewVisibility(R.id.empty_group, View.VISIBLE)
+                views.setTextViewText(R.id.empty_title, title)
+                views.setTextViewText(R.id.empty_body, body)
+                views.setContentDescription(R.id.empty_group, description)
+                views.setOnClickPendingIntent(R.id.empty_group, launch)
+                views
+            }
+            BusWidgetSizeClass.STRIP -> {
+                val plan = BusWidgetSizeSelector.stripPlan(w, h, fontScale)
+                val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
+                views.setTextViewText(R.id.compact_title, title)
+                views.setInt(R.id.compact_title, "setMaxLines", if (plan.showSubtitle) 1 else 2)
+                views.setViewVisibility(R.id.compact_subtitle, if (plan.showSubtitle) View.VISIBLE else View.GONE)
+                views.setTextViewText(R.id.compact_subtitle, body)
+                views.setViewVisibility(R.id.compact_value, View.GONE)
+                views.setContentDescription(R.id.compact_group, description)
+                views.setOnClickPendingIntent(R.id.compact_group, launch)
+                views
+            }
+            BusWidgetSizeClass.TILE -> {
+                val views = RemoteViews(context.packageName, R.layout.bus_widget_tile)
+                views.setViewVisibility(R.id.compact_header, View.GONE)
+                views.setViewVisibility(R.id.compact_value, View.GONE)
+                views.setViewVisibility(R.id.compact_title, View.VISIBLE)
+                views.setTextViewText(R.id.compact_title, title)
+                views.setInt(R.id.compact_title, "setMaxLines", 3)
+                views.setContentDescription(R.id.compact_group, description)
+                views.setOnClickPendingIntent(R.id.compact_group, launch)
+                views
+            }
+        }
     }
 }

@@ -6,6 +6,7 @@
     <string name="bus_widget_stale_suffix"> · Mungkin lapuk</string>
 
     <string name="bus_widget_badge_no_service">Tiada servis</string>
+    <string name="bus_widget_now_short">Sekarang</string>
     <string name="bus_widget_empty_title">Tiada laluan disematkan</string>
     <string name="bus_widget_empty_body">Buka The Blue Pocket dan sematkan laluan bas untuk melihatnya di sini.</string>
 
