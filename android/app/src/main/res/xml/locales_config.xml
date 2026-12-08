@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages listed under Settings > Apps > The Blue Pocket > Language
+     (Android 13+). Keep in step with AppLanguage in lib/l10n/app_language.dart;
+     test/l10n/os_language_declarations_test.dart checks it. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en"/>
+    <locale android:name="ms"/>
+    <locale android:name="ta"/>
+    <locale android:name="zh-Hans"/>
+    <locale android:name="zh-Hant"/>
+</locale-config>

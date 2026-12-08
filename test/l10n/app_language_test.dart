@@ -44,4 +44,17 @@ void main() {
       expect(AppLanguage.fromLocales(const []), AppLanguage.en);
     });
   });
+
+  group('AppLanguage.tryFromLocales', () {
+    test('is null when nothing is supported, never English by default', () {
+      expect(AppLanguage.tryFromLocales(const [Locale('fr')]), isNull);
+      expect(AppLanguage.tryFromLocales(const []), isNull);
+    });
+
+    test('agrees with fromLocales when something matches', () {
+      const locales = [Locale('fr'), Locale('ms', 'MY')];
+      expect(AppLanguage.tryFromLocales(locales), AppLanguage.ms);
+      expect(AppLanguage.fromLocales(locales), AppLanguage.ms);
+    });
+  });
 }

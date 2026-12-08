@@ -3,9 +3,13 @@ import 'dart:ui' show Locale;
 /// Languages the app can be shown in.
 ///
 /// Adding a language: add a value here, add `assets/l10n/app_<arbCode>.arb`
-/// (copy `app_en.arb`), and add its `lang_name_<name>` key to every ARB. Nothing
-/// else needs to change: the loader, the pickers, Material localizations and map
-/// search all iterate [AppLanguage.values].
+/// (copy `app_en.arb`), and add its `lang_name_<name>` key to every ARB. Then
+/// list its language tag (`locale.toLanguageTag()`) in
+/// `android/app/src/main/res/xml/locales_config.xml` and in `CFBundleLocalizations`
+/// in `ios/Runner/Info.plist`, so it also appears in the phone's per-app language
+/// settings; `test/l10n/os_language_declarations_test.dart` fails until you do.
+/// The loader, the pickers, Material localizations and map search all iterate
+/// [AppLanguage.values].
 ///
 /// Values are persisted by [name], so never rename an existing one.
 enum AppLanguage {
@@ -46,12 +50,18 @@ enum AppLanguage {
   /// The first of [locales] (the device's preference order) that the app supports,
   /// or English. Chinese maps to Traditional for the Hant script and for the
   /// Taiwan, Hong Kong and Macau regions, otherwise Simplified.
-  static AppLanguage fromLocales(Iterable<Locale> locales) {
+  static AppLanguage fromLocales(Iterable<Locale> locales) =>
+      tryFromLocales(locales) ?? AppLanguage.en;
+
+  /// Like [fromLocales], but null when none of [locales] is supported. Used to
+  /// tell "the phone switched to a language the app has" from "the phone switched
+  /// to one it does not", where the person's choice should be left alone.
+  static AppLanguage? tryFromLocales(Iterable<Locale> locales) {
     for (final locale in locales) {
       final match = _match(locale);
       if (match != null) return match;
     }
-    return AppLanguage.en;
+    return null;
   }
 
   static AppLanguage? _match(Locale locale) {

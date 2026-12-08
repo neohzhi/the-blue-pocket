@@ -23,6 +23,7 @@ import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dar
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/system_locale_observer.dart';
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
@@ -86,6 +87,11 @@ Future<void> bootstrap() async {
     container.read(hubSecureBannerProvider.notifier).load(),
     AppInfo.load(),
   ]);
+
+  // After load(), so the language already in use is the baseline it compares with.
+  WidgetsBinding.instance.addObserver(
+    SystemLocaleObserver(container.read(localeProvider.notifier).followSystem),
+  );
 
   runApp(
     UncontrolledProviderScope(

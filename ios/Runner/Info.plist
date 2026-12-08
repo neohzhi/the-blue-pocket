@@ -16,6 +16,16 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>The Blue Pocket</string>
+	<!-- Languages listed under Settings > The Blue Pocket > Language. Keep in step
+	     with AppLanguage; test/l10n/os_language_declarations_test.dart checks it. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ms</string>
+		<string>ta</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
