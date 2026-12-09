@@ -418,13 +418,27 @@ private struct AccessoryView: View {
         }
     }
 
+    /// The route name may wrap to two lines when the accessory is tall enough
+    /// for it alongside the title and detail; ViewThatFits falls back to the
+    /// one-line route otherwise, so the stop name and countdown never get cut.
     private var rectangular: some View {
+        ViewThatFits(in: .vertical) {
+            rectangularContent(routeLines: 2)
+            rectangularContent(routeLines: 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rectangularContent(routeLines: Int) -> some View {
         let g = content.glance
         return VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Image(systemName: "bus.fill")
                 if !content.routeName.isEmpty {
-                    Text(content.routeName).lineLimit(1)
+                    Text(content.routeName)
+                        .lineLimit(routeLines)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .font(.caption2.weight(.semibold))
@@ -440,8 +454,8 @@ private struct AccessoryView: View {
                     .minimumScaleFactor(0.6)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     private var inline: some View {
