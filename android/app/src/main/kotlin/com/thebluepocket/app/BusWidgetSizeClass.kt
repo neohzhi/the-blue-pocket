@@ -24,7 +24,12 @@ internal enum class BusWidgetSizeClass { FULL, STRIP, TILE }
 
 internal data class TilePlan(val showHeader: Boolean, val showTitle: Boolean, val titleLines: Int)
 
-internal data class StripPlan(val titleLines: Int, val showSubtitle: Boolean)
+internal data class StripPlan(
+    val titleLines: Int,
+    val showSubtitle: Boolean,
+    /** 1 or 2. The route line wraps onto a second line only when the text needs it and the cell has the height. */
+    val subtitleLines: Int = 1,
+)
 
 internal object BusWidgetSizeSelector {
 
@@ -45,6 +50,11 @@ internal object BusWidgetSizeSelector {
     // ---- Mirrors of bus_widget_strip.xml / bus_widget_tile.xml (dp / sp) ----
     private const val STRIP_PAD_V = 12f            // 6 + 6
     private const val STRIP_SUBTITLE_MIN_WIDTH = 200f
+    private const val STRIP_PAD_H = 24f            // 12 + 12
+    private const val STRIP_ICON = 24f
+    private const val STRIP_GAP = 16f              // 8 + 8 around the text column
+    private const val STRIP_VALUE_MAX = 110f       // android:maxWidth of compact_value
+    private const val STRIP_VALUE_SP = 18f
     private const val TILE_PAD_V = 12f             // 6 + 6
     private const val TILE_VALUE_SP = 22f          // autosize maximum
     private const val TILE_TITLE_SP = 11f
@@ -122,20 +132,68 @@ internal object BusWidgetSizeSelector {
      * worse than a missing route line, so spare height goes to the title's second
      * line first, then to the subtitle: both, a two-line title alone, or one line
      * plus subtitle, whichever fits.
+     *
+     * When the real [title] / [subtitle] / [value] texts are passed the plan is
+     * text-aware: a line is only spent where the text would otherwise be cut, so
+     * a short stop name leaves its spare height to the route line, which then
+     * wraps to two lines instead of ending in an ellipsis. Without texts the
+     * original height-only behaviour applies.
      */
-    fun stripPlan(widthDp: Float, heightDp: Float, fontScale: Float): StripPlan {
+    fun stripPlan(
+        widthDp: Float,
+        heightDp: Float,
+        fontScale: Float,
+        title: String? = null,
+        subtitle: String? = null,
+        value: String? = null,
+    ): StripPlan {
         val scale = fs(fontScale)
         val height = h(heightDp)
-        val title = BusWidgetCapacity.lineHeight(12f, scale)
-        val sub = BusWidgetCapacity.lineHeight(10f, scale)
+        val titleH = BusWidgetCapacity.lineHeight(12f, scale)
+        val subH = BusWidgetCapacity.lineHeight(10f, scale)
         val base = STRIP_PAD_V + SAFETY
         val subtitleFitsWidth = w(widthDp) >= STRIP_SUBTITLE_MIN_WIDTH
-        val twoLines = height >= ceil(base + 2 * title)
-        val bothFit = twoLines && height >= ceil(base + 2 * title + sub)
-        val oneLinePlusSubtitle = height >= ceil(base + title + sub)
+        fun fits(titleLines: Int, subLines: Int) =
+            height >= ceil(base + titleLines * titleH + subLines * subH)
+
+        if (title == null || subtitle == null) {
+            val twoLines = height >= ceil(base + 2 * titleH)
+            val bothFit = twoLines && height >= ceil(base + 2 * titleH + subH)
+            val oneLinePlusSubtitle = height >= ceil(base + titleH + subH)
+            return StripPlan(
+                titleLines = if (twoLines) 2 else 1,
+                showSubtitle = subtitleFitsWidth && (bothFit || (!twoLines && oneLinePlusSubtitle)),
+            )
+        }
+
+        // Width of the text column: whatever the icon and the countdown leave.
+        val valueW = if (value.isNullOrEmpty()) 0f else
+            minOf(
+                BusWidgetCapacity.textWidth(value, STRIP_VALUE_SP, scale, bold = true) + 2f,
+                STRIP_VALUE_MAX,
+            ) + 8f
+        val col = w(widthDp) - STRIP_PAD_H - STRIP_ICON - STRIP_GAP - (if (valueW > 0f) valueW else 0f)
+
+        var titleWant = BusWidgetCapacity.lineCount(title, 12f, scale, bold = true, widthDp = col, maxLines = 2)
+        var subWant = if (!subtitleFitsWidth || subtitle.isEmpty()) 0 else
+            BusWidgetCapacity.lineCount(subtitle, 10f, scale, bold = false, widthDp = col, maxLines = 2)
+
+        // Give up the nicest-to-have lines first: the route's second line, then the
+        // route line itself, and only then the stop name's second line.
+        while (!fits(titleWant, subWant) && (titleWant > 1 || subWant > 0)) {
+            when {
+                subWant == 2 -> subWant = 1
+                subWant == 1 && titleWant == 2 -> subWant = 0
+                titleWant == 2 -> titleWant = 1
+                else -> subWant = 0
+            }
+        }
+        // Single-line fallback (a cell too short for even one title + subtitle row).
+        if (!fits(titleWant, subWant) && subWant > 0) subWant = 0
         return StripPlan(
-            titleLines = if (twoLines) 2 else 1,
-            showSubtitle = subtitleFitsWidth && (bothFit || (!twoLines && oneLinePlusSubtitle)),
+            titleLines = titleWant,
+            showSubtitle = subWant > 0,
+            subtitleLines = subWant.coerceAtLeast(1),
         )
     }
 }

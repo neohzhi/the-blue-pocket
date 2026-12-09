@@ -781,10 +781,11 @@ class BusWidgetProvider : HomeWidgetProvider() {
         launch: PendingIntent,
     ): RemoteViews {
         val c = compactText(context, p)
-        val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale)
+        val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale, c.title, c.subtitle, c.value)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
         views.setTextViewText(R.id.compact_title, c.title)
         views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines)
+        views.setInt(R.id.compact_subtitle, "setMaxLines", plan.subtitleLines)
         val showSubtitle = plan.showSubtitle && c.subtitle.isNotEmpty()
         views.setViewVisibility(R.id.compact_subtitle, if (showSubtitle) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.compact_subtitle, c.subtitle)
@@ -933,10 +934,11 @@ class BusWidgetProvider : HomeWidgetProvider() {
                 views
             }
             BusWidgetSizeClass.STRIP -> {
-                val plan = BusWidgetSizeSelector.stripPlan(w, h, fontScale)
+                val plan = BusWidgetSizeSelector.stripPlan(w, h, fontScale, title, body, null)
                 val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
                 views.setTextViewText(R.id.compact_title, title)
                 views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines)
+                views.setInt(R.id.compact_subtitle, "setMaxLines", plan.subtitleLines)
                 views.setViewVisibility(R.id.compact_subtitle, if (plan.showSubtitle) View.VISIBLE else View.GONE)
                 views.setTextViewText(R.id.compact_subtitle, body)
                 views.setViewVisibility(R.id.compact_value, View.GONE)

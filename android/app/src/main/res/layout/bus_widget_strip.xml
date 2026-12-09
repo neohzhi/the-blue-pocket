@@ -10,7 +10,8 @@
   one-row cell, and a smaller one would fail touch-target guidance; the whole
   widget opens the app, which refreshes the snapshot) and no stop rows.
   The subtitle is hidden by BusWidgetProvider when the cell is too short or
-  narrow. RemoteViews-safe views only.
+  narrow, and wraps to two lines (setMaxLines from BusWidgetSizeSelector.stripPlan)
+  when the route name is long and the cell is tall enough. RemoteViews-safe views only.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

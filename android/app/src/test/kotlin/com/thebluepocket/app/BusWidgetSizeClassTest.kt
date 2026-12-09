@@ -155,4 +155,32 @@ class BusWidgetSizeClassTest {
     @Test fun stripHidesTheSubtitleWhenNarrow() {
         assertFalse(BusWidgetSizeSelector.stripPlan(180f, 120f, 1f).showSubtitle)
     }
+
+    @Test fun stripWrapsALongRouteNameToTwoLinesWhenTheCellIsTallEnough() {
+        val route = "Route A · Main Campus to Pauh Putra Campus · NEXT BUS"
+        val tall = BusWidgetSizeSelector.stripPlan(250f, 70f, 1f, "PTSFP Library", route, "4 min")
+        assertTrue(tall.showSubtitle)
+        assertEquals(1, tall.titleLines)
+        assertEquals(2, tall.subtitleLines)
+    }
+
+    @Test fun stripKeepsTheRouteOnOneLineWhenItFitsOrHeightIsShort() {
+        val short = BusWidgetSizeSelector.stripPlan(250f, 70f, 1f, "PTSFP Library", "Route B · NEXT BUS", "4 min")
+        assertEquals(1, short.subtitleLines)
+        val cramped = BusWidgetSizeSelector.stripPlan(
+            250f, 44f, 1f, "PTSFP Library", "Route A · Main Campus to Pauh Putra Campus · NEXT BUS", "4 min",
+        )
+        assertEquals(1, cramped.subtitleLines)
+    }
+
+    @Test fun textAwareStripNeverNeedsMoreHeightThanItHas() {
+        val route = "Route A · Main Campus to Pauh Putra Campus · NEXT BUS"
+        val stop = "Dewan Besar Library Pusat Pengajian Kejuruteraan"
+        for (fs in listOf(1f, 1.3f, 2f)) for (h in (30..200 step 2).map { it.toFloat() }) {
+            val p = BusWidgetSizeSelector.stripPlan(250f, h, fs, stop, route, "4 min")
+            val need = 16f + p.titleLines * BusWidgetCapacity.lineHeight(12f, fs) +
+                (if (p.showSubtitle) p.subtitleLines * BusWidgetCapacity.lineHeight(10f, fs) else 0f)
+            assertTrue("h=$h fs=$fs", (p.titleLines == 1 && !p.showSubtitle) || need <= h)
+        }
+    }
 }
