@@ -145,7 +145,7 @@ class BusWidgetService {
 
   /// Bumped whenever the periodic refresh cadence changes, so installs that
   /// registered an older (more frequent) task get re-registered.
-  static const int _scheduleVersion = 2;
+  static const int _scheduleVersion = 1;
 
   /// Registers the periodic background widget refresh. The native widget
   /// already has the day's departures and repaints every minute, so this only
