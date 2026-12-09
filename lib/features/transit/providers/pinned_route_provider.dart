@@ -51,6 +51,7 @@ class PinnedRouteNotifier extends Notifier<PinnedRouteState> {
     } catch (_) {
       // Non-fatal: the pin applies this session but won't survive a restart.
     }
+    await BusWidgetService.markPinned(DateTime.now());
     await BusWidgetService.schedulePeriodicRefresh();
   }
 
@@ -60,6 +61,7 @@ class PinnedRouteNotifier extends Notifier<PinnedRouteState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_prefsKey);
     } catch (_) {}
+    await BusWidgetService.clearPlacementRecord();
     await BusWidgetService.cancelPeriodicRefresh();
   }
 }

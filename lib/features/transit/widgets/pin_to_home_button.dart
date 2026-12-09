@@ -1,3 +1,6 @@
+import 'dart:async';
+
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,9 +32,15 @@ class PinToHomeScreenButton extends ConsumerStatefulWidget {
 
 class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     with WidgetsBindingObserver {
+  /// Backstop for launchers whose confirmation prompt never backgrounds the
+  /// app, so no resume event arrives to settle the request.
+  @visibleForTesting
+  static Duration giveUpAfter = const Duration(seconds: 30);
+
   String? _awaitingConfirmationForRouteId;
   bool _awaitingConfirmation = false;
   bool _tapInFlight = false;
+  Timer? _giveUpTimer;
 
   @override
   void initState() {
@@ -41,6 +50,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
 
   @override
   void dispose() {
+    _giveUpTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -54,7 +64,9 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
   }
 
   Future<void> _confirmPlacementAfterResume() async {
-    final routeId = _awaitingConfirmationForRouteId!;
+    _giveUpTimer?.cancel();
+    final routeId = _awaitingConfirmationForRouteId;
+    if (routeId == null) return;
     _awaitingConfirmationForRouteId = null;
 
     var placed = await BusWidgetService.hasPlacedWidget();
@@ -76,6 +88,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     final scheme = Theme.of(context).colorScheme;
 
     await ref.read(pinnedRouteProvider.notifier).pin(routeId);
+    await BusWidgetService.markPlaced();
 
     if (!mounted) return;
 
@@ -113,6 +126,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
 
     if (alreadyPlaced) {
       await notifier.pin(widget.route.id);
+      await BusWidgetService.markPlaced();
 
       if (!mounted) return;
 
@@ -150,6 +164,12 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     setState(() {
       _awaitingConfirmation = true;
       _awaitingConfirmationForRouteId = widget.route.id;
+    });
+    _giveUpTimer?.cancel();
+    _giveUpTimer = Timer(giveUpAfter, () {
+      if (mounted && _awaitingConfirmationForRouteId != null) {
+        unawaited(_confirmPlacementAfterResume());
+      }
     });
   }
 

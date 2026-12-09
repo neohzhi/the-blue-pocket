@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
-import 'package:the_blue_pocket/core/widgets/dismissible_banner.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
@@ -118,13 +117,6 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(0, 8, 0, bottom),
           children: [
-            PersistentBanner(
-              prefsKey: 'hide_widgets_intro',
-              message: t('ws_intro'),
-              dismissLabel: t('common_dismiss'),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-            ),
-
             // ── Bus timetable widget: Android and iOS ───────────────────────
             SettingsSection(
               title: t('ws_bus_header'),
@@ -146,16 +138,6 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                         longLabel: true,
                       ),
                     ),
-                    if (_isIOS)
-                      HowToSteps(
-                        title: t('ws_howto_header'),
-                        steps: [
-                          t('ws_howto_1'),
-                          t('ws_howto_2'),
-                          t('ws_howto_3'),
-                          t('ws_howto_4'),
-                        ],
-                      ),
                   ],
                 ),
               ),
@@ -208,21 +190,28 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                               ),
                             ],
                           ),
-                        )
-                      else
-                        HowToSteps(
-                          title: t('ws_howto_header'),
-                          steps: [
-                            t('ws_howto_1'),
-                            t('ws_howto_2'),
-                            t('ws_howto_3'),
-                            t('ws_howto_4'),
-                          ],
                         ),
                     ],
                   ),
                 ),
               ),
+
+            // iOS cannot place widgets for the user. One set of steps covers
+            // both widgets and goes away once both are on the Home Screen.
+            if (_isIOS && !(_quickLinksPlaced && pinnedRouteId != null)) ...[
+              const SizedBox(height: 28),
+              GroupedCard(
+                child: HowToSteps(
+                  title: t('ws_howto_header'),
+                  steps: [
+                    t('ws_howto_1'),
+                    t('ws_howto_2'),
+                    t('ws_howto_3'),
+                    t('ws_howto_4'),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

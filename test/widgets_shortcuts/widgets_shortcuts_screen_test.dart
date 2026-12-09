@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
@@ -97,22 +96,6 @@ void main() {
     expect(find.text('Bus Timetable Widget'), findsOneWidget);
   });
 
-  testWidgets('the intro note can be dismissed and stays dismissed', (
-    tester,
-  ) async {
-    await _pump(tester, const WidgetsShortcutsScreen());
-    await tester.pump();
-
-    expect(find.textContaining('Put the bus timetable'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Dismiss'));
-    await tester.pump();
-    expect(find.textContaining('Put the bus timetable'), findsNothing);
-
-    final prefs = await tester.runAsync(SharedPreferences.getInstance);
-    expect(prefs!.getBool('hide_widgets_intro'), isTrue);
-  });
-
   platformTest(
     'Android: lists every portal and adds one on tap',
     TargetPlatform.android,
@@ -167,7 +150,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Portal Shortcuts'), findsNothing);
-      expect(find.text('How to add a widget'), findsWidgets);
+      expect(find.text('How to add a widget'), findsOneWidget);
     },
   );
 

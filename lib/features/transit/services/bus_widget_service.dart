@@ -26,6 +26,55 @@ class BusWidgetService {
   static const String prefsRouteIdKey = 'unimap_pinned_route_id';
   static const String prefsLanguageKey = 'unimap_app_language';
 
+  /// True once a placed widget has been seen for the current pin.
+  static const String prefsPlacedSeenKey = 'unimap_widget_placed_seen';
+
+  /// Epoch ms of the last pin, for the placement grace period below.
+  static const String prefsPinnedAtKey = 'unimap_widget_pinned_at';
+
+  /// How long a pin made without a widget (iOS, launchers that cannot place
+  /// one) is kept while the user adds the widget by hand.
+  static const Duration pendingPlacementGrace = Duration(hours: 24);
+
+  static Future<void> markPinned(DateTime now) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(prefsPinnedAtKey, now.millisecondsSinceEpoch);
+    } catch (_) {}
+  }
+
+  static Future<void> markPlaced() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(prefsPlacedSeenKey, true);
+    } catch (_) {}
+  }
+
+  static Future<void> clearPlacementRecord() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(prefsPlacedSeenKey);
+      await prefs.remove(prefsPinnedAtKey);
+    } catch (_) {}
+  }
+
+  /// Whether a pin with no widget on screen should be dropped. A widget seen
+  /// before and since removed drops the pin at once. A pin that has never had
+  /// a widget is kept for [pendingPlacementGrace]. Pins saved before this
+  /// record existed have no timestamp and keep the old behaviour.
+  static Future<bool> shouldDropPin({DateTime? now}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(prefsPlacedSeenKey) ?? false) return true;
+      final at = prefs.getInt(prefsPinnedAtKey);
+      if (at == null) return true;
+      final age = (now ?? DateTime.now()).millisecondsSinceEpoch - at;
+      return age > pendingPlacementGrace.inMilliseconds;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static bool _initialized = false;
   static Future<void>? _workmanagerInitFuture;
 

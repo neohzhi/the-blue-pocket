@@ -129,10 +129,19 @@ class _RootShellState extends ConsumerState<RootShell>
       stillPlaced = await BusWidgetService.hasPlacedWidget();
     }
 
-    if (!mounted || stillPlaced) return;
+    if (!mounted) return;
+
+    if (stillPlaced) {
+      await BusWidgetService.markPlaced();
+      return;
+    }
 
     // The user may have unpinned or re-pinned during the wait.
     if (ref.read(pinnedRouteProvider).routeId != pinnedId) return;
+
+    // A pin made without a widget is kept while the user adds one by hand.
+    if (!await BusWidgetService.shouldDropPin()) return;
+    if (!mounted || ref.read(pinnedRouteProvider).routeId != pinnedId) return;
 
     ref.read(pinnedRouteProvider.notifier).unpin();
   }
