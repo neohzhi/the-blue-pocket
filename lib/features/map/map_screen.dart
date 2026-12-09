@@ -781,7 +781,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           northeast: Point(
             coordinates: Position(kCampusBounds.neLng, kCampusBounds.neLat),
           ),
-          infiniteBounds: kIgnoreCampusBounds,
+          infiniteBounds: false,
         ),
         minZoom: 13,
         maxZoom: 18.0,
@@ -1453,11 +1453,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (!mounted) return;
 
       final bool isOutsideBounds =
-          !kIgnoreCampusBounds &&
-          (position.longitude < kCampusBounds.swLng ||
-              position.longitude > kCampusBounds.neLng ||
-              position.latitude < kCampusBounds.swLat ||
-              position.latitude > kCampusBounds.neLat);
+          position.longitude < kCampusBounds.swLng ||
+          position.longitude > kCampusBounds.neLng ||
+          position.latitude < kCampusBounds.swLat ||
+          position.latitude > kCampusBounds.neLat;
 
       if (isOutsideBounds) {
         _showMessage(t('map_err_outside_bounds'));

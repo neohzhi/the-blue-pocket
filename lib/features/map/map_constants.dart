@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
-
 const String kCustomStyleLight =
     'mapbox://styles/neohkaizhi/cms1evp8s00p801qxhxwk5ert';
 const String kCustomStyleDark =
@@ -69,13 +67,6 @@ const double kCompassGapAboveLocateButton = 12.0;
 
 const double kSearchBarTopOffset = 12.0;
 const double kSearchBarCollapsedHeight = 52.0;
-
-// TEMPORARY: while true, the map can leave the campus and any real location
-// counts as "on campus", so the location arrow can be tested from anywhere.
-// Release builds always enforce the bounds, whatever this says. Set it to
-// false (or delete it and its two uses in map_screen.dart) when testing ends.
-const bool _kIgnoreBoundsWhileTesting = false;
-const bool kIgnoreCampusBounds = !kReleaseMode && _kIgnoreBoundsWhileTesting;
 
 const ({double swLng, double swLat, double neLng, double neLat}) kCampusBounds =
     (swLng: 100.10, swLat: 6.30, neLng: 100.45, neLat: 6.72);
