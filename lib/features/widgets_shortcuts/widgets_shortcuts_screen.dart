@@ -180,7 +180,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  t('ws_quick_added'),
+                                  t('ws_portal_added'),
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
