@@ -1,4 +1,8 @@
 """Run with: python3 -m unittest discover -s tool/timetable"""
+import hashlib
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -103,6 +107,60 @@ class ConverterTest(unittest.TestCase):
         day = [("MONDAY", [hour(HOURS[0], 1)])]
         result, _, _ = parse(group("UR1 - Y1G1 Automatic Subgroup", day))
         self.assertNotIn("Dr X", str(result))
+
+
+class BuildAndCheckTest(unittest.TestCase):
+    SCRIPT = Path(fet.__file__)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.xml = self.root / "s1.xml"
+        self.xml.write_text(
+            '<Students_Timetable>'
+            + group("UR1 - Y1G1 Automatic Subgroup", [("MONDAY", [hour(HOURS[0], 1)])])
+            + "</Students_Timetable>",
+            encoding="utf8",
+        )
+        self.out = self.root / "out"
+
+    def run_cli(self, *extra):
+        return subprocess.run(
+            [sys.executable, str(self.SCRIPT), "--out", str(self.out), *extra,
+             "--semester", "s1", "Semester 1", str(self.xml)],
+            capture_output=True, text=True,
+        )
+
+    def test_index_records_which_export_it_came_from(self):
+        files, errors, _ = fet.build([("s1", "Semester 1", self.xml)])
+        self.assertEqual(errors, [])
+        semester = json.loads(files["index.json"])["semesters"][0]
+        self.assertEqual(
+            semester["sourceSha256"], hashlib.sha256(self.xml.read_bytes()).hexdigest()
+        )
+
+    def test_output_is_deterministic(self):
+        first, _, _ = fet.build([("s1", "Semester 1", self.xml)])
+        second, _, _ = fet.build([("s1", "Semester 1", self.xml)])
+        self.assertEqual(first, second)
+
+    def test_check_passes_when_current_and_fails_when_stale(self):
+        self.assertEqual(self.run_cli().returncode, 0)
+        self.assertEqual(self.run_cli("--check").returncode, 0)
+
+        self.xml.write_text(
+            self.xml.read_text(encoding="utf8").replace("Circuit Theory", "Renamed"),
+            encoding="utf8",
+        )
+        result = self.run_cli("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("out of date", result.stderr)
+
+    def test_check_flags_a_leftover_file(self):
+        self.run_cli()
+        (self.out / "stale--UR9.json").write_text("{}", encoding="utf8")
+        self.assertEqual(self.run_cli("--check").returncode, 1)
 
 
 if __name__ == "__main__":

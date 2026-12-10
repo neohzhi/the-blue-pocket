@@ -18,6 +18,7 @@ import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart'
 import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
@@ -90,6 +91,7 @@ Future<void> bootstrap() async {
     container.read(hubLayoutProvider.notifier).load(),
     container.read(hubSecureBannerProvider.notifier).load(),
     container.read(timetableSelectionProvider.notifier).load(),
+    container.read(timetableOverridesProvider.notifier).load(),
     container.read(reminderPrefsProvider.notifier).load(),
     AppInfo.load(),
   ]);

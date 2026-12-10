@@ -38,7 +38,9 @@ class _ReminderSettingsScreenState
       showAppSnackBar(messenger, scheme, t('reminders_blocked'));
     }
     if (mounted) {
-      setState(() => _permitted = ReminderService.permissionGranted());
+      setState(() {
+        _permitted = ReminderService.permissionGranted();
+      });
     }
   }
 

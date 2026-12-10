@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
@@ -44,6 +45,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
       programme: _programme!.code,
       groupId: _group!.id,
     ));
+    await ref.read(timetableOverridesProvider.notifier).discardIfOtherGroup();
     if (mounted) Navigator.of(context).pop();
   }
 

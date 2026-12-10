@@ -1,0 +1,29 @@
+name: Check Timetable Data
+
+on:
+  push:
+    paths:
+      - "assets/timetable/**"
+      - "tool/timetable/**"
+      - ".github/workflows/timetable-data.yml"
+  pull_request:
+    paths:
+      - "assets/timetable/**"
+      - "tool/timetable/**"
+      - ".github/workflows/timetable-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Converter behaviour, and that the bundled JSON is well formed, consistent
+      # and free of overlaps. Whether it matches the latest XML export is checked
+      # locally with `convert_fet.py --check` (the XML is not in the repo).
+      - name: Test converter and bundled data
+        run: python3 -m unittest discover -s tool/timetable -v

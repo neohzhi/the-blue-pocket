@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -87,14 +88,14 @@ final reminderSyncProvider = Provider<void>((ref) {
     final selected = ref.read(selectedGroupProvider);
     // While loading, or if loading failed, leave what is already scheduled.
     if (selected.isLoading || selected.hasError) return;
-    final group = selected.value;
-    if (group == null) {
+    final classes = ref.read(effectiveClassesProvider);
+    if (classes == null) {
       unawaited(ReminderService.cancelAll());
       return;
     }
     unawaited(
       ReminderService.sync(
-        classes: group.classes,
+        classes: classes,
         lead: Duration(minutes: prefs.leadMinutes),
         campusNow: toCampusTime(DateTime.now()),
         t: ref.read(translationProvider),
@@ -103,7 +104,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   }
 
   ref.listen(reminderPrefsProvider, (_, _) => sync());
-  ref.listen(selectedGroupProvider, (_, _) => sync());
+  ref.listen(effectiveClassesProvider, (_, _) => sync());
   ref.listen(translationProvider, (_, _) => sync());
   ref.listen(reminderResyncProvider, (_, _) => sync());
 

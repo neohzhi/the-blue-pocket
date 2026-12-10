@@ -48,7 +48,7 @@ Google counts data a bundled SDK sends off the device as collected by your app. 
 ## 5. Permissions and manifests
 
 Class reminders add notification permission and a boot receiver. Keep:
-- Android: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` (merged from the notifications plugin, asked at runtime) and `RECEIVE_BOOT_COMPLETED` (restores scheduled reminders after a restart). Inexact alarms are used, so no exact-alarm permission is needed. The mail query for `mailto:` is already declared; opening the support email adds no permission.
+- Android: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` (asked at runtime) and `RECEIVE_BOOT_COMPLETED` (restores scheduled reminders after a restart). Inexact alarms are used, so no exact-alarm permission is needed. The mail query for `mailto:` is already declared; opening the support email adds no permission.
 - iOS: `NSLocationWhenInUseUsageDescription` only (notification permission needs no Info.plist entry), and the existing `mailto` entry in `LSApplicationQueriesSchemes`.
 
 ## 6. Declarations that do not apply

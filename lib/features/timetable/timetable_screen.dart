@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/confirm_dialog.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
@@ -30,6 +34,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final t = ref.watch(translationProvider);
     final selection = ref.watch(timetableSelectionProvider);
     final group = ref.watch(selectedGroupProvider);
+    final classes = ref.watch(effectiveClassesProvider);
+    final overrides = ref.watch(timetableOverridesProvider);
+    final hasEdits =
+        selection != null &&
+        overrides.selectionId == selectionId(selection) &&
+        !overrides.isEmpty;
+    final now = campusClock(ref.watch(campusTimeProvider));
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
@@ -74,7 +85,28 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   onAction: () => _push(const TimetablePickerScreen()),
                 )
               : _DayView(
-                  classes: timetable.classes,
+                  classes: classes ?? timetable.classes,
+                  editedKeys: hasEdits
+                      ? overrides.edits.keys.toSet()
+                      : const {},
+                  hasEdits: hasEdits,
+                  onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
+                  onEdit: (c) =>
+                      _push(ClassEditScreen(entry: c, initialDay: c.day)),
+                  onResetAll: () async {
+                    final notifier = ref.read(
+                      timetableOverridesProvider.notifier,
+                    );
+                    final confirmed = await confirmAction(
+                      context,
+                      title: t('timetable_reset_all_title'),
+                      body: t('timetable_reset_all_body'),
+                      confirmLabel: t('reset_confirm'),
+                      cancelLabel: t('action_cancel'),
+                    );
+                    if (confirmed) await notifier.clear();
+                  },
+                  now: now,
                   selectedDay: _day,
                   onDay: (day) => setState(() => _day = day),
                   bottomPadding: bottom,
@@ -88,6 +120,12 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
 class _DayView extends StatelessWidget {
   final List<ClassEntry> classes;
+  final Set<String> editedKeys;
+  final bool hasEdits;
+  final ValueChanged<int> onAdd;
+  final ValueChanged<ClassEntry> onEdit;
+  final VoidCallback onResetAll;
+  final DateTime now;
   final int selectedDay;
   final ValueChanged<int> onDay;
   final double bottomPadding;
@@ -95,11 +133,31 @@ class _DayView extends StatelessWidget {
 
   const _DayView({
     required this.classes,
+    required this.editedKeys,
+    required this.hasEdits,
+    required this.onAdd,
+    required this.onEdit,
+    required this.onResetAll,
+    required this.now,
     required this.selectedDay,
     required this.onDay,
     required this.bottomPadding,
     required this.t,
   });
+
+  Widget _tile(ClassEntry c, bool inProgress) => ClassTile(
+    entry: c,
+    t: t,
+    highlighted: inProgress,
+    onTap: () => onEdit(c),
+    notes: [
+      if (inProgress) t('timetable_card_now'),
+      if (isUserKey(c.key))
+        t('timetable_added')
+      else if (editedKeys.contains(c.key))
+        t('timetable_edited'),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +166,9 @@ class _DayView extends StatelessWidget {
         if (d <= 5 || classes.any((c) => c.day == d)) d,
     ];
     final day = days.contains(selectedDay) ? selectedDay : days.first;
-    final today = classesOnDay(classes, day);
+    final isToday = day == now.weekday;
+    final minuteNow = now.hour * 60 + now.minute;
+    final dayClasses = classesOnDay(classes, day);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
@@ -122,20 +182,34 @@ class _DayView extends StatelessWidget {
                 label: Text(dayShortName(t, d)),
                 tooltip: dayName(t, d),
                 selected: d == day,
+                showCheckmark: false,
                 onSelected: (_) => onDay(d),
               ),
           ],
         ),
         const SizedBox(height: 16),
-        Semantics(
-          header: true,
-          child: Text(
-            dayName(t, day),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  isToday
+                      ? '${dayName(t, day)} · ${t('timetable_today')}'
+                      : dayName(t, day),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            IconButton.filledTonal(
+              tooltip: t('timetable_add_title'),
+              icon: const Icon(Icons.add),
+              onPressed: () => onAdd(day),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        if (today.isEmpty)
+        if (dayClasses.isEmpty)
           Text(
             t('timetable_no_classes_day'),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -143,11 +217,36 @@ class _DayView extends StatelessWidget {
             ),
           )
         else
-          for (final c in today)
+          for (final c in dayClasses)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: ClassTile(entry: c, t: t),
+              child: _tile(
+                c,
+                isToday && c.start <= minuteNow && minuteNow < c.end,
+              ),
             ),
+        if (!hasEdits && dayClasses.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              t('timetable_edit_hint'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        if (hasEdits) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: onResetAll,
+              icon: const Icon(Icons.restart_alt),
+              label: Text(t('timetable_reset_all')),
+            ),
+          ),
+        ],
       ],
     );
   }

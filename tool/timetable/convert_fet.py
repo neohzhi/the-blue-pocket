@@ -7,11 +7,13 @@ assets/timetable/.
         --semester 2026-27-s2-diploma  "Diploma, Semester 2"  path/to/diploma.xml
 
 Writes index.json plus one `<semester>--<programme>.json` per programme and
-replaces whatever the output folder held. Lecturer names are not read, so they
+replaces whatever the output folder held. `--check` instead verifies that the
+folder already matches the XML, for CI or a quick "is it current?" answer. Lecturer names are not read, so they
 cannot leak into the app. Any unexpected shape in the XML fails the run with a
 list of every problem; nothing is guessed.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -170,10 +172,42 @@ def parse_semester(path, errors, notes):
     return {code: finalise_groups(items, errors) for code, items in candidates.items()}
 
 
-def dump(data, path):
-    path.write_text(
-        json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf8"
-    )
+def build(semesters):
+    """Returns (files, errors, notes); `files` maps a file name to its JSON."""
+    errors, notes, index, files = [], [], [], {}
+    for semester_id, label, xml_path in semesters:
+        programmes = parse_semester(xml_path, errors, notes)
+        entries = []
+        for code in sorted(programmes):
+            name = f"{semester_id}--{code}.json"
+            files[name] = encode({
+                "schema": SCHEMA,
+                "semester": semester_id,
+                "programme": code,
+                "groups": programmes[code],
+            })
+            entries.append({
+                "code": code,
+                "file": name,
+                "groups": [{"id": g["id"], "label": g["label"]} for g in programmes[code]],
+            })
+        index.append({
+            "id": semester_id,
+            "label": label,
+            # Tells which export the data came from: the XML has no version.
+            "sourceSha256": hashlib.sha256(Path(xml_path).read_bytes()).hexdigest(),
+            "programmes": entries,
+        })
+    files["index.json"] = encode({"schema": SCHEMA, "semesters": index})
+    return files, errors, notes
+
+
+def encode(data):
+    return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+
+
+def read_existing(out):
+    return {p.name: p.read_text(encoding="utf8") for p in out.glob("*.json")}
 
 
 def main():
@@ -181,38 +215,38 @@ def main():
     parser.add_argument("--semester", nargs=3, action="append", required=True,
                         metavar=("ID", "LABEL", "XML"))
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--check", action="store_true",
+                        help="write nothing; fail if --out differs from the XML")
     args = parser.parse_args()
 
-    errors, notes, semesters, files = [], [], [], {}
-    for semester_id, label, xml_path in args.semester:
-        programmes = parse_semester(xml_path, errors, notes)
-        entries = []
-        for code in sorted(programmes):
-            groups = programmes[code]
-            name = f"{semester_id}--{code}.json"
-            files[name] = {"schema": SCHEMA, "semester": semester_id,
-                           "programme": code, "groups": groups}
-            entries.append({
-                "code": code,
-                "file": name,
-                "groups": [{"id": g["id"], "label": g["label"]} for g in groups],
-            })
-        semesters.append({"id": semester_id, "label": label, "programmes": entries})
-
+    files, errors, notes = build(args.semester)
     if errors:
         print("\n".join(f"error: {e}" for e in errors), file=sys.stderr)
         sys.exit(1)
 
+    if args.check:
+        existing = read_existing(args.out)
+        stale = sorted(
+            name for name in files.keys() | existing.keys()
+            if files.get(name) != existing.get(name)
+        )
+        if stale:
+            print(f"{args.out} is out of date with the XML; differs: "
+                  f"{', '.join(stale[:5])}{' ...' if len(stale) > 5 else ''}",
+                  file=sys.stderr)
+            sys.exit(1)
+        print("Bundled timetable matches the XML.")
+        return
+
     args.out.mkdir(parents=True, exist_ok=True)
     for stale in args.out.glob("*.json"):
         stale.unlink()
-    for name, data in files.items():
-        dump(data, args.out / name)
-    dump({"schema": SCHEMA, "semesters": semesters}, args.out / "index.json")
-
-    groups = sum(len(p["groups"]) for s in semesters for p in s["programmes"])
-    print(f"{groups} groups, {len(files)} programmes, {len(notes)} empty groups skipped "
-          f"-> {args.out}")
+    for name, text in files.items():
+        (args.out / name).write_text(text, encoding="utf8")
+    groups = sum(len(g["groups"]) for g in json.loads(files["index.json"])["semesters"]
+                 for g in g["programmes"])
+    print(f"{groups} groups, {len(files) - 1} programmes, {len(notes)} empty groups "
+          f"skipped -> {args.out}")
 
 
 if __name__ == "__main__":

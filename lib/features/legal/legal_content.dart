@@ -91,8 +91,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
         '• **What we process:** User preferences and settings such as '
             'dark/light mode, selected language, map filter settings, '
             'preferred campus view, your pinned bus route and transit '
-            'selections, your chosen timetable group and class reminder '
-            'settings, Student Hub layout and Home Screen shortcut '
+            'selections, your chosen timetable group, any changes you '
+            'make to its classes, and class reminder settings, Student Hub layout and Home Screen shortcut '
             'settings, and a record that you accepted these documents (the '
             'version you accepted, the date and time you accepted it, and '
             'whether you have seen the introduction).',
@@ -130,8 +130,9 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       title: 'Timetable & Class Reminders',
       lines: [
         '• **What happens:** You can choose your programme and group '
-            'from timetable data that is bundled inside the app. The '
-            'timetable is shown on your device and the choice is saved '
+            'from timetable data that is bundled inside the app, and '
+            'edit, add or remove classes. The timetable is shown on '
+            'your device, and your choice and changes are saved '
             'locally. If you turn on class reminders, the app asks for '
             'your device\'s notification permission and schedules '
             'notifications on your device for roughly the next three '
@@ -293,8 +294,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             '"Reset app data". This erases the preferences and '
             'selections the app has saved on your device, including '
             'your language, theme, map filters, pinned bus route, '
-            'timetable group and class reminders (scheduled reminders '
-            'are cancelled), Student Hub layout, and your record of accepting these '
+            'timetable group, timetable edits and class reminders '
+            '(scheduled reminders are cancelled), Student Hub layout, and your record of accepting these '
             'documents. The welcome and consent screens then appear '
             'again. It does not remove widgets or shortcuts you added '
             'to your home screen yourself (remove those through your '

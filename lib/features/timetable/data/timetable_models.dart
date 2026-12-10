@@ -53,6 +53,39 @@ class ClassEntry {
     this.room,
   });
 
+  /// The same class with the details a person can edit replaced. `key`, `code`
+  /// and `tag` stay, so an edited class keeps its identity.
+  ClassEntry withDetails({
+    required String name,
+    required String? room,
+    required int day,
+    required int start,
+    required int end,
+    required ClassKind kind,
+  }) => ClassEntry(
+    key: key,
+    day: day,
+    start: start,
+    end: end,
+    code: code,
+    name: name,
+    kind: kind,
+    tag: tag,
+    room: room,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'key': key,
+    'day': day,
+    'start': start,
+    'end': end,
+    'code': code,
+    'name': name,
+    'kind': kind.name,
+    'tag': tag,
+    'room': room,
+  };
+
   factory ClassEntry.fromJson(Map<String, dynamic> json) => ClassEntry(
     key: json['key'] as String,
     day: json['day'] as int,

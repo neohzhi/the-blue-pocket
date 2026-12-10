@@ -14,6 +14,7 @@ import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.da
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
@@ -65,6 +66,7 @@ Future<bool> resetAppData(ProviderContainer container) async {
     ..invalidate(hubSecureBannerProvider)
     ..invalidate(portalShortcutsProvider)
     ..invalidate(timetableSelectionProvider)
+    ..invalidate(timetableOverridesProvider)
     ..invalidate(reminderPrefsProvider)
     ..invalidate(activeTabProvider)
     // Last: this is what brings the first-run screens back.

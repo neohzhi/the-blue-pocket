@@ -149,7 +149,10 @@ class ReminderService {
             ? _iosBudget
             : _androidBudget,
       );
-      if (plan.reminders.isEmpty) return _cancelAll();
+      if (plan.reminders.isEmpty) {
+        await _cancelAll();
+        return;
+      }
 
       final signature = [
         for (final r in plan.reminders)

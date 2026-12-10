@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
@@ -23,12 +24,12 @@ class NextClassCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final timetable = group.value;
+    final classes = ref.watch(effectiveClassesProvider);
     final String overline;
     final String title;
     final String? subtitle;
     final String? room;
-    if (timetable == null) {
+    if (classes == null) {
       overline = t('timetable_title');
       title = selection == null
           ? t('timetable_setup_title')
@@ -39,7 +40,7 @@ class NextClassCard extends ConsumerWidget {
       room = null;
     } else {
       final now = campusClock(ref.watch(campusTimeProvider));
-      final next = nextClass(timetable.classes, now);
+      final next = nextClass(classes, now);
       overline = next?.inProgress == true
           ? t('timetable_card_now')
           : t('timetable_card_next');
@@ -64,49 +65,56 @@ class NextClassCard extends ConsumerWidget {
         semanticLabel: [overline, title, ?subtitle, ?room].join('. '),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => timetable == null
+            builder: (_) => classes == null
                 ? const TimetablePickerScreen()
                 : const TimetableScreen(),
           ),
         ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.calendar_month_outlined,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    overline,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                    ),
-                  if (room != null)
-                    Text(
-                      room,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                    ),
-                ],
+        // The label above already says everything the card shows.
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              Icon(
+                Icons.calendar_month_outlined,
+                color: theme.colorScheme.primary,
               ),
-            ),
-            ExcludeSemantics(child: Icon(Icons.chevron_right, color: muted)),
-          ],
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      overline,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    if (room != null)
+                      Text(
+                        room,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: muted),
+            ],
+          ),
         ),
       ),
     );

@@ -12,6 +12,7 @@ import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed
 import 'package:the_blue_pocket/features/settings/app_data_reset.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
@@ -53,6 +54,8 @@ void main() {
       'timetable_group': 'ur6523002-y1g1',
       'timetable_reminders_enabled': true,
       'timetable_reminder_lead': 30,
+      'timetable_edits':
+          '{"selection":"s|p|g","edits":{},"hidden":["A|1|480"],"added":[]}',
     });
     final container = ProviderContainer(
       overrides: [
@@ -69,6 +72,7 @@ void main() {
       container.read(localeProvider.notifier).load(),
       container.read(timetableSelectionProvider.notifier).load(),
       container.read(reminderPrefsProvider.notifier).load(),
+      container.read(timetableOverridesProvider.notifier).load(),
     ]);
     return container;
   }
@@ -84,6 +88,7 @@ void main() {
       'ur6523002-y1g1',
     );
     expect(container.read(reminderPrefsProvider).leadMinutes, 30);
+    expect(container.read(timetableOverridesProvider).hidden, {'A|1|480'});
   });
 
   test(
@@ -109,6 +114,7 @@ void main() {
       expect(container.read(localeProvider), AppLanguage.en);
       expect(container.read(timetableSelectionProvider), isNull);
       expect(container.read(reminderPrefsProvider).enabled, isFalse);
+      expect(container.read(timetableOverridesProvider).isEmpty, isTrue);
     },
   );
 
