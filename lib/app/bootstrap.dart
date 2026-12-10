@@ -17,6 +17,9 @@ import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
@@ -72,6 +75,7 @@ Future<void> bootstrap() async {
   // the others or app start.
   await Future.wait([
     initBusWidget(),
+    ReminderService.init(),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),
     container.read(localeProvider.notifier).load(),
@@ -85,6 +89,8 @@ Future<void> bootstrap() async {
     container.read(portalShortcutsProvider.notifier).load(),
     container.read(hubLayoutProvider.notifier).load(),
     container.read(hubSecureBannerProvider.notifier).load(),
+    container.read(timetableSelectionProvider.notifier).load(),
+    container.read(reminderPrefsProvider.notifier).load(),
     AppInfo.load(),
   ]);
 

@@ -17,6 +17,7 @@ import 'package:the_blue_pocket/features/settings/widgets/map_view_selector.dart
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/features/settings/widgets/theme_selector.dart';
+import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
 import 'package:the_blue_pocket/features/hub/customize/customize_hub_links_screen.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -66,6 +67,24 @@ class SettingsScreen extends ConsumerWidget {
             SettingsSection(
               title: t('settings_map_filters_header'),
               child: const GroupedCard(child: CategoryFilterList()),
+            ),
+
+            const SizedBox(height: 28),
+
+            SettingsSection(
+              title: t('settings_timetable_header'),
+              child: GroupedCard(
+                child: NavRow(
+                  icon: Icons.notifications_outlined,
+                  iconColor: UniMapAccents.blue,
+                  label: t('reminders_title'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ReminderSettingsScreen(),
+                    ),
+                  ),
+                ),
+              ),
             ),
 
             const SizedBox(height: 28),

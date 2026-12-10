@@ -13,6 +13,9 @@ import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -35,6 +38,7 @@ Future<bool> resetAppData(ProviderContainer container) async {
     // First: stops the periodic widget refresh and, through widgetSyncProvider,
     // blanks the home-screen widget.
     await container.read(pinnedRouteProvider.notifier).unpin();
+    await ReminderService.cancelAll();
 
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.clear()) return false;
@@ -60,6 +64,8 @@ Future<bool> resetAppData(ProviderContainer container) async {
     ..invalidate(hubLayoutProvider)
     ..invalidate(hubSecureBannerProvider)
     ..invalidate(portalShortcutsProvider)
+    ..invalidate(timetableSelectionProvider)
+    ..invalidate(reminderPrefsProvider)
     ..invalidate(activeTabProvider)
     // Last: this is what brings the first-run screens back.
     ..invalidate(consentProvider);

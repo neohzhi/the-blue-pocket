@@ -12,6 +12,7 @@ import 'package:the_blue_pocket/features/hub/widgets/emergency_card.dart';
 import 'package:the_blue_pocket/features/hub/widgets/hub_section_title.dart';
 import 'package:the_blue_pocket/features/hub/widgets/secure_banner.dart';
 import 'package:the_blue_pocket/features/hub/widgets/social_links_row.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/next_class_card.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class HubScreen extends ConsumerWidget {
@@ -53,6 +54,7 @@ class HubScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
             ],
+            const NextClassCard(),
             HubSectionTitle(
               text: t('hub_section_academic'),
               color: scheme.primary,

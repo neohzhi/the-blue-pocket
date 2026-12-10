@@ -1,6 +1,6 @@
 # Privacy Policy for The Blue Pocket
 
-Last updated: November 15, 2026 (version 1)
+Last updated: December 10, 2026 (version 2)
 
 The Blue Pocket ("we", "our", or "the app") is an independent, unofficial campus companion application designed for Universiti Malaysia Perlis (UniMAP) students, staff, and campus visitors. It is published by Neoh Kai Zhi, an individual developer. This Privacy Policy explains what information the app processes, why it is processed, and how it is handled. We follow a minimal-data approach and are committed to transparency about the information processed by the app and its third-party services.
 
@@ -18,13 +18,18 @@ The app is designed to function primarily on your local device and does not requ
 
 ## 1B. App Preferences & Settings
 
-- **What we process:** User preferences and settings such as dark/light mode, selected language, map filter settings, preferred campus view, your pinned bus route and transit selections, Student Hub layout and Home Screen shortcut settings, and a record that you accepted these documents (the version you accepted, the date and time you accepted it, and whether you have seen the introduction).
+- **What we process:** User preferences and settings such as dark/light mode, selected language, map filter settings, preferred campus view, your pinned bus route and transit selections, your chosen timetable group and class reminder settings, Student Hub layout and Home Screen shortcut settings, and a record that you accepted these documents (the version you accepted, the date and time you accepted it, and whether you have seen the introduction).
 - **Storage:** These preferences are stored locally on your device so that the app can remember your choices between launches. The app does not transmit these preferences to a server operated by the developer.
 
 ## 1B-1. Home Screen Widget & Background Refresh
 
 - **What happens:** If you pin a transit route to your device's home screen widget, the app periodically recalculates and refreshes the widget in the background (roughly every six hours, and when you tap the widget's refresh button) so its displayed schedule stays current. The widget also redraws itself locally on your device between refreshes.
 - **What this involves:** This background refresh reads only the route and language preferences already stored locally on your device and recomputes the schedule locally. It does not access the network, does not collect location, and does not transmit any information off your device.
+
+## 1B-2. Timetable & Class Reminders
+
+- **What happens:** You can choose your programme and group from timetable data that is bundled inside the app. The timetable is shown on your device and the choice is saved locally. If you turn on class reminders, the app asks for your device's notification permission and schedules notifications on your device for roughly the next three weeks. It updates them when you open the app and after your device restarts.
+- **What this involves:** Timetable display and reminders work entirely on your device. They do not access the network, do not collect location, and do not transmit any information off your device. You can turn reminders off in the app, or block notifications in your device's system settings.
 
 ## 1C. Information We Do Not Collect
 
@@ -67,7 +72,7 @@ We nevertheless recommend protecting your device with appropriate security measu
 
 Because the developer does not maintain a central user account or database containing your personal profile, there is generally no server-side account data to request deletion of. The data the app stores is on your device, and you can remove it in these ways:
 
-- **Reset app data (in the app):** Open Settings and choose "Reset app data". This erases the preferences and selections the app has saved on your device, including your language, theme, map filters, pinned bus route, Student Hub layout, and your record of accepting these documents. The welcome and consent screens then appear again. It does not remove widgets or shortcuts you added to your home screen yourself (remove those through your launcher), and it does not change your device's location permission.
+- **Reset app data (in the app):** Open Settings and choose "Reset app data". This erases the preferences and selections the app has saved on your device, including your language, theme, map filters, pinned bus route, timetable group and class reminders (scheduled reminders are cancelled), Student Hub layout, and your record of accepting these documents. The welcome and consent screens then appear again. It does not remove widgets or shortcuts you added to your home screen yourself (remove those through your launcher), and it does not change your device's location permission.
 - Clearing the app's storage from your device's system settings, or
 - Uninstalling the app, which normally removes the app's locally stored data from your device.
 

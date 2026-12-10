@@ -11,6 +11,8 @@ import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provide
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/settings/app_data_reset.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
+import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -46,6 +48,11 @@ void main() {
       'theme_mode': 'dark',
       'campus_index': 1,
       'unimap_app_language': 'ms',
+      'timetable_semester': '2026-27-s1-bachelor',
+      'timetable_programme': 'UR6523002',
+      'timetable_group': 'ur6523002-y1g1',
+      'timetable_reminders_enabled': true,
+      'timetable_reminder_lead': 30,
     });
     final container = ProviderContainer(
       overrides: [
@@ -60,6 +67,8 @@ void main() {
       container.read(themeProvider.notifier).load(),
       container.read(campusProvider.notifier).load(),
       container.read(localeProvider.notifier).load(),
+      container.read(timetableSelectionProvider.notifier).load(),
+      container.read(reminderPrefsProvider.notifier).load(),
     ]);
     return container;
   }
@@ -70,6 +79,11 @@ void main() {
     expect(container.read(themeProvider), ThemeMode.dark);
     expect(container.read(campusProvider), 1);
     expect(container.read(localeProvider), AppLanguage.ms);
+    expect(
+      container.read(timetableSelectionProvider)?.groupId,
+      'ur6523002-y1g1',
+    );
+    expect(container.read(reminderPrefsProvider).leadMinutes, 30);
   });
 
   test(
@@ -93,6 +107,8 @@ void main() {
       expect(container.read(themeProvider), ThemeMode.system);
       expect(container.read(campusProvider), 0);
       expect(container.read(localeProvider), AppLanguage.en);
+      expect(container.read(timetableSelectionProvider), isNull);
+      expect(container.read(reminderPrefsProvider).enabled, isFalse);
     },
   );
 

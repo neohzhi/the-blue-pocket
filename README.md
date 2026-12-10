@@ -16,6 +16,7 @@
 - **Transit Tracker & Home Widgets:** Track campus bus schedules, pin routes, and view live status on Android (`home_widget` + `workmanager`) and iOS (`ios/BusWidget/`) home-screen widgets.
   - *Widget sizes:* Android resizes from 2x1 to full screen with three layouts (full card, one-row strip, small tile) chosen from the launcher-reported size, font scale and real content (`BusWidgetSizeClass.kt`); iOS offers small / medium / large plus Lock Screen rectangular, inline and circular. iPad extra-large is intentionally not offered.
 - **Customizable Student Hub:** Quick-access grid for UniMAP portals and academic links with customizable shortcuts.
+- **Timetable & Class Reminders:** Pick your programme and group from the bundled UniMAP timetable, see the next class on the Hub, and get optional local reminders (`flutter_local_notifications`). Everything stays on the device.
 - **Multilingual Support:** Built-in localization for **English**, **Bahasa Melayu**, **Tamil (தமிழ்)**, **Simplified Chinese (简体中文)**, and **Traditional Chinese (繁體中文)**.
 - **Onboarding & Legal Consent:** Guided intro slides, language selection, consent gate, and in-app Privacy Policy / Terms of Service viewer.
 
@@ -36,6 +37,7 @@ lib/
 │   ├── map/               # Mapbox campus map and pin interactions
 │   ├── onboarding/        # Intro slides and first-run language setup
 │   ├── settings/          # Theme, language, data reset, and preferences
+│   ├── timetable/         # Timetable picker, day view, next-class card, reminders
 │   ├── transit/           # Bus schedules, pinned routes, and widget sync service
 │   └── widgets_shortcuts/ # Home-screen widget setup and shortcuts guide
 ├── l10n/                  # AppLanguage enum, ARB translation loader, locale provider
@@ -45,12 +47,14 @@ ios/
 assets/
 ├── icons/                 # App icons and social SVG assets
 ├── l10n/                  # ARB files (en, ms, ta, zh, zh_Hant)
-└── pins/                  # SVG map category pins
+├── pins/                  # SVG map category pins
+└── timetable/             # Generated timetable JSON (see "Timetable Data")
 docs/
 ├── legal/                 # Hosted HTML/Markdown legal pages
 └── store-readiness.md     # App Store & Play Store submission checklist
 tool/
-└── generate_legal_docs.py # Generates docs/legal/ from Dart legal_content.dart
+├── generate_legal_docs.py # Generates docs/legal/ from Dart legal_content.dart
+└── timetable/             # FET timetable XML -> assets/timetable/ converter and tests
 ```
 
 ---
@@ -99,3 +103,16 @@ flutter run
   ```bash
   python3 tool/generate_legal_docs.py
   ```
+
+### Timetable Data
+
+`assets/timetable/` is generated from the university's FET `*_subgroups.xml` exports; do not edit it by hand. For a new semester, run the converter with every semester the app should include (it replaces the folder's contents):
+
+```bash
+python3 tool/timetable/convert_fet.py \
+  --semester 2026-27-s1-bachelor "Bachelor, Semester 1" path/to/bachelor.xml \
+  --semester 2026-27-s2-diploma "Diploma, Semester 2" path/to/diploma.xml
+python3 -m unittest discover -s tool/timetable
+```
+
+The converter fails with a list of problems if the XML has an unexpected shape, and it never writes lecturer names. A saved group that is missing from the new data makes the app ask the person to choose again.

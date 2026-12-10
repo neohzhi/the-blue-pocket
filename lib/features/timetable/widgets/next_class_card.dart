@@ -1,0 +1,114 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_screen.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/time_provider.dart';
+
+/// Hub card: the class under way or coming next, or a prompt to choose a group.
+class NextClassCard extends ConsumerWidget {
+  const NextClassCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationProvider);
+    final selection = ref.watch(timetableSelectionProvider);
+    final group = ref.watch(selectedGroupProvider);
+    if (selection != null && (group.isLoading || group.hasError)) {
+      return const SizedBox.shrink();
+    }
+
+    final timetable = group.value;
+    final String overline;
+    final String title;
+    final String? subtitle;
+    final String? room;
+    if (timetable == null) {
+      overline = t('timetable_title');
+      title = selection == null
+          ? t('timetable_setup_title')
+          : t('timetable_stale_title');
+      subtitle = selection == null
+          ? t('timetable_setup_body')
+          : t('timetable_stale_body');
+      room = null;
+    } else {
+      final now = campusClock(ref.watch(campusTimeProvider));
+      final next = nextClass(timetable.classes, now);
+      overline = next?.inProgress == true
+          ? t('timetable_card_now')
+          : t('timetable_card_next');
+      title = next?.entry.name ?? t('timetable_card_none');
+      subtitle = next == null
+          ? null
+          : '${relativeDayLabel(t, next.day, DateTime.utc(now.year, now.month, now.day))}'
+                ' · ${timeRange(context, next.entry)}';
+      room = next?.entry.room == null
+          ? null
+          : t('timetable_room', {'room': next!.entry.room!});
+    }
+
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: GlassCard(
+        enableBlur: false,
+        borderRadius: 20,
+        padding: const EdgeInsets.all(16),
+        semanticLabel: [overline, title, ?subtitle, ?room].join('. '),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => timetable == null
+                ? const TimetablePickerScreen()
+                : const TimetableScreen(),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_month_outlined,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    overline,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    ),
+                  if (room != null)
+                    Text(
+                      room,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    ),
+                ],
+              ),
+            ),
+            ExcludeSemantics(child: Icon(Icons.chevron_right, color: muted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
