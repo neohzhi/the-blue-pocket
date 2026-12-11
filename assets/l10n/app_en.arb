@@ -590,5 +590,19 @@
   "timetable_added": "Added by you",
   "timetable_removed": "Class removed",
   "timetable_undo": "Undo",
-  "timetable_edit_hint": "Tap a class to edit it."
+  "timetable_edit_hint": "Tap a class to edit it.",
+  "reminders_pause": "Pause reminders",
+  "reminders_pause_hint": "Skip reminders during a break or exams",
+  "reminders_paused_until": "Paused through {date}",
+  "reminders_resume": "Resume reminders",
+  "reminders_help_title": "Reminders not arriving?",
+  "reminders_help_body": "Some phones delay or block notifications to save battery. Allow this app to run in the background and turn off battery optimisation for it in your phone's settings. Reminders are set for the next three weeks, so open the app now and then to keep them going.",
+  "reminders_diag_allowed": "Notifications allowed",
+  "reminders_diag_scheduled": "Reminders scheduled",
+  "reminders_diag_next": "Next reminder",
+  "reminders_diag_data": "Timetable data",
+  "common_yes": "Yes",
+  "common_no": "No",
+  "timetable_orphans": "{count} of your changes no longer match the updated timetable and are not shown.",
+  "timetable_orphans_discard": "Discard"
 }

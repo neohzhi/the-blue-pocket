@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
@@ -36,6 +37,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final group = ref.watch(selectedGroupProvider);
     final classes = ref.watch(effectiveClassesProvider);
     final overrides = ref.watch(timetableOverridesProvider);
+    final orphans = ref.watch(orphanedChangesProvider);
     final hasEdits =
         selection != null &&
         overrides.selectionId == selectionId(selection) &&
@@ -90,6 +92,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                       ? overrides.edits.keys.toSet()
                       : const {},
                   hasEdits: hasEdits,
+                  orphanCount: orphans.count,
+                  onDiscardOrphans: () => ref
+                      .read(timetableOverridesProvider.notifier)
+                      .discardOrphans(timetable.classes),
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),
@@ -122,6 +128,8 @@ class _DayView extends StatelessWidget {
   final List<ClassEntry> classes;
   final Set<String> editedKeys;
   final bool hasEdits;
+  final int orphanCount;
+  final VoidCallback onDiscardOrphans;
   final ValueChanged<int> onAdd;
   final ValueChanged<ClassEntry> onEdit;
   final VoidCallback onResetAll;
@@ -135,6 +143,8 @@ class _DayView extends StatelessWidget {
     required this.classes,
     required this.editedKeys,
     required this.hasEdits,
+    required this.orphanCount,
+    required this.onDiscardOrphans,
     required this.onAdd,
     required this.onEdit,
     required this.onResetAll,
@@ -173,6 +183,14 @@ class _DayView extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
       children: [
+        if (orphanCount > 0) ...[
+          _OrphanNotice(
+            text: t('timetable_orphans', {'count': '$orphanCount'}),
+            actionLabel: t('timetable_orphans_discard'),
+            onAction: onDiscardOrphans,
+          ),
+          const SizedBox(height: 16),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -293,6 +311,52 @@ class _Message extends StatelessWidget {
             FilledButton(onPressed: onAction, child: Text(actionLabel)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Tells the person that some of their changes no longer match an updated
+/// timetable, and lets them clear those.
+class _OrphanNotice extends StatelessWidget {
+  final String text;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  const _OrphanNotice({
+    required this.text,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GlassCard(
+      enableBlur: false,
+      borderRadius: 16,
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.info_outline,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+            ],
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(onPressed: onAction, child: Text(actionLabel)),
+          ),
+        ],
       ),
     );
   }

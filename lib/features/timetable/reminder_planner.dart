@@ -28,7 +28,7 @@ class ReminderPlan {
   final List<PlannedReminder> reminders;
 
   /// When the plan runs out and the person should be nudged to reopen the app;
-  /// null when there is nothing planned.
+  /// null when there is nothing to nudge about.
   final DateTime? refreshAt;
 
   const ReminderPlan({required this.reminders, required this.refreshAt});
@@ -48,18 +48,31 @@ int reminderId(String classKey, DateTime day) {
 
 /// Reminders for the next [horizonDays] days, nearest first and at most
 /// [maxReminders] of them (iOS keeps only 64 pending notifications). Anything
-/// whose reminder time has already passed is left out.
+/// whose reminder time has already passed is left out, as is every class on or
+/// before [pausedThrough] (a campus calendar day).
+///
+/// If a pause leaves nothing to plan, [ReminderPlan.refreshAt] is the morning
+/// after it ends, so the person is nudged to reopen the app and resume.
 ReminderPlan planReminders({
   required List<ClassEntry> classes,
   required DateTime campusNow,
   required Duration lead,
   required int horizonDays,
   required int maxReminders,
+  DateTime? pausedThrough,
 }) {
   final now = campusClock(campusNow);
+  final resumeDay = pausedThrough == null
+      ? null
+      : DateTime.utc(
+          pausedThrough.year,
+          pausedThrough.month,
+          pausedThrough.day + 1,
+        );
   final all = <PlannedReminder>[];
   for (var offset = 0; offset < horizonDays; offset++) {
     final day = DateTime.utc(now.year, now.month, now.day + offset);
+    if (resumeDay != null && day.isBefore(resumeDay)) continue;
     for (final c in classesOnDay(classes, day.weekday)) {
       final fireAt = day.add(Duration(minutes: c.start)).subtract(lead);
       if (!fireAt.isAfter(now)) continue;
@@ -77,7 +90,13 @@ ReminderPlan planReminders({
   final truncated = all.length > maxReminders;
   final reminders = truncated ? all.sublist(0, maxReminders) : all;
   if (reminders.isEmpty) {
-    return const ReminderPlan(reminders: [], refreshAt: null);
+    final nudge = resumeDay == null || classes.isEmpty
+        ? null
+        : DateTime.utc(resumeDay.year, resumeDay.month, resumeDay.day, 9);
+    return ReminderPlan(
+      reminders: const [],
+      refreshAt: nudge != null && nudge.isAfter(now) ? nudge : null,
+    );
   }
   return ReminderPlan(
     reminders: reminders,

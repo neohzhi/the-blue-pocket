@@ -590,5 +590,19 @@
   "timetable_added": "您新增的",
   "timetable_removed": "課程已刪除",
   "timetable_undo": "復原",
-  "timetable_edit_hint": "點按課程即可編輯。"
+  "timetable_edit_hint": "點按課程即可編輯。",
+  "reminders_pause": "暫停提醒",
+  "reminders_pause_hint": "假期或考試期間略過提醒",
+  "reminders_paused_until": "已暫停至 {date}",
+  "reminders_resume": "恢復提醒",
+  "reminders_help_title": "收不到提醒？",
+  "reminders_help_body": "部分手機為省電會延遲或封鎖通知。請在手機設定中允許此應用程式在背景執行，並關閉其電池最佳化。提醒只設定未來三週，請不時開啟應用程式以持續接收。",
+  "reminders_diag_allowed": "已允許通知",
+  "reminders_diag_scheduled": "已排程的提醒",
+  "reminders_diag_next": "下一次提醒",
+  "reminders_diag_data": "課表資料",
+  "common_yes": "是",
+  "common_no": "否",
+  "timetable_orphans": "您有 {count} 項變更與更新後的課表不再相符，未予顯示。",
+  "timetable_orphans_discard": "捨棄"
 }

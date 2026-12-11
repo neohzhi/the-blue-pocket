@@ -115,4 +115,4 @@ python3 tool/timetable/convert_fet.py \
 python3 -m unittest discover -s tool/timetable
 ```
 
-The converter fails with a list of problems if the XML has an unexpected shape, and it never writes lecturer names. A saved group that is missing from the new data makes the app ask the person to choose again.
+The converter fails with a list of problems if the XML has an unexpected shape, and it never writes lecturer names. Design notes, data rules and a device test checklist are in [`docs/timetable.md`](docs/timetable.md). A saved group that is missing from the new data makes the app ask the person to choose again.

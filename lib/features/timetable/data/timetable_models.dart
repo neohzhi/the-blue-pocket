@@ -121,11 +121,15 @@ class ProgrammeEntry {
 class SemesterEntry {
   final String id;
   final String label;
+
+  /// Fingerprint of the XML export this semester was built from, if recorded.
+  final String? sourceSha256;
   final List<ProgrammeEntry> programmes;
 
   const SemesterEntry({
     required this.id,
     required this.label,
+    this.sourceSha256,
     required this.programmes,
   });
 
@@ -145,6 +149,7 @@ class TimetableIndex {
         SemesterEntry(
           id: s['id'] as String,
           label: s['label'] as String,
+          sourceSha256: s['sourceSha256'] as String?,
           programmes: [
             for (final p in s['programmes'] as List)
               ProgrammeEntry(

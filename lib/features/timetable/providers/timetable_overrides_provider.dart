@@ -85,6 +85,10 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
   /// Back to the official timetable.
   Future<void> clear() => _set(TimetableOverrides(selectionId: _currentId));
 
+  /// Drops the changes that no longer match anything in [official].
+  Future<void> discardOrphans(List<ClassEntry> official) =>
+      _set(withoutOrphans(official, _current));
+
   /// Forgets changes saved for a group that is no longer the chosen one.
   Future<void> discardIfOtherGroup() async {
     if (state.selectionId != _currentId) await clear();
@@ -106,4 +110,18 @@ final effectiveClassesProvider = Provider<List<ClassEntry>?>((ref) {
   return overrides.selectionId == selectionId(selection)
       ? applyOverrides(group.classes, overrides)
       : group.classes;
+});
+
+/// Saved changes that no longer match the official timetable, for the chosen
+/// group.
+final orphanedChangesProvider = Provider<OrphanedChanges>((ref) {
+  final selection = ref.watch(timetableSelectionProvider);
+  final group = ref.watch(selectedGroupProvider).value;
+  final overrides = ref.watch(timetableOverridesProvider);
+  if (selection == null ||
+      group == null ||
+      overrides.selectionId != selectionId(selection)) {
+    return const OrphanedChanges();
+  }
+  return findOrphans(group.classes, overrides);
 });

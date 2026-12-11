@@ -54,6 +54,7 @@ void main() {
       'timetable_group': 'ur6523002-y1g1',
       'timetable_reminders_enabled': true,
       'timetable_reminder_lead': 30,
+      'timetable_reminders_paused_through': '2026-12-30',
       'timetable_edits':
           '{"selection":"s|p|g","edits":{},"hidden":["A|1|480"],"added":[]}',
     });
@@ -88,6 +89,10 @@ void main() {
       'ur6523002-y1g1',
     );
     expect(container.read(reminderPrefsProvider).leadMinutes, 30);
+    expect(
+      container.read(reminderPrefsProvider).pausedThrough,
+      DateTime.utc(2026, 12, 30),
+    );
     expect(container.read(timetableOverridesProvider).hidden, {'A|1|480'});
   });
 
@@ -114,6 +119,7 @@ void main() {
       expect(container.read(localeProvider), AppLanguage.en);
       expect(container.read(timetableSelectionProvider), isNull);
       expect(container.read(reminderPrefsProvider).enabled, isFalse);
+      expect(container.read(reminderPrefsProvider).pausedThrough, isNull);
       expect(container.read(timetableOverridesProvider).isEmpty, isTrue);
     },
   );

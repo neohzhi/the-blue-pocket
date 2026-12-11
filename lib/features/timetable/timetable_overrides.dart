@@ -145,6 +145,55 @@ List<ClassEntry> applyOverrides(
   ...overrides.added,
 ];
 
+/// Edits and removals for classes the official timetable no longer has, which
+/// can happen after an update. They stay saved but have nothing to apply to.
+class OrphanedChanges {
+  final Set<String> edits;
+  final Set<String> hidden;
+
+  const OrphanedChanges({this.edits = const {}, this.hidden = const {}});
+
+  int get count => edits.length + hidden.length;
+
+  bool get isEmpty => count == 0;
+}
+
+OrphanedChanges findOrphans(
+  List<ClassEntry> official,
+  TimetableOverrides overrides,
+) {
+  final keys = {for (final c in official) c.key};
+  return OrphanedChanges(
+    edits: {
+      for (final k in overrides.edits.keys)
+        if (!keys.contains(k)) k,
+    },
+    hidden: {
+      for (final k in overrides.hidden)
+        if (!keys.contains(k)) k,
+    },
+  );
+}
+
+/// [overrides] without the changes [findOrphans] reports. Classes the person
+/// added are never orphaned.
+TimetableOverrides withoutOrphans(
+  List<ClassEntry> official,
+  TimetableOverrides overrides,
+) {
+  final keys = {for (final c in official) c.key};
+  return overrides.copyWith(
+    edits: {
+      for (final e in overrides.edits.entries)
+        if (keys.contains(e.key)) e.key: e.value,
+    },
+    hidden: {
+      for (final k in overrides.hidden)
+        if (keys.contains(k)) k,
+    },
+  );
+}
+
 /// A class in [classes] that overlaps [candidate], other than [candidate]
 /// itself.
 ClassEntry? findOverlap(List<ClassEntry> classes, ClassEntry candidate) {

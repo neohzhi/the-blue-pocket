@@ -59,4 +59,16 @@ void main() {
     expect(entry.kind, ClassKind.other);
     expect(entry.room, isNull);
   });
+
+  test('the source fingerprint is optional', () {
+    SemesterEntry only(Map<String, dynamic> extra) => TimetableIndex.fromJson({
+      'schema': 1,
+      'semesters': [
+        {'id': 's', 'label': 'S', 'programmes': <dynamic>[], ...extra},
+      ],
+    }).semesters.single;
+
+    expect(only({'sourceSha256': 'abc'}).sourceSha256, 'abc');
+    expect(only({}).sourceSha256, isNull);
+  });
 }

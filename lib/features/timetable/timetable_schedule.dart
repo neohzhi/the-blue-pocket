@@ -55,3 +55,29 @@ UpcomingClass? nextClass(
   }
   return null;
 }
+
+/// Whether reminders are paused on [campusNow]'s day, given the last day of
+/// the pause.
+bool isPausedOn(DateTime? pausedThrough, DateTime campusNow) {
+  if (pausedThrough == null) return false;
+  final now = campusClock(campusNow);
+  return !pausedThrough.isBefore(DateTime.utc(now.year, now.month, now.day));
+}
+
+/// "2026-12-24", for storing a calendar day as text.
+String dateKey(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
+/// The inverse of [dateKey] as a UTC-typed day; null for anything else.
+DateTime? parseDateKey(String? key) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(key ?? '');
+  if (match == null) return null;
+  final day = DateTime.utc(
+    int.parse(match[1]!),
+    int.parse(match[2]!),
+    int.parse(match[3]!),
+  );
+  return dateKey(day) == key ? day : null;
+}

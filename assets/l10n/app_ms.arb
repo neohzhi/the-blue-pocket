@@ -590,5 +590,19 @@
   "timetable_added": "Ditambah oleh anda",
   "timetable_removed": "Kelas dibuang",
   "timetable_undo": "Buat asal",
-  "timetable_edit_hint": "Ketik kelas untuk menyuntingnya."
+  "timetable_edit_hint": "Ketik kelas untuk menyuntingnya.",
+  "reminders_pause": "Jeda peringatan",
+  "reminders_pause_hint": "Langkau peringatan semasa cuti atau peperiksaan",
+  "reminders_paused_until": "Dijeda sehingga {date}",
+  "reminders_resume": "Sambung peringatan",
+  "reminders_help_title": "Peringatan tidak sampai?",
+  "reminders_help_body": "Sesetengah telefon melewatkan atau menyekat pemberitahuan untuk menjimatkan bateri. Benarkan aplikasi ini berjalan di latar belakang dan matikan pengoptimuman bateri untuknya dalam tetapan telefon anda. Peringatan ditetapkan untuk tiga minggu akan datang, jadi buka aplikasi sekali-sekala untuk terus menerimanya.",
+  "reminders_diag_allowed": "Pemberitahuan dibenarkan",
+  "reminders_diag_scheduled": "Peringatan dijadualkan",
+  "reminders_diag_next": "Peringatan seterusnya",
+  "reminders_diag_data": "Data jadual",
+  "common_yes": "Ya",
+  "common_no": "Tidak",
+  "timetable_orphans": "{count} perubahan anda tidak lagi sepadan dengan jadual yang dikemas kini dan tidak dipaparkan.",
+  "timetable_orphans_discard": "Buang"
 }

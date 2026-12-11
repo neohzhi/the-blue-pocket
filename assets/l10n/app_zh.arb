@@ -590,5 +590,19 @@
   "timetable_added": "您添加的",
   "timetable_removed": "课程已删除",
   "timetable_undo": "撤销",
-  "timetable_edit_hint": "点按课程即可编辑。"
+  "timetable_edit_hint": "点按课程即可编辑。",
+  "reminders_pause": "暂停提醒",
+  "reminders_pause_hint": "假期或考试期间跳过提醒",
+  "reminders_paused_until": "已暂停至 {date}",
+  "reminders_resume": "恢复提醒",
+  "reminders_help_title": "收不到提醒？",
+  "reminders_help_body": "部分手机为省电会延迟或屏蔽通知。请在手机设置中允许此应用在后台运行，并关闭其电池优化。提醒只设置未来三周，请不时打开应用以持续接收。",
+  "reminders_diag_allowed": "已允许通知",
+  "reminders_diag_scheduled": "已安排的提醒",
+  "reminders_diag_next": "下一次提醒",
+  "reminders_diag_data": "课表数据",
+  "common_yes": "是",
+  "common_no": "否",
+  "timetable_orphans": "您有 {count} 项更改与更新后的课表不再匹配，未予显示。",
+  "timetable_orphans_discard": "舍弃"
 }

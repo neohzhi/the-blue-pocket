@@ -162,6 +162,43 @@ void main() {
     });
   });
 
+  group('orphans', () {
+    final overrides = TimetableOverrides(
+      selectionId: _id,
+      edits: {
+        'A|1|480': const ClassPatch(name: 'Mine'),
+        'GONE|1|480': const ClassPatch(name: 'Lost'),
+      },
+      hidden: {'B|2|540', 'ALSO-GONE|3|600'},
+      added: [_class('+1', day: 5)],
+    );
+
+    test('finds changes whose class is no longer official', () {
+      final orphans = findOrphans([a, b], overrides);
+      expect(orphans.edits, {'GONE|1|480'});
+      expect(orphans.hidden, {'ALSO-GONE|3|600'});
+      expect(orphans.count, 2);
+    });
+
+    test('nothing is orphaned while every class is still official', () {
+      final intact = TimetableOverrides(
+        selectionId: _id,
+        edits: {'A|1|480': const ClassPatch(name: 'Mine')},
+        hidden: {'B|2|540'},
+        added: [_class('+1', day: 5)],
+      );
+      expect(findOrphans([a, b], intact).isEmpty, isTrue);
+    });
+
+    test('discarding keeps the matching changes and the added classes', () {
+      final cleaned = withoutOrphans([a, b], overrides);
+      expect(cleaned.edits.keys.toList(), ['A|1|480']);
+      expect(cleaned.hidden, {'B|2|540'});
+      expect(cleaned.added.map((c) => c.key).toList(), ['+1']);
+      expect(findOrphans([a, b], cleaned).isEmpty, isTrue);
+    });
+  });
+
   test('user keys are told apart from official ones', () {
     expect(isUserKey('+123'), isTrue);
     expect(isUserKey('ABC12345|1|480'), isFalse);

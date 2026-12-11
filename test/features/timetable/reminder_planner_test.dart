@@ -21,12 +21,14 @@ ReminderPlan _plan(
   DateTime? now,
   int horizon = 14,
   int max = 100,
+  DateTime? pausedThrough,
 }) => planReminders(
   classes: classes,
   campusNow: now ?? _monday8am,
   lead: _lead,
   horizonDays: horizon,
   maxReminders: max,
+  pausedThrough: pausedThrough,
 );
 
 void main() {
@@ -69,6 +71,47 @@ void main() {
     final plan = _plan(const []);
     expect(plan.reminders, isEmpty);
     expect(plan.refreshAt, isNull);
+  });
+
+  group('pause', () {
+    final monday = _class(1, 600);
+
+    test('skips classes on or before the last paused day', () {
+      // Paused through Monday 14th: the 7th and 14th are out, the 21st is in.
+      final plan = _plan(
+        [monday],
+        horizon: 15,
+        pausedThrough: DateTime.utc(2026, 12, 14),
+      );
+      expect(plan.reminders.map((r) => r.day.day).toList(), [21]);
+    });
+
+    test(
+      'a pause that covers everything leaves a nudge for the morning after',
+      () {
+        final plan = _plan(
+          [monday],
+          horizon: 14,
+          pausedThrough: DateTime.utc(2026, 12, 30),
+        );
+        expect(plan.reminders, isEmpty);
+        expect(plan.refreshAt, DateTime.utc(2026, 12, 31, 9));
+      },
+    );
+
+    test('a pause that has already ended changes nothing', () {
+      final plan = _plan(
+        [monday],
+        horizon: 7,
+        pausedThrough: DateTime.utc(2026, 12, 6),
+      );
+      expect(plan.reminders, hasLength(1));
+    });
+
+    test('no classes means nothing to nudge about', () {
+      final plan = _plan(const [], pausedThrough: DateTime.utc(2026, 12, 30));
+      expect(plan.refreshAt, isNull);
+    });
   });
 
   test('ids are stable, per day and clear of the reserved id', () {

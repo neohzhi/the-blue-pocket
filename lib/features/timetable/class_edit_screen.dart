@@ -9,7 +9,7 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/features/transit/data/route_models.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Edits one class, or adds a new one when [entry] is null. Changes are kept

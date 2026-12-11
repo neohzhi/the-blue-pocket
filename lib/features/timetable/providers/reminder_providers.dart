@@ -6,6 +6,7 @@ import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -16,15 +17,31 @@ class ReminderPrefs {
   final bool enabled;
   final int leadMinutes;
 
+  /// Last campus day of a pause, as a UTC-typed [DateTime]; null for none.
+  final DateTime? pausedThrough;
+
   const ReminderPrefs({
     this.enabled = false,
     this.leadMinutes = _defaultLeadMinutes,
+    this.pausedThrough,
   });
+
+  ReminderPrefs copyWith({
+    bool? enabled,
+    int? leadMinutes,
+    DateTime? pausedThrough,
+    bool clearPause = false,
+  }) => ReminderPrefs(
+    enabled: enabled ?? this.enabled,
+    leadMinutes: leadMinutes ?? this.leadMinutes,
+    pausedThrough: clearPause ? null : pausedThrough ?? this.pausedThrough,
+  );
 }
 
 class ReminderPrefsNotifier extends Notifier<ReminderPrefs> {
   static const _enabledKey = 'timetable_reminders_enabled';
   static const _leadKey = 'timetable_reminder_lead';
+  static const _pausedKey = 'timetable_reminders_paused_through';
 
   @override
   ReminderPrefs build() => const ReminderPrefs();
@@ -37,11 +54,12 @@ class ReminderPrefsNotifier extends Notifier<ReminderPrefs> {
       leadMinutes: kReminderLeadMinutes.contains(lead)
           ? lead!
           : _defaultLeadMinutes,
+      pausedThrough: parseDateKey(prefs.getString(_pausedKey)),
     );
   });
 
   Future<void> setEnabled(bool enabled) async {
-    state = ReminderPrefs(enabled: enabled, leadMinutes: state.leadMinutes);
+    state = state.copyWith(enabled: enabled);
     await withPrefs(
       'reminder prefs',
       (prefs) => prefs.setBool(_enabledKey, enabled),
@@ -49,10 +67,23 @@ class ReminderPrefsNotifier extends Notifier<ReminderPrefs> {
   }
 
   Future<void> setLeadMinutes(int minutes) async {
-    state = ReminderPrefs(enabled: state.enabled, leadMinutes: minutes);
+    state = state.copyWith(leadMinutes: minutes);
     await withPrefs(
       'reminder prefs',
       (prefs) => prefs.setInt(_leadKey, minutes),
+    );
+  }
+
+  /// Pauses reminders through [day]; null resumes them.
+  Future<void> setPausedThrough(DateTime? day) async {
+    state = day == null
+        ? state.copyWith(clearPause: true)
+        : state.copyWith(pausedThrough: day);
+    await withPrefs(
+      'reminder prefs',
+      (prefs) => day == null
+          ? prefs.remove(_pausedKey)
+          : prefs.setString(_pausedKey, dateKey(day)),
     );
   }
 }
@@ -98,6 +129,7 @@ final reminderSyncProvider = Provider<void>((ref) {
         classes: classes,
         lead: Duration(minutes: prefs.leadMinutes),
         campusNow: toCampusTime(DateTime.now()),
+        pausedThrough: prefs.pausedThrough,
         t: ref.read(translationProvider),
       ),
     );

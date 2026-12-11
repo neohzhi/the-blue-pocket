@@ -67,4 +67,22 @@ void main() {
       );
     });
   });
+
+  group('pause helpers', () {
+    test('a pause is active through its last day only', () {
+      final through = DateTime.utc(2026, 12, 9);
+      expect(isPausedOn(through, _at(9, 23, 59)), isTrue);
+      expect(isPausedOn(through, _at(10, 0)), isFalse);
+      expect(isPausedOn(null, _at(9, 8)), isFalse);
+    });
+
+    test('dates round-trip through text, and bad text is refused', () {
+      final day = DateTime.utc(2026, 1, 5);
+      expect(dateKey(day), '2026-01-05');
+      expect(parseDateKey('2026-01-05'), day);
+      expect(parseDateKey('2026-02-30'), isNull);
+      expect(parseDateKey('soon'), isNull);
+      expect(parseDateKey(null), isNull);
+    });
+  });
 }
