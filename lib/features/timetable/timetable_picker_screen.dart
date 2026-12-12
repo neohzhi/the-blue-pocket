@@ -126,6 +126,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
           child: TextField(
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.search,
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             decoration: InputDecoration(
               labelText: t('timetable_picker_search'),
               prefixIcon: const Icon(Icons.search),
@@ -211,6 +212,7 @@ class _PickerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.only(top: 8, bottom: bottomPadding),
       children: [
         GroupedCard(

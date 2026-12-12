@@ -27,6 +27,10 @@ String? kindLabel(Translate t, ClassKind kind) => switch (kind) {
   ClassKind.other => null,
 };
 
+/// Like [kindLabel], but names [ClassKind.other] too, for pickers.
+String kindName(Translate t, ClassKind kind) =>
+    kindLabel(t, kind) ?? t('timetable_kind_other');
+
 IconData kindIcon(ClassKind kind) => switch (kind) {
   ClassKind.lecture => Icons.menu_book_outlined,
   ClassKind.lab => Icons.science_outlined,

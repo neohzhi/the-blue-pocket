@@ -13,6 +13,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/confirm_dialog.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
@@ -180,91 +181,95 @@ class _DayView extends StatelessWidget {
     final minuteNow = now.hour * 60 + now.minute;
     final dayClasses = classesOnDay(classes, day);
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+    return Column(
       children: [
-        if (orphanCount > 0) ...[
-          _OrphanNotice(
-            text: t('timetable_orphans', {'count': '$orphanCount'}),
-            actionLabel: t('timetable_orphans_discard'),
-            onAction: onDiscardOrphans,
-          ),
-          const SizedBox(height: 16),
-        ],
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
+        PillBar<int>(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          selected: day,
+          onSelected: onDay,
+          options: [
             for (final d in days)
-              ChoiceChip(
-                label: Text(dayShortName(t, d)),
+              PillOption(
+                value: d,
+                label: dayShortName(t, d),
                 tooltip: dayName(t, d),
-                selected: d == day,
-                showCheckmark: false,
-                onSelected: (_) => onDay(d),
               ),
           ],
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  isToday
-                      ? '${dayName(t, day)} · ${t('timetable_today')}'
-                      : dayName(t, day),
-                  style: Theme.of(context).textTheme.titleLarge,
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+            children: [
+              if (orphanCount > 0) ...[
+                _OrphanNotice(
+                  text: t('timetable_orphans', {'count': '$orphanCount'}),
+                  actionLabel: t('timetable_orphans_discard'),
+                  onAction: onDiscardOrphans,
                 ),
+                const SizedBox(height: 16),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        isToday
+                            ? '${dayName(t, day)} · ${t('timetable_today')}'
+                            : dayName(t, day),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                  ),
+                  IconButton.filledTonal(
+                    tooltip: t('timetable_add_title'),
+                    icon: const Icon(Icons.add),
+                    onPressed: () => onAdd(day),
+                  ),
+                ],
               ),
-            ),
-            IconButton.filledTonal(
-              tooltip: t('timetable_add_title'),
-              icon: const Icon(Icons.add),
-              onPressed: () => onAdd(day),
-            ),
-          ],
+              const SizedBox(height: 12),
+              if (dayClasses.isEmpty)
+                Text(
+                  t('timetable_no_classes_day'),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                )
+              else
+                for (final c in dayClasses)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _tile(
+                      c,
+                      isToday && c.start <= minuteNow && minuteNow < c.end,
+                    ),
+                  ),
+              if (!hasEdits && dayClasses.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    t('timetable_edit_hint'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              if (hasEdits) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: onResetAll,
+                    icon: const Icon(Icons.restart_alt),
+                    label: Text(t('timetable_reset_all')),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        if (dayClasses.isEmpty)
-          Text(
-            t('timetable_no_classes_day'),
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          )
-        else
-          for (final c in dayClasses)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _tile(
-                c,
-                isToday && c.start <= minuteNow && minuteNow < c.end,
-              ),
-            ),
-        if (!hasEdits && dayClasses.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              t('timetable_edit_hint'),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        if (hasEdits) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: onResetAll,
-              icon: const Icon(Icons.restart_alt),
-              label: Text(t('timetable_reset_all')),
-            ),
-          ),
-        ],
       ],
     );
   }

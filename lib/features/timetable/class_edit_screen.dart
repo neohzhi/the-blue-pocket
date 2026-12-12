@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
+import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
+import 'package:the_blue_pocket/features/settings/widgets/selector_row.dart';
 import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/option_sheet.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -46,12 +50,48 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
     super.dispose();
   }
 
+  /// Releases the keyboard. Done before a dialog opens, because Flutter gives
+  /// focus back to the last text box when the dialog closes, which would bring
+  /// the keyboard straight back.
+  void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();
+
   String? get _roomOrNull {
     final room = _room.text.trim();
     return room.isEmpty ? null : room;
   }
 
+  Future<void> _pickDay() async {
+    _unfocus();
+    final t = ref.read(translationProvider);
+    final picked = await showOptionSheet<int>(
+      context,
+      title: t('timetable_field_day'),
+      selected: _day,
+      options: [
+        for (var d = 1; d <= 7; d++)
+          SheetOption(value: d, label: dayName(t, d)),
+      ],
+    );
+    if (picked != null && mounted) setState(() => _day = picked);
+  }
+
+  Future<void> _pickKind() async {
+    _unfocus();
+    final t = ref.read(translationProvider);
+    final picked = await showOptionSheet<ClassKind>(
+      context,
+      title: t('timetable_field_type'),
+      selected: _kind,
+      options: [
+        for (final k in ClassKind.values)
+          SheetOption(value: k, label: kindName(t, k)),
+      ],
+    );
+    if (picked != null && mounted) setState(() => _kind = picked);
+  }
+
   Future<void> _pickTime({required bool start}) async {
+    _unfocus();
     final picked = await showTimePicker(
       context: context,
       initialTime: minutesToTimeOfDay(start ? _start : _end),
@@ -206,97 +246,107 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          // Dragging the form dismisses the keyboard, as people expect.
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.only(top: 8, bottom: 24),
           children: [
-            TextField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              maxLength: 80,
-              decoration: InputDecoration(
-                labelText: t('timetable_field_name'),
-                errorText: _nameError ? t('timetable_error_name') : null,
+            _padded(
+              TextField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                maxLength: 80,
+                decoration: InputDecoration(
+                  labelText: t('timetable_field_name'),
+                  errorText: _nameError ? t('timetable_error_name') : null,
+                ),
+                onTapOutside: (_) => _unfocus(),
+                onChanged: (_) {
+                  if (_nameError) setState(() => _nameError = false);
+                },
               ),
-              onChanged: (_) {
-                if (_nameError) setState(() => _nameError = false);
-              },
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _room,
-              textInputAction: TextInputAction.done,
-              maxLength: 40,
-              decoration: InputDecoration(labelText: t('timetable_field_room')),
+            _padded(
+              TextField(
+                controller: _room,
+                textInputAction: TextInputAction.done,
+                maxLength: 40,
+                decoration: InputDecoration(
+                  labelText: t('timetable_field_room'),
+                ),
+                onTapOutside: (_) => _unfocus(),
+                onSubmitted: (_) => _unfocus(),
+              ),
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<int>(
-              initialValue: _day,
-              decoration: InputDecoration(labelText: t('timetable_field_day')),
-              items: [
-                for (var d = 1; d <= 7; d++)
-                  DropdownMenuItem(value: d, child: Text(dayName(t, d))),
-              ],
-              onChanged: (d) => setState(() => _day = d ?? _day),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<ClassKind>(
-              initialValue: _kind,
-              decoration: InputDecoration(labelText: t('timetable_field_type')),
-              items: [
-                for (final k in ClassKind.values)
-                  DropdownMenuItem(
-                    value: k,
-                    child: Text(kindLabel(t, k) ?? t('timetable_kind_other')),
-                  ),
-              ],
-              onChanged: (k) => setState(() => _kind = k ?? _kind),
-            ),
-            const SizedBox(height: 16),
-            GroupedCard(
-              child: Column(
-                children: [
-                  ListTile(
-                    title: Text(t('timetable_field_start')),
-                    trailing: Text(
-                      time(_start),
-                      style: theme.textTheme.titleMedium,
+            _padded(
+              GroupedCard(
+                child: Column(
+                  children: [
+                    SelectorRow(
+                      icon: Icons.calendar_today_outlined,
+                      color: UniMapAccents.blue,
+                      label: t('timetable_field_day'),
+                      value: dayName(t, _day),
+                      onTap: _pickDay,
                     ),
-                    onTap: () => _pickTime(start: true),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    title: Text(t('timetable_field_end')),
-                    trailing: Text(
-                      time(_end),
-                      style: theme.textTheme.titleMedium,
+                    const RowDivider(),
+                    SelectorRow(
+                      icon: kindIcon(_kind),
+                      color: UniMapAccents.violet,
+                      label: t('timetable_field_type'),
+                      value: kindName(t, _kind),
+                      onTap: _pickKind,
                     ),
-                    onTap: () => _pickTime(start: false),
-                  ),
-                ],
+                    const RowDivider(),
+                    SelectorRow(
+                      icon: Icons.schedule,
+                      color: UniMapAccents.teal,
+                      label: t('timetable_field_start'),
+                      value: time(_start),
+                      onTap: () => _pickTime(start: true),
+                    ),
+                    const RowDivider(),
+                    SelectorRow(
+                      icon: Icons.schedule,
+                      color: UniMapAccents.coral,
+                      label: t('timetable_field_end'),
+                      value: time(_end),
+                      onTap: () => _pickTime(start: false),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (_timeError)
-              _Note(
-                text: t('timetable_error_time'),
-                color: theme.colorScheme.error,
+              _padded(
+                _Note(
+                  text: t('timetable_error_time'),
+                  color: theme.colorScheme.error,
+                ),
               ),
             if (overlap != null)
-              _Note(
-                text: t('timetable_conflict', {
-                  'subject': overlap.name,
-                  'time': timeRange(context, overlap),
-                }),
-                color: theme.colorScheme.onSurfaceVariant,
-                icon: Icons.warning_amber_rounded,
+              _padded(
+                _Note(
+                  text: t('timetable_conflict', {
+                    'subject': overlap.name,
+                    'time': timeRange(context, overlap),
+                  }),
+                  color: theme.colorScheme.onSurfaceVariant,
+                  icon: Icons.warning_amber_rounded,
+                ),
               ),
             if (canReset) ...[
               const SizedBox(height: 16),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _resetToOfficial,
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(t('timetable_reset_class')),
+              _padded(
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _resetToOfficial,
+                    icon: const Icon(Icons.restart_alt),
+                    label: Text(t('timetable_reset_class')),
+                  ),
                 ),
               ),
             ],
@@ -306,6 +356,10 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
     );
   }
 }
+
+const _sidePadding = EdgeInsets.symmetric(horizontal: 16);
+
+Widget _padded(Widget child) => Padding(padding: _sidePadding, child: child);
 
 class _Note extends StatelessWidget {
   final String text;
