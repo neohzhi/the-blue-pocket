@@ -177,11 +177,7 @@ class _PillChip<T> extends StatelessWidget {
     );
 
     if (option.tooltip case final tip?) {
-      pill = Tooltip(
-        message: tip,
-        excludeFromSemantics: true,
-        child: pill,
-      );
+      pill = Tooltip(message: tip, excludeFromSemantics: true, child: pill);
     }
     return pill;
   }

@@ -129,7 +129,7 @@ class ReminderScheduler {
         );
       }
       await _store.write(signature);
-      });
+    });
   }
 
   Future<void> _cancelAll() async {

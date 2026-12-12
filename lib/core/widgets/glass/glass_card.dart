@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -71,6 +72,20 @@ class _GlassCardState extends State<GlassCard>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
+  /// True while the card shows its keyboard / D-pad focus ring. A notifier
+  /// keeps focus changes from rebuilding the blur subtree.
+  final ValueNotifier<bool> _focused = ValueNotifier<bool>(false);
+
+  /// Created once so [FocusableActionDetector] doesn't get a new map per build.
+  late final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) {
+        unawaited(_activateFromKeyboard());
+        return null;
+      },
+    ),
+  };
+
   @override
   void initState() {
     super.initState();
@@ -87,15 +102,26 @@ class _GlassCardState extends State<GlassCard>
 
   @override
   void dispose() {
+    _focused.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   void _handleTap() {
-    if (widget.onTap != null && widget.enabled) {
-      HapticFeedback.lightImpact();
-      widget.onTap!();
-    }
+    final onTap = widget.onTap;
+    if (onTap == null || !widget.enabled) return;
+    HapticFeedback.lightImpact();
+    onTap();
+  }
+
+  /// Enter / Space / D-pad select. Plays the same press animation as a touch
+  /// tap, but skips the haptic since there is nothing to feel on a keyboard.
+  Future<void> _activateFromKeyboard() async {
+    final onTap = widget.onTap;
+    if (onTap == null || !widget.enabled) return;
+    onTap();
+    await _controller.forward();
+    if (mounted) await _controller.reverse();
   }
 
   @override
@@ -137,25 +163,43 @@ class _GlassCardState extends State<GlassCard>
       child: Material(type: MaterialType.transparency, child: widget.child),
     );
 
+    final Widget surface = !doBlur
+        ? filledChild
+        : (widget.useGroupedFilter
+              ? BackdropFilter.grouped(
+                  filter: ImageFilter.blur(
+                    sigmaX: widget.blur,
+                    sigmaY: widget.blur,
+                  ),
+                  child: filledChild,
+                )
+              : BackdropFilter(
+                  filter: ImageFilter.blur(
+                    sigmaX: widget.blur,
+                    sigmaY: widget.blur,
+                  ),
+                  child: filledChild,
+                ));
+
     final Widget clipped = ClipRRect(
       borderRadius: radius,
-      child: !doBlur
-          ? filledChild
-          : (widget.useGroupedFilter
-                ? BackdropFilter.grouped(
-                    filter: ImageFilter.blur(
-                      sigmaX: widget.blur,
-                      sigmaY: widget.blur,
-                    ),
-                    child: filledChild,
-                  )
-                : BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: widget.blur,
-                      sigmaY: widget.blur,
-                    ),
-                    child: filledChild,
-                  )),
+      child: widget.onTap == null
+          ? surface
+          : Stack(
+              // Pass constraints through so the card sizes exactly as it did
+              // before the focus ring was added.
+              fit: StackFit.passthrough,
+              children: [
+                surface,
+                Positioned.fill(
+                  child: _FocusRing(
+                    focused: _focused,
+                    borderRadius: radius,
+                    color: scheme.primary,
+                  ),
+                ),
+              ],
+            ),
     );
 
     Widget content = RepaintBoundary(
@@ -170,23 +214,34 @@ class _GlassCardState extends State<GlassCard>
     );
 
     if (widget.onTap != null) {
-      final gestureContent = GestureDetector(
-        // Handled by the Semantics wrapper below to avoid a duplicate tap
-        // target.
-        excludeFromSemantics: true,
-        onTapDown: widget.enabled ? (_) => _controller.forward() : null,
-        onTapUp: widget.enabled
-            ? (_) {
-                _controller.reverse();
-                _handleTap();
-              }
-            : null,
-        onTapCancel: widget.enabled ? () => _controller.reverse() : null,
-        child: AnimatedBuilder(
-          animation: _scaleAnimation,
-          builder: (context, child) =>
-              Transform.scale(scale: _scaleAnimation.value, child: child),
-          child: content,
+      // Adds a focus stop, Enter / Space (ActivateIntent) and a click cursor
+      // so keyboards, D-pads and desktop / web pointers can use the card.
+      // Touch and screen readers are unchanged.
+      final gestureContent = FocusableActionDetector(
+        enabled: widget.enabled,
+        mouseCursor: widget.enabled
+            ? SystemMouseCursors.click
+            : MouseCursor.defer,
+        onShowFocusHighlight: (focused) => _focused.value = focused,
+        actions: _actions,
+        child: GestureDetector(
+          // Handled by the Semantics wrapper below to avoid a duplicate tap
+          // target.
+          excludeFromSemantics: true,
+          onTapDown: widget.enabled ? (_) => _controller.forward() : null,
+          onTapUp: widget.enabled
+              ? (_) {
+                  _controller.reverse();
+                  _handleTap();
+                }
+              : null,
+          onTapCancel: widget.enabled ? () => _controller.reverse() : null,
+          child: AnimatedBuilder(
+            animation: _scaleAnimation,
+            builder: (context, child) =>
+                Transform.scale(scale: _scaleAnimation.value, child: child),
+            child: content,
+          ),
         ),
       );
 
@@ -206,6 +261,40 @@ class _GlassCardState extends State<GlassCard>
     }
 
     return content;
+  }
+}
+
+/// Inset focus outline drawn inside the card's clip so it is never cut off and
+/// never changes layout. Rebuilds alone when [focused] changes.
+class _FocusRing extends StatelessWidget {
+  final ValueListenable<bool> focused;
+  final BorderRadius borderRadius;
+  final Color color;
+
+  const _FocusRing({
+    required this.focused,
+    required this.borderRadius,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ValueListenableBuilder<bool>(
+          valueListenable: focused,
+          builder: (context, isFocused, _) {
+            if (!isFocused) return const SizedBox.shrink();
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: borderRadius,
+                border: Border.all(color: color, width: 2),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 

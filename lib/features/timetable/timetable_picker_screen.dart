@@ -50,9 +50,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
         programme: _programme!.code,
         groupId: _group!.id,
       ));
-      await ref
-          .read(timetableOverridesProvider.notifier)
-          .discardIfOtherGroup();
+      await ref.read(timetableOverridesProvider.notifier).discardIfOtherGroup();
       if (mounted) Navigator.of(context).pop();
     } finally {
       _confirming = false;
@@ -255,7 +253,8 @@ class _GroupList extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => _LoadError(
             t: t,
-            onRetry: () => ref.invalidate(programmeGroupsProvider(programme.file)),
+            onRetry: () =>
+                ref.invalidate(programmeGroupsProvider(programme.file)),
           ),
           data: (groups) => _PickerList(
             bottomPadding: bottomPadding,
@@ -303,9 +302,8 @@ class _PickerList extends StatelessWidget {
                   Divider(
                     height: 1,
                     indent: 16,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.outlineVariant.withValues(alpha: 0.2),
+                    color: Theme.of(context).colorScheme.outlineVariant
+                        .withValues(alpha: 0.2),
                   ),
                 ListTile(
                   title: Text(rows[i].title),

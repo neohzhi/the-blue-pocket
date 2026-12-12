@@ -25,8 +25,7 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
       _ReminderSettingsScreenState();
 }
 
-class _ReminderSettingsScreenState
-    extends ConsumerState<ReminderSettingsScreen>
+class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     with WidgetsBindingObserver {
   late Future<bool> _permitted = ReminderService.permissionGranted();
   late Future<int> _scheduled = ReminderService.pendingReminderCount();
@@ -136,7 +135,8 @@ class _ReminderSettingsScreenState
     final isDark = theme.brightness == Brightness.dark;
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
     final pausedThrough = prefs.pausedThrough;
-    final paused = pausedThrough != null && isPausedOn(pausedThrough, campusNow);
+    final paused =
+        pausedThrough != null && isPausedOn(pausedThrough, campusNow);
     final pauseSubtitle = paused
         ? t('reminders_paused_until', {
             'date': MaterialLocalizations.of(context).formatMediumDate(
