@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart' as geo;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
@@ -36,6 +38,18 @@ class ReminderService {
 
   /// Whether the system currently lets this app show notifications.
   static Future<bool> permissionGranted() => _gateway.permissionGranted();
+
+  /// Opens this app's page in the phone's settings. Once the system stops
+  /// showing the permission prompt, that is the only place to allow
+  /// notifications.
+  static Future<void> openSystemSettings() async {
+    if (!_gateway.ready) return;
+    try {
+      await geo.Geolocator.openAppSettings();
+    } on PlatformException catch (e, st) {
+      debugPrint('Opening settings failed: $e\n$st');
+    }
+  }
 
   /// Reminders waiting to fire, not counting the "reopen the app" notice.
   static Future<int> pendingReminderCount() async {

@@ -197,6 +197,41 @@ void main() {
     );
   });
 
+  test('a queued sync that a newer one replaces is skipped', () async {
+    final first = sync([_class(1, 600)]);
+    final second = sync([_class(1, 660)]);
+    final third = sync([_class(1, 720)]);
+    await Future.wait([first, second, third]);
+
+    // Three runs would each cancel and reschedule everything.
+    expect(gateway.calls.where((c) => c.name == 'cancelAll'), hasLength(1));
+    expect(gateway.scheduled.values.any((n) => n.body.contains('720')), isTrue);
+    expect(
+      gateway.scheduled.values.any(
+        (n) => n.body.contains('600') || n.body.contains('660'),
+      ),
+      isFalse,
+    );
+  });
+
+  test('a cancelAll queued after a sync still clears everything', () async {
+    final pending = sync([_class(1, 600)]);
+    final cancel = scheduler.cancelAll();
+    await Future.wait([pending, cancel]);
+
+    expect(gateway.scheduled, isEmpty);
+    expect(store.value, isNull);
+  });
+
+  test('a sync queued after a cancelAll schedules again', () async {
+    final first = sync([_class(1, 600)]);
+    final cancel = scheduler.cancelAll();
+    final second = sync([_class(1, 660)]);
+    await Future.wait([first, cancel, second]);
+
+    expect(gateway.scheduled.values.any((n) => n.body.contains('660')), isTrue);
+  });
+
   test('cancelAll clears the notifications and the remembered plan', () async {
     await sync([_class(1, 600)]);
 

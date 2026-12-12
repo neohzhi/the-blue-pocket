@@ -42,6 +42,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   late ClassKind _kind = widget.entry?.kind ?? ClassKind.lecture;
   bool _nameError = false;
   bool _timeError = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -109,6 +110,19 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
       }
       _timeError = false;
     });
+  }
+
+  /// Runs one action at a time. A second tap while the first is still saving
+  /// would add the class twice (each add gets its own key) and pop a screen
+  /// too many.
+  Future<void> _once(Future<void> Function() action) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await action();
+    } finally {
+      _busy = false;
+    }
   }
 
   Future<void> _save() async {
@@ -227,7 +241,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
             IconButton(
               tooltip: t('timetable_delete'),
               icon: const Icon(Icons.delete_outline),
-              onPressed: _remove,
+              onPressed: () => _once(_remove),
             ),
         ],
       ),
@@ -238,7 +252,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
             ),
-            onPressed: _save,
+            onPressed: () => _once(_save),
             child: Text(t('timetable_save')),
           ),
         ),
@@ -343,7 +357,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
-                    onPressed: _resetToOfficial,
+                    onPressed: () => _once(_resetToOfficial),
                     icon: const Icon(Icons.restart_alt),
                     label: Text(t('timetable_reset_class')),
                   ),

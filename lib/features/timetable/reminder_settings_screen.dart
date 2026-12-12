@@ -11,6 +11,7 @@ import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart'
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/reminder_help.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -25,9 +26,30 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReminderSettingsScreenState
-    extends ConsumerState<ReminderSettingsScreen> {
+    extends ConsumerState<ReminderSettingsScreen>
+    with WidgetsBindingObserver {
   late Future<bool> _permitted = ReminderService.permissionGranted();
   late Future<int> _scheduled = ReminderService.pendingReminderCount();
+  bool _asking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The person may have just allowed notifications in the phone's settings;
+  /// without this the "blocked" note stays until they leave the screen.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshStatus();
+  }
 
   void _refreshStatus() => setState(() {
     _permitted = ReminderService.permissionGranted();
@@ -41,17 +63,35 @@ class _ReminderSettingsScreenState
     final t = ref.read(translationProvider);
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
-    if (ref.read(timetableSelectionProvider) == null) {
+    // Also covers a saved group the latest timetable no longer has.
+    if (ref.read(selectedGroupProvider).value == null) {
       showAppSnackBar(messenger, scheme, t('reminders_need_group'));
       return;
     }
-    if (await ReminderService.requestPermission()) {
-      await notifier.setEnabled(true);
-    } else {
-      showAppSnackBar(messenger, scheme, t('reminders_blocked'));
+    // A second request while the prompt is up fails and would show "blocked".
+    if (_asking) return;
+    _asking = true;
+    try {
+      if (await ReminderService.requestPermission()) {
+        await notifier.setEnabled(true);
+      } else if (mounted) {
+        showAppSnackBar(
+          messenger,
+          scheme,
+          t('reminders_blocked'),
+          actionLabel: t('map_action_open_settings'),
+          onAction: ReminderService.openSystemSettings,
+        );
+      }
+    } finally {
+      _asking = false;
     }
     if (mounted) _refreshStatus();
   }
+
+  void _chooseGroup() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const TimetablePickerScreen()),
+  );
 
   Future<void> _pickPause(ReminderPrefs prefs) async {
     final notifier = ref.read(reminderPrefsProvider.notifier);
@@ -82,6 +122,14 @@ class _ReminderSettingsScreenState
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
     final prefs = ref.watch(reminderPrefsProvider);
+    final group = ref.watch(selectedGroupProvider);
+    // Reminders are on, but the saved group is gone: nothing can be scheduled,
+    // so say so rather than leave the switch on and silent.
+    final groupMissing =
+        prefs.enabled &&
+        ref.watch(timetableSelectionProvider) != null &&
+        group.hasValue &&
+        group.value == null;
     final campusNow = ref.watch(campusTimeProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -133,17 +181,19 @@ class _ReminderSettingsScreenState
               future: _permitted,
               builder: (context, snapshot) =>
                   prefs.enabled && snapshot.data == false
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
-                      child: Text(
-                        t('reminders_blocked'),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.error,
-                        ),
-                      ),
+                  ? _StatusNote(
+                      message: t('reminders_blocked'),
+                      actionLabel: t('map_action_open_settings'),
+                      onAction: ReminderService.openSystemSettings,
                     )
                   : const SizedBox.shrink(),
             ),
+            if (groupMissing)
+              _StatusNote(
+                message: t('timetable_stale_body'),
+                actionLabel: t('timetable_choose_group'),
+                onAction: _chooseGroup,
+              ),
             const SizedBox(height: 28),
             SettingsSection(
               title: t('reminders_lead_label'),
@@ -209,6 +259,47 @@ class _ReminderSettingsScreenState
             ReminderHelp(permitted: _permitted, scheduled: _scheduled),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Something that stops reminders, with the one action that fixes it.
+class _StatusNote extends StatelessWidget {
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  const _StatusNote({
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(48, 48),
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            child: Text(actionLabel),
+          ),
+        ],
       ),
     );
   }

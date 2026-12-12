@@ -54,6 +54,7 @@ class ReminderScheduler {
   final NotificationGateway _gateway;
   final SignatureStore _store;
   Future<void> _tail = Future.value();
+  int _syncTickets = 0;
 
   ReminderScheduler(this._gateway, this._store);
 
@@ -63,7 +64,9 @@ class ReminderScheduler {
   Future<Set<int>> pendingIds() => _serialized(_gateway.pendingIds);
 
   /// Replaces what is scheduled with the plan for [classes]; does nothing when
-  /// the plan and the pending notifications already agree.
+  /// the plan and the pending notifications already agree. A call still
+  /// queued when a newer one arrives is dropped: the newer one carries the
+  /// latest settings, and running both would cancel and schedule twice.
   Future<void> sync({
     required List<ClassEntry> classes,
     required Duration lead,
@@ -72,58 +75,62 @@ class ReminderScheduler {
     required int maxReminders,
     required ReminderTexts texts,
     DateTime? pausedThrough,
-  }) => _serialized(() async {
-    final plan = planReminders(
-      classes: classes,
-      campusNow: campusNow,
-      lead: lead,
-      horizonDays: horizonDays,
-      maxReminders: maxReminders,
-      pausedThrough: pausedThrough,
-    );
-    final refreshAt = plan.refreshAt;
-    final expected = {
-      for (final r in plan.reminders) r.id,
-      if (refreshAt != null) kRefreshNotificationId,
-    };
-    if (expected.isEmpty) return _cancelAll();
-
-    final signature = [
-      for (final r in plan.reminders)
-        '${r.id}@${r.fireAt.millisecondsSinceEpoch}',
-      if (refreshAt != null) 'refresh@${refreshAt.millisecondsSinceEpoch}',
-      texts.fingerprint,
-    ].join('|');
-    final pending = await _gateway.pendingIds();
-    if (pending.length == expected.length &&
-        pending.containsAll(expected) &&
-        await _store.read() == signature) {
-      return;
-    }
-
-    await _gateway.cancelAll();
-    for (final r in plan.reminders) {
-      await _gateway.schedule(
-        id: r.id,
-        at: r.fireAt,
-        title: r.entry.name,
-        body: texts.body(r.entry),
-        channelName: texts.channelName,
-        channelDescription: texts.channelDescription,
+  }) {
+    final ticket = ++_syncTickets;
+    return _serialized(() async {
+      if (ticket != _syncTickets) return;
+      final plan = planReminders(
+        classes: classes,
+        campusNow: campusNow,
+        lead: lead,
+        horizonDays: horizonDays,
+        maxReminders: maxReminders,
+        pausedThrough: pausedThrough,
       );
-    }
-    if (refreshAt != null) {
-      await _gateway.schedule(
-        id: kRefreshNotificationId,
-        at: refreshAt,
-        title: texts.refreshTitle,
-        body: texts.refreshBody,
-        channelName: texts.channelName,
-        channelDescription: texts.channelDescription,
-      );
-    }
-    await _store.write(signature);
-  });
+      final refreshAt = plan.refreshAt;
+      final expected = {
+        for (final r in plan.reminders) r.id,
+        if (refreshAt != null) kRefreshNotificationId,
+      };
+      if (expected.isEmpty) return _cancelAll();
+
+      final signature = [
+        for (final r in plan.reminders)
+          '${r.id}@${r.fireAt.millisecondsSinceEpoch}',
+        if (refreshAt != null) 'refresh@${refreshAt.millisecondsSinceEpoch}',
+        texts.fingerprint,
+      ].join('|');
+      final pending = await _gateway.pendingIds();
+      if (pending.length == expected.length &&
+          pending.containsAll(expected) &&
+          await _store.read() == signature) {
+        return;
+      }
+
+      await _gateway.cancelAll();
+      for (final r in plan.reminders) {
+        await _gateway.schedule(
+          id: r.id,
+          at: r.fireAt,
+          title: r.entry.name,
+          body: texts.body(r.entry),
+          channelName: texts.channelName,
+          channelDescription: texts.channelDescription,
+        );
+      }
+      if (refreshAt != null) {
+        await _gateway.schedule(
+          id: kRefreshNotificationId,
+          at: refreshAt,
+          title: texts.refreshTitle,
+          body: texts.refreshBody,
+          channelName: texts.channelName,
+          channelDescription: texts.channelDescription,
+        );
+      }
+      await _store.write(signature);
+      });
+  }
 
   Future<void> _cancelAll() async {
     await _gateway.cancelAll();

@@ -26,6 +26,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
   ProgrammeEntry? _programme;
   GroupTimetable? _group;
   String _query = '';
+  bool _confirming = false;
 
   bool get _atStart => _semester == null;
 
@@ -40,13 +41,22 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
   });
 
   Future<void> _confirm() async {
-    await ref.read(timetableSelectionProvider.notifier).select((
-      semesterId: _semester!.id,
-      programme: _programme!.code,
-      groupId: _group!.id,
-    ));
-    await ref.read(timetableOverridesProvider.notifier).discardIfOtherGroup();
-    if (mounted) Navigator.of(context).pop();
+    // A second tap would pop again and leave the timetable screen too.
+    if (_confirming) return;
+    _confirming = true;
+    try {
+      await ref.read(timetableSelectionProvider.notifier).select((
+        semesterId: _semester!.id,
+        programme: _programme!.code,
+        groupId: _group!.id,
+      ));
+      await ref
+          .read(timetableOverridesProvider.notifier)
+          .discardIfOtherGroup();
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      _confirming = false;
+    }
   }
 
   @override
