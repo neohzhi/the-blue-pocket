@@ -1,6 +1,6 @@
 # Terms of Service for The Blue Pocket
 
-Last updated: November 15, 2026 (version 1)
+Last updated: December 10, 2026 (version 2)
 
 Welcome to The Blue Pocket. Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using The Blue Pocket, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
 
@@ -33,6 +33,7 @@ You agree **NOT** to:
 The application provides campus maps, calculated transit schedules, facility information, and shortcuts to external portals using a combination of third-party mapping services, static timetables, public information, and manually curated data.
 
 - **Estimated Transit Information:** Bus departure times, route sequences, and arrival estimates are calculated using available schedules and app-defined logic. They do **NOT** use live GPS tracking of transit vehicles. Actual departure and arrival times may differ due to traffic, weather, operational changes, driver breaks, route changes, delays, or other circumstances.
+- **Timetable and Reminders:** Class timetables are based on published UniMAP timetable data at the time of release and may change or contain errors. Class reminders are best-effort: your device may delay or not deliver them, for example because of battery saving or blocked notifications. They do not replace the official timetable.
 - **Map and Facility Information:** Map pins, facility locations, building markers, and other points of interest are maintained on a best-effort basis using available public information and mapping data. Some information may be incomplete, outdated, or inaccurate.
 - **Incomplete Map Coverage:** The app does not guarantee that every campus building, facility, road, pathway, or point of interest is represented or accurately positioned.
 - **User Verification:** Map, transit, schedule, and facility information should be treated as general reference information. For important or time-sensitive matters, such as examinations, lectures, official events, deadlines, or administrative requirements, users should verify information through official UniMAP sources.

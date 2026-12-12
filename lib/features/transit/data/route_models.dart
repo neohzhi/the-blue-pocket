@@ -1,4 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
+
+// The time helpers used to live here; other transit code still reaches them
+// through this file.
+export 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 class RouteStop {
   final String nameKey;
@@ -138,30 +143,6 @@ List<TimeOfDay> intervalTimes({
   return [
     for (var m = startMin; m <= endMin; m += interval) minutesToTimeOfDay(m),
   ];
-}
-
-int timeOfDayToMinutes(TimeOfDay time) => time.hour * 60 + time.minute;
-
-/// Inverse of [timeOfDayToMinutes]. Wraps [minutes] into a single day.
-TimeOfDay minutesToTimeOfDay(int minutes) {
-  final wrapped = minutes % 1440;
-  return TimeOfDay(hour: wrapped ~/ 60, minute: wrapped % 60);
-}
-
-String formatTimeOfDay12h(TimeOfDay time) {
-  final hour12 = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-  final minute = time.minute.toString().padLeft(2, '0');
-  final period = time.period == DayPeriod.am ? 'AM' : 'PM';
-  return '$hour12:$minute $period';
-}
-
-/// Formats [time] using the active locale and the system 24-hour setting. The
-/// widget keeps [formatTimeOfDay12h].
-String formatTimeLocalized(BuildContext context, TimeOfDay time) {
-  return MaterialLocalizations.of(context).formatTimeOfDay(
-    time,
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
 }
 
 /// Formats the Jumaat break window as "12:30 PM – 2:30 PM". Pass [format] for a

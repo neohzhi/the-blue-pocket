@@ -26,10 +26,13 @@ if (hasReleaseSigning) {
 
 android {
     namespace = "com.thebluepocket.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs at least 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications schedules with java.time on older Android.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -88,6 +91,8 @@ dependencies {
     // flutter_custom_tabs already pulls this in transitively, but only as an
     // implementation dependency of the plugin, so the app module declares its own.
     implementation("androidx.browser:browser:1.8.0")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // JVM unit tests under src/test/kotlin (BusWidget*Test, PortalUrlPolicyTest).
     testImplementation("junit:junit:4.13.2")

@@ -15,9 +15,9 @@ import 'package:the_blue_pocket/features/legal/legal_model.dart';
 
 /// Integer version of the two documents. [kTermsVersion] in the consent
 /// provider follows it.
-const int kLegalVersion = 1;
+const int kLegalVersion = 2;
 
-const String kLegalLastUpdated = 'November 15, 2026';
+const String kLegalLastUpdated = 'December 10, 2026';
 
 const LegalDocument kPrivacyPolicy = LegalDocument(
   title: 'Privacy Policy for $kAppName',
@@ -91,7 +91,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
         '• **What we process:** User preferences and settings such as '
             'dark/light mode, selected language, map filter settings, '
             'preferred campus view, your pinned bus route and transit '
-            'selections, Student Hub layout and Home Screen shortcut '
+            'selections, your chosen timetable group, any changes you '
+            'make to its classes, and class reminder settings, Student Hub layout and Home Screen shortcut '
             'settings, and a record that you accepted these documents (the '
             'version you accepted, the date and time you accepted it, and '
             'whether you have seen the introduction).',
@@ -121,6 +122,29 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'locally. It does not access the network, does not '
             'collect location, and does not transmit any information '
             'off your device.',
+      ],
+    ),
+
+    LegalSection(
+      number: '1B-2',
+      title: 'Timetable & Class Reminders',
+      lines: [
+        '• **What happens:** You can choose your programme and group '
+            'from timetable data that is bundled inside the app, and '
+            'edit, add or remove classes. The timetable is shown on '
+            'your device, and your choice and changes are saved '
+            'locally. If you turn on class reminders, the app asks for '
+            'your device\'s notification permission and schedules '
+            'notifications on your device for roughly the next three '
+            'weeks. It updates them when you open the app and after '
+            'your device restarts.',
+
+        '• **What this involves:** Timetable display and reminders '
+            'work entirely on your device. They do not access the '
+            'network, do not collect location, and do not transmit '
+            'any information off your device. You can turn reminders '
+            'off in the app, or block notifications in your device\'s '
+            'system settings.',
       ],
     ),
 
@@ -270,7 +294,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             '"Reset app data". This erases the preferences and '
             'selections the app has saved on your device, including '
             'your language, theme, map filters, pinned bus route, '
-            'Student Hub layout, and your record of accepting these '
+            'timetable group, timetable edits and class reminders '
+            '(scheduled reminders are cancelled), Student Hub layout, and your record of accepting these '
             'documents. The welcome and consent screens then appear '
             'again. It does not remove widgets or shortcuts you added '
             'to your home screen yourself (remove those through your '
@@ -442,6 +467,13 @@ const LegalDocument kTermsOfService = LegalDocument(
             'Actual departure and arrival times may differ due to '
             'traffic, weather, operational changes, driver breaks, '
             'route changes, delays, or other circumstances.',
+
+        '• **Timetable and Reminders:** Class timetables are based on '
+            'published UniMAP timetable data at the time of release and '
+            'may change or contain errors. Class reminders are '
+            'best-effort: your device may delay or not deliver them, for '
+            'example because of battery saving or blocked notifications. '
+            'They do not replace the official timetable.',
 
         '• **Map and Facility Information:** Map pins, facility '
             'locations, building markers, and other points of '

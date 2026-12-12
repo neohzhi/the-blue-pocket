@@ -1,0 +1,102 @@
+# Timetable and class reminders
+
+Students pick their programme and group from the official UniMAP timetable,
+see their classes, edit them, and get optional reminders. Everything runs on
+the device: no accounts, no network, no analytics.
+
+## How the pieces fit
+
+```
+FET *_subgroups.xml ──tool/timetable/convert_fet.py──▶ assets/timetable/*.json
+                                                            │ (bundled in the app)
+        timetable_providers ◀── timetable_catalogue ◀───────┘
+               │
+               ├─ selection (group)  ┐
+               └─ official classes   ├─▶ effectiveClassesProvider ─▶ screens
+        timetable_overrides_provider ┘   (official + the person's edits)
+                                                   │
+        reminder_providers ── reminder_planner ◀───┘  (pure: what to remind)
+                    │
+        reminder_scheduler (pure: make notifications match the plan)
+                    │
+        reminder_service ──▶ flutter_local_notifications
+```
+
+Logic that can be tested without Flutter is kept free of Flutter imports:
+`data/timetable_models.dart`, `timetable_schedule.dart`, `timetable_overrides.dart`,
+`reminder_planner.dart`, `reminder_scheduler.dart`.
+
+## Updating the data for a new semester
+
+1. Get the `*_subgroups.xml` exports.
+2. Regenerate (this replaces the folder, so list every semester to keep):
+
+   ```bash
+   python3 tool/timetable/convert_fet.py \
+     --semester 2027-28-s1-bachelor "Bachelor, Semester 1" bachelor.xml \
+     --semester 2027-28-s2-diploma  "Diploma, Semester 2"  diploma.xml
+   python3 -m unittest discover -s tool/timetable
+   ```
+3. Later, `convert_fet.py --check ...` with the same arguments confirms the
+   bundled JSON still matches an XML. `index.json` records each source's
+   SHA-256, because the XML itself carries no date or version.
+4. Release the app. A saved group that is missing from the new data makes the
+   app ask the person to choose again. If an update removes a class the person
+   had edited or removed, the timetable says how many of their changes no
+   longer match and offers to discard them; nothing is dropped silently.
+
+The converter stops with a list of problems on any unexpected shape. It never
+reads lecturer names.
+
+## Data rules worth keeping
+
+- **Class identity** is `subject|weekday|start`. Never use FET's activity id
+  (renumbered every export) or the derived `kind` (a heuristic that may be
+  refined). The person's edits attach to this key.
+- **Group ids** ignore the size in names like `Y1G1 (25)`, which changes between
+  exports. Two groups that share a name keep their sizes (`Y2G2 (20)` and
+  `(30)` are different groups).
+- **JSON is additive.** Readers ignore unknown fields; a breaking change raises
+  `schema` in `timetable_models.dart` and the converter together.
+- **All times are campus time** (UTC+8, no daylight saving). Code passes campus
+  wall-clock values as UTC-typed `DateTime`s so the phone's timezone cannot
+  shift them.
+
+## Reminders
+
+- Scheduled for the next 21 days as one-off local notifications; rebuilt when
+  the app starts or resumes and after any change to the group, edits, settings
+  or language. Android also restores them after a reboot.
+- Android keeps up to 200; iOS keeps 64, so 56 are used, nearest first.
+- A "reopen the app" notice sits at the end of the window (or the morning after
+  a pause ends), so reminders cannot silently run out.
+- Inexact alarms are used, so no special exact-alarm permission is needed.
+  Phones with aggressive battery saving may delay them; the settings screen
+  explains this and shows what the app has scheduled.
+- Permission is requested only when the person turns reminders on.
+- "Pause reminders" skips classes through a chosen date. It stands in for a
+  semester calendar (holidays, exam weeks), which the XML does not contain.
+
+## Not built yet
+
+Week grid, notification tap opening the timetable, per-class reminder times, quiet hours, an exact-alarm
+option, room-to-map links, a next-class home widget, calendar export.
+
+## Testing
+
+Runs in CI (`.github/workflows/timetable-data.yml`): converter tests and
+validation of the bundled JSON.
+
+Runs with `flutter test`: `test/features/timetable/` (models, schedule, edits,
+planner, scheduler), and the reset test in `test/settings/`.
+
+Not automated, check on a real device before a release:
+
+- Turn reminders on: the permission prompt appears once, and a test class
+  reminder arrives at the chosen lead time on Android and iOS.
+- Deny the permission, then re-enable it from system settings.
+- Edit a class, then confirm its reminder moves; pause and resume.
+- Restart the phone; Android reminders should still fire.
+- TalkBack or VoiceOver: each class card is read once, with its time and room.
+- Text size at 200%, dark and light themes, and a 12-hour and 24-hour clock.
+- Reset app data cancels pending reminders.

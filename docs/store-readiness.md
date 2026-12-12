@@ -22,6 +22,7 @@ The hosted copies are generated from the same source as the in-app text (`lib/fe
 | Settings and choices are stored on the device only (SharedPreferences) | `lib/**/providers/*` |
 | Precise location is read on the device to show your position. The permission prompt appears only when the person taps the map's "centre on me" button; once allowed (including through system settings), the map shows the position automatically while the app is in the foreground | `map_screen.dart` (`_centerOnUserLocation`); manifest `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`; iOS `NSLocationWhenInUseUsageDescription` |
 | The Mapbox SDK loads the map and may send usage and telemetry data with device and network details, including IP address | `mapbox_maps_flutter`; the Privacy Policy says so |
+| Class reminders are local notifications scheduled on the device. The notification permission is asked only when the person turns reminders on; the timetable ships inside the app, so nothing is fetched or sent | `features/timetable/services/reminder_service.dart`; `assets/timetable/` |
 | Links and maps hand-offs open outside the app only on a tap | `hub_launcher.dart`, `url_launcher` |
 | No export, share, import or backup of app data; Android backup is off | no such code; `allowBackup="false"` |
 
@@ -46,9 +47,9 @@ Google counts data a bundled SDK sends off the device as collected by your app. 
 
 ## 5. Permissions and manifests
 
-No change is needed. Keep:
-- Android: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`. The mail query for `mailto:` is already declared; opening the support email adds no permission.
-- iOS: `NSLocationWhenInUseUsageDescription` only, and the existing `mailto` entry in `LSApplicationQueriesSchemes`.
+Class reminders add notification permission and a boot receiver. Keep:
+- Android: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` (asked at runtime) and `RECEIVE_BOOT_COMPLETED` (restores scheduled reminders after a restart). Inexact alarms are used, so no exact-alarm permission is needed. The mail query for `mailto:` is already declared; opening the support email adds no permission.
+- iOS: `NSLocationWhenInUseUsageDescription` only (notification permission needs no Info.plist entry), and the existing `mailto` entry in `LSApplicationQueriesSchemes`.
 
 ## 6. Declarations that do not apply
 
