@@ -14,6 +14,7 @@ import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provide
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -105,6 +106,7 @@ class _RootShellState extends ConsumerState<RootShell>
     if (state == AppLifecycleState.resumed) {
       _reconcilePinnedWidget();
       _rearmPeriodicRefresh();
+      ref.read(reminderResyncProvider.notifier).request();
     }
   }
 
@@ -156,6 +158,7 @@ class _RootShellState extends ConsumerState<RootShell>
   @override
   Widget build(BuildContext context) {
     ref.watch(widgetSyncProvider);
+    ref.watch(reminderSyncProvider);
 
     final t = ref.watch(translationProvider);
     final currentIndex = ref.watch(activeTabProvider);
