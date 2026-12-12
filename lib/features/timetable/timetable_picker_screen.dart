@@ -94,40 +94,93 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
               ),
         body: SafeArea(
           bottom: false,
-          child: _group != null
-              ? _Preview(group: _group!, t: t, bottomPadding: bottom + 16)
-              : _programme != null
-              ? _groupList(t, bottom + 30)
-              : _semester != null
-              ? _programmeList(t, bottom + 30)
-              : _semesterList(t, bottom + 30),
+          child: switch ((_group, _programme, _semester)) {
+            (final group?, _, _) => _Preview(
+              group: group,
+              t: t,
+              bottomPadding: bottom + 16,
+            ),
+            (_, final programme?, _) => _GroupList(
+              programme: programme,
+              t: t,
+              bottomPadding: bottom + 30,
+              onSelect: (g) => setState(() => _group = g),
+            ),
+            (_, _, final semester?) => _ProgrammeList(
+              semester: semester,
+              query: _query,
+              t: t,
+              bottomPadding: bottom + 30,
+              onQueryChanged: (value) => setState(() => _query = value),
+              onSelect: (p) => setState(() => _programme = p),
+            ),
+            _ => _SemesterList(
+              t: t,
+              bottomPadding: bottom + 30,
+              onSelect: (s) => setState(() => _semester = s),
+            ),
+          },
         ),
       ),
     );
   }
+}
 
-  Widget _semesterList(Translate t, double bottom) => ref
-      .watch(timetableIndexProvider)
-      .when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => _LoadError(t: t, onRetry: _retryIndex),
-        data: (index) => _PickerList(
-          bottomPadding: bottom,
-          rows: [
-            for (final s in index.semesters)
-              _PickerRow(
-                title: s.label,
-                onTap: () => setState(() => _semester = s),
-              ),
-          ],
-        ),
-      );
+class _SemesterList extends ConsumerWidget {
+  final Translate t;
+  final double bottomPadding;
+  final ValueChanged<SemesterEntry> onSelect;
 
-  Widget _programmeList(Translate t, double bottom) {
-    final query = _query.trim().toUpperCase();
+  const _SemesterList({
+    required this.t,
+    required this.bottomPadding,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(timetableIndexProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => _LoadError(
+            t: t,
+            onRetry: () => ref.invalidate(timetableIndexProvider),
+          ),
+          data: (index) => _PickerList(
+            bottomPadding: bottomPadding,
+            rows: [
+              for (final s in index.semesters)
+                _PickerRow(title: s.label, onTap: () => onSelect(s)),
+            ],
+          ),
+        );
+  }
+}
+
+class _ProgrammeList extends StatelessWidget {
+  final SemesterEntry semester;
+  final String query;
+  final Translate t;
+  final double bottomPadding;
+  final ValueChanged<String> onQueryChanged;
+  final ValueChanged<ProgrammeEntry> onSelect;
+
+  const _ProgrammeList({
+    required this.semester,
+    required this.query,
+    required this.t,
+    required this.bottomPadding,
+    required this.onQueryChanged,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = query.trim().toUpperCase();
     final programmes = [
-      for (final p in _semester!.programmes)
-        if (p.code.contains(query)) p,
+      for (final p in semester.programmes)
+        if (p.code.contains(normalized)) p,
     ];
     return Column(
       children: [
@@ -141,7 +194,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
               labelText: t('timetable_picker_search'),
               prefixIcon: const Icon(Icons.search),
             ),
-            onChanged: (value) => setState(() => _query = value),
+            onChanged: onQueryChanged,
           ),
         ),
         Expanded(
@@ -157,7 +210,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
                   ),
                 )
               : _PickerList(
-                  bottomPadding: bottom,
+                  bottomPadding: bottomPadding,
                   rows: [
                     for (final p in programmes)
                       _PickerRow(
@@ -165,7 +218,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
                         subtitle: t('timetable_picker_groups_count', {
                           'count': '${p.groups.length}',
                         }),
-                        onTap: () => setState(() => _programme = p),
+                        onTap: () => onSelect(p),
                       ),
                   ],
                 ),
@@ -173,39 +226,53 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
       ],
     );
   }
+}
 
-  Widget _groupList(Translate t, double bottom) => ref
-      .watch(programmeGroupsProvider(_programme!.file))
-      .when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => _LoadError(
-          t: t,
-          onRetry: () =>
-              ref.invalidate(programmeGroupsProvider(_programme!.file)),
-        ),
-        data: (groups) => _PickerList(
-          bottomPadding: bottom,
-          rows: [
-            for (final g in groups)
-              _PickerRow(
-                title: g.label,
-                subtitle: t('timetable_picker_group_summary', {
-                  'count': '${g.classes.length}',
-                  'subjects': _subjectSummary(g),
-                }),
-                onTap: () => setState(() => _group = g),
-              ),
-          ],
-        ),
-      );
+class _GroupList extends ConsumerWidget {
+  final ProgrammeEntry programme;
+  final Translate t;
+  final double bottomPadding;
+  final ValueChanged<GroupTimetable> onSelect;
 
-  void _retryIndex() => ref.invalidate(timetableIndexProvider);
+  const _GroupList({
+    required this.programme,
+    required this.t,
+    required this.bottomPadding,
+    required this.onSelect,
+  });
 
   /// The first few subjects, enough to recognise a group by.
   static String _subjectSummary(GroupTimetable group) =>
       {for (final c in group.classes) c.code.isEmpty ? c.name : c.code}
           .take(3)
           .join(', ');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(programmeGroupsProvider(programme.file))
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => _LoadError(
+            t: t,
+            onRetry: () => ref.invalidate(programmeGroupsProvider(programme.file)),
+          ),
+          data: (groups) => _PickerList(
+            bottomPadding: bottomPadding,
+            rows: [
+              for (final g in groups)
+                _PickerRow(
+                  title: g.label,
+                  subtitle: t('timetable_picker_group_summary', {
+                    'count': '${g.classes.length}',
+                    'subjects': _subjectSummary(g),
+                  }),
+                  onTap: () => onSelect(g),
+                ),
+            ],
+          ),
+        );
+  }
 }
 
 class _PickerRow {

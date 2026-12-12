@@ -49,9 +49,10 @@ class NextClassCard extends ConsumerWidget {
           ? null
           : '${relativeDayLabel(t, next.day, DateTime.utc(now.year, now.month, now.day))}'
                 ' · ${timeRange(context, next.entry)}';
-      room = next?.entry.room == null
-          ? null
-          : t('timetable_room', {'room': next!.entry.room!});
+      room = switch (next?.entry.room) {
+        final r? => t('timetable_room', {'room': r}),
+        null => null,
+      };
     }
 
     final theme = Theme.of(context);

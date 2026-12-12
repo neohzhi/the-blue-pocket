@@ -173,7 +173,8 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   }
 
   Future<void> _remove() async {
-    final existing = widget.entry!;
+    final existing = widget.entry;
+    if (existing == null) return;
     final t = ref.read(translationProvider);
     final overrides = ref.read(timetableOverridesProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
@@ -196,9 +197,11 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   }
 
   Future<void> _resetToOfficial() async {
+    final existing = widget.entry;
+    if (existing == null) return;
     await ref
         .read(timetableOverridesProvider.notifier)
-        .resetClass(widget.entry!.key);
+        .resetClass(existing.key);
     if (mounted) Navigator.of(context).pop();
   }
 

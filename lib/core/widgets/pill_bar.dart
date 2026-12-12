@@ -90,68 +90,6 @@ class _PillBarState<T> extends State<PillBar<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    Widget buildPill(PillOption<T> option) {
-      final isSelected = option.value == widget.selected;
-      final semanticLabel = option.tooltip ?? option.label;
-
-      Widget pill = GlassCard(
-        key: _keys.putIfAbsent(option.value, GlobalKey.new),
-        borderRadius: 20,
-        enableBlur: false,
-        showShadow: false,
-        padding: EdgeInsets.zero,
-        fillColor: isSelected
-            ? scheme.primary.withValues(alpha: isDark ? 0.28 : 0.14)
-            : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
-        border: Border.all(
-          color: isSelected
-              ? scheme.primary.withValues(alpha: isDark ? 0.65 : 0.45)
-              : scheme.outlineVariant.withValues(alpha: isDark ? 0.25 : 0.5),
-          width: 1.0,
-        ),
-        semanticLabel: semanticLabel,
-        semanticSelected: isSelected,
-        onTap: () => widget.onSelected(option.value),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _chipHPadding,
-              vertical: _chipVPadding,
-            ),
-            child: Center(
-              child: ExcludeSemantics(
-                child: Text(
-                  option.label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected
-                        ? (isDark ? scheme.onPrimaryContainer : scheme.primary)
-                        : scheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      if (option.tooltip != null) {
-        pill = Tooltip(
-          message: option.tooltip!,
-          excludeFromSemantics: true,
-          child: pill,
-        );
-      }
-      return pill;
-    }
-
     // Always a single, horizontally scrollable row: it keeps a fixed height
     // regardless of text scale or label length instead of wrapping onto
     // extra rows and pushing the content down.
@@ -163,10 +101,88 @@ class _PillBarState<T> extends State<PillBar<T>> {
         children: [
           for (var i = 0; i < widget.options.length; i++) ...[
             if (i > 0) const SizedBox(width: _chipGap),
-            buildPill(widget.options[i]),
+            _PillChip<T>(
+              key: _keys.putIfAbsent(widget.options[i].value, GlobalKey.new),
+              option: widget.options[i],
+              isSelected: widget.options[i].value == widget.selected,
+              onTap: () => widget.onSelected(widget.options[i].value),
+            ),
           ],
         ],
       ),
     );
+  }
+}
+
+class _PillChip<T> extends StatelessWidget {
+  final PillOption<T> option;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _PillChip({
+    super.key,
+    required this.option,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final semanticLabel = option.tooltip ?? option.label;
+
+    Widget pill = GlassCard(
+      borderRadius: 20,
+      enableBlur: false,
+      showShadow: false,
+      padding: EdgeInsets.zero,
+      fillColor: isSelected
+          ? scheme.primary.withValues(alpha: isDark ? 0.28 : 0.14)
+          : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
+      border: Border.all(
+        color: isSelected
+            ? scheme.primary.withValues(alpha: isDark ? 0.65 : 0.45)
+            : scheme.outlineVariant.withValues(alpha: isDark ? 0.25 : 0.5),
+        width: 1.0,
+      ),
+      semanticLabel: semanticLabel,
+      semanticSelected: isSelected,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _PillBarState._chipHPadding,
+            vertical: _PillBarState._chipVPadding,
+          ),
+          child: Center(
+            child: ExcludeSemantics(
+              child: Text(
+                option.label,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected
+                      ? (isDark ? scheme.onPrimaryContainer : scheme.primary)
+                      : scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (option.tooltip case final tip?) {
+      pill = Tooltip(
+        message: tip,
+        excludeFromSemantics: true,
+        child: pill,
+      );
+    }
+    return pill;
   }
 }
