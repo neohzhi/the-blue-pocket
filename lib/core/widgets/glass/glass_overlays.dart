@@ -171,3 +171,74 @@ Future<T?> showGlassDialog<T>({
     },
   );
 }
+
+/// Glass confirmation dialog with a cancel and a confirm button; true means
+/// confirmed.
+Future<bool> showGlassConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  required String cancelLabel,
+  bool destructive = false,
+}) async {
+  final confirmed = await showGlassDialog<bool>(
+    context: context,
+    builder: (ctx) {
+      final theme = Theme.of(ctx);
+      final scheme = theme.colorScheme;
+      final buttonShape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      );
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(title, style: theme.textTheme.titleLarge),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              body,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: 12,
+              overflowSpacing: 8,
+              children: [
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: scheme.onSurface,
+                    side: BorderSide(color: scheme.outline),
+                    shape: buttonShape,
+                  ),
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(cancelLabel),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    backgroundColor: destructive ? scheme.error : null,
+                    foregroundColor: destructive ? scheme.onError : null,
+                    shape: buttonShape,
+                  ),
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: Text(confirmLabel),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  return confirmed ?? false;
+}

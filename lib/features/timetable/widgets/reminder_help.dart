@@ -39,7 +39,7 @@ class ReminderHelp extends ConsumerWidget {
               .watch(timetableIndexProvider)
               .value
               ?.semester(selection.semesterId);
-    final now = campusClock(toCampusTime(DateTime.now()));
+    final now = campusClock(ref.watch(campusTimeProvider));
 
     final next = prefs.enabled && classes != null
         ? planReminders(

@@ -372,13 +372,14 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
+      container: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: color),
+              ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
               const SizedBox(width: 8),
             ],
             Expanded(

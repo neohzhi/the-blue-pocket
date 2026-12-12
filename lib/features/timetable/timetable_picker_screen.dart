@@ -141,6 +141,9 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
                   child: Text(
                     t('timetable_picker_no_results'),
                     textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 )
               : _PickerList(
@@ -219,7 +222,14 @@ class _PickerList extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) const Divider(height: 1),
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.2),
+                  ),
                 ListTile(
                   title: Text(rows[i].title),
                   subtitle: rows[i].subtitle == null
@@ -256,7 +266,10 @@ class _Preview extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
       children: [
-        Text(group.label, style: theme.textTheme.titleLarge),
+        Semantics(
+          header: true,
+          child: Text(group.label, style: theme.textTheme.titleLarge),
+        ),
         for (var day = 1; day <= 7; day++) ...[
           if (group.classes.any((c) => c.day == day)) ...[
             const SizedBox(height: 16),

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
@@ -12,8 +14,6 @@ import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart'
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
-import 'package:the_blue_pocket/features/timetable/widgets/confirm_dialog.dart';
-import 'package:the_blue_pocket/features/timetable/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
@@ -104,12 +104,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                     final notifier = ref.read(
                       timetableOverridesProvider.notifier,
                     );
-                    final confirmed = await confirmAction(
+                    final confirmed = await showGlassConfirmDialog(
                       context,
                       title: t('timetable_reset_all_title'),
                       body: t('timetable_reset_all_body'),
                       confirmLabel: t('reset_confirm'),
                       cancelLabel: t('action_cancel'),
+                      destructive: true,
                     );
                     if (confirmed) await notifier.clear();
                   },
@@ -297,10 +298,13 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
             ),
             if (body != null) ...[
               const SizedBox(height: 8),
