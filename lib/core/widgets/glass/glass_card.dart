@@ -267,7 +267,7 @@ class _GlassCardState extends State<GlassCard>
 /// Inset focus outline drawn inside the card's clip so it is never cut off and
 /// never changes layout. Rebuilds alone when [focused] changes.
 class _FocusRing extends StatelessWidget {
-  final ValueListenable<bool> focused;
+  final ValueNotifier<bool> focused;
   final BorderRadius borderRadius;
   final Color color;
 
