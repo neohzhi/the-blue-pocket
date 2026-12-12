@@ -545,7 +545,6 @@
   "reminders_lead_a11y": "{minutes} minutes before class",
   "reminders_blocked": "Notifications are blocked for this app. Allow them in your phone's settings to get reminders.",
   "reminders_need_group": "Choose your timetable group first.",
-  "reminders_footer": "Reminders are set on this device for the next three weeks and refresh whenever you open the app. Phones with strict battery saving may delay them.",
   "settings_timetable_header": "Timetable",
   "reminder_channel_name": "Class reminders",
   "reminder_channel_desc": "Reminders shortly before your classes start.",

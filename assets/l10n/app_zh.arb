@@ -545,7 +545,6 @@
   "reminders_lead_a11y": "上课前 {minutes} 分钟",
   "reminders_blocked": "此应用的通知已被屏蔽。请在手机设置中允许通知以接收提醒。",
   "reminders_need_group": "请先选择您的课表小组。",
-  "reminders_footer": "提醒会在本设备上设置未来三周的内容，并在每次打开应用时刷新。开启严格省电的手机可能会延迟提醒。",
   "settings_timetable_header": "课表",
   "reminder_channel_name": "课程提醒",
   "reminder_channel_desc": "在课程开始前不久提醒您。",

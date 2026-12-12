@@ -545,7 +545,6 @@
   "reminders_lead_a11y": "{minutes} minit sebelum kelas",
   "reminders_blocked": "Pemberitahuan disekat untuk aplikasi ini. Benarkan dalam tetapan telefon anda untuk menerima peringatan.",
   "reminders_need_group": "Pilih kumpulan jadual anda dahulu.",
-  "reminders_footer": "Peringatan ditetapkan pada peranti ini untuk tiga minggu akan datang dan dikemas kini setiap kali anda membuka aplikasi. Telefon dengan penjimatan bateri yang ketat mungkin melewatkannya.",
   "settings_timetable_header": "Jadual",
   "reminder_channel_name": "Peringatan kelas",
   "reminder_channel_desc": "Peringatan sejurus sebelum kelas anda bermula.",

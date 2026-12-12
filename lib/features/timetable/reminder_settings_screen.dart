@@ -205,15 +205,6 @@ class _ReminderSettingsScreenState
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),
-              child: Text(
-                t('reminders_footer'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
             const SizedBox(height: 28),
             ReminderHelp(permitted: _permitted, scheduled: _scheduled),
           ],

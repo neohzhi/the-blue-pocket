@@ -545,7 +545,6 @@
   "reminders_lead_a11y": "上課前 {minutes} 分鐘",
   "reminders_blocked": "此應用程式的通知已被封鎖。請在手機設定中允許通知以接收提醒。",
   "reminders_need_group": "請先選擇您的課表小組。",
-  "reminders_footer": "提醒會在本裝置上設定未來三週的內容，並在每次開啟應用程式時更新。開啟嚴格省電的手機可能會延遲提醒。",
   "settings_timetable_header": "課表",
   "reminder_channel_name": "課程提醒",
   "reminder_channel_desc": "在課程開始前不久提醒您。",
