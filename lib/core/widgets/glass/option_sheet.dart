@@ -12,6 +12,11 @@ class SheetOption<T> {
   /// A second line under [label]; null for none.
   final String? subtitle;
 
+  /// Section heading. A header is shown whenever this differs from the
+  /// previous option's, so keep options of one group next to each other.
+  /// Null for an ungrouped list.
+  final String? group;
+
   /// Locales of the two lines, so text in another language than the UI uses
   /// the right glyphs and shaping.
   final Locale? labelLocale;
@@ -25,6 +30,7 @@ class SheetOption<T> {
     required this.value,
     required this.label,
     this.subtitle,
+    this.group,
     this.labelLocale,
     this.subtitleLocale,
     this.semanticLabel,
@@ -33,10 +39,11 @@ class SheetOption<T> {
 
 /// Glass bottom sheet listing [options]; resolves to the chosen value, or null
 /// if dismissed. The one "choose one" pattern of the app, together with
-/// `SelectorRow`, which opens it.
+/// `SelectorRow`, which opens it. [title] is optional; give options a
+/// [SheetOption.group] for section headers.
 Future<T?> showOptionSheet<T>(
   BuildContext context, {
-  required String title,
+  String? title,
   required List<SheetOption<T>> options,
   required T selected,
 }) {
@@ -45,10 +52,9 @@ Future<T?> showOptionSheet<T>(
     maxHeightRatio: 0.75,
     builder: (sheetContext) {
       final scheme = Theme.of(sheetContext).colorScheme;
-      return ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        children: [
+
+      final children = <Widget>[
+        if (title != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
             child: Semantics(
@@ -64,20 +70,52 @@ Future<T?> showOptionSheet<T>(
               ),
             ),
           ),
-          for (final option in options)
+      ];
+
+      String? lastGroup;
+      for (final option in options) {
+        final group = option.group;
+        if (group != null && group != lastGroup) {
+          children.add(
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: OptionTile(
-                label: option.label,
-                subtitle: option.subtitle,
-                labelLocale: option.labelLocale,
-                subtitleLocale: option.subtitleLocale,
-                semanticLabel: option.semanticLabel,
-                isSelected: option.value == selected,
-                onTap: () => Navigator.of(sheetContext).pop(option.value),
+              padding: EdgeInsets.fromLTRB(8, children.isEmpty ? 6 : 14, 8, 6),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  group,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                    color: scheme.primary,
+                  ),
+                ),
               ),
             ),
-        ],
+          );
+        }
+        lastGroup = group;
+
+        children.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: OptionTile(
+              label: option.label,
+              subtitle: option.subtitle,
+              labelLocale: option.labelLocale,
+              subtitleLocale: option.subtitleLocale,
+              semanticLabel: option.semanticLabel,
+              isSelected: option.value == selected,
+              onTap: () => Navigator.of(sheetContext).pop(option.value),
+            ),
+          ),
+        );
+      }
+
+      return ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        children: children,
       );
     },
   );
