@@ -89,6 +89,36 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
   Future<void> discardOrphans(List<ClassEntry> official) =>
       _set(withoutOrphans(official, _current));
 
+  /// Keeps the person's version of the edited classes whose official version
+  /// changed, and stops reporting those changes.
+  Future<void> keepDrifted(List<ClassEntry> official) {
+    final byKey = {for (final c in official) c.key: c};
+    return _set(
+      _current.copyWith(
+        edits: {
+          for (final e in _current.edits.entries)
+            e.key: byKey[e.key] != null && e.value.isStale(byKey[e.key]!)
+                ? e.value.withBase(byKey[e.key]!)
+                : e.value,
+        },
+      ),
+    );
+  }
+
+  /// Drops the edits to classes whose official version changed, so the new
+  /// official version shows.
+  Future<void> useOfficialForDrifted(List<ClassEntry> official) {
+    final drifted = findDrifted(official, _current);
+    return _set(
+      _current.copyWith(
+        edits: {
+          for (final e in _current.edits.entries)
+            if (!drifted.contains(e.key)) e.key: e.value,
+        },
+      ),
+    );
+  }
+
   /// Forgets changes saved for a group that is no longer the chosen one.
   Future<void> discardIfOtherGroup() async {
     if (state.selectionId != _currentId) await clear();
@@ -124,4 +154,18 @@ final orphanedChangesProvider = Provider<OrphanedChanges>((ref) {
     return const OrphanedChanges();
   }
   return findOrphans(group.classes, overrides);
+});
+
+/// Keys of edited classes whose official version has changed since the edit,
+/// for the chosen group.
+final driftedChangesProvider = Provider<Set<String>>((ref) {
+  final selection = ref.watch(timetableSelectionProvider);
+  final group = ref.watch(selectedGroupProvider).value;
+  final overrides = ref.watch(timetableOverridesProvider);
+  if (selection == null ||
+      group == null ||
+      overrides.selectionId != selectionId(selection)) {
+    return const {};
+  }
+  return findDrifted(group.classes, overrides);
 });

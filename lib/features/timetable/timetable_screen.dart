@@ -39,6 +39,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final classes = ref.watch(effectiveClassesProvider);
     final overrides = ref.watch(timetableOverridesProvider);
     final orphans = ref.watch(orphanedChangesProvider);
+    final drifted = ref.watch(driftedChangesProvider);
     final hasEdits =
         selection != null &&
         overrides.selectionId == selectionId(selection) &&
@@ -87,14 +88,18 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                 )
               : _DayView(
                   classes: classes ?? timetable.classes,
-                  editedKeys: hasEdits
-                      ? overrides.edits.keys.toSet()
-                      : const {},
                   hasEdits: hasEdits,
                   orphanCount: orphans.count,
                   onDiscardOrphans: () => ref
                       .read(timetableOverridesProvider.notifier)
                       .discardOrphans(timetable.classes),
+                  driftedCount: drifted.length,
+                  onKeepDrifted: () => ref
+                      .read(timetableOverridesProvider.notifier)
+                      .keepDrifted(timetable.classes),
+                  onUseOfficialDrifted: () => ref
+                      .read(timetableOverridesProvider.notifier)
+                      .useOfficialForDrifted(timetable.classes),
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),
@@ -126,10 +131,12 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
 class _DayView extends StatelessWidget {
   final List<ClassEntry> classes;
-  final Set<String> editedKeys;
   final bool hasEdits;
   final int orphanCount;
   final VoidCallback onDiscardOrphans;
+  final int driftedCount;
+  final VoidCallback onKeepDrifted;
+  final VoidCallback onUseOfficialDrifted;
   final ValueChanged<int> onAdd;
   final ValueChanged<ClassEntry> onEdit;
   final VoidCallback onResetAll;
@@ -141,10 +148,12 @@ class _DayView extends StatelessWidget {
 
   const _DayView({
     required this.classes,
-    required this.editedKeys,
     required this.hasEdits,
     required this.orphanCount,
     required this.onDiscardOrphans,
+    required this.driftedCount,
+    required this.onKeepDrifted,
+    required this.onUseOfficialDrifted,
     required this.onAdd,
     required this.onEdit,
     required this.onResetAll,
@@ -160,13 +169,7 @@ class _DayView extends StatelessWidget {
     t: t,
     highlighted: inProgress,
     onTap: () => onEdit(c),
-    notes: [
-      if (inProgress) t('timetable_card_now'),
-      if (isUserKey(c.key))
-        t('timetable_added')
-      else if (editedKeys.contains(c.key))
-        t('timetable_edited'),
-    ],
+    notes: [if (inProgress) t('timetable_card_now')],
   );
 
   @override
@@ -200,10 +203,27 @@ class _DayView extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
             children: [
               if (orphanCount > 0) ...[
-                _OrphanNotice(
+                _ChangeNotice(
                   text: t('timetable_orphans', {'count': '$orphanCount'}),
-                  actionLabel: t('timetable_orphans_discard'),
-                  onAction: onDiscardOrphans,
+                  actions: [
+                    _NoticeAction(
+                      t('timetable_orphans_discard'),
+                      onDiscardOrphans,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (driftedCount > 0) ...[
+                _ChangeNotice(
+                  text: t('timetable_drifted', {'count': '$driftedCount'}),
+                  actions: [
+                    _NoticeAction(t('timetable_drifted_keep'), onKeepDrifted),
+                    _NoticeAction(
+                      t('timetable_drifted_official'),
+                      onUseOfficialDrifted,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
               ],
@@ -323,18 +343,19 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Tells the person that some of their changes no longer match an updated
-/// timetable, and lets them clear those.
-class _OrphanNotice extends StatelessWidget {
-  final String text;
-  final String actionLabel;
-  final VoidCallback onAction;
+class _NoticeAction {
+  final String label;
+  final VoidCallback onPressed;
 
-  const _OrphanNotice({
-    required this.text,
-    required this.actionLabel,
-    required this.onAction,
-  });
+  const _NoticeAction(this.label, this.onPressed);
+}
+
+/// A note about the person's own changes, with the ways to deal with it.
+class _ChangeNotice extends StatelessWidget {
+  final String text;
+  final List<_NoticeAction> actions;
+
+  const _ChangeNotice({required this.text, required this.actions});
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +382,13 @@ class _OrphanNotice extends StatelessWidget {
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(onPressed: onAction, child: Text(actionLabel)),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                for (final a in actions)
+                  TextButton(onPressed: a.onPressed, child: Text(a.label)),
+              ],
+            ),
           ),
         ],
       ),

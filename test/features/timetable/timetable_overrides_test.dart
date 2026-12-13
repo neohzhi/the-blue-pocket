@@ -199,6 +199,64 @@ void main() {
     });
   });
 
+  group('official changes under an edit', () {
+    test('an edit remembers the official value of what it changed', () {
+      final patch = ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!;
+      expect(patch.base, {'room': 'DK 3'});
+      expect(patch.toJson(), {'room': 'LAB 1'});
+    });
+
+    test('a cleared room is remembered as the official room', () {
+      final patch = ClassPatch.diff(a, _edit(a, room: null))!;
+      expect(patch.base, {'room': 'DK 3'});
+    });
+
+    test('it is stale only when a field the person changed moved', () {
+      final patch = ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!;
+      expect(patch.isStale(a), isFalse);
+      expect(patch.isStale(_edit(a, room: 'DK 9')), isTrue);
+      // A field the person left alone already follows the official update.
+      expect(patch.isStale(_edit(a, name: 'Renamed')), isFalse);
+    });
+
+    test('edits saved before this was recorded are never reported', () {
+      const old = ClassPatch(room: 'LAB 1');
+      expect(old.isStale(_edit(a, room: 'DK 9')), isFalse);
+    });
+
+    test('the remembered values survive a JSON round trip', () {
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {'A|1|480': ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!},
+      );
+      final copy = TimetableOverrides.fromJson(
+        jsonDecode(jsonEncode(overrides.toJson())) as Map<String, dynamic>,
+      );
+      expect(copy.edits['A|1|480']!.base, {'room': 'DK 3'});
+      expect(copy.edits['A|1|480']!.isStale(_edit(a, room: 'DK 9')), isTrue);
+    });
+
+    test('findDrifted lists edited classes whose official version moved', () {
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {
+          'A|1|480': ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!,
+          'GONE|1|480': const ClassPatch(room: 'X', base: {'room': 'Y'}),
+        },
+      );
+      expect(findDrifted([a, b], overrides), isEmpty);
+      expect(findDrifted([_edit(a, room: 'DK 9'), b], overrides), {'A|1|480'});
+    });
+
+    test('keeping the edit makes it current again', () {
+      final moved = _edit(a, room: 'DK 9');
+      final patch = ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!;
+      final kept = patch.withBase(moved);
+      expect(kept.isStale(moved), isFalse);
+      expect(kept.apply(moved).room, 'LAB 1');
+    });
+  });
+
   test('user keys are told apart from official ones', () {
     expect(isUserKey('+123'), isTrue);
     expect(isUserKey('ABC12345|1|480'), isFalse);

@@ -584,8 +584,6 @@
   "timetable_error_name": "Enter a subject name.",
   "timetable_error_time": "The end time must be after the start time.",
   "timetable_conflict": "Overlaps with {subject}, {time}.",
-  "timetable_edited": "Edited",
-  "timetable_added": "Added by you",
   "timetable_removed": "Class removed",
   "timetable_undo": "Undo",
   "timetable_edit_hint": "Tap a class to edit it.",
@@ -601,5 +599,8 @@
   "common_yes": "Yes",
   "common_no": "No",
   "timetable_orphans": "{count} of your changes no longer match the updated timetable and are not shown.",
-  "timetable_orphans_discard": "Discard"
+  "timetable_orphans_discard": "Discard",
+  "timetable_drifted": "The official timetable has changed for {count} of the classes you edited. Your version is still shown.",
+  "timetable_drifted_keep": "Keep mine",
+  "timetable_drifted_official": "Use official"
 }

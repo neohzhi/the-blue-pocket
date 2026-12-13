@@ -584,8 +584,6 @@
   "timetable_error_name": "Masukkan nama subjek.",
   "timetable_error_time": "Masa tamat mesti selepas masa mula.",
   "timetable_conflict": "Bertindih dengan {subject}, {time}.",
-  "timetable_edited": "Disunting",
-  "timetable_added": "Ditambah oleh anda",
   "timetable_removed": "Kelas dibuang",
   "timetable_undo": "Buat asal",
   "timetable_edit_hint": "Ketik kelas untuk menyuntingnya.",
@@ -601,5 +599,8 @@
   "common_yes": "Ya",
   "common_no": "Tidak",
   "timetable_orphans": "{count} perubahan anda tidak lagi sepadan dengan jadual yang dikemas kini dan tidak dipaparkan.",
-  "timetable_orphans_discard": "Buang"
+  "timetable_orphans_discard": "Buang",
+  "timetable_drifted": "Jadual rasmi telah berubah untuk {count} kelas yang anda sunting. Versi anda masih dipaparkan.",
+  "timetable_drifted_keep": "Kekalkan versi saya",
+  "timetable_drifted_official": "Guna versi rasmi"
 }
