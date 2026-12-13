@@ -3,7 +3,6 @@ name: Release APK
 on:
   push:
     branches: [main]
-    # Cheap pre-filter. The template's version gate decides whether to build.
     paths: [pubspec.yaml]
   workflow_dispatch:
 
