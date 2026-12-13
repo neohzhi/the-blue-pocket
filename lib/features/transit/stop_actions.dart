@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
-import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 
@@ -13,85 +13,14 @@ Future<PoiLookupResult?> pickStopDestination(
   String stopName,
   List<PoiLookupResult> options,
 ) {
-  return showGlassModalBottomSheet<PoiLookupResult>(
-    context: context,
-    maxHeightRatio: 0.6,
-    builder: (ctx) {
-      final scheme = Theme.of(ctx).colorScheme;
-
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                t('transit_stop_pick_destination_title'),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                t('transit_stop_pick_destination_body', {'stop': stopName}),
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-            ),
-          ),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              itemCount: options.length,
-              itemBuilder: (context, index) {
-                final option = options[index];
-
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: GlassCard(
-                    borderRadius: 14,
-                    enableBlur: false,
-                    padding: EdgeInsets.zero,
-                    fillColor: Colors.transparent,
-                    showShadow: false,
-                    onTap: () => Navigator.pop(ctx, option),
-                    child: ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      leading: Icon(
-                        Icons.pin_drop_rounded,
-                        color: scheme.primary,
-                      ),
-                      title: Text(
-                        t(option.poi.labelKey),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
-      );
-    },
+  return showOptionSheet<PoiLookupResult>(
+    context,
+    title: t('transit_stop_pick_destination_title'),
+    description: t('transit_stop_pick_destination_body', {'stop': stopName}),
+    options: [
+      for (final option in options)
+        SheetOption(value: option, label: t(option.poi.labelKey)),
+    ],
   );
 }
 
