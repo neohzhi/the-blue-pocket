@@ -5,7 +5,7 @@ import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
 import 'package:the_blue_pocket/features/map/widgets/quick_chip.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -236,137 +236,18 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     _focusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final scheme = Theme.of(context).colorScheme;
+    final t = ref.read(localeProvider.notifier).t;
 
-    await showGlassModalBottomSheet(
-      context: context,
-      maxHeightRatio: 0.6,
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ref.read(localeProvider.notifier).t('map_switch_campus'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: scheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: widget.campuses.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) {
-                    final isSelected = i == ref.read(campusProvider);
-
-                    final campusName = ref
-                        .read(localeProvider.notifier)
-                        .t(widget.campuses[i].nameKey);
-
-                    return MergeSemantics(
-                      child: Semantics(
-                        button: true,
-                        selected: isSelected,
-                        label: campusName,
-                        onTap: () {
-                          widget.onCampusSelected(i);
-                          Navigator.pop(context);
-                        },
-                        child: InkWell(
-                          onTap: () {
-                            widget.onCampusSelected(i);
-                            Navigator.pop(context);
-                          },
-                          excludeFromSemantics: true,
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? scheme.primaryContainer.withValues(
-                                      alpha: 0.4,
-                                    )
-                                  : scheme.surfaceContainerHighest.withValues(
-                                      alpha: 0.3,
-                                    ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected
-                                    ? scheme.primary
-                                    : Colors.transparent,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                ExcludeSemantics(
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? scheme.primary
-                                          : scheme.onSurface.withValues(
-                                              alpha: 0.08,
-                                            ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.school_rounded,
-                                      size: 18,
-                                      color: isSelected
-                                          ? scheme.onPrimary
-                                          : scheme.onSurface,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: ExcludeSemantics(
-                                    child: Text(
-                                      campusName,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? scheme.onPrimaryContainer
-                                            : scheme.onSurface,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                if (isSelected)
-                                  ExcludeSemantics(
-                                    child: Icon(
-                                      Icons.check_circle_rounded,
-                                      color: scheme.primary,
-                                      size: 22,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    final picked = await showOptionSheet<int>(
+      context,
+      title: t('map_switch_campus'),
+      selected: ref.read(campusProvider),
+      options: [
+        for (var i = 0; i < widget.campuses.length; i++)
+          SheetOption(value: i, label: t(widget.campuses[i].nameKey)),
+      ],
     );
+    if (picked != null) widget.onCampusSelected(picked);
 
     if (mounted) {
       _focusNode.unfocus();

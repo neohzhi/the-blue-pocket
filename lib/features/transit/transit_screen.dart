@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
@@ -65,96 +65,21 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
     return available.first;
   }
 
-  void _showRoutePicker(BuildContext context) {
+  Future<void> _showRoutePicker(BuildContext context) async {
     final t = ref.read(localeProvider.notifier).t;
     final routes = _filteredRoutes;
 
-    final zoneLabel = transitZoneLabel(t, _selectedZone);
-
-    showGlassModalBottomSheet(
-      context: context,
-      maxHeightRatio: 0.65,
-      builder: (BuildContext context) {
-        final scheme = Theme.of(context).colorScheme;
-
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  zoneLabel,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                itemCount: routes.length,
-                itemBuilder: (context, index) {
-                  final route = routes[index];
-                  final isSelected = route.id == _currentRoute.id;
-
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: GlassCard(
-                      borderRadius: 14,
-                      enableBlur: false,
-                      padding: EdgeInsets.zero,
-                      fillColor: isSelected
-                          ? scheme.primary.withValues(alpha: 0.15)
-                          : Colors.transparent,
-                      showShadow: false,
-                      onTap: () {
-                        ref
-                            .read(transitSelectionProvider.notifier)
-                            .selectRoute(route.id);
-                        Navigator.pop(context);
-                      },
-                      child: ListTile(
-                        selected: isSelected,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        title: Text(
-                          t(route.nameKey),
-                          style: TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? scheme.primary
-                                : scheme.onSurface,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? Icon(
-                                Icons.check_circle_rounded,
-                                color: scheme.primary,
-                              )
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-        );
-      },
+    final picked = await showOptionSheet<String>(
+      context,
+      title: transitZoneLabel(t, _selectedZone),
+      selected: _currentRoute.id,
+      options: [
+        for (final route in routes)
+          SheetOption(value: route.id, label: t(route.nameKey)),
+      ],
     );
+    if (picked == null || !mounted) return;
+    ref.read(transitSelectionProvider.notifier).selectRoute(picked);
   }
 
   void _swapRouteDirection(RouteDefinition currentRoute) {
