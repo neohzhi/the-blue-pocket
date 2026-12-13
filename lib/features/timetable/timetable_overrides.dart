@@ -23,6 +23,12 @@ class ClassPatch {
   final int? end;
   final ClassKind? kind;
 
+  /// What the official class had, in each field this patch changes, when the
+  /// person saved it. Later official updates are compared against this to spot
+  /// a change the person's edit is now hiding. Empty for edits saved before
+  /// this was recorded, which are never reported.
+  final Map<String, Object> base;
+
   const ClassPatch({
     this.name,
     this.room,
@@ -30,7 +36,18 @@ class ClassPatch {
     this.start,
     this.end,
     this.kind,
+    this.base = const {},
   });
+
+  static Object _officialField(ClassEntry c, String field) => switch (field) {
+    'name' => c.name,
+    'room' => c.room ?? '',
+    'day' => c.day,
+    'start' => c.start,
+    'end' => c.end,
+    'kind' => c.kind.name,
+    _ => '',
+  };
 
   /// Null when [edited] matches [official].
   static ClassPatch? diff(ClassEntry official, ClassEntry edited) {
@@ -42,8 +59,26 @@ class ClassPatch {
       end: edited.end == official.end ? null : edited.end,
       kind: edited.kind == official.kind ? null : edited.kind,
     );
-    return patch.toJson().isEmpty ? null : patch;
+    return patch.toJson().isEmpty ? null : patch.withBase(official);
   }
+
+  /// This patch, remembering [official] as what it was made against.
+  ClassPatch withBase(ClassEntry official) => ClassPatch(
+    name: name,
+    room: room,
+    day: day,
+    start: start,
+    end: end,
+    kind: kind,
+    base: {
+      for (final f in toJson().keys) f: _officialField(official, f),
+    },
+  );
+
+  /// True when [official] now differs, in a field this patch overrides, from
+  /// what it was when the patch was made.
+  bool isStale(ClassEntry official) =>
+      base.entries.any((e) => _officialField(official, e.key) != e.value);
 
   ClassEntry apply(ClassEntry c) => c.withDetails(
     name: name ?? c.name,
@@ -63,6 +98,12 @@ class ClassPatch {
     'kind': ?kind?.name,
   };
 
+  /// [toJson] plus [base], for saving.
+  Map<String, dynamic> toStoredJson() => {
+    ...toJson(),
+    if (base.isNotEmpty) 'base': base,
+  };
+
   factory ClassPatch.fromJson(Map<String, dynamic> json) => ClassPatch(
     name: json['name'] as String?,
     room: json['room'] as String?,
@@ -70,6 +111,11 @@ class ClassPatch {
     start: json['start'] as int?,
     end: json['end'] as int?,
     kind: json['kind'] == null ? null : ClassKind.parse(json['kind'] as String),
+    base: {
+      for (final e
+          in (json['base'] as Map<String, dynamic>? ?? const {}).entries)
+        e.key: e.value as Object,
+    },
   );
 }
 
@@ -108,7 +154,7 @@ class TimetableOverrides {
   Map<String, dynamic> toJson() => {
     'v': kOverridesVersion,
     'selection': selectionId,
-    'edits': {for (final e in edits.entries) e.key: e.value.toJson()},
+    'edits': {for (final e in edits.entries) e.key: e.value.toStoredJson()},
     'hidden': hidden.toList(),
     'added': [for (final c in added) c.toJson()],
   };
@@ -192,6 +238,22 @@ TimetableOverrides withoutOrphans(
         if (keys.contains(k)) k,
     },
   );
+}
+
+/// Keys of edited classes whose official version has changed, in a field the
+/// person overrode, since they saved the edit. Their own version is still the
+/// one shown.
+Set<String> findDrifted(
+  List<ClassEntry> official,
+  TimetableOverrides overrides,
+) {
+  final byKey = {for (final c in official) c.key: c};
+  final drifted = <String>{};
+  for (final e in overrides.edits.entries) {
+    final c = byKey[e.key];
+    if (c != null && e.value.isStale(c)) drifted.add(e.key);
+  }
+  return drifted;
 }
 
 /// A class in [classes] that overlaps [candidate], other than [candidate]

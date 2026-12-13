@@ -584,8 +584,6 @@
   "timetable_error_name": "請輸入科目名稱。",
   "timetable_error_time": "結束時間必須晚於開始時間。",
   "timetable_conflict": "與 {subject} 時間重疊（{time}）。",
-  "timetable_edited": "已修改",
-  "timetable_added": "您新增的",
   "timetable_removed": "課程已刪除",
   "timetable_undo": "復原",
   "timetable_edit_hint": "點按課程即可編輯。",
@@ -601,5 +599,8 @@
   "common_yes": "是",
   "common_no": "否",
   "timetable_orphans": "您有 {count} 項變更與更新後的課表不再相符，未予顯示。",
-  "timetable_orphans_discard": "捨棄"
+  "timetable_orphans_discard": "捨棄",
+  "timetable_drifted": "官方課表中您修改過的 {count} 堂課已有更新，目前仍顯示您的版本。",
+  "timetable_drifted_keep": "保留我的",
+  "timetable_drifted_official": "使用官方版本"
 }

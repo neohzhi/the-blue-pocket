@@ -584,8 +584,6 @@
   "timetable_error_name": "请输入科目名称。",
   "timetable_error_time": "结束时间必须晚于开始时间。",
   "timetable_conflict": "与 {subject} 时间重叠（{time}）。",
-  "timetable_edited": "已修改",
-  "timetable_added": "您添加的",
   "timetable_removed": "课程已删除",
   "timetable_undo": "撤销",
   "timetable_edit_hint": "点按课程即可编辑。",
@@ -601,5 +599,8 @@
   "common_yes": "是",
   "common_no": "否",
   "timetable_orphans": "您有 {count} 项更改与更新后的课表不再匹配，未予显示。",
-  "timetable_orphans_discard": "舍弃"
+  "timetable_orphans_discard": "舍弃",
+  "timetable_drifted": "官方课表中您修改过的 {count} 节课已有更新，目前仍显示您的版本。",
+  "timetable_drifted_keep": "保留我的",
+  "timetable_drifted_official": "使用官方版本"
 }
