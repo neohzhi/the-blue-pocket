@@ -1,24 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
-
-sealed class _PickerItem {
-  const _PickerItem();
-}
-
-final class _ZoneHeaderItem extends _PickerItem {
-  final String zone;
-  const _ZoneHeaderItem(this.zone);
-}
-
-final class _RouteItem extends _PickerItem {
-  final RouteDefinition route;
-  const _RouteItem(this.route);
-}
 
 /// Bottom sheet listing every bus route grouped by zone. Resolves to the chosen
 /// route id, or null if dismissed.
@@ -36,56 +21,18 @@ Future<String?> showRoutePickerSheet(
     ...kTransitZones,
     ...routesByZone.keys.toSet().difference(kTransitZones.toSet()),
   ];
-  final items = <_PickerItem>[
-    for (final zone in zones)
-      if (routesByZone[zone] case final routes?) ...[
-        _ZoneHeaderItem(zone),
-        for (final route in routes) _RouteItem(route),
-      ],
-  ];
 
-  return showGlassModalBottomSheet<String>(
-    context: context,
-    maxHeightRatio: 0.75,
-    builder: (sheetContext) {
-      final scheme = Theme.of(sheetContext).colorScheme;
-
-      Widget header(String zone) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 14, 8, 6),
-        child: Semantics(
-          header: true,
-          child: Text(
-            transitZoneLabel(t, zone),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
-              color: scheme.primary,
-            ),
-          ),
-        ),
-      );
-
-      Widget tile(RouteDefinition route) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: OptionTile(
+  return showOptionSheet<String>(
+    context,
+    selected: selectedRouteId,
+    options: [
+      for (final zone in zones)
+        for (final route in routesByZone[zone] ?? const <RouteDefinition>[])
+          SheetOption(
+            value: route.id,
             label: t(route.nameKey),
-            isSelected: route.id == selectedRouteId,
-            onTap: () => Navigator.of(sheetContext).pop(route.id),
+            group: transitZoneLabel(t, zone),
           ),
-        );
-      }
-
-      return ListView.builder(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        itemCount: items.length,
-        itemBuilder: (context, index) => switch (items[index]) {
-          _ZoneHeaderItem(:final zone) => header(zone),
-          _RouteItem(:final route) => tile(route),
-        },
-      );
-    },
+    ],
   );
 }
