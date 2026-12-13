@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
-import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 String dayName(Translate t, int weekday) => t('timetable_day_$weekday');
 

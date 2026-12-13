@@ -26,6 +26,21 @@ Logic that can be tested without Flutter is kept free of Flutter imports:
 `data/timetable_models.dart`, `timetable_schedule.dart`, `timetable_overrides.dart`,
 `reminder_planner.dart`, `reminder_scheduler.dart`.
 
+## Shared building blocks
+
+The screens reuse widgets that live in `core/` and are shared with the rest of
+the app. Reuse them for new screens instead of writing look-alikes, and keep
+features from importing each other's widgets.
+
+| Need | Use |
+| --- | --- |
+| A row of one-of-several filters | `core/widgets/pill_bar.dart` (`PillBar`, also the transit zones) |
+| "Choose one" from a short list | `SelectorRow` (`core/widgets/selector_row.dart`) opening `showOptionSheet` (`core/widgets/glass/option_sheet.dart`, also the language picker) |
+| Grouped settings-style rows | `GroupedCard`, `SettingsSection`, `RowDivider`, `RowIconBadge` (`core/widgets/grouped_rows.dart`) |
+| Confirm dialog | the glass dialogs in `core/widgets/glass/glass_overlays.dart` |
+| Send the person to the phone's settings (blocked permission) | `openAppSystemSettings` (`core/utils/app_settings.dart`) |
+| Clock times | `shared/campus/time_format.dart` (follows the phone's 12/24-hour setting) |
+
 ## Updating the data for a new semester
 
 1. Get the `*_subgroups.xml` exports.
@@ -87,16 +102,23 @@ option, room-to-map links, a next-class home widget, calendar export.
 Runs in CI (`.github/workflows/timetable-data.yml`): converter tests and
 validation of the bundled JSON.
 
-Runs with `flutter test`: `test/features/timetable/` (models, schedule, edits,
-planner, scheduler), and the reset test in `test/settings/`.
+Runs with `flutter test`:
+
+- `test/features/timetable/`: models, schedule, edits, planner and scheduler
+  (plain Dart), plus accessibility checks of the pill bar and class tile in
+  both themes.
+- `test/core/option_sheet_test.dart`: the shared choice sheet (selection,
+  dismissal, radio semantics, 200% text) and the sheet's colour contrast.
+- `test/core/glass_card_focus_test.dart`: keyboard focus on cards.
+- `test/settings/app_data_reset_test.dart`: reset wipes timetable data.
 
 Not automated, check on a real device before a release:
 
 - Turn reminders on: the permission prompt appears once, and a test class
   reminder arrives at the chosen lead time on Android and iOS.
-- Deny the permission, then re-enable it from system settings.
+- Deny the permission, then use the button that opens the phone's settings.
 - Edit a class, then confirm its reminder moves; pause and resume.
 - Restart the phone; Android reminders should still fire.
 - TalkBack or VoiceOver: each class card is read once, with its time and room.
-- Text size at 200%, dark and light themes, and a 12-hour and 24-hour clock.
+- Dark and light themes, and a 12-hour and 24-hour clock.
 - Reset app data cancels pending reminders.

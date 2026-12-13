@@ -1,20 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
-import 'package:the_blue_pocket/features/settings/widgets/selector_row.dart';
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
+import 'package:the_blue_pocket/core/widgets/selector_row.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
-import 'package:the_blue_pocket/features/timetable/widgets/option_sheet.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 /// Edits one class, or adds a new one when [entry] is null. Changes are kept
 /// apart from the official timetable and can be undone.

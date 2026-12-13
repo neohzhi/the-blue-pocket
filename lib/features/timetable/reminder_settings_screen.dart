@@ -2,12 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
+import 'package:the_blue_pocket/core/utils/app_settings.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
-import 'package:the_blue_pocket/features/settings/settings_constants.dart';
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
@@ -79,7 +78,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
           scheme,
           t('reminders_blocked'),
           actionLabel: t('map_action_open_settings'),
-          onAction: ReminderService.openSystemSettings,
+          onAction: openAppSystemSettings,
         );
       }
     } finally {
@@ -147,7 +146,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
               ),
             ),
           })
-        : t('reminders_pause_hint');
+        : null;
 
     return GlassScaffold(
       appBar: AppBar(title: Text(t('reminders_title')), centerTitle: true),
@@ -184,7 +183,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                   ? _StatusNote(
                       message: t('reminders_blocked'),
                       actionLabel: t('map_action_open_settings'),
-                      onAction: ReminderService.openSystemSettings,
+                      onAction: openAppSystemSettings,
                     )
                   : const SizedBox.shrink(),
             ),
@@ -373,7 +372,9 @@ class _ReminderToggleRow extends StatelessWidget {
 class _PauseRow extends StatelessWidget {
   final bool enabled;
   final String title;
-  final String subtitle;
+
+  /// Shown only while a pause is active; the title says the rest.
+  final String? subtitle;
   final bool paused;
   final String resumeTooltip;
   final VoidCallback onTap;
@@ -382,7 +383,7 @@ class _PauseRow extends StatelessWidget {
   const _PauseRow({
     required this.enabled,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.paused,
     required this.resumeTooltip,
     required this.onTap,
@@ -408,7 +409,7 @@ class _PauseRow extends StatelessWidget {
             child: Semantics(
               button: true,
               enabled: enabled,
-              label: '$title, $subtitle',
+              label: subtitle == null ? title : '$title, $subtitle',
               onTap: enabled ? onTap : null,
               child: InkWell(
                 onTap: enabled ? onTap : null,
@@ -437,14 +438,16 @@ class _PauseRow extends StatelessWidget {
                                 color: titleColor,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: subtitleColor,
+                            if (subtitle != null) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                subtitle!,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: subtitleColor,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),

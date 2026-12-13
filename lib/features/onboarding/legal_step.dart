@@ -12,7 +12,6 @@ import 'package:the_blue_pocket/features/legal/privacy_policy_screen.dart';
 import 'package:the_blue_pocket/features/legal/terms_of_service_screen.dart';
 import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Last step: the unofficial-app notice, the two legal documents and the consent

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
 
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
+import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 
 /// Layout shared by every onboarding step: a hero illustration and content that
 /// scroll together, with the main action pinned below so it is always reachable,

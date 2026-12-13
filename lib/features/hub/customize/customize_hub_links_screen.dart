@@ -11,7 +11,6 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
-import 'package:the_blue_pocket/features/settings/settings_constants.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 const TextStyle _titleStyle = TextStyle(

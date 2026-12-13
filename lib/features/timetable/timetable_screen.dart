@@ -10,8 +10,8 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
-import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
@@ -81,9 +81,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   title: selection == null
                       ? t('timetable_setup_title')
                       : t('timetable_stale_title'),
-                  body: selection == null
-                      ? t('timetable_setup_body')
-                      : t('timetable_stale_body'),
+                  body: selection == null ? null : t('timetable_stale_body'),
                   actionLabel: t('timetable_choose_group'),
                   onAction: () => _push(const TimetablePickerScreen()),
                 )

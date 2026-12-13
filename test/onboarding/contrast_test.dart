@@ -4,13 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/core/theme/app_theme.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final hi = la > lb ? la : lb;
-  final lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
+import '../support/harness.dart' show contrastRatio;
 
 /// The colour pairs the onboarding, consent and legal screens draw text and
 /// icons with, against the surfaces they sit on, in the app's two themes. The
@@ -41,52 +35,58 @@ void main() {
     group('${entry.key} theme', () {
       test('body and secondary text reach 4.5:1 on the surface', () {
         expect(
-          _contrast(scheme.onSurface, scheme.surface),
+          contrastRatio(scheme.onSurface, scheme.surface),
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          _contrast(scheme.onSurfaceVariant, scheme.surface),
+          contrastRatio(scheme.onSurfaceVariant, scheme.surface),
           greaterThanOrEqualTo(4.5),
         );
       });
 
       test('text on cards reaches 4.5:1', () {
         expect(
-          _contrast(scheme.onSurface, cardInDark),
+          contrastRatio(scheme.onSurface, cardInDark),
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          _contrast(scheme.onSurfaceVariant, cardInDark),
+          contrastRatio(scheme.onSurfaceVariant, cardInDark),
           greaterThanOrEqualTo(4.5),
         );
       });
 
       test('the SAMPLE tag and privacy badge reach 4.5:1 / 3:1', () {
         expect(
-          _contrast(scheme.onPrimaryContainer, scheme.primaryContainer),
+          contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer),
           greaterThanOrEqualTo(4.5),
         );
       });
 
       test('primary icons reach 3:1 on the surface and on cards', () {
         expect(
-          _contrast(scheme.primary, scheme.surface),
+          contrastRatio(scheme.primary, scheme.surface),
           greaterThanOrEqualTo(3),
         );
-        expect(_contrast(scheme.primary, cardInDark), greaterThanOrEqualTo(3));
+        expect(
+          contrastRatio(scheme.primary, cardInDark),
+          greaterThanOrEqualTo(3),
+        );
       });
 
       test('the sample route line and dots reach 3:1', () {
-        expect(_contrast(scheme.outline, cardInDark), greaterThanOrEqualTo(3));
+        expect(
+          contrastRatio(scheme.outline, cardInDark),
+          greaterThanOrEqualTo(3),
+        );
       });
 
       test('button text reaches 4.5:1', () {
         expect(
-          _contrast(scheme.onPrimary, scheme.primary),
+          contrastRatio(scheme.onPrimary, scheme.primary),
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          _contrast(scheme.onError, scheme.error),
+          contrastRatio(scheme.onError, scheme.error),
           greaterThanOrEqualTo(4.5),
         );
       });
