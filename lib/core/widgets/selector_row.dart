@@ -8,7 +8,7 @@ import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 ///
 /// Used inside a [GroupedCard] for "pick one of several" settings (bus route,
 /// language). The pickers themselves open as glass bottom sheets
-/// (`showGlassModalBottomSheet`), so every selector in the app looks and
+/// (`showOptionSheet`), so every selector in the app looks and
 /// behaves the same.
 class SelectorRow extends StatelessWidget {
   final IconData icon;

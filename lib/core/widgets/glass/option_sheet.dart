@@ -39,13 +39,16 @@ class SheetOption<T> {
 
 /// Glass bottom sheet listing [options]; resolves to the chosen value, or null
 /// if dismissed. The one "choose one" pattern of the app, together with
-/// `SelectorRow`, which opens it. [title] is optional; give options a
-/// [SheetOption.group] for section headers.
+/// `SelectorRow`, which opens it. [title] and [description] are optional; give
+/// options a [SheetOption.group] for section headers. Leave [selected] null
+/// when there is no current value (a list of places to go to, say): no row is
+/// marked and screen readers hear buttons instead of radio buttons.
 Future<T?> showOptionSheet<T>(
   BuildContext context, {
   String? title,
+  String? description,
   required List<SheetOption<T>> options,
-  required T selected,
+  T? selected,
 }) {
   return showGlassModalBottomSheet<T>(
     context: context,
@@ -71,6 +74,18 @@ Future<T?> showOptionSheet<T>(
             ),
           ),
       ];
+
+      if (description != null) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: Text(
+              description,
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            ),
+          ),
+        );
+      }
 
       String? lastGroup;
       for (final option in options) {
@@ -105,7 +120,10 @@ Future<T?> showOptionSheet<T>(
               labelLocale: option.labelLocale,
               subtitleLocale: option.subtitleLocale,
               semanticLabel: option.semanticLabel,
-              isSelected: option.value == selected,
+              isSelected: selected != null && option.value == selected,
+              // No current value means this is a list of actions, not a
+              // radio group.
+              selectable: selected != null,
               onTap: () => Navigator.of(sheetContext).pop(option.value),
             ),
           ),
@@ -133,6 +151,9 @@ class OptionTile extends StatelessWidget {
   /// Replaces the label read by screen readers; see [SheetOption.semanticLabel].
   final AttributedString? semanticLabel;
   final bool isSelected;
+
+  /// False when the tile is an action, not one choice of a radio group.
+  final bool selectable;
   final VoidCallback onTap;
 
   const OptionTile({
@@ -143,6 +164,7 @@ class OptionTile extends StatelessWidget {
     this.subtitleLocale,
     this.semanticLabel,
     required this.isSelected,
+    this.selectable = true,
     required this.onTap,
   });
 
@@ -152,8 +174,9 @@ class OptionTile extends StatelessWidget {
     final spoken = subtitle == null ? label : '$label, $subtitle';
 
     return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: isSelected,
+      button: selectable ? null : true,
+      inMutuallyExclusiveGroup: selectable ? true : null,
+      checked: selectable ? isSelected : null,
       label: semanticLabel == null ? spoken : null,
       attributedLabel: semanticLabel,
       onTap: onTap,
