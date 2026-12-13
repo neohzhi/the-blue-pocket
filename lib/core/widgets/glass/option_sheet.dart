@@ -128,6 +128,11 @@ class OptionTile extends StatelessWidget {
         fillColor: isSelected
             ? scheme.primary.withValues(alpha: 0.15)
             : Colors.transparent,
+        // Blue outline marks the selected row; the others keep the default
+        // glass border.
+        border: isSelected
+            ? Border.all(color: scheme.primary, width: 1.5)
+            : null,
         onTap: onTap,
         child: ListTile(
           selected: isSelected,
@@ -140,7 +145,7 @@ class OptionTile extends StatelessWidget {
             style: TextStyle(
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               // onSurface, not primary: primary on its own tint is below 4.5:1
-              // in the dark theme. Bold, the tint and the check show selection.
+              // in the dark theme. Bold, the tint, the outline and the check show selection.
               color: scheme.onSurface,
             ),
           ),
