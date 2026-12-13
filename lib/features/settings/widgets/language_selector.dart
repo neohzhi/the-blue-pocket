@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
-import 'package:the_blue_pocket/features/settings/widgets/language_option_tile.dart';
-import 'package:the_blue_pocket/features/settings/widgets/selector_row.dart';
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
+import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
+import 'package:the_blue_pocket/core/widgets/selector_row.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/language_a11y.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -59,50 +58,30 @@ class LanguageSelector extends ConsumerWidget {
 }
 
 /// Glass bottom sheet listing every language. Resolves to the chosen language,
-/// or null if dismissed. Same structure as `showRoutePickerSheet`.
+/// or null if dismissed.
 Future<AppLanguage?> showLanguagePickerSheet(
   BuildContext context, {
   required Translate t,
   required AppLanguage selected,
 }) {
-  return showGlassModalBottomSheet<AppLanguage>(
-    context: context,
-    maxHeightRatio: 0.75,
-    builder: (sheetContext) {
-      final scheme = Theme.of(sheetContext).colorScheme;
-
-      return ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-            child: Semantics(
-              header: true,
-              child: Text(
-                t('settings_language_header'),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                  color: scheme.primary,
-                ),
-              ),
-            ),
+  return showOptionSheet<AppLanguage>(
+    context,
+    title: t('settings_language_header'),
+    selected: selected,
+    options: [
+      for (final language in AppLanguage.values)
+        SheetOption(
+          value: language,
+          label: language.label,
+          labelLocale: language.locale,
+          subtitle: languageSubtitle(language, t),
+          subtitleLocale: selected.locale,
+          semanticLabel: languageSemanticLabel(
+            language,
+            subtitle: languageSubtitle(language, t),
+            subtitleLocale: selected.locale,
           ),
-          for (final language in AppLanguage.values)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: LanguageOptionTile(
-                language: language,
-                isSelected: language == selected,
-                subtitle: languageSubtitle(language, t),
-                uiLocale: selected.locale,
-                onTap: () => Navigator.of(sheetContext).pop(language),
-              ),
-            ),
-        ],
-      );
-    },
+        ),
+    ],
   );
 }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
-import 'package:the_blue_pocket/features/settings/settings_constants.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';

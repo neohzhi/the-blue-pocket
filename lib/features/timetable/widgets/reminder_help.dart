@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
+import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
@@ -9,8 +9,8 @@ import 'package:the_blue_pocket/features/timetable/reminder_planner.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 /// "Reminders not arriving?": tips for phones that delay notifications, and

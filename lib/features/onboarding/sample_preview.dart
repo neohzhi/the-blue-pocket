@@ -5,7 +5,6 @@ import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/features/settings/widgets/settings_section.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Frames a small, static illustration of a real screen. It adds the "SAMPLE"

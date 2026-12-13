@@ -34,9 +34,7 @@ class NextClassCard extends ConsumerWidget {
       title = selection == null
           ? t('timetable_setup_title')
           : t('timetable_stale_title');
-      subtitle = selection == null
-          ? t('timetable_setup_body')
-          : t('timetable_stale_body');
+      subtitle = selection == null ? null : t('timetable_stale_body');
       room = null;
     } else {
       final now = campusClock(ref.watch(campusTimeProvider));

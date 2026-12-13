@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+
+const double kSettingsRowHeight = 57.0;
 
 class SectionHeaderLabel extends StatelessWidget {
   final String title;
@@ -65,6 +68,43 @@ class RowIconBadge extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: 18, color: accessibleAccent(color, surface)),
+    );
+  }
+}
+
+class SettingsSection extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const SettingsSection({super.key, required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeaderLabel(title: title),
+        child,
+      ],
+    );
+  }
+}
+
+class GroupedCard extends StatelessWidget {
+  final Widget child;
+
+  const GroupedCard({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GlassCard(
+        borderRadius: 20,
+        enableBlur: false,
+        padding: EdgeInsets.zero,
+        child: child,
+      ),
     );
   }
 }

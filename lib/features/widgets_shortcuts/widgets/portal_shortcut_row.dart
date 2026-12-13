@@ -4,7 +4,6 @@ import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/hub/portal_shortcut_actions.dart';
-import 'package:the_blue_pocket/features/settings/settings_constants.dart';
 
 const TextStyle _titleStyle = TextStyle(
   fontWeight: FontWeight.w500,

@@ -1,18 +1,39 @@
+import 'package:flutter/semantics.dart' show AttributedString;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 
+/// One choice in [showOptionSheet].
 class SheetOption<T> {
   final T value;
   final String label;
 
-  const SheetOption({required this.value, required this.label});
+  /// A second line under [label]; null for none.
+  final String? subtitle;
+
+  /// Locales of the two lines, so text in another language than the UI uses
+  /// the right glyphs and shaping.
+  final Locale? labelLocale;
+  final Locale? subtitleLocale;
+
+  /// What screen readers say instead of [label] and [subtitle], for example
+  /// with each part tagged with its own language.
+  final AttributedString? semanticLabel;
+
+  const SheetOption({
+    required this.value,
+    required this.label,
+    this.subtitle,
+    this.labelLocale,
+    this.subtitleLocale,
+    this.semanticLabel,
+  });
 }
 
 /// Glass bottom sheet listing [options]; resolves to the chosen value, or null
-/// if dismissed. Same look and structure as the language picker, so every
-/// "choose one" in the app behaves the same.
+/// if dismissed. The one "choose one" pattern of the app, together with
+/// `SelectorRow`, which opens it.
 Future<T?> showOptionSheet<T>(
   BuildContext context, {
   required String title,
@@ -38,7 +59,7 @@ Future<T?> showOptionSheet<T>(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
-                  color: scheme.primary,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -46,8 +67,12 @@ Future<T?> showOptionSheet<T>(
           for (final option in options)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
-              child: _OptionTile(
+              child: OptionTile(
                 label: option.label,
+                subtitle: option.subtitle,
+                labelLocale: option.labelLocale,
+                subtitleLocale: option.subtitleLocale,
+                semanticLabel: option.semanticLabel,
                 isSelected: option.value == selected,
                 onTap: () => Navigator.of(sheetContext).pop(option.value),
               ),
@@ -58,14 +83,27 @@ Future<T?> showOptionSheet<T>(
   );
 }
 
-/// One choice, read by screen readers as a radio button.
-class _OptionTile extends StatelessWidget {
+/// One selectable choice, read by screen readers as a single radio button.
+/// Used inside [showOptionSheet] and wherever a list of choices is shown
+/// inline, such as the first-run language step.
+class OptionTile extends StatelessWidget {
   final String label;
+  final String? subtitle;
+  final Locale? labelLocale;
+  final Locale? subtitleLocale;
+
+  /// Replaces the label read by screen readers; see [SheetOption.semanticLabel].
+  final AttributedString? semanticLabel;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _OptionTile({
+  const OptionTile({
+    super.key,
     required this.label,
+    this.subtitle,
+    this.labelLocale,
+    this.subtitleLocale,
+    this.semanticLabel,
     required this.isSelected,
     required this.onTap,
   });
@@ -73,10 +111,13 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final spoken = subtitle == null ? label : '$label, $subtitle';
+
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: isSelected,
-      label: label,
+      label: semanticLabel == null ? spoken : null,
+      attributedLabel: semanticLabel,
       onTap: onTap,
       excludeSemantics: true,
       child: GlassCard(
@@ -95,11 +136,17 @@ class _OptionTile extends StatelessWidget {
           ),
           title: Text(
             label,
+            locale: labelLocale,
             style: TextStyle(
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? scheme.primary : scheme.onSurface,
+              // onSurface, not primary: primary on its own tint is below 4.5:1
+              // in the dark theme. Bold, the tint and the check show selection.
+              color: scheme.onSurface,
             ),
           ),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle!, locale: subtitleLocale),
           trailing: isSelected
               ? Icon(Icons.check_circle, color: scheme.primary)
               : null,

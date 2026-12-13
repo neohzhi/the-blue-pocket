@@ -11,6 +11,7 @@ import 'package:geolocator/geolocator.dart' as geo;
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
+import 'package:the_blue_pocket/core/utils/app_settings.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
@@ -1428,7 +1429,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           actionLabel: t('map_action_open_settings'),
           onAction: () {
             _pendingLocationSettingsReturn = true;
-            geo.Geolocator.openAppSettings();
+            openAppSystemSettings();
           },
         );
         return;

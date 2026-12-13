@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
 
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
-import 'package:the_blue_pocket/features/settings/settings_constants.dart';
 
 /// A settings-style row that shows the current choice and opens a picker when
 /// tapped: icon badge, small label, bold value, and an up/down chevron.
