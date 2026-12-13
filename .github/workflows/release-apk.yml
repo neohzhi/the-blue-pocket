@@ -1,8 +1,9 @@
-name: Build Dev Release APK
+name: Release APK
 
 on:
   push:
     branches: [main]
+    # Cheap pre-filter. The template's version gate decides whether to build.
     paths: [pubspec.yaml]
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
   actions: write
 
 jobs:
-  build:
+  release:
     uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-apk.yml@main
     with:
       app-name: the_blue_pocket
