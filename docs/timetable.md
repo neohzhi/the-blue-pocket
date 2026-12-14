@@ -77,6 +77,34 @@ reads lecturer names.
   wall-clock values as UTC-typed `DateTime`s so the phone's timezone cannot
   shift them.
 
+## The person's changes
+
+Edits, removed classes and added classes are stored apart from the official
+data (`timetable_edits`), keyed by the chosen group's `selectionId`
+(`semester|programme|group`).
+
+- **Drift.** An edit remembers the official values it was made against (the
+  optional `base` field, added without a version bump). If a later official
+  update changes one of those fields, the day view says so and offers "Keep
+  mine" or "Use official". Edits saved before `base` existed are never
+  reported.
+- **My changes** (`my_changes_screen.dart`) lists every edited class next to
+  its official version, the removed classes (with Restore) and the added
+  ones (with Remove and Undo), and holds "Reset all changes". The pure
+  comparison is `summarizeChanges` in `timetable_overrides.dart`. Tiles in the
+  day view carry an icon and a spoken "Edited" or "Added by you".
+- **Choosing another group deletes the changes**, because they describe the
+  old group's classes. The picker asks first, and deletes before saving the
+  new group (`discardForSelection`), so old changes cannot come back.
+- Anything that stores more must be covered by Reset app data.
+
+## Colour
+
+Text in the accent blue uses `ColorScheme.primaryText` (`core/theme/accent_text.dart`),
+not `primary`: on the dark surfaces plain `primary` is 3.6:1 to 4.0:1, under
+the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
+`test/core/accent_text_test.dart` checks the ratios.
+
 ## Reminders
 
 - Scheduled for the next 21 days as one-off local notifications; rebuilt when

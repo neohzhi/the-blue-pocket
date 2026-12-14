@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/widgets/animated_state_switcher.dart';
@@ -114,7 +115,9 @@ class BusSequenceCard extends ConsumerWidget {
                     ? null
                     : Text(
                         countdownText,
-                        style: countdownStyle.copyWith(color: scheme.primary),
+                        style: countdownStyle.copyWith(
+                          color: scheme.primaryText,
+                        ),
                       ),
               ),
               const SizedBox(height: 14),

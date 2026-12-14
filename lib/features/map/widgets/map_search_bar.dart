@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
@@ -343,7 +344,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: scheme.primary,
+                                        color: scheme.primaryText,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

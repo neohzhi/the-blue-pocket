@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 
 /// Layout shared by every onboarding step: a hero illustration and content that
@@ -142,7 +143,7 @@ class OnboardingHero extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: scheme.primary,
+                        color: scheme.primaryText,
                       ),
                     ),
                   ),

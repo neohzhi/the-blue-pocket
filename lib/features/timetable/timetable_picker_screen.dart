@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
@@ -45,12 +47,32 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
     if (_confirming) return;
     _confirming = true;
     try {
-      await ref.read(timetableSelectionProvider.notifier).select((
+      final selection = (
         semesterId: _semester!.id,
         programme: _programme!.code,
         groupId: _group!.id,
-      ));
-      await ref.read(timetableOverridesProvider.notifier).discardIfOtherGroup();
+      );
+      final overrides = ref.read(timetableOverridesProvider);
+      // Changes belong to one group, so choosing another deletes them.
+      final losing = overrides.selectionId == selectionId(selection)
+          ? 0
+          : overrides.changeCount;
+      if (losing > 0) {
+        final t = ref.read(translationProvider);
+        final confirmed = await showGlassConfirmDialog(
+          context,
+          title: t('timetable_switch_title'),
+          body: t('timetable_switch_body', {'count': '$losing'}),
+          confirmLabel: t('timetable_switch_confirm'),
+          cancelLabel: t('action_cancel'),
+          destructive: true,
+        );
+        if (!confirmed || !mounted) return;
+      }
+      await ref
+          .read(timetableOverridesProvider.notifier)
+          .discardForSelection(selection);
+      await ref.read(timetableSelectionProvider.notifier).select(selection);
       if (mounted) Navigator.of(context).pop();
     } finally {
       _confirming = false;

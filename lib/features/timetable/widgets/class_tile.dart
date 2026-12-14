@@ -18,6 +18,11 @@ class ClassTile extends StatelessWidget {
   /// Tints the tile; [notes] still says why, so colour is never the only cue.
   final bool highlighted;
 
+  /// Says the person changed or added this class, such as "Edited". It is
+  /// announced by screen readers and marked by an icon, not written out.
+  final String? changeNote;
+  final IconData? changeIcon;
+
   const ClassTile({
     super.key,
     required this.entry,
@@ -25,6 +30,8 @@ class ClassTile extends StatelessWidget {
     this.onTap,
     this.notes = const [],
     this.highlighted = false,
+    this.changeNote,
+    this.changeIcon,
   });
 
   @override
@@ -38,6 +45,7 @@ class ClassTile extends StatelessWidget {
       entry.name,
       detail,
       if (room != null) t('timetable_room', {'room': room}),
+      ?changeNote,
     ].join(', ');
 
     final card = GlassCard(
@@ -60,11 +68,25 @@ class ClassTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    entry.name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          entry.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (changeIcon != null) ...[
+                        const SizedBox(width: 8),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Icon(changeIcon, size: 16, color: muted),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(

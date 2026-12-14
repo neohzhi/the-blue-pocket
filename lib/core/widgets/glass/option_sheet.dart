@@ -1,6 +1,7 @@
 import 'package:flutter/semantics.dart' show AttributedString;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 
@@ -102,7 +103,7 @@ Future<T?> showOptionSheet<T>(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
-                    color: scheme.primary,
+                    color: scheme.primaryText,
                   ),
                 ),
               ),

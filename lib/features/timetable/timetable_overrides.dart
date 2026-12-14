@@ -140,6 +140,9 @@ class TimetableOverrides {
 
   bool get isEmpty => edits.isEmpty && hidden.isEmpty && added.isEmpty;
 
+  /// Edits, removals and added classes together; what switching group loses.
+  int get changeCount => edits.length + hidden.length + added.length;
+
   TimetableOverrides copyWith({
     Map<String, ClassPatch>? edits,
     Set<String>? hidden,
@@ -268,4 +271,93 @@ ClassEntry? findOverlap(List<ClassEntry> classes, ClassEntry candidate) {
     }
   }
   return null;
+}
+
+/// A field of a class that a person can change.
+enum ClassField { name, room, day, time, kind }
+
+/// The fields in which [mine] differs from [official].
+List<ClassField> changedFields(ClassEntry official, ClassEntry mine) => [
+  if (official.name != mine.name) ClassField.name,
+  if ((official.room ?? '') != (mine.room ?? '')) ClassField.room,
+  if (official.day != mine.day) ClassField.day,
+  if (official.start != mine.start || official.end != mine.end) ClassField.time,
+  if (official.kind != mine.kind) ClassField.kind,
+];
+
+/// An official class next to the person's edited version of it.
+class EditedClass {
+  final ClassEntry official;
+  final ClassEntry mine;
+  final List<ClassField> fields;
+
+  /// The official class changed, in a field the person edited, after they
+  /// saved the edit.
+  final bool officialChanged;
+
+  const EditedClass({
+    required this.official,
+    required this.mine,
+    required this.fields,
+    required this.officialChanged,
+  });
+}
+
+/// Everything a person changed, for reviewing it against the official
+/// timetable. Each list is in week order.
+class ChangeSummary {
+  final List<EditedClass> edited;
+
+  /// Official classes the person removed.
+  final List<ClassEntry> removed;
+  final List<ClassEntry> added;
+
+  const ChangeSummary({
+    this.edited = const [],
+    this.removed = const [],
+    this.added = const [],
+  });
+
+  int get count => edited.length + removed.length + added.length;
+
+  bool get isEmpty => count == 0;
+}
+
+int _weekOrder(ClassEntry a, ClassEntry b) =>
+    a.day != b.day ? a.day.compareTo(b.day) : a.start.compareTo(b.start);
+
+/// What [overrides] changes in [official]. Changes to classes the official
+/// timetable no longer has are left out, as in [applyOverrides]; an edit that
+/// no longer differs from the official class is not a change.
+ChangeSummary summarizeChanges(
+  List<ClassEntry> official,
+  TimetableOverrides overrides,
+) {
+  final drifted = findDrifted(official, overrides);
+  final edited = <EditedClass>[];
+  final removed = <ClassEntry>[];
+  for (final c in official) {
+    if (overrides.hidden.contains(c.key)) {
+      removed.add(c);
+      continue;
+    }
+    final patch = overrides.edits[c.key];
+    if (patch == null) continue;
+    final mine = patch.apply(c);
+    final fields = changedFields(c, mine);
+    if (fields.isEmpty) continue;
+    edited.add(
+      EditedClass(
+        official: c,
+        mine: mine,
+        fields: fields,
+        officialChanged: drifted.contains(c.key),
+      ),
+    );
+  }
+  return ChangeSummary(
+    edited: edited..sort((a, b) => _weekOrder(a.mine, b.mine)),
+    removed: removed..sort(_weekOrder),
+    added: [...overrides.added]..sort(_weekOrder),
+  );
 }

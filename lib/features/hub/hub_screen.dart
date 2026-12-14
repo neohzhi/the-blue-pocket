@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/hub/hub_launcher.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
@@ -57,7 +58,7 @@ class HubScreen extends ConsumerWidget {
             const NextClassCard(),
             HubSectionTitle(
               text: t('hub_section_academic'),
-              color: scheme.primary,
+              color: scheme.primaryText,
             ),
             const SizedBox(height: 12),
             AcademicLinksGrid(
@@ -85,7 +86,7 @@ class HubScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             HubSectionTitle(
               text: t('hub_section_social'),
-              color: scheme.primary,
+              color: scheme.primaryText,
             ),
             const SizedBox(height: 12),
             SocialLinksRow(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 
 const double kSettingsRowHeight = 57.0;
@@ -23,7 +24,7 @@ class SectionHeaderLabel extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: scheme.primary,
+            color: scheme.primaryText,
             letterSpacing: 0.5,
           ),
         ),
