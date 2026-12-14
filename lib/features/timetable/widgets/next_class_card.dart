@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
@@ -85,7 +86,7 @@ class NextClassCard extends ConsumerWidget {
                     Text(
                       overline,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.colorScheme.primaryText,
                       ),
                     ),
                     Text(

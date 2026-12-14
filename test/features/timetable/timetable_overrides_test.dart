@@ -121,6 +121,124 @@ void main() {
     expect(copy.edits['A|1|480']!.kind, ClassKind.lab);
   });
 
+  group('changeCount', () {
+    test('counts edits, removals and added classes together', () {
+      final edited = _edit(a, room: 'DK 9');
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {a.key: ClassPatch.diff(a, edited)!},
+        hidden: {'B|2|540', 'C|3|600'},
+        added: [_class('+1')],
+      );
+      expect(overrides.changeCount, 4);
+    });
+
+    test('is zero when nothing was changed', () {
+      expect(const TimetableOverrides(selectionId: _id).changeCount, 0);
+    });
+  });
+
+  group('changedFields', () {
+    test('lists only the fields that differ', () {
+      final mine = _edit(a, room: 'DK 9', start: 540, end: 650);
+      expect(changedFields(a, mine), [ClassField.room, ClassField.time]);
+    });
+
+    test('a cleared room differs, an unset one does not', () {
+      expect(changedFields(a, _edit(a, room: null)), [ClassField.room]);
+      final noRoom = ClassEntry(
+        key: 'N|1|480',
+        day: 1,
+        start: 480,
+        end: 590,
+        code: 'N',
+        name: 'Circuits',
+        kind: ClassKind.lecture,
+      );
+      expect(changedFields(noRoom, noRoom), isEmpty);
+    });
+
+    test('reports the name, day and kind', () {
+      final mine = _edit(a, name: 'Maths', day: 2, kind: ClassKind.lab);
+      expect(changedFields(a, mine), [
+        ClassField.name,
+        ClassField.day,
+        ClassField.kind,
+      ]);
+    });
+  });
+
+  group('summarizeChanges', () {
+    final b = _class('B|2|540', day: 2, start: 540, end: 650);
+    final official = [a, b];
+
+    test('is empty when nothing was changed', () {
+      expect(
+        summarizeChanges(official, const TimetableOverrides(selectionId: _id))
+            .isEmpty,
+        isTrue,
+      );
+    });
+
+    test('lists edited, removed and added classes in week order', () {
+      final late = _class('C|1|900', day: 1, start: 900, end: 1000);
+      final early = _class('D|1|420', day: 1, start: 420, end: 470);
+      final both = [a, b, late, early];
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {
+          late.key: ClassPatch.diff(late, _edit(late, room: 'DK 9'))!,
+          a.key: ClassPatch.diff(a, _edit(a, room: 'DK 1'))!,
+        },
+        hidden: {b.key, early.key},
+        added: [
+          _class('+2', day: 3, start: 480, end: 540),
+          _class('+1', day: 1, start: 480, end: 540),
+        ],
+      );
+      final summary = summarizeChanges(both, overrides);
+      expect(summary.edited.map((e) => e.official.key), [a.key, late.key]);
+      expect(summary.removed.map((c) => c.key), [early.key, b.key]);
+      expect(summary.added.map((c) => c.key), ['+1', '+2']);
+      expect(summary.count, 6);
+    });
+
+    test('pairs each edit with its official class and changed fields', () {
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {a.key: ClassPatch.diff(a, _edit(a, room: 'DK 9'))!},
+      );
+      final change = summarizeChanges(official, overrides).edited.single;
+      expect(change.official.room, 'DK 3');
+      expect(change.mine.room, 'DK 9');
+      expect(change.fields, [ClassField.room]);
+      expect(change.officialChanged, isFalse);
+    });
+
+    test('ignores changes to classes the official data no longer has', () {
+      final gone = _class('X|4|600', day: 4, start: 600, end: 700);
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {gone.key: ClassPatch.diff(gone, _edit(gone, room: 'DK 9'))!},
+        hidden: {'Y|5|600'},
+      );
+      expect(summarizeChanges(official, overrides).isEmpty, isTrue);
+    });
+
+    test('flags an edit whose official class changed since', () {
+      final patch = ClassPatch.diff(a, _edit(a, room: 'DK 9'))!;
+      final moved = _edit(a, room: 'DK 5');
+      final overrides = TimetableOverrides(
+        selectionId: _id,
+        edits: {a.key: patch},
+      );
+      final change = summarizeChanges([moved, b], overrides).edited.single;
+      expect(change.officialChanged, isTrue);
+      expect(change.official.room, 'DK 5');
+      expect(change.mine.room, 'DK 9');
+    });
+  });
+
   group('saved format', () {
     test('a file without a version is read as the current one', () {
       final overrides = TimetableOverrides.fromJson({

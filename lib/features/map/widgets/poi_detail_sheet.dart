@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
@@ -74,7 +75,7 @@ class PoiDetailSheet extends ConsumerWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: scheme.primary,
+              color: scheme.primaryText,
             ),
           ),
         ],

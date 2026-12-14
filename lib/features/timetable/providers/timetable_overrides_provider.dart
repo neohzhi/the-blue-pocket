@@ -119,9 +119,14 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
     );
   }
 
-  /// Forgets changes saved for a group that is no longer the chosen one.
-  Future<void> discardIfOtherGroup() async {
-    if (state.selectionId != _currentId) await clear();
+  /// Forgets changes saved for any group other than [next]. Call it before
+  /// selecting [next], so no stale changes can reappear if the old group is
+  /// ever chosen again.
+  Future<void> discardForSelection(TimetableSelection next) async {
+    final id = selectionId(next);
+    if (state.selectionId != id) {
+      await _set(TimetableOverrides(selectionId: id));
+    }
   }
 }
 
@@ -168,4 +173,17 @@ final driftedChangesProvider = Provider<Set<String>>((ref) {
     return const {};
   }
   return findDrifted(group.classes, overrides);
+});
+
+/// What the person changed in the chosen group, for the review screen.
+final changeSummaryProvider = Provider<ChangeSummary>((ref) {
+  final selection = ref.watch(timetableSelectionProvider);
+  final group = ref.watch(selectedGroupProvider).value;
+  final overrides = ref.watch(timetableOverridesProvider);
+  if (selection == null ||
+      group == null ||
+      overrides.selectionId != selectionId(selection)) {
+    return const ChangeSummary();
+  }
+  return summarizeChanges(group.classes, overrides);
 });

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 
 class StatusBanner extends StatelessWidget {
@@ -20,7 +21,7 @@ class StatusBanner extends StatelessWidget {
         text,
         style: TextStyle(
           fontSize: 13,
-          color: scheme.primary,
+          color: scheme.primaryText,
           fontWeight: FontWeight.w600,
         ),
       ),

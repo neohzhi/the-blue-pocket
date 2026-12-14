@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
+import 'package:the_blue_pocket/features/timetable/my_changes_screen.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
@@ -40,6 +40,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final overrides = ref.watch(timetableOverridesProvider);
     final orphans = ref.watch(orphanedChangesProvider);
     final drifted = ref.watch(driftedChangesProvider);
+    final summary = ref.watch(changeSummaryProvider);
     final hasEdits =
         selection != null &&
         overrides.selectionId == selectionId(selection) &&
@@ -103,20 +104,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),
-                  onResetAll: () async {
-                    final notifier = ref.read(
-                      timetableOverridesProvider.notifier,
-                    );
-                    final confirmed = await showGlassConfirmDialog(
-                      context,
-                      title: t('timetable_reset_all_title'),
-                      body: t('timetable_reset_all_body'),
-                      confirmLabel: t('reset_confirm'),
-                      cancelLabel: t('action_cancel'),
-                      destructive: true,
-                    );
-                    if (confirmed) await notifier.clear();
-                  },
+                  changeCount: summary.count,
+                  editedKeys: {for (final e in summary.edited) e.mine.key},
+                  onOpenChanges: () => _push(const MyChangesScreen()),
                   now: now,
                   selectedDay: _day,
                   onDay: (day) => setState(() => _day = day),
@@ -139,7 +129,9 @@ class _DayView extends StatelessWidget {
   final VoidCallback onUseOfficialDrifted;
   final ValueChanged<int> onAdd;
   final ValueChanged<ClassEntry> onEdit;
-  final VoidCallback onResetAll;
+  final int changeCount;
+  final Set<String> editedKeys;
+  final VoidCallback onOpenChanges;
   final DateTime now;
   final int selectedDay;
   final ValueChanged<int> onDay;
@@ -156,7 +148,9 @@ class _DayView extends StatelessWidget {
     required this.onUseOfficialDrifted,
     required this.onAdd,
     required this.onEdit,
-    required this.onResetAll,
+    required this.changeCount,
+    required this.editedKeys,
+    required this.onOpenChanges,
     required this.now,
     required this.selectedDay,
     required this.onDay,
@@ -164,13 +158,27 @@ class _DayView extends StatelessWidget {
     required this.t,
   });
 
-  Widget _tile(ClassEntry c, bool inProgress) => ClassTile(
-    entry: c,
-    t: t,
-    highlighted: inProgress,
-    onTap: () => onEdit(c),
-    notes: [if (inProgress) t('timetable_card_now')],
-  );
+  Widget _tile(ClassEntry c, bool inProgress) {
+    final added = isUserKey(c.key);
+    final edited = editedKeys.contains(c.key);
+    return ClassTile(
+      entry: c,
+      t: t,
+      highlighted: inProgress,
+      onTap: () => onEdit(c),
+      notes: [if (inProgress) t('timetable_card_now')],
+      changeNote: added
+          ? t('timetable_note_added')
+          : edited
+          ? t('timetable_note_edited')
+          : null,
+      changeIcon: added
+          ? Icons.add_circle_outline
+          : edited
+          ? Icons.edit_outlined
+          : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -275,14 +283,16 @@ class _DayView extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (hasEdits) ...[
+              if (changeCount > 0) ...[
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
-                    onPressed: onResetAll,
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(t('timetable_reset_all')),
+                    onPressed: onOpenChanges,
+                    icon: const Icon(Icons.compare_arrows),
+                    label: Text(
+                      t('timetable_changes_entry', {'count': '$changeCount'}),
+                    ),
                   ),
                 ),
               ],
