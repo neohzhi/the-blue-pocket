@@ -1,4 +1,4 @@
-name: Build Dev Release APK
+name: Release APK
 
 on:
   push:
@@ -11,10 +11,11 @@ permissions:
   actions: write
 
 jobs:
-  build:
+  release:
     uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-apk.yml@main
     with:
       app-name: the_blue_pocket
+      overwrite-existing: ${{ github.event_name == 'workflow_dispatch' }}
     secrets:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
