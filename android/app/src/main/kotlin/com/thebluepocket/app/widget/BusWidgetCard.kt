@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.widget
 
 /** One stop on a route: minutes after departure, and its display name. */
 internal data class RouteStop(val offsetMinutes: Int, val name: String)

@@ -183,7 +183,7 @@ class BusWidgetService {
   }
 
   // ---------------------------------------------------------------------------
-  // Snapshot keys shared with BusWidgetProvider.kt. Every route is written
+  // Snapshot keys shared with widget/BusWidgetKeys.kt. Every route is written
   // the same way: the day's departures plus the stop list.
   // The native side derives the live state (next stop, following stops) from
   // them, so the widget keeps counting down without the Flutter engine.

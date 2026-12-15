@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.widget
 
 /**
  * When the widget next needs an alarm to redraw it, decided from what it shows.

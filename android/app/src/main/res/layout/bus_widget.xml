@@ -263,7 +263,7 @@
 
             <!-- BUS ROW: the next / following bus. A different element from the
                  stop rows (chip + icon + uppercase label) so it stands out. The
-                 background and colors are set by BusWidgetProvider.bindBusRow. -->
+                 background and colors are set by BusWidgetBinder.bindBusRow. -->
             <LinearLayout
                 android:id="@+id/bus_row"
                 android:layout_width="match_parent"

@@ -1,0 +1,58 @@
+package com.thebluepocket.app.widget
+
+import android.content.SharedPreferences
+import java.util.Calendar
+import java.util.Locale
+
+/** Text and date helpers shared by the presenter and the refresh logic. */
+internal object BusWidgetFormat {
+    /** A translation key that leaked through untranslated: lowercase snake_case, no spaces. */
+    private val RAW_KEY_REGEX = Regex("^[a-z][a-z0-9]*(_[a-z0-9]+)+$")
+
+    /** True when [value] looks like an i18n key rather than human-readable text. */
+    fun looksLikeRawKey(value: String): Boolean = RAW_KEY_REGEX.matches(value.trim())
+
+    /** [value] if it is displayable text, otherwise "" so callers can fall back. */
+    fun usableLabel(value: String): String = if (looksLikeRawKey(value)) "" else value
+
+    fun fillTemplate(template: String, params: Map<String, String>): String {
+        var result = template
+        for ((key, value) in params) result = result.replace("{$key}", value)
+        return result
+    }
+
+    /** Formats time using the same 12-hour format as Dart. */
+    fun formatTime12h(epochMillis: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = epochMillis }
+        val hour24 = cal.get(Calendar.HOUR_OF_DAY)
+        val minute = cal.get(Calendar.MINUTE)
+        val hour12 = if (hour24 % 12 == 0) 12 else hour24 % 12
+        val period = if (hour24 < 12) "AM" else "PM"
+        return String.format(Locale.US, "%d:%02d %s", hour12, minute, period)
+    }
+
+    fun formatDuration(minutes: Int, data: SharedPreferences): String {
+        fun s(key: String) = data.getString(key, "") ?: ""
+        if (minutes < 60) {
+            return fillTemplate(s("widget_duration_minutes_template"), mapOf("min" to "$minutes"))
+        }
+        val hours = minutes / 60
+        val remainder = minutes % 60
+        return if (remainder == 0) {
+            fillTemplate(s("widget_duration_hours_template"), mapOf("hr" to "$hours"))
+        } else {
+            fillTemplate(
+                s("widget_duration_hours_minutes_template"),
+                mapOf("hr" to "$hours", "min" to "$remainder"),
+            )
+        }
+    }
+
+    fun isSameLocalDay(a: Long, b: Long): Boolean {
+        val ca = Calendar.getInstance().apply { timeInMillis = a }
+        val cb = Calendar.getInstance().apply { timeInMillis = b }
+        return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) &&
+            ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
+    }
+
+}

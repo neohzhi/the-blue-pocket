@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
+import com.thebluepocket.app.shortcuts.PortalShortcuts
+import com.thebluepocket.app.shortcuts.PortalUrlPolicy
 
 /**
  * Invisible trampoline behind every portal shortcut. It never shows UI and never starts the
