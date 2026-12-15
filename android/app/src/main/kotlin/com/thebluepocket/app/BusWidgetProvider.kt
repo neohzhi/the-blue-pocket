@@ -247,6 +247,17 @@ class BusWidgetProvider : HomeWidgetProvider() {
         return if (width > 0 && height > 0) WidgetSize(width.toFloat(), height.toFloat()) else null
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        // "Alarms & reminders" was granted or taken away (the system drops the exact alarms when
+        // it is revoked). Arm the tick again so it is exact, or inexact, from now on.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            intent.action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+        ) {
+            scheduleTickAlarm(context)
+        }
+    }
+
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         scheduleTickAlarm(context)
@@ -275,8 +286,9 @@ class BusWidgetProvider : HomeWidgetProvider() {
                     val cappedDelayMs = (nextTargetEpochMs - now).coerceAtMost(6 * 60 * 60_000L)
                     setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + cappedDelayMs)
                 } else {
-                    // Nothing to wait for: back off to save battery.
-                    setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + 30 * 60_000L)
+                    // Nothing to wait for: back off to save battery. Nothing on screen changes
+                    // in the meantime, so being late costs nothing and exact timing isn't used.
+                    setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + 30 * 60_000L, exact = false)
                 }
                 return
             }
@@ -303,15 +315,39 @@ class BusWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    /** Inexact alarm, so no exact-alarm permission is needed; it may be deferred during Doze. */
-    private fun setTickAlarm(alarmManager: AlarmManager, context: Context, triggerElapsed: Long) {
+    /**
+     * Fires at [triggerElapsed], exactly when [exact] and the system allows it (always before
+     * Android 12; after, the person grants "Alarms & reminders"). An inexact alarm may be batched
+     * or held back for 10+ minutes, which leaves the countdown and the next stop out of date.
+     *
+     * ELAPSED_REALTIME, not _WAKEUP: it never wakes the device, so a minute tick costs nothing
+     * while the screen is off, and an overdue one is delivered as soon as the device is awake.
+     */
+    private fun setTickAlarm(
+        alarmManager: AlarmManager,
+        context: Context,
+        triggerElapsed: Long,
+        exact: Boolean = true,
+    ) {
         val pendingIntent = tickPendingIntent(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
-        } else {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             alarmManager.set(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
+            return
         }
+        if (exact && canScheduleExact(alarmManager)) {
+            try {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
+                return
+            } catch (e: SecurityException) {
+                // Revoked between the check and the call; fall back to a late tick over no tick.
+                Log.w(TAG, "setTickAlarm: exact alarm refused, using an inexact one", e)
+            }
+        }
+        alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
     }
+
+    private fun canScheduleExact(alarmManager: AlarmManager): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
     private fun cancelTickAlarm(context: Context) {
         try {

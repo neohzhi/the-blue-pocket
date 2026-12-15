@@ -627,5 +627,7 @@
   "reminders_exact_off": "提醒可能会晚到几分钟。请为此应用允许“闹钟和提醒”，以便准时收到提醒。",
   "reminders_exact_allow": "允许准时提醒",
   "reminders_diag_exact": "准时送达",
-  "reminders_help_battery": "在三星、小米、OPPO 等手机上，请将此应用的电池使用设为“无限制”，并将其从“休眠应用”列表中移除。名称因手机而异。"
+  "reminders_help_battery": "在三星、小米、OPPO 等手机上，请将此应用的电池使用设为“无限制”，并将其从“休眠应用”列表中移除。名称因手机而异。",
+  "ws_exact_note": "小组件的倒计时和下一站可能会晚几分钟更新。请为此应用允许“闹钟和提醒”，让它们保持准时。",
+  "ws_exact_allow": "允许准时更新"
 }

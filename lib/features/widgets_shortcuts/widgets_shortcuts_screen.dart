@@ -18,6 +18,7 @@ import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider
 import 'package:the_blue_pocket/features/transit/widgets/pin_to_home_button.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/how_to_steps.dart';
+import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/on_time_updates_note.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/portal_shortcut_row.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/quick_links_preview.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/route_picker_sheet.dart';
@@ -137,6 +138,8 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                         longLabel: true,
                       ),
                     ),
+                    if (pinnedRouteId != null && _isAndroid)
+                      const OnTimeUpdatesNote(),
                   ],
                 ),
               ),
