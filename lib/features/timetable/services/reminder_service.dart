@@ -37,6 +37,14 @@ class ReminderService {
   /// Whether the system currently lets this app show notifications.
   static Future<bool> permissionGranted() => _gateway.permissionGranted();
 
+  /// Whether reminders will arrive at their time and not minutes late. Always
+  /// true where the system needs nothing from the person for that.
+  static Future<bool> exactTimingAllowed() => _gateway.canScheduleExact();
+
+  /// Takes the person to the system's "Alarms & reminders" screen on Android
+  /// 12+ and returns whether exact timing is now allowed.
+  static Future<bool> requestExactTiming() => _gateway.requestExactTiming();
+
   /// Reminders waiting to fire, not counting the "reopen the app" notice.
   static Future<int> pendingReminderCount() async {
     if (!_gateway.ready) return 0;
@@ -197,6 +205,33 @@ class _PluginGateway implements NotificationGateway {
     }
   }
 
+  Future<bool> requestExactTiming() async {
+    if (!ready) return false;
+    try {
+      final android = _android;
+      if (android == null) return true;
+      return await android.requestExactAlarmsPermission() ?? false;
+    } catch (e, st) {
+      debugPrint('Exact timing request failed: $e\n$st');
+      return false;
+    }
+  }
+
+  /// iOS delivers on time without being asked; elsewhere there is nothing to
+  /// schedule, so nothing to be late.
+  @override
+  Future<bool> canScheduleExact() async {
+    if (!ready) return false;
+    try {
+      final android = _android;
+      if (android == null) return true;
+      return await android.canScheduleExactNotifications() ?? false;
+    } catch (e, st) {
+      debugPrint('Exact timing check failed: $e\n$st');
+      return false;
+    }
+  }
+
   @override
   Future<Set<int>> pendingIds() async => {
     for (final request in await _plugin.pendingNotificationRequests())
@@ -210,6 +245,7 @@ class _PluginGateway implements NotificationGateway {
   Future<void> schedule({
     required int id,
     required DateTime at,
+    required bool exact,
     required String title,
     required String body,
     required String channelName,
@@ -229,7 +265,9 @@ class _PluginGateway implements NotificationGateway {
       ),
       iOS: const DarwinNotificationDetails(threadIdentifier: _channelId),
     ),
-    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    androidScheduleMode: exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle,
     title: title,
     body: body,
   );

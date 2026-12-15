@@ -5,9 +5,10 @@ class UniMapColors {
   static const Color primaryBlue = Color(0xFF2B4C7E);
   static const Color primaryBlueLight = Color(0xFF4C78A8);
 
-  /// [primaryBlueLight] lightened to at least 4.5:1 on the dark surfaces, for
-  /// text. The plain colour is 3.6:1 to 4.0:1 there, fine for icons only.
-  static const Color primaryBlueLightText = Color(0xFF7093B9);
+  /// [primaryBlueLight] lightened for text: at least 4.5:1 on the dark page,
+  /// card and selected-row (15% primary tint) surfaces. The plain colour is
+  /// 3.6:1 to 4.0:1 on the first two, fine for icons only.
+  static const Color primaryBlueLightText = Color(0xFF7E9EC0);
 
   static const Color accentGold = Color(0xFFC59B27);
   static const Color accentGoldMuted = Color(0xFFB89644);

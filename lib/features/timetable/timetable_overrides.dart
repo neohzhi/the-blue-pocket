@@ -70,9 +70,7 @@ class ClassPatch {
     start: start,
     end: end,
     kind: kind,
-    base: {
-      for (final f in toJson().keys) f: _officialField(official, f),
-    },
+    base: {for (final f in toJson().keys) f: _officialField(official, f)},
   );
 
   /// True when [official] now differs, in a field this patch overrides, from

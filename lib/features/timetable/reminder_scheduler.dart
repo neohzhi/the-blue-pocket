@@ -7,10 +7,17 @@ abstract interface class NotificationGateway {
 
   Future<void> cancelAll();
 
-  /// [at] is campus wall-clock time held in a UTC-typed [DateTime].
+  /// Whether a notification can be made to fire at its exact time. On Android
+  /// that needs the person's "Alarms & reminders" access; without it the
+  /// system may deliver minutes late.
+  Future<bool> canScheduleExact();
+
+  /// [at] is campus wall-clock time held in a UTC-typed [DateTime]. [exact]
+  /// asks for delivery at [at] rather than roughly then.
   Future<void> schedule({
     required int id,
     required DateTime at,
+    required bool exact,
     required String title,
     required String body,
     required String channelName,
@@ -94,7 +101,11 @@ class ReminderScheduler {
       };
       if (expected.isEmpty) return _cancelAll();
 
+      // Part of the signature: reminders set without exact timing must be
+      // set again once it is allowed, and the other way round.
+      final exact = await _gateway.canScheduleExact();
       final signature = [
+        'exact=$exact',
         for (final r in plan.reminders)
           '${r.id}@${r.fireAt.millisecondsSinceEpoch}',
         if (refreshAt != null) 'refresh@${refreshAt.millisecondsSinceEpoch}',
@@ -112,6 +123,7 @@ class ReminderScheduler {
         await _gateway.schedule(
           id: r.id,
           at: r.fireAt,
+          exact: exact,
           title: r.entry.name,
           body: texts.body(r.entry),
           channelName: texts.channelName,
@@ -122,6 +134,7 @@ class ReminderScheduler {
         await _gateway.schedule(
           id: kRefreshNotificationId,
           at: refreshAt,
+          exact: exact,
           title: texts.refreshTitle,
           body: texts.refreshBody,
           channelName: texts.channelName,

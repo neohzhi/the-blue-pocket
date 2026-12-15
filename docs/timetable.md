@@ -113,17 +113,26 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 - Android keeps up to 200; iOS keeps 64, so 56 are used, nearest first.
 - A "reopen the app" notice sits at the end of the window (or the morning after
   a pause ends), so reminders cannot silently run out.
-- Inexact alarms are used, so no special exact-alarm permission is needed.
-  Phones with aggressive battery saving may delay them; the settings screen
-  explains this and shows what the app has scheduled.
+- **Timing.** Inexact alarms arrived 5 to 40 minutes late on a Samsung phone,
+  which makes a "15 minutes before" reminder useless. So reminders use exact
+  alarms (`exactAllowWhileIdle`) whenever Android allows it, and inexact ones
+  otherwise. The manifest declares `SCHEDULE_EXACT_ALARM`, which the person
+  grants under "Alarms & reminders"; the settings screen asks for it when it
+  is missing. Do not switch to `USE_EXACT_ALARM`: Play limits it to alarm
+  clock and calendar apps. Whether exact timing was available is part of the
+  scheduling signature, so reminders are set again when it changes.
+- Exact alarms still do not survive a phone that kills or "sleeps" the app, so
+  the help card tells people to set battery use to Unrestricted.
+- Play may ask why the app declares `SCHEDULE_EXACT_ALARM`: the answer is the
+  class reminders, a user-facing function that needs precise timing.
 - Permission is requested only when the person turns reminders on.
 - "Pause reminders" skips classes through a chosen date. It stands in for a
   semester calendar (holidays, exam weeks), which the XML does not contain.
 
 ## Not built yet
 
-Week grid, notification tap opening the timetable, per-class reminder times, quiet hours, an exact-alarm
-option, room-to-map links, a next-class home widget, calendar export.
+Week grid, notification tap opening the timetable, per-class reminder times, quiet hours,
+room-to-map links, a next-class home widget, calendar export.
 
 ## Testing
 

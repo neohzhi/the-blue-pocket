@@ -15,8 +15,10 @@ class _Call {
 
 class _FakeGateway implements NotificationGateway {
   final List<_Call> calls = [];
-  final Map<int, ({DateTime at, String title, String body})> scheduled = {};
+  final Map<int, ({DateTime at, bool exact, String title, String body})>
+  scheduled = {};
   Object? failOnSchedule;
+  bool exactAllowed = true;
 
   @override
   Future<Set<int>> pendingIds() async => scheduled.keys.toSet();
@@ -28,9 +30,13 @@ class _FakeGateway implements NotificationGateway {
   }
 
   @override
+  Future<bool> canScheduleExact() async => exactAllowed;
+
+  @override
   Future<void> schedule({
     required int id,
     required DateTime at,
+    required bool exact,
     required String title,
     required String body,
     required String channelName,
@@ -39,7 +45,7 @@ class _FakeGateway implements NotificationGateway {
     final error = failOnSchedule;
     if (error != null) throw error;
     calls.add(_Call('schedule', id));
-    scheduled[id] = (at: at, title: title, body: body);
+    scheduled[id] = (at: at, exact: exact, title: title, body: body);
   }
 
   int get scheduleCalls => calls.where((c) => c.name == 'schedule').length;
@@ -113,6 +119,44 @@ void main() {
     expect(bodies, {'Starts 600 · DK 3', 'Starts 540', 'Open the app'});
     expect(gateway.scheduled.containsKey(kRefreshNotificationId), isTrue);
     expect(store.value, isNotNull);
+  });
+
+  test('reminders ask for their exact time when that is allowed', () async {
+    await sync([_class(1, 600)]);
+
+    expect(gateway.scheduled.values.every((n) => n.exact), isTrue);
+  });
+
+  test('without exact timing they are scheduled as inexact', () async {
+    gateway.exactAllowed = false;
+
+    await sync([_class(1, 600)]);
+
+    expect(gateway.scheduled, hasLength(2));
+    expect(gateway.scheduled.values.any((n) => n.exact), isFalse);
+  });
+
+  test('allowing exact timing later schedules them again', () async {
+    gateway.exactAllowed = false;
+    await sync([_class(1, 600)]);
+    gateway.exactAllowed = true;
+    gateway.calls.clear();
+
+    await sync([_class(1, 600)]);
+
+    expect(gateway.scheduleCalls, 2);
+    expect(gateway.scheduled.values.every((n) => n.exact), isTrue);
+  });
+
+  test('losing exact timing schedules them again as inexact', () async {
+    await sync([_class(1, 600)]);
+    gateway.exactAllowed = false;
+    gateway.calls.clear();
+
+    await sync([_class(1, 600)]);
+
+    expect(gateway.scheduleCalls, 2);
+    expect(gateway.scheduled.values.any((n) => n.exact), isFalse);
   });
 
   test('an unchanged plan is left alone', () async {

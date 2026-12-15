@@ -27,6 +27,7 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
 class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     with WidgetsBindingObserver {
   late Future<bool> _permitted = ReminderService.permissionGranted();
+  late Future<bool> _exact = ReminderService.exactTimingAllowed();
   late Future<int> _scheduled = ReminderService.pendingReminderCount();
   bool _asking = false;
 
@@ -51,6 +52,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
 
   void _refreshStatus() => setState(() {
     _permitted = ReminderService.permissionGranted();
+    _exact = ReminderService.exactTimingAllowed();
     _scheduled = ReminderService.pendingReminderCount();
   });
 
@@ -85,6 +87,21 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
       _asking = false;
     }
     if (mounted) _refreshStatus();
+  }
+
+  Future<void> _allowExactTiming() async {
+    // A second request while the system screen is up would fail.
+    if (_asking) return;
+    _asking = true;
+    try {
+      await ReminderService.requestExactTiming();
+    } finally {
+      _asking = false;
+    }
+    if (!mounted) return;
+    _refreshStatus();
+    // Reminders set before the grant are still the late kind.
+    ref.read(reminderResyncProvider.notifier).request();
   }
 
   void _chooseGroup() => Navigator.of(context).push(
@@ -187,6 +204,18 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                     )
                   : const SizedBox.shrink(),
             ),
+            FutureBuilder<bool>(
+              future: _exact,
+              builder: (context, snapshot) =>
+                  prefs.enabled && snapshot.data == false
+                  ? _StatusNote(
+                      message: t('reminders_exact_off'),
+                      actionLabel: t('reminders_exact_allow'),
+                      onAction: _allowExactTiming,
+                      isError: false,
+                    )
+                  : const SizedBox.shrink(),
+            ),
             if (groupMissing)
               _StatusNote(
                 message: t('timetable_stale_body'),
@@ -255,7 +284,11 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
               ),
             ),
             const SizedBox(height: 28),
-            ReminderHelp(permitted: _permitted, scheduled: _scheduled),
+            ReminderHelp(
+              permitted: _permitted,
+              exact: _exact,
+              scheduled: _scheduled,
+            ),
           ],
         ),
       ),
@@ -269,10 +302,14 @@ class _StatusNote extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onAction;
 
+  /// Red for something that stops reminders; plain for a way to improve them.
+  final bool isError;
+
   const _StatusNote({
     required this.message,
     required this.actionLabel,
     required this.onAction,
+    this.isError = true,
   });
 
   @override
@@ -286,7 +323,9 @@ class _StatusNote extends StatelessWidget {
           Text(
             message,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
+              color: isError
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
           TextButton(

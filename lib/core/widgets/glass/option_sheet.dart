@@ -206,9 +206,10 @@ class OptionTile extends StatelessWidget {
             locale: labelLocale,
             style: TextStyle(
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              // onSurface, not primary: primary on its own tint is below 4.5:1
-              // in the dark theme. Bold, the tint, the outline and the check show selection.
-              color: scheme.onSurface,
+              // primaryText, not primary: plain primary on its own tint is
+              // below 4.5:1 in the dark theme. Bold, the tint, the outline
+              // and the check also show selection, so colour is not the cue.
+              color: isSelected ? scheme.primaryText : scheme.onSurface,
             ),
           ),
           subtitle: subtitle == null
