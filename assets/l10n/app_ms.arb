@@ -627,5 +627,7 @@
   "reminders_exact_off": "Peringatan mungkin tiba lewat beberapa minit. Benarkan \"Penggera & peringatan\" untuk apl ini supaya ia tiba tepat pada masanya.",
   "reminders_exact_allow": "Benarkan peringatan tepat pada masanya",
   "reminders_diag_exact": "Dihantar tepat pada masanya",
-  "reminders_help_battery": "Pada telefon Samsung, Xiaomi, Oppo dan yang seumpamanya, tetapkan penggunaan bateri apl ini kepada Tanpa had dan keluarkannya daripada senarai \"apl tidur\". Nama berbeza mengikut telefon."
+  "reminders_help_battery": "Pada telefon Samsung, Xiaomi, Oppo dan yang seumpamanya, tetapkan penggunaan bateri apl ini kepada Tanpa had dan keluarkannya daripada senarai \"apl tidur\". Nama berbeza mengikut telefon.",
+  "ws_exact_note": "Kiraan detik dan perhentian seterusnya pada widget boleh lewat beberapa minit. Benarkan \"Penggera & peringatan\" untuk apl ini supaya ia tepat pada masanya.",
+  "ws_exact_allow": "Benarkan kemas kini tepat pada masanya"
 }
