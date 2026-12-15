@@ -123,8 +123,9 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
   scheduling signature, so reminders are set again when it changes.
 - Exact alarms still do not survive a phone that kills or "sleeps" the app, so
   the help card tells people to set battery use to Unrestricted.
-- Play may ask why the app declares `SCHEDULE_EXACT_ALARM`: the answer is the
-  class reminders, a user-facing function that needs precise timing.
+- Declaring `SCHEDULE_EXACT_ALARM` needs the Play Console exact alarm
+  declaration (see `docs/store-readiness.md`). The bus widget's minute tick
+  uses the same access.
 - Permission is requested only when the person turns reminders on.
 - "Pause reminders" skips classes through a chosen date. It stands in for a
   semester calendar (holidays, exam weeks), which the XML does not contain.
