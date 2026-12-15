@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.shortcuts
 
 import java.net.URI
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   One "stop name .... time" row. Added into @id/stops_container of
-  bus_widget.xml at runtime by BusWidgetProvider.bindStops().
+  bus_widget.xml at runtime by BusWidgetBinder.bindStops().
 
   Spacing is baked in as top padding (5dp) because RemoteViews cannot set
   margins on API < 31; the 3dp margin on the container makes the first row's

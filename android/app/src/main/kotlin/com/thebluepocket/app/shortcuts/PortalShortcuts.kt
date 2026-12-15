@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.shortcuts
 
 import android.annotation.TargetApi
 import android.content.Context
@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import com.thebluepocket.app.PortalShortcutActivity
 
 /** One portal link as sent from Dart. [iconPng] is a full-bleed square, rendered by Flutter. */
 internal class PortalShortcutSpec(

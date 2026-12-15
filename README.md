@@ -42,6 +42,13 @@ lib/
 │   └── widgets_shortcuts/ # Home-screen widget setup and shortcuts guide
 ├── l10n/                  # AppLanguage enum, ARB translation loader, locale provider
 └── shared/                # Campus data and navigation providers
+android/app/src/
+├── main/kotlin/com/thebluepocket/app/
+│   ├── MainActivity, BusWidgetProvider, PortalShortcutActivity  # Entry points: their names are the
+│   │                      # identity of placed widgets and pinned shortcuts, so never rename or move them
+│   ├── widget/            # Bus widget: snapshot keys, presenter, binder, tick alarm and planner, sizing
+│   └── shortcuts/         # Home-screen portal shortcuts: Dart channel, pinning, URL policy
+└── test/kotlin/...        # JVM unit tests, in the same packages as the code they cover
 ios/
 └── BusWidget/             # Native iOS WidgetKit extension for bus schedules
 assets/

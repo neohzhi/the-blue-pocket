@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.widget
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,19 +10,19 @@ class BusWidgetBadgeLabelTest {
 
     @Test
     fun rawKeysAreDetected() {
-        assertTrue(BusWidgetProvider.looksLikeRawKey("widget_badge_no_service"))
-        assertTrue(BusWidgetProvider.looksLikeRawKey("transit_next_bus"))
+        assertTrue(BusWidgetFormat.looksLikeRawKey("widget_badge_no_service"))
+        assertTrue(BusWidgetFormat.looksLikeRawKey("transit_next_bus"))
     }
 
     @Test
     fun realLabelsAreNotFlagged() {
         listOf("No service", "Tiada servis", "无服务", "Next Bus", "Dihentikan Sementara", "ENDED", "")
-            .forEach { assertFalse(it, BusWidgetProvider.looksLikeRawKey(it)) }
+            .forEach { assertFalse(it, BusWidgetFormat.looksLikeRawKey(it)) }
     }
 
     @Test
     fun usableLabelBlanksRawKeysOnly() {
-        assertEquals("", BusWidgetProvider.usableLabel("widget_badge_no_service"))
-        assertEquals("Next Bus", BusWidgetProvider.usableLabel("Next Bus"))
+        assertEquals("", BusWidgetFormat.usableLabel("widget_badge_no_service"))
+        assertEquals("Next Bus", BusWidgetFormat.usableLabel("Next Bus"))
     }
 }

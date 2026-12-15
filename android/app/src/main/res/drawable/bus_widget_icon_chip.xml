@@ -3,7 +3,7 @@
   Quiet gold-tinted circle behind the header's bus glyph: a small bit of
   polish so the icon reads as a deliberate mark rather than a bare glyph
   floating next to the route name. Purely decorative: no id, nothing here
-  is touched from BusWidgetProvider.kt.
+  is touched from BusWidgetBinder.kt.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">

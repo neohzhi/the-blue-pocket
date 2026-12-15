@@ -1,4 +1,4 @@
-package com.thebluepocket.app
+package com.thebluepocket.app.widget
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
