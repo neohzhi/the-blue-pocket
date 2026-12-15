@@ -19,17 +19,41 @@ class QuickLinksWidgetService {
   /// Must equal the key read by `PortalLinksStrings.links` in BusWidgetBundle.swift.
   static const String _layoutKey = 'portal_links_layout';
 
+  /// Portal titles in the app's own language, as a JSON object of id to title. Must
+  /// equal `PortalLinksStrings.titlesKey` in BusWidgetBundle.swift.
+  static const String _titlesKey = 'portal_links_titles';
+
+  /// The widget's caption in the app's language. Must equal
+  /// `PortalLinksStrings.nameKey` in BusWidgetBundle.swift.
+  static const String _nameKey = 'portal_links_name';
+
+  /// Whether this build talks to the iOS widget at all. Check it before doing any
+  /// work that only the widget needs (such as loading translations).
+  static bool get supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   /// Tells the iOS widget which portals to show and in what order (the Student Hub
-  /// layout), then reloads it. The widget falls back to its default list when nothing
-  /// has been published. No-op off iOS.
-  static Future<void> publishLayout(List<String> visibleIds) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+  /// layout) and how to title them in the app's language, then reloads it. The
+  /// widget falls back to its own default list and phone-language titles when
+  /// nothing has been published. No-op off iOS.
+  static Future<void> publishLayout(
+    List<String> visibleIds, {
+    Map<String, String>? titles,
+    String? widgetName,
+  }) async {
+    if (!supported) return;
     try {
       await HomeWidget.setAppGroupId(_appGroupId);
       await HomeWidget.saveWidgetData<String>(
         _layoutKey,
         jsonEncode(visibleIds),
       );
+      if (titles != null) {
+        await HomeWidget.saveWidgetData<String>(_titlesKey, jsonEncode(titles));
+      }
+      if (widgetName != null) {
+        await HomeWidget.saveWidgetData<String>(_nameKey, widgetName);
+      }
       await HomeWidget.updateWidget(iOSName: iOSKind);
     } catch (e) {
       debugPrint('QuickLinksWidgetService.publishLayout failed: $e');

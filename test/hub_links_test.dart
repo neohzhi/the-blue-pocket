@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -96,5 +97,62 @@ void main() {
       for (final l in kAcademicLinks)
         if (l.defaultHidden) l.id,
     });
+  });
+
+  test(
+    'the iOS widget titles match the app translations in every language',
+    () {
+      // Same idea as the URL check above: the Swift list keeps its own copy of the
+      // titles (en, ms, zh, zh_Hant, ta, in that order), so a rename in an .arb file
+      // must be mirrored in ios/BusWidget/BusWidgetBundle.swift.
+      const locales = ['en', 'ms', 'zh', 'zh_Hant', 'ta'];
+      final arb = {
+        for (final l in locales)
+          l: jsonDecode(
+            File('assets/l10n/app_$l.arb').readAsStringSync(),
+          ) as Map<String, dynamic>,
+      };
+
+      final swift = File('ios/BusWidget/BusWidgetBundle.swift')
+          .readAsStringSync();
+      final row = RegExp(
+        r'\("([a-z_]+)",\s*"[A-Za-z.]+",\s*"https://[^"]+",\s*'
+        r'"([^"]*)",\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)"\)',
+      );
+      final rows = row.allMatches(swift).toList();
+      expect(rows.length, kAcademicLinks.length);
+
+      for (final m in rows) {
+        final id = m.group(1)!;
+        for (var i = 0; i < locales.length; i++) {
+          expect(
+            m.group(i + 2),
+            arb[locales[i]]!['hub_link_${id}_title'],
+            reason: '$id title (${locales[i]}) differs from its .arb file',
+          );
+        }
+      }
+    },
+  );
+
+  test('the iOS widget reads the keys the app publishes under', () {
+    // Both sides name the shared-storage keys separately; a typo on either side
+    // would silently drop the app-language titles. Update both together.
+    final dart = File(
+      'lib/features/widgets_shortcuts/services/quick_links_widget_service.dart',
+    ).readAsStringSync();
+    final swift = File('ios/BusWidget/BusWidgetBundle.swift')
+        .readAsStringSync();
+
+    String dartKey(String name) =>
+        RegExp("static const String $name = '([a-z_]+)';")
+            .firstMatch(dart)!
+            .group(1)!;
+    String swiftKey(String name) =>
+        RegExp('static let $name = "([a-z_]+)"').firstMatch(swift)!.group(1)!;
+
+    expect(swiftKey('layoutKey'), dartKey('_layoutKey'));
+    expect(swiftKey('titlesKey'), dartKey('_titlesKey'));
+    expect(swiftKey('nameKey'), dartKey('_nameKey'));
   });
 }

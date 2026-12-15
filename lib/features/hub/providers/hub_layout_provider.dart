@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/layout/hub_layout.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 const String _prefsKey = 'hub_layout';
 
@@ -14,7 +16,14 @@ const String _prefsKey = 'hub_layout';
 /// order. It stays on the device and is part of no account or backup.
 class HubLayoutNotifier extends Notifier<HubLayout> {
   @override
-  HubLayout build() => const HubLayout();
+  HubLayout build() {
+    // The iOS widget shows portal titles in the app's language, so a language
+    // change (including the one load() finds at startup) must reach it too.
+    ref.listen(localeProvider, (previous, next) {
+      if (previous != next) _publishToWidgets();
+    });
+    return const HubLayout();
+  }
 
   Future<void> load() async {
     try {
@@ -52,10 +61,20 @@ class HubLayoutNotifier extends Notifier<HubLayout> {
     await _publishToWidgets();
   }
 
-  /// Lets the iOS Quick Links widget follow the same order (no-op elsewhere).
-  Future<void> _publishToWidgets() => QuickLinksWidgetService.publishLayout([
-    for (final l in state.visible(kAcademicLinks)) l.id,
-  ]);
+  /// Lets the iOS Quick Links widget follow the same order and the app's language
+  /// (no-op elsewhere, and before anything else so tests need no asset bundle).
+  Future<void> _publishToWidgets() async {
+    if (!QuickLinksWidgetService.supported) return;
+    await ensureTranslationsLoaded();
+    // Read after the await: whatever is current now is what gets published.
+    final language = ref.read(localeProvider);
+    String t(String key) => translateKey(language, key);
+    await QuickLinksWidgetService.publishLayout(
+      [for (final l in state.visible(kAcademicLinks)) l.id],
+      titles: {for (final l in kAcademicLinks) l.id: t(l.titleKey)},
+      widgetName: t('ws_quick_links_widget_name'),
+    );
+  }
 }
 
 final hubLayoutProvider = NotifierProvider<HubLayoutNotifier, HubLayout>(

@@ -64,66 +64,77 @@ struct PortalQuickLink: Identifiable {
 }
 
 enum PortalLinksStrings {
-    private enum Lang { case en, ms, zh }
+    private enum Lang { case en, ms, zh, zhHant, ta }
 
+    /// Same detection as `BusWidgetStrings.lang` (BusWidgetFormatting.swift): keep the two in sync.
     private static var lang: Lang {
         let code = Locale.preferredLanguages.first ?? "en"
         if code.hasPrefix("ms") { return .ms }
-        if code.hasPrefix("zh") { return .zh }
+        if code.hasPrefix("ta") { return .ta }
+        if code.hasPrefix("zh") {
+            // Traditional Chinese: explicit script, or the regions that use it.
+            let traditional = ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"].contains { code.hasPrefix($0) }
+            return traditional ? .zhHant : .zh
+        }
         return .en
     }
 
-    private static func pick(_ en: String, _ ms: String, _ zh: String) -> String {
+    private static func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
         switch lang {
         case .en: return en
         case .ms: return ms
         case .zh: return zh
+        case .zhHant: return zhHant
+        case .ta: return ta
         }
     }
 
-    static var title: String { pick("Quick Links", "Pautan Pantas", "快捷链接") }
+    static var title: String { pick("Quick Links", "Pautan Pantas", "快捷链接", "快速連結", "விரைவு இணைப்புகள்") }
 
     static var description: String {
         pick(
             "Open URLearn, OSI and other UniMAP portals straight from your Home Screen.",
             "Buka URLearn, OSI dan portal UniMAP lain terus dari Skrin Utama anda.",
-            "直接从主屏幕打开 URLearn、OSI 等 UniMAP 入口。"
+            "直接从主屏幕打开 URLearn、OSI 等 UniMAP 入口。",
+            "直接從主畫面開啟 URLearn、OSI 等 UniMAP 入口網站。",
+            "URLearn, OSI மற்றும் பிற UniMAP போர்ட்டல்களை முகப்புத் திரையிலிருந்தே நேரடியாகத் திறக்கலாம்."
         )
     }
 
     /// Portals in the same order as the app's Student Hub (Android shortcuts use the
     /// first four). Titles match the app's own translations.
     static var links: [PortalQuickLink] {
-        let rows: [(String, String, String, String, String, String)] = [
+        let rows: [(String, String, String, String, String, String, String, String)] = [
             ("urlearn", "laptopcomputer", "https://urlearn.unimap.edu.my/",
-             "URLearn", "URLearn", "URLearn"),
+             "URLearn", "URLearn", "URLearn", "URLearn", "URLearn"),
             ("osi", "person.text.rectangle", "https://osi.unimap.edu.my/OSI_V2/login.jsp",
-             "OSI Portal", "Portal OSI", "OSI 入口"),
+             "OSI Portal", "Portal OSI", "OSI 入口", "OSI 入口網站", "OSI போர்ட்டல்"),
             ("course_reg", "checklist", "https://courseregdeg.unimap.edu.my/SPODEG/",
-             "Course Registration", "Pendaftaran Kursus", "选课注册"),
+             "Course Registration", "Pendaftaran Kursus", "选课注册", "選課註冊", "பாடப் பதிவு"),
             ("course_prereg", "square.and.pencil", "https://coursepreregdeg.unimap.edu.my/SPOPREDEG/SPO_login.jsp",
-             "Course Pre-Registration", "Pra-Pendaftaran Kursus", "预选课注册"),
+             "Course Pre-Registration", "Pra-Pendaftaran Kursus", "预选课注册", "預選課註冊", "பாட முன்பதிவு"),
             ("website", "globe", "https://www.unimap.edu.my/index.php/en/",
-             "Official Website", "Laman Web Rasmi", "官方网站"),
+             "Official Website", "Laman Web Rasmi", "官方网站", "官方網站", "அதிகாரப்பூர்வ இணையதளம்"),
             ("calendar", "calendar", "https://www.unimap.edu.my/index.php/en/campus-life/reference/academic-calendar",
-             "Academic Calendar", "Kalendar Akademik", "校历"),
+             "Academic Calendar", "Kalendar Akademik", "校历", "校歷", "கல்வி நாட்காட்டி"),
             ("complaint", "exclamationmark.bubble", "https://www.unimap.edu.my/index.php/en/customer-complaints-feedback-system",
-             "Complaints", "Aduan", "投诉与反馈"),
+             "Complaints", "Aduan", "投诉与反馈", "投訴與意見回饋", "புகார்கள்"),
             ("library", "books.vertical", "https://localcat.unimap.edu.my/",
-             "Library Catalog", "Katalog Perpustakaan", "图书检索系统"),
+             "Library Catalog", "Katalog Perpustakaan", "图书检索系统", "圖書檢索系統", "நூலகப் பட்டியல்"),
             ("eaduan", "wrench.and.screwdriver", "https://homes.unimap.edu.my/HOMES_V1/logoutAduan.jsp",
-             "e-Aduan (Hostel)", "e-Aduan (Kolej Kediaman)", "e-Aduan（宿舍报修）"),
+             "e-Aduan (Hostel)", "e-Aduan (Kolej Kediaman)", "e-Aduan（宿舍报修）", "e-Aduan（宿舍報修）", "e-Aduan (விடுதி)"),
             ("urpay", "creditcard", "https://urpay.unimap.edu.my/fpx/auth-login",
-             "URPay", "URPay", "URPay"),
+             "URPay", "URPay", "URPay", "URPay", "URPay"),
         ]
 
+        let published = publishedTitles
         let all: [PortalQuickLink] = rows.compactMap { row in
             guard let url = URL(string: row.2) else { return nil }
             return PortalQuickLink(
                 id: row.0,
                 symbol: row.1,
                 url: url,
-                title: pick(row.3, row.4, row.5)
+                title: published[row.0] ?? pick(row.3, row.4, row.5, row.6, row.7)
             )
         }
 
@@ -131,7 +142,7 @@ enum PortalLinksStrings {
         // order) to the App Group. Nothing published, or nothing readable: default list.
         let defaultList = all.filter { !defaultHiddenIds.contains($0.id) }
         guard
-            let json = UserDefaults(suiteName: BusWidgetKeys.appGroupId)?.string(forKey: layoutKey),
+            let json = defaults?.string(forKey: layoutKey),
             let data = json.data(using: .utf8),
             let ids = try? JSONDecoder().decode([String].self, from: data),
             !ids.isEmpty
@@ -144,6 +155,35 @@ enum PortalLinksStrings {
 
     /// Must equal `_layoutKey` in quick_links_widget_service.dart.
     private static let layoutKey = "portal_links_layout"
+
+    /// Must equal `_titlesKey` in quick_links_widget_service.dart: the portal titles in the
+    /// language chosen inside the app (a JSON object of id to title).
+    static let titlesKey = "portal_links_titles"
+
+    /// Must equal `_nameKey` in quick_links_widget_service.dart: the caption in that language.
+    static let nameKey = "portal_links_name"
+
+    private static var defaults: UserDefaults? {
+        UserDefaults(suiteName: BusWidgetKeys.appGroupId)
+    }
+
+    /// Titles the app published in its own language. Empty until the app has run, and for any
+    /// portal it did not list, so every tile still has the phone-language title below as a fallback.
+    private static var publishedTitles: [String: String] {
+        guard
+            let json = defaults?.string(forKey: titlesKey),
+            let data = json.data(using: .utf8),
+            let map = try? JSONDecoder().decode([String: String].self, from: data)
+        else { return [:] }
+        return map.filter { !$0.value.isEmpty }
+    }
+
+    /// The small widget's caption: the app's language when published, else the phone's.
+    /// (The gallery name and description above are read by the system and follow the phone.)
+    static var caption: String {
+        if let name = defaults?.string(forKey: nameKey), !name.isEmpty { return name }
+        return title
+    }
 
     /// Portals the Student Hub hides until the user switches them on. Must equal the
     /// links with `defaultHidden: true` in hub_links.dart (hub_links_test checks).
@@ -188,7 +228,7 @@ struct PortalLinksView: View {
                     .foregroundColor(BusWidgetColors.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                Text(PortalLinksStrings.title)
+                Text(PortalLinksStrings.caption)
                     .font(.caption)
                     .foregroundColor(BusWidgetColors.textSecondary)
                     .lineLimit(1)
