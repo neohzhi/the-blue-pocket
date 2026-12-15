@@ -462,6 +462,8 @@ class BusWidgetService {
     try {
       await Future.wait([
         HomeWidget.saveWidgetData<String>(kHasPin, 'false'),
+        // Nothing pinned: stop the native minute tick.
+        HomeWidget.saveWidgetData<String>(kServiceActive, 'false'),
         HomeWidget.saveWidgetData<String>(kRouteId, ''),
         HomeWidget.saveWidgetData<String>(
           kEmptyTitle,

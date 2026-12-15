@@ -162,6 +162,8 @@ class BusWidgetProvider : HomeWidgetProvider() {
             target = presentation.nextTargetMs
             views = bindPinned(context, presentation, size, fontScale, launch)
         } else {
+            // Nothing pinned: nothing to count down, so the minute tick must not outlive the pin.
+            setTicking(widgetData, false)
             views = bindEmpty(context, widgetData, size, fontScale, launch)
         }
         appWidgetManager.updateAppWidget(widgetId, views)
@@ -268,42 +270,30 @@ class BusWidgetProvider : HomeWidgetProvider() {
         super.onDisabled(context)
     }
 
+    /**
+     * Arms, or cancels, the one alarm that redraws the widget; [BusWidgetTickPlanner] decides.
+     * It is one-shot, so every render calls this again.
+     */
     private fun scheduleTickAlarm(
         context: Context,
         widgetData: SharedPreferences? = null,
         nextTargetEpochMs: Long? = null,
     ) {
         try {
-            if (currentWidgetIds(context).isEmpty()) return 
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-
-            val hasActiveService = widgetData?.getString(KEY_SERVICE_ACTIVE, "true") != "false"
-            val now = System.currentTimeMillis()
-            if (!hasActiveService) {
-                if (nextTargetEpochMs != null && nextTargetEpochMs > now) {
-                    // Wake at the known change point (service start, Friday break end).
-                    // Capped so a bad target can't leave the widget dormant.
-                    val cappedDelayMs = (nextTargetEpochMs - now).coerceAtMost(6 * 60 * 60_000L)
-                    setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + cappedDelayMs)
-                } else {
-                    // Nothing to wait for: back off to save battery. Nothing on screen changes
-                    // in the meantime, so being late costs nothing and exact timing isn't used.
-                    setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + 30 * 60_000L, exact = false)
-                }
-                return
+            val plan = BusWidgetTickPlanner.plan(
+                hasWidgets = currentWidgetIds(context).isNotEmpty(),
+                // Callers with no snapshot at hand assume ticking; the render that follows
+                // corrects it within a minute.
+                ticking = widgetData?.getString(KEY_SERVICE_ACTIVE, "true") != "false",
+                nextTargetEpochMs = nextTargetEpochMs,
+                nowEpochMs = System.currentTimeMillis(),
+            )
+            when (plan) {
+                BusWidgetTickPlanner.Plan.Stop -> cancelTickAlarm(context)
+                is BusWidgetTickPlanner.Plan.Wake ->
+                    setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + plan.delayMs)
             }
-
-            val nextMinuteEpoch = ((now / 60_000L) + 1) * 60_000L
-
-            // Fire at the next arrival or minute boundary, whichever is sooner.
-            val targetEpoch = if (nextTargetEpochMs != null && nextTargetEpochMs > now && nextTargetEpochMs < nextMinuteEpoch) {
-                nextTargetEpochMs
-            } else {
-                nextMinuteEpoch
-            }
-
-            val delayMs = (targetEpoch - now).coerceIn(1_000L, 60_000L)
-            setTickAlarm(alarmManager, context, SystemClock.elapsedRealtime() + delayMs)
         } catch (e: Exception) {
             Log.e(TAG, "scheduleTickAlarm: primary scheduling path failed, falling back to +60s", e)
             try {
@@ -316,25 +306,20 @@ class BusWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
-     * Fires at [triggerElapsed], exactly when [exact] and the system allows it (always before
+     * Fires at [triggerElapsed], exactly when the system allows it (always before
      * Android 12; after, the person grants "Alarms & reminders"). An inexact alarm may be batched
      * or held back for 10+ minutes, which leaves the countdown and the next stop out of date.
      *
      * ELAPSED_REALTIME, not _WAKEUP: it never wakes the device, so a minute tick costs nothing
      * while the screen is off, and an overdue one is delivered as soon as the device is awake.
      */
-    private fun setTickAlarm(
-        alarmManager: AlarmManager,
-        context: Context,
-        triggerElapsed: Long,
-        exact: Boolean = true,
-    ) {
+    private fun setTickAlarm(alarmManager: AlarmManager, context: Context, triggerElapsed: Long) {
         val pendingIntent = tickPendingIntent(context)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             alarmManager.set(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
             return
         }
-        if (exact && canScheduleExact(alarmManager)) {
+        if (canScheduleExact(alarmManager)) {
             try {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, triggerElapsed, pendingIntent)
                 return
@@ -561,6 +546,7 @@ class BusWidgetProvider : HomeWidgetProvider() {
         if (departures.isEmpty() || stops.isEmpty()) {
             // No service today, or a snapshot written before departures/stops were
             // stored: show Dart's sentence, or ask for a fresh snapshot.
+            setTicking(data, false)
             if (statusMessage.isEmpty()) {
                 requestImmediateSelfHeal(context, data)
                 return presentation(Body.Blank)
@@ -608,7 +594,10 @@ class BusWidgetProvider : HomeWidgetProvider() {
                     target = card.countdownOpensAtMs,
                 )
             }
-            is BusWidgetCard.Exhausted -> presentation(Body.Blank)
+            is BusWidgetCard.Exhausted -> {
+                setTicking(data, false)
+                presentation(Body.Blank)
+            }
             is BusWidgetCard.Live -> {
                 setTicking(data, true)
                 val cd = countdown(
