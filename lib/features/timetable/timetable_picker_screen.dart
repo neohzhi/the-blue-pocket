@@ -10,6 +10,7 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_providers
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
@@ -382,6 +383,7 @@ class _Preview extends StatelessWidget {
               ),
           ],
         ],
+        TimetableDisclaimer(t: t),
       ],
     );
   }

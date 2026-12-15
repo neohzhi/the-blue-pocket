@@ -622,5 +622,10 @@
   "timetable_changes_no_room": "No room",
   "timetable_changes_action_for": "{action}: {name}",
   "timetable_note_edited": "Edited",
-  "timetable_note_added": "Added by you"
+  "timetable_note_added": "Added by you",
+  "timetable_disclaimer": "Based on the official timetable and subject to change. Check with your faculty or school for the latest.",
+  "reminders_exact_off": "Reminders may arrive several minutes late. Allow \"Alarms & reminders\" for this app so they arrive on time.",
+  "reminders_exact_allow": "Allow on-time reminders",
+  "reminders_diag_exact": "Delivered on time",
+  "reminders_help_battery": "On Samsung, Xiaomi, Oppo and similar phones, set this app's battery use to Unrestricted and remove it from any \"sleeping apps\" list. Names vary by phone."
 }

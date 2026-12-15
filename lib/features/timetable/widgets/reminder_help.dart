@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/utils/app_settings.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
@@ -17,11 +18,13 @@ import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 /// what the app itself knows, so a problem can be told apart from a setting.
 class ReminderHelp extends ConsumerWidget {
   final Future<bool> permitted;
+  final Future<bool> exact;
   final Future<int> scheduled;
 
   const ReminderHelp({
     super.key,
     required this.permitted,
+    required this.exact,
     required this.scheduled,
   });
 
@@ -77,9 +80,34 @@ class ReminderHelp extends ConsumerWidget {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                t('reminders_help_battery'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: TextButton(
+                onPressed: openAppSystemSettings,
+                child: Text(t('map_action_open_settings')),
+              ),
+            ),
+          ),
           _FutureRow<bool>(
             label: t('reminders_diag_allowed'),
             future: permitted,
+            format: (ok) => ok ? t('common_yes') : t('common_no'),
+          ),
+          _FutureRow<bool>(
+            label: t('reminders_diag_exact'),
+            future: exact,
             format: (ok) => ok ? t('common_yes') : t('common_no'),
           ),
           _FutureRow<int>(

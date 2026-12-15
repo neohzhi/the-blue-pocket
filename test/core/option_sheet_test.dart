@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/app_theme.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
@@ -214,9 +215,19 @@ void main() {
           reason: 'heading on $base',
         );
         expect(
-          contrastRatio(scheme.onSurface, selectedFill),
+          contrastRatio(scheme.primaryText, base),
+          greaterThanOrEqualTo(4.5),
+          reason: 'group header on $base',
+        );
+        expect(
+          contrastRatio(scheme.primaryText, selectedFill),
           greaterThanOrEqualTo(4.5),
           reason: 'selected label on $selectedFill',
+        );
+        expect(
+          contrastRatio(scheme.onSurface, base),
+          greaterThanOrEqualTo(4.5),
+          reason: 'unselected label on $base',
         );
         expect(
           contrastRatio(scheme.primary, selectedFill),

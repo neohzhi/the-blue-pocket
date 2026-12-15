@@ -622,5 +622,10 @@
   "timetable_changes_no_room": "无教室",
   "timetable_changes_action_for": "{action}：{name}",
   "timetable_note_edited": "已修改",
-  "timetable_note_added": "您添加的"
+  "timetable_note_added": "您添加的",
+  "timetable_disclaimer": "课表以官方课表为准，可能会有变动。请向您所在的学院或学院办公室确认最新信息。",
+  "reminders_exact_off": "提醒可能会晚到几分钟。请为此应用允许“闹钟和提醒”，以便准时收到提醒。",
+  "reminders_exact_allow": "允许准时提醒",
+  "reminders_diag_exact": "准时送达",
+  "reminders_help_battery": "在三星、小米、OPPO 等手机上，请将此应用的电池使用设为“无限制”，并将其从“休眠应用”列表中移除。名称因手机而异。"
 }

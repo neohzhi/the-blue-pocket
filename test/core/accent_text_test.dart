@@ -23,6 +23,11 @@ void main() {
     for (final surface in [
       UniMapColors.surfaceDark,
       UniMapColors.surfaceDarkCard,
+      // A selected option row: primary at 15% over the sheet.
+      Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.15),
+        UniMapColors.surfaceDarkCard,
+      ),
     ]) {
       expect(_contrast(scheme.primaryText, surface), greaterThanOrEqualTo(4.5));
     }
@@ -35,7 +40,14 @@ void main() {
       secondary: UniMapColors.accentGoldMuted,
       surface: UniMapColors.surfaceLight,
     ).colorScheme;
-    for (final surface in [UniMapColors.surfaceLight, Colors.white]) {
+    for (final surface in [
+      UniMapColors.surfaceLight,
+      Colors.white,
+      Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.15),
+        UniMapColors.surfaceLight,
+      ),
+    ]) {
       expect(_contrast(scheme.primaryText, surface), greaterThanOrEqualTo(4.5));
     }
   });

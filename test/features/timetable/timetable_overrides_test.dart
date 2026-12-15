@@ -174,8 +174,10 @@ void main() {
 
     test('is empty when nothing was changed', () {
       expect(
-        summarizeChanges(official, const TimetableOverrides(selectionId: _id))
-            .isEmpty,
+        summarizeChanges(
+          official,
+          const TimetableOverrides(selectionId: _id),
+        ).isEmpty,
         isTrue,
       );
     });
