@@ -11,6 +11,44 @@ bool isUserKey(String key) => key.startsWith(kUserKeyPrefix);
 String selectionId(TimetableSelection s) =>
     '${s.semesterId}|${s.programme}|${s.groupId}';
 
+/// What choosing a new timetable means for the changes already saved.
+class SwitchImpact {
+  /// Edits and removals of the current group, which a different group deletes.
+  final int groupBound;
+
+  /// Classes the person added. They carry no dates, so they stay by default.
+  final int added;
+
+  /// The new choice is in another semester than the saved one.
+  final bool semesterChanged;
+
+  const SwitchImpact({
+    required this.groupBound,
+    required this.added,
+    required this.semesterChanged,
+  });
+
+  /// Added classes would silently repeat into a new semester, so the person
+  /// is asked whether to keep them.
+  bool get offersKeepAdded => semesterChanged && added > 0;
+
+  bool get needsConfirm => groupBound > 0 || offersKeepAdded;
+}
+
+/// [current] is the saved choice (null before the first one), compared with
+/// [next] by semester id.
+SwitchImpact switchImpact({
+  required TimetableSelection? current,
+  required TimetableSelection next,
+  required TimetableOverrides overrides,
+}) => SwitchImpact(
+  groupBound: overrides.selectionId == selectionId(next)
+      ? 0
+      : overrides.groupBoundCount,
+  added: overrides.added.length,
+  semesterChanged: current != null && current.semesterId != next.semesterId,
+);
+
 /// The fields of an official class the person changed. Only changed fields
 /// are kept, so an unedited field still follows later official updates.
 class ClassPatch {

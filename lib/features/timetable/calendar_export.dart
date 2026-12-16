@@ -8,6 +8,7 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 
 const _tzid = 'Asia/Kuala_Lumpur';
 const _crlf = '\r\n';
+const _campusOffset = Duration(hours: 8);
 const _weekdayCodes = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
 /// Campus time never changes its offset, so one fixed rule describes it.
@@ -27,8 +28,9 @@ const _timezone = [
 ///
 /// The timetable has no semester dates, so the first occurrence is the first
 /// matching weekday on or after [startDate] (a date held in a UTC-typed
-/// [DateTime], campus calendar day), and it repeats for [weeks] weeks, or with
-/// no end when [weeks] is null.
+/// [DateTime], campus calendar day). It repeats through the campus day [until]
+/// (same form), or for [weeks] weeks, or with no end when neither is given;
+/// give at most one. A class with no occurrence by [until] is left out.
 ///
 /// Events keep one UID per class key, so importing a newer file updates the
 /// events from the older one instead of duplicating them. [stamp] is when the
@@ -39,10 +41,15 @@ String buildTimetableCalendar({
   required DateTime startDate,
   required DateTime stamp,
   int? weeks,
+  DateTime? until,
   String? Function(ClassEntry)? describe,
 }) {
   assert(weeks == null || weeks > 0, 'weeks must be positive');
+  assert(weeks == null || until == null, 'give weeks or until, not both');
   final firstDay = DateTime.utc(startDate.year, startDate.month, startDate.day);
+  final lastDay = until == null
+      ? null
+      : DateTime.utc(until.year, until.month, until.day);
   final ordered = [...classes]
     ..sort((a, b) => a.day != b.day ? a.day - b.day : a.start - b.start);
 
@@ -56,7 +63,7 @@ String buildTimetableCalendar({
     'X-WR-TIMEZONE:$_tzid',
     ..._timezone,
     for (final c in ordered)
-      ..._event(c, firstDay, stamp.toUtc(), weeks, describe?.call(c)),
+      ..._event(c, firstDay, stamp.toUtc(), weeks, lastDay, describe?.call(c)),
     'END:VCALENDAR',
   ];
   return '${lines.map(_fold).join(_crlf)}$_crlf';
@@ -67,9 +74,11 @@ List<String> _event(
   DateTime firstDay,
   DateTime stamp,
   int? weeks,
+  DateTime? lastDay,
   String? description,
 ) {
   final day = firstDay.add(Duration(days: (c.day - firstDay.weekday) % 7));
+  if (lastDay != null && day.isAfter(lastDay)) return const [];
   final room = c.room;
   return [
     'BEGIN:VEVENT',
@@ -78,7 +87,8 @@ List<String> _event(
     'DTSTART;TZID=$_tzid:${_local(day, c.start)}',
     'DTEND;TZID=$_tzid:${_local(day, c.end)}',
     'RRULE:FREQ=WEEKLY;BYDAY=${_weekdayCodes[c.day - 1]}'
-        '${weeks == null ? '' : ';COUNT=$weeks'}',
+        '${weeks == null ? '' : ';COUNT=$weeks'}'
+        '${lastDay == null ? '' : ';UNTIL=${_endOfDayUtc(lastDay)}'}',
     'SUMMARY:${_escape(c.name)}',
     if (room != null && room.isNotEmpty) 'LOCATION:${_escape(room)}',
     if (description != null && description.isNotEmpty)
@@ -86,6 +96,14 @@ List<String> _event(
     'END:VEVENT',
   ];
 }
+
+/// The last second of a campus day as UTC, which RFC 5545 requires for UNTIL
+/// when the start has a time zone.
+String _endOfDayUtc(DateTime day) => _utc(
+  day
+      .add(const Duration(hours: 23, minutes: 59, seconds: 59))
+      .subtract(_campusOffset),
+);
 
 String _two(int v) => v.toString().padLeft(2, '0');
 

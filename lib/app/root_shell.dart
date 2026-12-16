@@ -15,6 +15,7 @@ import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_navigation.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -54,6 +55,10 @@ class _RootShellState extends ConsumerState<RootShell>
 
   StreamSubscription<Uri?>? _widgetClickSub;
 
+  /// The last reminder tap acted on; see [timetableOpenRequestProvider].
+  int _openHandled = 0;
+  bool _openQueued = false;
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +74,19 @@ class _RootShellState extends ConsumerState<RootShell>
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _reconcilePinnedWidget(),
     );
+  }
+
+  /// Opens the timetable for a reminder tap once the app itself is on screen,
+  /// so a tap during first run or re-consent never skips that flow.
+  void _queueOpenTimetable(int requests) {
+    if (_openQueued) return;
+    _openQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openQueued = false;
+      if (!mounted) return;
+      _openHandled = requests;
+      openTimetable(Navigator.of(context));
+    });
   }
 
   void _handleWidgetLaunch(Uri? uri) {
@@ -162,6 +180,7 @@ class _RootShellState extends ConsumerState<RootShell>
 
     final t = ref.watch(translationProvider);
     final currentIndex = ref.watch(activeTabProvider);
+    final openRequests = ref.watch(timetableOpenRequestProvider);
     // Until the current terms are accepted the app is replaced by the first-run
     // flow, which also keeps MapScreen from initializing Mapbox before consent.
     final stage = resolveLaunchStage(
@@ -171,6 +190,7 @@ class _RootShellState extends ConsumerState<RootShell>
       introSeen: ref.watch(introSeenProvider),
     );
     if (stage != LaunchStage.app) return OnboardingFlow(startAt: stage);
+    if (openRequests != _openHandled) _queueOpenTimetable(openRequests);
 
     // Material navigation: back from a secondary tab returns to the start
     // destination (Map); only from Map does back leave the app. Routes pushed

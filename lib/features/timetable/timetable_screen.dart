@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
+import 'package:the_blue_pocket/features/timetable/calendar_share.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/my_changes_screen.dart';
@@ -54,6 +55,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         centerTitle: true,
         actions: [
           if (group.value != null) ...[
+            IconButton(
+              tooltip: t('calendar_export_title'),
+              icon: const Icon(Icons.ios_share),
+              onPressed: classes == null || classes.isEmpty
+                  ? null
+                  : () =>
+                        shareTimetableCalendar(context, classes: classes, t: t),
+            ),
             IconButton(
               tooltip: t('reminders_title'),
               icon: const Icon(Icons.notifications_outlined),

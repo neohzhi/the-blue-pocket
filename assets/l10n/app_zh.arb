@@ -630,5 +630,13 @@
   "reminders_diag_exact": "准时送达",
   "reminders_help_battery": "在三星、小米、OPPO 等手机上，请将此应用的电池使用设为“无限制”，并将其从“休眠应用”列表中移除。名称因手机而异。",
   "ws_exact_note": "小组件的倒计时和下一站可能会晚几分钟更新。请为此应用允许“闹钟和提醒”，让它们保持准时。",
-  "ws_exact_allow": "允许准时更新"
+  "ws_exact_allow": "允许准时更新",
+  "timetable_switch_body_choose": "您对当前课表的修改和删除的课程将被删除，共 {count} 项。此操作无法撤销。请在下方选择是否保留您添加的课程。",
+  "timetable_semester_title": "新学期？",
+  "timetable_semester_body": "您正在切换到{semester}。您添加的课程没有日期，因此会每周重复，直到您将其删除。",
+  "timetable_semester_keep": "保留我添加的课程（{count}）",
+  "timetable_semester_confirm": "切换",
+  "calendar_export_title": "添加到日历",
+  "calendar_export_until": "重复至",
+  "calendar_export_failed": "无法分享日历文件。"
 }
