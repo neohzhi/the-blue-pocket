@@ -31,6 +31,7 @@ final _stamp = DateTime.utc(2026, 12, 16, 8, 30, 5);
 String _build(
   List<ClassEntry> classes, {
   int? weeks,
+  DateTime? until,
   String? Function(ClassEntry)? describe,
 }) => buildTimetableCalendar(
   classes: classes,
@@ -38,6 +39,7 @@ String _build(
   startDate: _start,
   stamp: _stamp,
   weeks: weeks,
+  until: until,
   describe: describe,
 );
 
@@ -100,6 +102,40 @@ void main() {
     final lines = _unfold(_build([_class('S|7|480', day: 7)]));
 
     expect(lines.contains('RRULE:FREQ=WEEKLY;BYDAY=SU'), isTrue);
+  });
+
+  group('until', () {
+    // Friday 26 Mar 2027.
+    final end = DateTime.utc(2027, 3, 26);
+
+    test('ends the repeat at the end of that campus day, in UTC', () {
+      final lines = _unfold(_build([_class('F|5|480', day: 5)], until: end));
+
+      expect(
+        lines.contains('RRULE:FREQ=WEEKLY;BYDAY=FR;UNTIL=20270326T155959Z'),
+        isTrue,
+      );
+    });
+
+    test('leaves out a class with no occurrence by then', () {
+      final lines = _unfold(
+        _build([
+          _class('W|3|480', day: 3), // first on Wed 16 Dec
+          _class('F|5|480', day: 5),
+        ], until: DateTime.utc(2026, 12, 17)),
+      );
+
+      expect(lines.where((l) => l.startsWith('BEGIN:VEVENT')).length, 1);
+      expect(lines.any((l) => l.contains('BYDAY=FR')), isFalse);
+    });
+
+    test('keeps a class whose first day is the last day', () {
+      final lines = _unfold(
+        _build([_class('W|3|480', day: 3)], until: DateTime.utc(2026, 12, 16)),
+      );
+
+      expect(lines.any((l) => l.startsWith('BEGIN:VEVENT')), isTrue);
+    });
   });
 
   test('a class ending at midnight ends on the next day', () {

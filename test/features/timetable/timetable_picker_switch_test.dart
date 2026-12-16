@@ -21,6 +21,16 @@ class _Seeded extends TimetableOverridesNotifier {
   TimetableOverrides build() => seed;
 }
 
+/// Starts with a saved timetable choice, as if loaded from the phone.
+class _SeededSelection extends TimetableSelectionNotifier {
+  final TimetableSelection seed;
+
+  _SeededSelection(this.seed);
+
+  @override
+  TimetableSelection? build() => seed;
+}
+
 ClassEntry _class(String key, {String room = 'DK 3'}) => ClassEntry(
   key: key,
   day: 1,
@@ -74,8 +84,9 @@ TimetableOverrides _saved({bool edits = true}) => TimetableOverrides(
 /// Opens the picker and walks to the preview of the new group.
 Future<ProviderContainer> _openPreview(
   WidgetTester tester,
-  TimetableOverrides saved,
-) async {
+  TimetableOverrides saved, {
+  TimetableSelection? current,
+}) async {
   await pumpApp(
     tester,
     Builder(
@@ -96,6 +107,10 @@ Future<ProviderContainer> _openPreview(
       timetableIndexProvider.overrideWith((ref) async => _index),
       programmeGroupsProvider.overrideWith((ref, file) async => _groups),
       timetableOverridesProvider.overrideWith(() => _Seeded(saved)),
+      if (current != null)
+        timetableSelectionProvider.overrideWith(
+          () => _SeededSelection(current),
+        ),
     ],
   );
   await tester.tap(find.text('open'));
@@ -185,5 +200,110 @@ void main() {
 
     expect(find.text('Switch timetable?'), findsNothing);
     expect(container.read(timetableSelectionProvider), _newSelection);
+  });
+  group('another semester', () {
+    Future<ProviderContainer> open(WidgetTester tester, {bool edits = false}) =>
+        _openPreview(tester, _saved(edits: edits), current: _oldSelection);
+
+    Future<void> useTimetable(WidgetTester tester) async {
+      await tester.tap(find.text('Use this timetable'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks whether to keep added classes, ticked by default', (
+      tester,
+    ) async {
+      await open(tester);
+      await useTimetable(tester);
+
+      expect(find.text('New semester?'), findsOneWidget);
+      expect(find.textContaining('Semester 2'), findsWidgets);
+      expect(
+        tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+        isTrue,
+      );
+    });
+
+    testWidgets('keeps the added classes when left ticked', (tester) async {
+      final container = await open(tester);
+      await useTimetable(tester);
+      await tester.tap(find.text('Switch'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(timetableSelectionProvider), _newSelection);
+      expect(
+        container.read(timetableOverridesProvider).added.map((c) => c.key),
+        [_mine.key],
+      );
+    });
+
+    testWidgets('removes the added classes when unticked', (tester) async {
+      final container = await open(tester);
+      await useTimetable(tester);
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.tap(find.text('Switch'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(timetableSelectionProvider), _newSelection);
+      expect(container.read(timetableOverridesProvider).added, isEmpty);
+    });
+
+    testWidgets('Cancel changes nothing', (tester) async {
+      final container = await open(tester);
+      final before = container.read(timetableOverridesProvider);
+      await useTimetable(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(timetableOverridesProvider), same(before));
+      expect(container.read(timetableSelectionProvider), _oldSelection);
+    });
+
+    testWidgets('with edits, one dialog covers the deletion and the choice', (
+      tester,
+    ) async {
+      final container = await open(tester, edits: true);
+      await useTimetable(tester);
+
+      expect(find.text('Switch timetable?'), findsOneWidget);
+      expect(find.textContaining('2 in total'), findsOneWidget);
+      expect(find.byType(CheckboxListTile), findsOneWidget);
+
+      await tester.tap(find.text('Switch and delete'));
+      await tester.pumpAndSettle();
+
+      final overrides = container.read(timetableOverridesProvider);
+      expect(overrides.edits, isEmpty);
+      expect(overrides.added.map((c) => c.key), [_mine.key]);
+    });
+
+    testWidgets('does not ask when nothing was added', (tester) async {
+      final container = await _openPreview(
+        tester,
+        TimetableOverrides(selectionId: selectionId(_oldSelection)),
+        current: _oldSelection,
+      );
+      await useTimetable(tester);
+
+      expect(find.text('New semester?'), findsNothing);
+      expect(container.read(timetableSelectionProvider), _newSelection);
+    });
+
+    testWidgets('does not ask when only the group changes', (tester) async {
+      final container = await _openPreview(
+        tester,
+        _saved(edits: false),
+        current: (semesterId: 'S2', programme: 'EE', groupId: 'G1'),
+      );
+      await useTimetable(tester);
+
+      expect(find.text('New semester?'), findsNothing);
+      expect(container.read(timetableSelectionProvider), _newSelection);
+      expect(
+        container.read(timetableOverridesProvider).added.map((c) => c.key),
+        [_mine.key],
+      );
+    });
   });
 }

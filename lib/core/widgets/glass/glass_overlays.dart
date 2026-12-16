@@ -181,8 +181,51 @@ Future<bool> showGlassConfirmDialog(
   required String confirmLabel,
   required String cancelLabel,
   bool destructive = false,
+}) async => (await _showConfirm(
+  context,
+  title: title,
+  body: body,
+  confirmLabel: confirmLabel,
+  cancelLabel: cancelLabel,
+  destructive: destructive,
+)).confirmed;
+
+/// [showGlassConfirmDialog] with a checkbox above the buttons. [toggled] is
+/// the checkbox's state when the dialog closed, and false if it was dismissed.
+Future<({bool confirmed, bool toggled})> showGlassConfirmDialogWithToggle(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  required String cancelLabel,
+  required String toggleLabel,
+  bool toggleInitial = true,
+  bool destructive = false,
+}) => _showConfirm(
+  context,
+  title: title,
+  body: body,
+  confirmLabel: confirmLabel,
+  cancelLabel: cancelLabel,
+  destructive: destructive,
+  toggleLabel: toggleLabel,
+  toggleInitial: toggleInitial,
+);
+
+Future<({bool confirmed, bool toggled})> _showConfirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  required String cancelLabel,
+  required bool destructive,
+  String? toggleLabel,
+  bool toggleInitial = false,
 }) async {
-  final confirmed = await showGlassDialog<bool>(
+  // Held here, not in the builder, which runs again on rotation or font-size
+  // changes and would reset the checkbox.
+  final toggled = ValueNotifier<bool>(toggleInitial);
+  final result = await showGlassDialog<({bool confirmed, bool toggled})>(
     context: context,
     builder: (ctx) {
       final theme = Theme.of(ctx);
@@ -207,6 +250,19 @@ Future<bool> showGlassConfirmDialog(
                 color: scheme.onSurfaceVariant,
               ),
             ),
+            if (toggleLabel != null) ...[
+              const SizedBox(height: 8),
+              ValueListenableBuilder<bool>(
+                valueListenable: toggled,
+                builder: (_, value, _) => CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: value,
+                  onChanged: (v) => toggled.value = v ?? false,
+                  title: Text(toggleLabel),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             OverflowBar(
               alignment: MainAxisAlignment.end,
@@ -220,7 +276,8 @@ Future<bool> showGlassConfirmDialog(
                     side: BorderSide(color: scheme.outline),
                     shape: buttonShape,
                   ),
-                  onPressed: () => Navigator.of(ctx).pop(false),
+                  onPressed: () =>
+                      Navigator.of(ctx).pop((confirmed: false, toggled: false)),
                   child: Text(cancelLabel),
                 ),
                 FilledButton(
@@ -230,7 +287,9 @@ Future<bool> showGlassConfirmDialog(
                     foregroundColor: destructive ? scheme.onError : null,
                     shape: buttonShape,
                   ),
-                  onPressed: () => Navigator.of(ctx).pop(true),
+                  onPressed: () =>
+                      Navigator.of(ctx)
+                          .pop((confirmed: true, toggled: toggled.value)),
                   child: Text(confirmLabel),
                 ),
               ],
@@ -240,5 +299,6 @@ Future<bool> showGlassConfirmDialog(
       );
     },
   );
-  return confirmed ?? false;
+  toggled.dispose();
+  return result ?? (confirmed: false, toggled: false);
 }

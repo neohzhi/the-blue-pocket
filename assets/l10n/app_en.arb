@@ -630,5 +630,13 @@
   "reminders_diag_exact": "Delivered on time",
   "reminders_help_battery": "On Samsung, Xiaomi, Oppo and similar phones, set this app's battery use to Unrestricted and remove it from any \"sleeping apps\" list. Names vary by phone.",
   "ws_exact_note": "The widget's countdown and next stop can lag by several minutes. Allow \"Alarms & reminders\" for this app to keep them on time.",
-  "ws_exact_allow": "Allow on-time updates"
+  "ws_exact_allow": "Allow on-time updates",
+  "timetable_switch_body_choose": "Your edits and removed classes for the current timetable will be deleted: {count} in total. This can't be undone. Choose below whether to keep the classes you added.",
+  "timetable_semester_title": "New semester?",
+  "timetable_semester_body": "You're switching to {semester}. Classes you added have no dates, so they repeat every week until you remove them.",
+  "timetable_semester_keep": "Keep the classes I added ({count})",
+  "timetable_semester_confirm": "Switch",
+  "calendar_export_title": "Add to calendar",
+  "calendar_export_until": "Repeat until",
+  "calendar_export_failed": "Couldn't share the calendar file."
 }

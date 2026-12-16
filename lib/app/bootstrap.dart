@@ -76,7 +76,10 @@ Future<void> bootstrap() async {
   // the others or app start.
   await Future.wait([
     initBusWidget(),
-    ReminderService.init(),
+    ReminderService.init(
+      onOpenTimetable: () =>
+          container.read(timetableOpenRequestProvider.notifier).request(),
+    ),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),
     container.read(localeProvider.notifier).load(),

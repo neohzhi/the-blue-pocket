@@ -100,6 +100,13 @@ data (`timetable_edits`), keyed by the chosen group's `selectionId`
   (`discardForSelection`), so old changes cannot come back. Added classes have
   no dates, so they keep reminding every week until removed; the My changes
   screen lists them for that. Reset all changes removes them too.
+- **A different semester asks about the added classes.** The picker compares
+  the new choice's semester id with the saved selection's (`switchImpact`);
+  the saved selection is also what is left when an app update drops the old
+  semester from the bundled data. When the semester differs and classes were
+  added, the confirmation shows a "Keep the classes I added" checkbox, ticked
+  by default; with edits to delete, it is the same dialog. Choosing another
+  group in the same semester asks nothing about them.
 - Anything that stores more must be covered by Reset app data.
 
 ## Colour
@@ -130,17 +137,30 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 - Declaring `SCHEDULE_EXACT_ALARM` needs the Play Console exact alarm
   declaration (see `docs/store-readiness.md`). The bus widget's minute tick
   uses the same access.
+- Every reminder carries the payload `timetable`. Tapping one opens the
+  timetable (`openTimetable`), unless it is already on top. A tap while the app
+  runs arrives through `onDidReceiveNotificationResponse`; the tap that started
+  the app is read once at start-up (`getNotificationAppLaunchDetails`). Both
+  bump `timetableOpenRequestProvider`, and the app shell acts on it only once
+  the app itself is showing, so first run and re-consent are never skipped.
 - Permission is requested only when the person turns reminders on.
 - "Pause reminders" skips classes through a chosen date. It stands in for a
   semester calendar (holidays, exam weeks), which the XML does not contain.
 
+## Calendar export
+
+The timetable screen's share button asks "Repeat until" (a date picker,
+about 14 weeks ahead to start) and shares a `.ics` file through the system share
+sheet (`share_plus`, MIME `text/calendar`). The timetable has no semester
+dates, so the person picks the end. `buildTimetableCalendar` writes weekly
+events with one stable UID per class, so importing a newer file updates the
+older events; the repeat ends with `UNTIL` as the end of that campus day in UTC.
+Classes with no occurrence by then are left out.
+
 ## Not built yet
 
-Week grid, notification tap opening the timetable, per-class reminder times, quiet hours,
-room-to-map links, a next-class home widget, and sharing a calendar file. The file
-itself is built by `buildTimetableCalendar` in `calendar_export.dart` (weekly
-events, one stable UID per class so a newer import updates the older one); a
-share button needs a file-sharing package, which the app does not have yet.
+Week grid, per-class reminder times, quiet hours, room-to-map links, a
+next-class home widget, and a "start blank" timetable with no official group.
 
 ## Testing
 
@@ -158,6 +178,11 @@ Runs with `flutter test`:
 - `test/settings/app_data_reset_test.dart`: reset wipes timetable data.
 
 Not automated, check on a real device before a release:
+
+- Tap a reminder with the app closed, in the background and open on another
+  screen: each opens the timetable once (Android and iOS).
+- Share the calendar file and open it in Google Calendar and Apple Calendar:
+  right days, times and end date, no duplicates on a second import.
 
 - Turn reminders on: the permission prompt appears once, and a test class
   reminder arrives at the chosen lead time on Android and iOS.

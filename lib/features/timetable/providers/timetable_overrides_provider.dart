@@ -118,11 +118,18 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
   }
 
   /// Forgets the edits and removals saved for any group other than [next],
-  /// and keeps the classes the person added. Call it before selecting [next],
-  /// so no stale changes can reappear if the old group is ever chosen again.
-  Future<void> discardForSelection(TimetableSelection next) async {
+  /// and keeps the classes the person added unless [keepAdded] is false. Call
+  /// it before selecting [next], so no stale changes can reappear if the old
+  /// group is ever chosen again.
+  Future<void> discardForSelection(
+    TimetableSelection next, {
+    bool keepAdded = true,
+  }) async {
     final id = selectionId(next);
-    if (state.selectionId != id) await _set(state.forSelection(id));
+    if (state.selectionId == id) return;
+    await _set(
+      keepAdded ? state.forSelection(id) : TimetableOverrides(selectionId: id),
+    );
   }
 }
 

@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 
 const _groupA = (semesterId: 'S1', programme: 'P1', groupId: 'G1');
 const _groupB = (semesterId: 'S1', programme: 'P1', groupId: 'G2');
+const _nextSemester = (semesterId: 'S2', programme: 'P1', groupId: 'G1');
 
 ClassEntry _class(String key, {int day = 1, String room = 'DK 3'}) =>
     ClassEntry(
@@ -96,5 +97,16 @@ void main() {
     expect(state.hidden, {'X|4|600'});
     expect(state.edits, isEmpty);
     expect(state.added.map((c) => c.key), [added.key]);
+  });
+
+  test('can drop the added classes too when asked', () async {
+    final notifier = await startInGroupA();
+    await makeChanges(notifier);
+
+    await notifier.discardForSelection(_nextSemester, keepAdded: false);
+
+    final state = container.read(timetableOverridesProvider);
+    expect(state.selectionId, selectionId(_nextSemester));
+    expect(state.isEmpty, isTrue);
   });
 }

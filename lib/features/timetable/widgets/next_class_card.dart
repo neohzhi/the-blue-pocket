@@ -5,9 +5,9 @@ import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_navigation.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
-import 'package:the_blue_pocket/features/timetable/timetable_screen.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
@@ -64,11 +64,11 @@ class NextClassCard extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         semanticLabel: [overline, title, ?subtitle, ?room].join('. '),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => classes == null
-                ? const TimetablePickerScreen()
-                : const TimetableScreen(),
-          ),
+          classes == null
+              ? MaterialPageRoute<void>(
+                  builder: (_) => const TimetablePickerScreen(),
+                )
+              : timetableRoute(),
         ),
         // The label above already says everything the card shows.
         child: ExcludeSemantics(

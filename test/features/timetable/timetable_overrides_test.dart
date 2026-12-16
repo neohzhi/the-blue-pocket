@@ -397,4 +397,83 @@ void main() {
     expect(isUserKey('+123'), isTrue);
     expect(isUserKey('ABC12345|1|480'), isFalse);
   });
+
+  group('switchImpact', () {
+    const old = (semesterId: 'S1', programme: 'P', groupId: 'G1');
+    const sameSemester = (semesterId: 'S1', programme: 'P', groupId: 'G2');
+    const otherSemester = (semesterId: 'S2', programme: 'P', groupId: 'G1');
+    final saved = TimetableOverrides(
+      selectionId: selectionId(old),
+      hidden: const {'B|2|540'},
+      added: [_class('+1')],
+    );
+    final addedOnly = TimetableOverrides(
+      selectionId: selectionId(old),
+      added: [_class('+1')],
+    );
+
+    test('another semester with added classes offers to keep them', () {
+      final impact = switchImpact(
+        current: old,
+        next: otherSemester,
+        overrides: saved,
+      );
+
+      expect(impact.semesterChanged, isTrue);
+      expect(impact.offersKeepAdded, isTrue);
+      expect(impact.groupBound, 1);
+      expect(impact.needsConfirm, isTrue);
+    });
+
+    test('another group in the same semester does not', () {
+      final impact = switchImpact(
+        current: old,
+        next: sameSemester,
+        overrides: addedOnly,
+      );
+
+      expect(impact.semesterChanged, isFalse);
+      expect(impact.offersKeepAdded, isFalse);
+      expect(impact.needsConfirm, isFalse);
+    });
+
+    test('edits alone still need a confirmation in the same semester', () {
+      final impact = switchImpact(
+        current: old,
+        next: sameSemester,
+        overrides: saved,
+      );
+
+      expect(impact.needsConfirm, isTrue);
+      expect(impact.offersKeepAdded, isFalse);
+    });
+
+    test('another semester with nothing added asks nothing', () {
+      final impact = switchImpact(
+        current: old,
+        next: otherSemester,
+        overrides: TimetableOverrides(selectionId: selectionId(old)),
+      );
+
+      expect(impact.needsConfirm, isFalse);
+    });
+
+    test('the first choice is never a semester change', () {
+      final impact = switchImpact(
+        current: null,
+        next: otherSemester,
+        overrides: addedOnly,
+      );
+
+      expect(impact.semesterChanged, isFalse);
+      expect(impact.needsConfirm, isFalse);
+    });
+
+    test('choosing what is already saved changes nothing', () {
+      final impact = switchImpact(current: old, next: old, overrides: saved);
+
+      expect(impact.groupBound, 0);
+      expect(impact.needsConfirm, isFalse);
+    });
+  });
 }

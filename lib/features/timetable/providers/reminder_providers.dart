@@ -106,6 +106,21 @@ final reminderResyncProvider = NotifierProvider<ReminderResyncNotifier, int>(
   ReminderResyncNotifier.new,
 );
 
+/// Bumped when a reminder is tapped. The app shell opens the timetable for
+/// each new value, so a tap that arrives before the shell exists (a cold
+/// start) is still honoured.
+class TimetableOpenRequestNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
+final timetableOpenRequestProvider =
+    NotifierProvider<TimetableOpenRequestNotifier, int>(
+      TimetableOpenRequestNotifier.new,
+    );
+
 /// Side-effect-only provider that keeps scheduled reminders in step with the
 /// chosen group, the reminder settings and the language. Watch it once near
 /// the app root.

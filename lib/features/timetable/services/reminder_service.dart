@@ -10,6 +10,10 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
+/// Carried by every reminder, so a tap can be told apart from other
+/// notifications and opens the timetable.
+const String kReminderPayload = 'timetable';
+
 /// Class reminders as local notifications on Android and iOS. A thin adapter
 /// over [ReminderScheduler], which holds the logic; every call is a no-op
 /// elsewhere or before [init] succeeds, and none throws.
@@ -29,8 +33,10 @@ class ReminderService {
   static const _iosBudget = 56;
 
   /// Never asks for permission; that happens when the person turns reminders
-  /// on.
-  static Future<void> init() => _gateway.init();
+  /// on. [onOpenTimetable] runs when a reminder is tapped, including the tap
+  /// that started the app.
+  static Future<void> init({VoidCallback? onOpenTimetable}) =>
+      _gateway.init(onOpenTimetable);
 
   static Future<bool> requestPermission() => _gateway.requestPermission();
 
@@ -100,6 +106,8 @@ class ReminderService {
       t('reminder_refresh_body'),
       t('reminder_channel_name'),
       t('reminder_channel_desc'),
+      // Reminders scheduled before they carried a payload are rebuilt once.
+      'payload:$kReminderPayload',
     ].join('|'),
   );
 
@@ -148,7 +156,7 @@ class _PluginGateway implements NotificationGateway {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
-  Future<void> init() async {
+  Future<void> init(VoidCallback? onOpenTimetable) async {
     if (!_supported || ready) return;
     try {
       await _plugin.initialize(
@@ -160,10 +168,28 @@ class _PluginGateway implements NotificationGateway {
             requestBadgePermission: false,
           ),
         ),
+        onDidReceiveNotificationResponse: (response) {
+          if (response.payload == kReminderPayload) onOpenTimetable?.call();
+        },
       );
       ready = true;
     } catch (e, st) {
       debugPrint('Reminder setup failed: $e\n$st');
+      return;
+    }
+    await _openIfLaunchedByReminder(onOpenTimetable);
+  }
+
+  /// The tap that started the app is not delivered to the callback above.
+  Future<void> _openIfLaunchedByReminder(VoidCallback? onOpenTimetable) async {
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true &&
+          launch?.notificationResponse?.payload == kReminderPayload) {
+        onOpenTimetable?.call();
+      }
+    } catch (e, st) {
+      debugPrint('Reading the launch reminder failed: $e\n$st');
     }
   }
 
@@ -270,5 +296,6 @@ class _PluginGateway implements NotificationGateway {
         : AndroidScheduleMode.inexactAllowWhileIdle,
     title: title,
     body: body,
+    payload: kReminderPayload,
   );
 }
