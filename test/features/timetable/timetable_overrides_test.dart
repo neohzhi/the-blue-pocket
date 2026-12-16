@@ -121,20 +121,36 @@ void main() {
     expect(copy.edits['A|1|480']!.kind, ClassKind.lab);
   });
 
-  group('changeCount', () {
-    test('counts edits, removals and added classes together', () {
-      final edited = _edit(a, room: 'DK 9');
-      final overrides = TimetableOverrides(
-        selectionId: _id,
-        edits: {a.key: ClassPatch.diff(a, edited)!},
-        hidden: {'B|2|540', 'C|3|600'},
-        added: [_class('+1')],
-      );
-      expect(overrides.changeCount, 4);
+  group('choosing another group', () {
+    final edited = _edit(a, room: 'DK 9');
+    final mine = _class('+1');
+    final overrides = TimetableOverrides(
+      selectionId: _id,
+      edits: {a.key: ClassPatch.diff(a, edited)!},
+      hidden: {'B|2|540', 'C|3|600'},
+      added: [mine],
+    );
+
+    test('only edits and removals are bound to the group', () {
+      expect(overrides.groupBoundCount, 3);
+      expect(const TimetableOverrides(selectionId: _id).groupBoundCount, 0);
     });
 
-    test('is zero when nothing was changed', () {
-      expect(const TimetableOverrides(selectionId: _id).changeCount, 0);
+    test('the same group keeps everything', () {
+      expect(identical(overrides.forSelection(_id), overrides), isTrue);
+    });
+
+    test('another group drops edits and removals but keeps added classes', () {
+      final other = overrides.forSelection('other');
+      expect(other.selectionId, 'other');
+      expect(other.edits, isEmpty);
+      expect(other.hidden, isEmpty);
+      expect(other.added, [mine]);
+    });
+
+    test('added classes still show in the other group', () {
+      final other = overrides.forSelection('other');
+      expect(applyOverrides([a], other).map((c) => c.key), [a.key, mine.key]);
     });
   });
 

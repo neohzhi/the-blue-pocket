@@ -32,10 +32,8 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
     return selection == null ? '' : selectionId(selection);
   }
 
-  /// The saved changes if they belong to the chosen group, else a clean slate.
-  TimetableOverrides get _current => state.selectionId == _currentId
-      ? state
-      : TimetableOverrides(selectionId: _currentId);
+  /// The saved changes for the chosen group; see [TimetableOverrides.forSelection].
+  TimetableOverrides get _current => state.forSelection(_currentId);
 
   Future<void> _set(TimetableOverrides next) async {
     state = next;
@@ -119,14 +117,12 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
     );
   }
 
-  /// Forgets changes saved for any group other than [next]. Call it before
-  /// selecting [next], so no stale changes can reappear if the old group is
-  /// ever chosen again.
+  /// Forgets the edits and removals saved for any group other than [next],
+  /// and keeps the classes the person added. Call it before selecting [next],
+  /// so no stale changes can reappear if the old group is ever chosen again.
   Future<void> discardForSelection(TimetableSelection next) async {
     final id = selectionId(next);
-    if (state.selectionId != id) {
-      await _set(TimetableOverrides(selectionId: id));
-    }
+    if (state.selectionId != id) await _set(state.forSelection(id));
   }
 }
 
@@ -141,10 +137,10 @@ final effectiveClassesProvider = Provider<List<ClassEntry>?>((ref) {
   final selection = ref.watch(timetableSelectionProvider);
   final group = ref.watch(selectedGroupProvider).value;
   if (selection == null || group == null) return null;
-  final overrides = ref.watch(timetableOverridesProvider);
-  return overrides.selectionId == selectionId(selection)
-      ? applyOverrides(group.classes, overrides)
-      : group.classes;
+  final overrides = ref
+      .watch(timetableOverridesProvider)
+      .forSelection(selectionId(selection));
+  return applyOverrides(group.classes, overrides);
 });
 
 /// Saved changes that no longer match the official timetable, for the chosen
@@ -152,12 +148,10 @@ final effectiveClassesProvider = Provider<List<ClassEntry>?>((ref) {
 final orphanedChangesProvider = Provider<OrphanedChanges>((ref) {
   final selection = ref.watch(timetableSelectionProvider);
   final group = ref.watch(selectedGroupProvider).value;
-  final overrides = ref.watch(timetableOverridesProvider);
-  if (selection == null ||
-      group == null ||
-      overrides.selectionId != selectionId(selection)) {
-    return const OrphanedChanges();
-  }
+  if (selection == null || group == null) return const OrphanedChanges();
+  final overrides = ref
+      .watch(timetableOverridesProvider)
+      .forSelection(selectionId(selection));
   return findOrphans(group.classes, overrides);
 });
 
@@ -166,12 +160,10 @@ final orphanedChangesProvider = Provider<OrphanedChanges>((ref) {
 final driftedChangesProvider = Provider<Set<String>>((ref) {
   final selection = ref.watch(timetableSelectionProvider);
   final group = ref.watch(selectedGroupProvider).value;
-  final overrides = ref.watch(timetableOverridesProvider);
-  if (selection == null ||
-      group == null ||
-      overrides.selectionId != selectionId(selection)) {
-    return const {};
-  }
+  if (selection == null || group == null) return const {};
+  final overrides = ref
+      .watch(timetableOverridesProvider)
+      .forSelection(selectionId(selection));
   return findDrifted(group.classes, overrides);
 });
 
@@ -179,11 +171,9 @@ final driftedChangesProvider = Provider<Set<String>>((ref) {
 final changeSummaryProvider = Provider<ChangeSummary>((ref) {
   final selection = ref.watch(timetableSelectionProvider);
   final group = ref.watch(selectedGroupProvider).value;
-  final overrides = ref.watch(timetableOverridesProvider);
-  if (selection == null ||
-      group == null ||
-      overrides.selectionId != selectionId(selection)) {
-    return const ChangeSummary();
-  }
+  if (selection == null || group == null) return const ChangeSummary();
+  final overrides = ref
+      .watch(timetableOverridesProvider)
+      .forSelection(selectionId(selection));
   return summarizeChanges(group.classes, overrides);
 });

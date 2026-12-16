@@ -93,9 +93,13 @@ data (`timetable_edits`), keyed by the chosen group's `selectionId`
   ones (with Remove and Undo), and holds "Reset all changes". The pure
   comparison is `summarizeChanges` in `timetable_overrides.dart`. Tiles in the
   day view carry an icon and a spoken "Edited" or "Added by you".
-- **Choosing another group deletes the changes**, because they describe the
-  old group's classes. The picker asks first, and deletes before saving the
-  new group (`discardForSelection`), so old changes cannot come back.
+- **Choosing another group deletes the edits and removals**, because they
+  describe the old group's classes. The classes the person added are their own
+  work and stay (`TimetableOverrides.forSelection`). The picker asks first
+  when there is something to lose, and deletes before saving the new group
+  (`discardForSelection`), so old changes cannot come back. Added classes have
+  no dates, so they keep reminding every week until removed; the My changes
+  screen lists them for that. Reset all changes removes them too.
 - Anything that stores more must be covered by Reset app data.
 
 ## Colour
@@ -133,7 +137,10 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 ## Not built yet
 
 Week grid, notification tap opening the timetable, per-class reminder times, quiet hours,
-room-to-map links, a next-class home widget, calendar export.
+room-to-map links, a next-class home widget, and sharing a calendar file. The file
+itself is built by `buildTimetableCalendar` in `calendar_export.dart` (weekly
+events, one stable UID per class so a newer import updates the older one); a
+share button needs a file-sharing package, which the app does not have yet.
 
 ## Testing
 

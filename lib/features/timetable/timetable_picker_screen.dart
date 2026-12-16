@@ -54,10 +54,11 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
         groupId: _group!.id,
       );
       final overrides = ref.read(timetableOverridesProvider);
-      // Changes belong to one group, so choosing another deletes them.
+      // Edits and removals describe one group's classes, so choosing another
+      // deletes them; the classes the person added stay.
       final losing = overrides.selectionId == selectionId(selection)
           ? 0
-          : overrides.changeCount;
+          : overrides.groupBoundCount;
       if (losing > 0) {
         final t = ref.read(translationProvider);
         final confirmed = await showGlassConfirmDialog(
