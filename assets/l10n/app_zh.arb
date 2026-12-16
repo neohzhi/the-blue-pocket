@@ -605,7 +605,7 @@
   "timetable_drifted_keep": "保留我的",
   "timetable_drifted_official": "使用官方版本",
   "timetable_switch_title": "切换课表？",
-  "timetable_switch_body": "您对当前课表所做的更改（修改、删除的课程和添加的课程）将被删除，共 {count} 项。此操作无法撤销。",
+  "timetable_switch_body": "您对当前课表的修改和删除的课程将被删除，共 {count} 项。您添加的课程会保留。此操作无法撤销。",
   "timetable_switch_confirm": "切换并删除",
   "timetable_changes_title": "我的更改",
   "timetable_changes_entry": "我的更改（{count}）",

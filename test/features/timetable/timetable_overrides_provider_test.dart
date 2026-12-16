@@ -1,0 +1,100 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
+
+const _groupA = (semesterId: 'S1', programme: 'P1', groupId: 'G1');
+const _groupB = (semesterId: 'S1', programme: 'P1', groupId: 'G2');
+
+ClassEntry _class(String key, {int day = 1, String room = 'DK 3'}) =>
+    ClassEntry(
+      key: key,
+      day: day,
+      start: 480,
+      end: 590,
+      code: 'A',
+      name: 'Circuits',
+      kind: ClassKind.lecture,
+      tag: 'LECTURE',
+      room: room,
+    );
+
+void main() {
+  final official = _class('A|1|480');
+  final added = _class('+1', day: 3);
+
+  late ProviderContainer container;
+
+  Future<TimetableOverridesNotifier> startInGroupA() async {
+    SharedPreferences.setMockInitialValues({});
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(timetableSelectionProvider.notifier).select(_groupA);
+    return container.read(timetableOverridesProvider.notifier);
+  }
+
+  Future<void> makeChanges(TimetableOverridesNotifier notifier) async {
+    await notifier.saveEdit(official, _class('A|1|480', room: 'DK 9'));
+    await notifier.hide('B|2|540');
+    await notifier.saveAdded(added);
+  }
+
+  test(
+    'choosing another group deletes edits and removals, keeps added',
+    () async {
+      final notifier = await startInGroupA();
+      await makeChanges(notifier);
+
+      await notifier.discardForSelection(_groupB);
+
+      final state = container.read(timetableOverridesProvider);
+      expect(state.selectionId, selectionId(_groupB));
+      expect(state.edits, isEmpty);
+      expect(state.hidden, isEmpty);
+      expect(state.added.map((c) => c.key), [added.key]);
+    },
+  );
+
+  test('what is kept is saved, and survives a restart', () async {
+    final notifier = await startInGroupA();
+    await makeChanges(notifier);
+    await notifier.discardForSelection(_groupB);
+
+    final restarted = ProviderContainer();
+    addTearDown(restarted.dispose);
+    await restarted.read(timetableOverridesProvider.notifier).load();
+
+    final state = restarted.read(timetableOverridesProvider);
+    expect(state.selectionId, selectionId(_groupB));
+    expect(state.added.map((c) => c.key), [added.key]);
+    expect(state.edits, isEmpty);
+  });
+
+  test('choosing the same group changes nothing', () async {
+    final notifier = await startInGroupA();
+    await makeChanges(notifier);
+    final before = container.read(timetableOverridesProvider);
+
+    await notifier.discardForSelection(_groupA);
+
+    expect(container.read(timetableOverridesProvider), same(before));
+  });
+
+  test('a new edit in the other group starts clean but keeps added', () async {
+    final notifier = await startInGroupA();
+    await makeChanges(notifier);
+    await container.read(timetableSelectionProvider.notifier).select(_groupB);
+
+    await notifier.hide('X|4|600');
+
+    final state = container.read(timetableOverridesProvider);
+    expect(state.selectionId, selectionId(_groupB));
+    expect(state.hidden, {'X|4|600'});
+    expect(state.edits, isEmpty);
+    expect(state.added.map((c) => c.key), [added.key]);
+  });
+}

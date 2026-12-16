@@ -605,7 +605,7 @@
   "timetable_drifted_keep": "Keep mine",
   "timetable_drifted_official": "Use official",
   "timetable_switch_title": "Switch timetable?",
-  "timetable_switch_body": "Your changes to the current timetable (edits, removed classes and classes you added) will be deleted: {count} in total. This can't be undone.",
+  "timetable_switch_body": "Your edits and removed classes for the current timetable will be deleted: {count} in total. Classes you added are kept. This can't be undone.",
   "timetable_switch_confirm": "Switch and delete",
   "timetable_changes_title": "My changes",
   "timetable_changes_entry": "My changes ({count})",

@@ -605,7 +605,7 @@
   "timetable_drifted_keep": "Kekalkan versi saya",
   "timetable_drifted_official": "Guna versi rasmi",
   "timetable_switch_title": "Tukar jadual?",
-  "timetable_switch_body": "Perubahan anda pada jadual semasa (suntingan, kelas yang dibuang dan kelas yang anda tambah) akan dipadam: {count} semuanya. Tindakan ini tidak boleh dibatalkan.",
+  "timetable_switch_body": "Suntingan dan kelas yang dibuang pada jadual semasa akan dipadam: {count} semuanya. Kelas yang anda tambah dikekalkan. Tindakan ini tidak boleh dibatalkan.",
   "timetable_switch_confirm": "Tukar dan padam",
   "timetable_changes_title": "Perubahan saya",
   "timetable_changes_entry": "Perubahan saya ({count})",

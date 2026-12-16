@@ -138,8 +138,16 @@ class TimetableOverrides {
 
   bool get isEmpty => edits.isEmpty && hidden.isEmpty && added.isEmpty;
 
-  /// Edits, removals and added classes together; what switching group loses.
-  int get changeCount => edits.length + hidden.length + added.length;
+  /// Edits and removed classes: they describe one group's official classes, so
+  /// choosing another group deletes them. Added classes are the person's own
+  /// and stay.
+  int get groupBoundCount => edits.length + hidden.length;
+
+  /// These changes as they apply to the group [id]: its edits and removals if
+  /// they are the saved ones, otherwise none; added classes always.
+  TimetableOverrides forSelection(String id) => selectionId == id
+      ? this
+      : TimetableOverrides(selectionId: id, added: added);
 
   TimetableOverrides copyWith({
     Map<String, ClassPatch>? edits,

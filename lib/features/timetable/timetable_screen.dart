@@ -44,8 +44,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final summary = ref.watch(changeSummaryProvider);
     final hasEdits =
         selection != null &&
-        overrides.selectionId == selectionId(selection) &&
-        !overrides.isEmpty;
+        !overrides.forSelection(selectionId(selection)).isEmpty;
     final now = campusClock(ref.watch(campusTimeProvider));
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
