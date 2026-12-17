@@ -146,8 +146,9 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 
 ## Calendar export
 
-The timetable screen's share button shares a `.ics` file through the system
-share sheet (`share_plus`, MIME `text/calendar`), with no questions asked. Each
+The timetable screen's "Add to calendar" menu item (in the ⋮ menu, beside
+"Change group"; only the reminders bell stays on the bar) shares a `.ics` file
+through the system share sheet (`share_plus`, MIME `text/calendar`), with no questions asked. Each
 class repeats weekly from its next occurrence with no end, so it is right
 whenever a student joins or adds a class; the timetable has no semester dates,
 and the person ends the series, or skips a break week, in their calendar app.
