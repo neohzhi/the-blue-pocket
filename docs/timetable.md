@@ -100,13 +100,10 @@ data (`timetable_edits`), keyed by the chosen group's `selectionId`
   (`discardForSelection`), so old changes cannot come back. Added classes have
   no dates, so they keep reminding every week until removed; the My changes
   screen lists them for that. Reset all changes removes them too.
-- **A different semester asks about the added classes.** The picker compares
-  the new choice's semester id with the saved selection's (`switchImpact`);
-  the saved selection is also what is left when an app update drops the old
-  semester from the bundled data. When the semester differs and classes were
-  added, the confirmation shows a "Keep the classes I added" checkbox, ticked
-  by default; with edits to delete, it is the same dialog. Choosing another
-  group in the same semester asks nothing about them.
+- **Switching asks about the added classes.** Choosing a different group or
+  semester than the one the saved changes belong to (`switchImpact`) shows a
+  "Keep the classes I added" checkbox, ticked by default, when any were added;
+  with edits to delete, it is the same dialog.
 - Anything that stores more must be covered by Reset app data.
 
 ## Colour
@@ -149,13 +146,13 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 
 ## Calendar export
 
-The timetable screen's share button asks "Repeat until" (a date picker,
-about 14 weeks ahead to start) and shares a `.ics` file through the system share
-sheet (`share_plus`, MIME `text/calendar`). The timetable has no semester
-dates, so the person picks the end. `buildTimetableCalendar` writes weekly
-events with one stable UID per class, so importing a newer file updates the
-older events; the repeat ends with `UNTIL` as the end of that campus day in UTC.
-Classes with no occurrence by then are left out.
+The timetable screen's share button shares a `.ics` file through the system
+share sheet (`share_plus`, MIME `text/calendar`), with no questions asked. Each
+class repeats weekly from its next occurrence with no end, so it is right
+whenever a student joins or adds a class; the timetable has no semester dates,
+and the person ends the series, or skips a break week, in their calendar app.
+`buildTimetableCalendar` keeps one stable UID per class, so importing a newer
+file updates the older events.
 
 ## Not built yet
 
@@ -182,7 +179,7 @@ Not automated, check on a real device before a release:
 - Tap a reminder with the app closed, in the background and open on another
   screen: each opens the timetable once (Android and iOS).
 - Share the calendar file and open it in Google Calendar and Apple Calendar:
-  right days, times and end date, no duplicates on a second import.
+  right days and times, repeating weekly, no duplicates on a second import.
 
 - Turn reminders on: the permission prompt appears once, and a test class
   reminder arrives at the chosen lead time on Android and iOS.

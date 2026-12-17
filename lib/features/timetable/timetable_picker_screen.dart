@@ -54,48 +54,36 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
         groupId: _group!.id,
       );
       final overrides = ref.read(timetableOverridesProvider);
-      final impact = switchImpact(
-        current: ref.read(timetableSelectionProvider),
-        next: selection,
-        overrides: overrides,
-      );
+      final impact = switchImpact(next: selection, overrides: overrides);
       var keepAdded = true;
       if (impact.needsConfirm) {
         final t = ref.read(translationProvider);
         final losing = {'count': '${impact.groupBound}'};
-        final String title;
-        final String body;
-        final String confirmLabel;
         if (impact.offersKeepAdded) {
-          // Another semester: edits and removals go with the old group, and
-          // the person decides about the classes they added, which have no
-          // dates and would otherwise repeat into the new semester.
-          final semester = {'semester': _semester!.label};
-          title = impact.groupBound > 0
-              ? t('timetable_switch_title')
-              : t('timetable_semester_title');
-          body = impact.groupBound > 0
-              ? t('timetable_switch_body_choose', losing)
-              : t('timetable_semester_body', semester);
-          confirmLabel = impact.groupBound > 0
-              ? t('timetable_switch_confirm')
-              : t('timetable_semester_confirm');
+          // Edits and removals go with the old group; the person decides about
+          // the classes they added, which have no dates and would otherwise
+          // keep repeating in the new timetable.
+          final deleting = impact.groupBound > 0;
           final choice = await showGlassConfirmDialogWithToggle(
             context,
-            title: title,
-            body: body,
-            confirmLabel: confirmLabel,
+            title: deleting
+                ? t('timetable_switch_title')
+                : t('timetable_keep_title'),
+            body: deleting
+                ? t('timetable_switch_body_choose', losing)
+                : t('timetable_keep_body'),
+            confirmLabel: deleting
+                ? t('timetable_switch_confirm')
+                : t('timetable_keep_confirm'),
             cancelLabel: t('action_cancel'),
-            toggleLabel: t('timetable_semester_keep', {
+            toggleLabel: t('timetable_keep_toggle', {
               'count': '${impact.added}',
             }),
-            destructive: impact.groupBound > 0,
+            destructive: deleting,
           );
           if (!choice.confirmed || !mounted) return;
           keepAdded = choice.toggled;
         } else {
-          // Edits and removals describe one group's classes, so choosing
-          // another deletes them; the classes the person added stay.
           final confirmed = await showGlassConfirmDialog(
             context,
             title: t('timetable_switch_title'),

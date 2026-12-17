@@ -11,12 +11,9 @@ import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 const _fileName = 'timetable.ics';
 
-/// How far ahead the date picker starts: about one semester.
-const _defaultWeeks = 14;
-
-/// Asks until which day the classes repeat (the timetable has no semester
-/// dates), then hands the calendar file to the system share sheet. Does
-/// nothing if the person closes the date picker.
+/// Hands the classes to the system share sheet as a calendar file. Each class
+/// repeats weekly from its next occurrence with no end: the timetable has no
+/// semester dates, and the person ends the series in their calendar app.
 Future<void> shareTimetableCalendar(
   BuildContext context, {
   required List<ClassEntry> classes,
@@ -25,25 +22,13 @@ Future<void> shareTimetableCalendar(
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
   final now = toCampusTime(DateTime.now());
-  final today = DateTime.utc(now.year, now.month, now.day);
-
-  final picked = await showDatePicker(
-    context: context,
-    helpText: t('calendar_export_until'),
-    initialDate: today.add(const Duration(days: _defaultWeeks * 7)),
-    firstDate: today,
-    lastDate: today.add(const Duration(days: 366)),
-  );
-  if (picked == null || !context.mounted) return;
-
   final box = context.findRenderObject() as RenderBox?;
   final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   try {
     final ics = buildTimetableCalendar(
       classes: classes,
       name: t('timetable_title'),
-      startDate: today,
-      until: DateTime.utc(picked.year, picked.month, picked.day),
+      startDate: DateTime.utc(now.year, now.month, now.day),
       stamp: DateTime.now().toUtc(),
       describe: (c) => c.tag,
     );

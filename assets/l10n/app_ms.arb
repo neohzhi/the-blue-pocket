@@ -632,11 +632,10 @@
   "ws_exact_note": "Kiraan detik dan perhentian seterusnya pada widget boleh lewat beberapa minit. Benarkan \"Penggera & peringatan\" untuk apl ini supaya ia tepat pada masanya.",
   "ws_exact_allow": "Benarkan kemas kini tepat pada masanya",
   "timetable_switch_body_choose": "Suntingan dan kelas yang dibuang pada jadual semasa akan dipadam: {count} semuanya. Tindakan ini tidak boleh dibatalkan. Pilih di bawah sama ada mahu mengekalkan kelas yang anda tambah.",
-  "timetable_semester_title": "Semester baharu?",
-  "timetable_semester_body": "Anda bertukar ke {semester}. Kelas yang anda tambah tiada tarikh, jadi ia berulang setiap minggu sehingga anda membuangnya.",
-  "timetable_semester_keep": "Kekalkan kelas yang saya tambah ({count})",
-  "timetable_semester_confirm": "Tukar",
+  "timetable_keep_title": "Kekalkan kelas yang anda tambah?",
+  "timetable_keep_body": "Kelas yang anda tambah tiada tarikh, jadi ia berulang setiap minggu sehingga anda membuangnya.",
+  "timetable_keep_toggle": "Kekalkan kelas yang saya tambah ({count})",
+  "timetable_keep_confirm": "Tukar",
   "calendar_export_title": "Tambah ke kalendar",
-  "calendar_export_until": "Ulang sehingga",
   "calendar_export_failed": "Fail kalendar tidak dapat dikongsi."
 }
