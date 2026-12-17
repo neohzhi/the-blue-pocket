@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/calendar_share.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
@@ -22,22 +23,6 @@ import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 enum _MenuAction { calendar, change }
 
-class _MenuRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _MenuRow(this.icon, this.label);
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icon, size: 20),
-      const SizedBox(width: 12),
-      Flexible(child: Text(label)),
-    ],
-  );
-}
-
 class TimetableScreen extends ConsumerStatefulWidget {
   const TimetableScreen({super.key});
 
@@ -47,6 +32,46 @@ class TimetableScreen extends ConsumerStatefulWidget {
 
 class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   int _day = toCampusTime(DateTime.now()).weekday;
+
+  /// Stops a quick double tap on the menu button from stacking two sheets.
+  bool _menuOpen = false;
+
+  Future<void> _openMenu() async {
+    if (_menuOpen) return;
+    _menuOpen = true;
+    try {
+      final t = ref.read(translationProvider);
+      final hasClasses =
+          (ref.read(effectiveClassesProvider) ?? const []).isNotEmpty;
+      final action = await showOptionSheet<_MenuAction>(
+        context,
+        title: t('timetable_more_options'),
+        options: [
+          if (hasClasses)
+            SheetOption(
+              value: _MenuAction.calendar,
+              label: t('calendar_export_title'),
+            ),
+          SheetOption(
+            value: _MenuAction.change,
+            label: t('timetable_change_group'),
+          ),
+        ],
+      );
+      if (!mounted || action == null) return;
+      switch (action) {
+        case _MenuAction.calendar:
+          // Read again: the classes may have changed while the sheet was open.
+          final classes = ref.read(effectiveClassesProvider);
+          if (classes == null || classes.isEmpty) return;
+          await shareTimetableCalendar(context, classes: classes, t: t);
+        case _MenuAction.change:
+          _push(const TimetablePickerScreen());
+      }
+    } finally {
+      _menuOpen = false;
+    }
+  }
 
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -78,33 +103,11 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
               icon: const Icon(Icons.notifications_outlined),
               onPressed: () => _push(const ReminderSettingsScreen()),
             ),
-            // Rarely used actions live in the menu, as labelled rows.
-            PopupMenuButton<_MenuAction>(
-              onSelected: (action) => switch (action) {
-                _MenuAction.calendar => shareTimetableCalendar(
-                  context,
-                  classes: classes!,
-                  t: t,
-                ),
-                _MenuAction.change => _push(const TimetablePickerScreen()),
-              },
-              itemBuilder: (_) => [
-                if (classes != null && classes.isNotEmpty)
-                  PopupMenuItem(
-                    value: _MenuAction.calendar,
-                    child: _MenuRow(
-                      Icons.ios_share,
-                      t('calendar_export_title'),
-                    ),
-                  ),
-                PopupMenuItem(
-                  value: _MenuAction.change,
-                  child: _MenuRow(
-                    Icons.swap_horiz,
-                    t('timetable_change_group'),
-                  ),
-                ),
-              ],
+            // Rarely used actions live in a sheet of plain text rows.
+            IconButton(
+              tooltip: t('timetable_more_options'),
+              icon: const Icon(Icons.more_vert),
+              onPressed: _openMenu,
             ),
           ],
         ],

@@ -637,5 +637,6 @@
   "timetable_keep_toggle": "Keep the classes I added ({count})",
   "timetable_keep_confirm": "Switch",
   "calendar_export_title": "Add to calendar",
-  "calendar_export_failed": "Couldn't share the calendar file."
+  "calendar_export_failed": "Couldn't share the calendar file.",
+  "timetable_more_options": "More options"
 }
