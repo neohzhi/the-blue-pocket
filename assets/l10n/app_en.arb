@@ -638,5 +638,20 @@
   "timetable_keep_confirm": "Switch",
   "calendar_export_title": "Add to calendar",
   "calendar_export_failed": "Couldn't share the calendar file.",
-  "timetable_more_options": "More options"
+  "timetable_more_options": "More options",
+  "timetable_share_title": "Share timetable",
+  "timetable_share_subject": "My timetable",
+  "timetable_share_failed": "Couldn't share the timetable.",
+  "timetable_import_title": "Import timetable",
+  "timetable_import_confirm_title": "Import this timetable?",
+  "timetable_import_confirm_body": "{group} · {semester}\nChanges: {changes}. Added classes: {added}.",
+  "timetable_import_replaces": "This replaces your current timetable and any changes you made to it.",
+  "timetable_import_confirm": "Import",
+  "timetable_import_done": "Timetable imported.",
+  "timetable_import_not_a_timetable": "That file isn't a Blue Pocket timetable.",
+  "timetable_import_newer": "That timetable was made with a newer version of the app. Update the app and try again.",
+  "timetable_import_unknown_group": "This app doesn't have that group's timetable. Update the app and try again.",
+  "timetable_import_too_big": "That file is too large to be a timetable.",
+  "timetable_import_invalid": "That timetable file is damaged or has values the app can't use.",
+  "timetable_import_read_failed": "Couldn't read that file."
 }

@@ -117,6 +117,10 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
     );
   }
 
+  /// Replaces every saved change with [next], which belongs to its own group.
+  /// Call it before selecting that group, as with [discardForSelection].
+  Future<void> replaceWith(TimetableOverrides next) => _set(next);
+
   /// Forgets the edits and removals saved for any group other than [next],
   /// and keeps the classes the person added unless [keepAdded] is false. Call
   /// it before selecting [next], so no stale changes can reappear if the old

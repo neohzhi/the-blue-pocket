@@ -1,0 +1,160 @@
+import 'dart:convert';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
+import 'package:the_blue_pocket/l10n/locale_provider.dart';
+
+const _fileName = 'blue-pocket-timetable.json';
+
+/// Picks one file, or null if the person backs out. Replaceable in tests.
+typedef PickTimetableFile = Future<XFile?> Function();
+
+/// Sends the chosen group and the person's changes to it to another student,
+/// as a small file, through the system share sheet.
+Future<void> shareTimetable(BuildContext context) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.of(context);
+  final scheme = Theme.of(context).colorScheme;
+  final t = container.read(translationProvider);
+  final selection = container.read(timetableSelectionProvider);
+  if (selection == null) return;
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  try {
+    final text = encodeSharedTimetable(
+      selection,
+      container.read(timetableOverridesProvider),
+    );
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            utf8.encode(text),
+            mimeType: 'application/json',
+            name: _fileName,
+          ),
+        ],
+        fileNameOverrides: const [_fileName],
+        subject: t('timetable_share_subject'),
+        sharePositionOrigin: origin,
+      ),
+    );
+  } catch (e, st) {
+    debugPrint('Sharing the timetable failed: $e\n$st');
+    showAppSnackBar(messenger, scheme, t('timetable_share_failed'));
+  }
+}
+
+/// Reads a timetable file from another student, shows what is in it, and on
+/// confirmation makes it the person's timetable, replacing the current one and
+/// its changes. Nothing changes unless the file passes every check.
+Future<void> importTimetable(
+  BuildContext context, {
+  PickTimetableFile pick = openFile,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.of(context);
+  final scheme = Theme.of(context).colorScheme;
+  final t = container.read(translationProvider);
+  void fail(String key) => showAppSnackBar(messenger, scheme, t(key));
+
+  final SharedTimetable shared;
+  final String groupLabel;
+  final String semesterLabel;
+  try {
+    final file = await pick();
+    if (file == null) return;
+    if (await file.length() > kShareMaxBytes) {
+      fail('timetable_import_too_big');
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    if (bytes.length > kShareMaxBytes) {
+      fail('timetable_import_too_big');
+      return;
+    }
+    final String text;
+    try {
+      text = utf8.decode(bytes);
+    } on FormatException {
+      // Not valid UTF-8, so not a text file at all.
+      fail('timetable_import_not_a_timetable');
+      return;
+    }
+    shared = decodeSharedTimetable(text);
+
+    // The file names an official group; this app must have it.
+    final index = await container.read(timetableIndexProvider.future);
+    final semester = index.semester(shared.selection.semesterId);
+    final programme = semester?.programme(shared.selection.programme);
+    final groups = programme == null
+        ? null
+        : await container.read(programmeGroupsProvider(programme.file).future);
+    final group = groups
+        ?.where((g) => g.id == shared.selection.groupId)
+        .firstOrNull;
+    if (semester == null || group == null) {
+      fail('timetable_import_unknown_group');
+      return;
+    }
+    if (!changesApplySanely(group.classes, shared.changes)) {
+      fail('timetable_import_invalid');
+      return;
+    }
+    groupLabel = group.label;
+    semesterLabel = semester.label;
+  } on TimetableShareException catch (e) {
+    fail(switch (e.problem) {
+      TimetableShareProblem.notATimetable => 'timetable_import_not_a_timetable',
+      TimetableShareProblem.newerVersion => 'timetable_import_newer',
+      TimetableShareProblem.tooLarge => 'timetable_import_too_big',
+      TimetableShareProblem.invalid => 'timetable_import_invalid',
+    });
+    return;
+  } catch (e, st) {
+    debugPrint('Reading the timetable file failed: $e\n$st');
+    fail('timetable_import_read_failed');
+    return;
+  }
+
+  if (!context.mounted) return;
+  // Only losing changes is worth the warning colour; a bare group is not.
+  final losingChanges = !container.read(timetableOverridesProvider).isEmpty;
+  final replacing =
+      losingChanges || container.read(timetableSelectionProvider) != null;
+  final changes = shared.changes;
+  final confirmed = await showGlassConfirmDialog(
+    context,
+    title: t('timetable_import_confirm_title'),
+    body: [
+      t('timetable_import_confirm_body', {
+        'group': groupLabel,
+        'semester': semesterLabel,
+        'changes': '${changes.groupBoundCount}',
+        'added': '${changes.added.length}',
+      }),
+      if (replacing) t('timetable_import_replaces'),
+    ].join('\n\n'),
+    confirmLabel: t('timetable_import_confirm'),
+    cancelLabel: t('action_cancel'),
+    destructive: losingChanges,
+  );
+  if (!confirmed) return;
+
+  // The changes go first, so the old ones can never come back for this group.
+  await container
+      .read(timetableOverridesProvider.notifier)
+      .replaceWith(changes);
+  await container
+      .read(timetableSelectionProvider.notifier)
+      .select(shared.selection);
+  showAppSnackBar(messenger, scheme, t('timetable_import_done'));
+}

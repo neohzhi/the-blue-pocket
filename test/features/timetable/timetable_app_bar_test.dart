@@ -70,6 +70,8 @@ void main() {
 
     await _openMenu(tester);
 
+    expect(find.text('Share timetable'), findsOneWidget);
+    expect(find.text('Import timetable'), findsOneWidget);
     expect(find.text('Add to calendar'), findsOneWidget);
     expect(find.text('Change group'), findsOneWidget);
   });
@@ -79,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openMenu(tester);
 
-    expect(find.byType(OptionTile), findsNWidgets(2));
+    expect(find.byType(OptionTile), findsNWidgets(4));
     expect(
       find.descendant(of: find.byType(OptionTile), matching: find.byType(Icon)),
       findsNothing,
@@ -105,6 +107,8 @@ void main() {
     await _openMenu(tester);
 
     expect(find.text('Add to calendar'), findsNothing);
+    expect(find.text('Share timetable'), findsOneWidget);
+    expect(find.text('Import timetable'), findsOneWidget);
     expect(find.text('Change group'), findsOneWidget);
   });
 
@@ -179,5 +183,17 @@ void main() {
 
     expect(find.text('Change group'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with no group chosen yet, import is offered next to choosing', (
+    tester,
+  ) async {
+    await pumpApp(tester, const TimetableScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose group'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Import timetable'), findsOneWidget);
+    // No timetable yet, so no menu with share or change group.
+    expect(find.byTooltip('More options'), findsNothing);
   });
 }

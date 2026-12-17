@@ -638,5 +638,20 @@
   "timetable_keep_confirm": "切換",
   "calendar_export_title": "加入行事曆",
   "calendar_export_failed": "無法分享行事曆檔案。",
-  "timetable_more_options": "更多選項"
+  "timetable_more_options": "更多選項",
+  "timetable_share_title": "分享課表",
+  "timetable_share_subject": "我的課表",
+  "timetable_share_failed": "無法分享課表。",
+  "timetable_import_title": "匯入課表",
+  "timetable_import_confirm_title": "匯入此課表？",
+  "timetable_import_confirm_body": "{group} · {semester}\n修改：{changes}。新增的課程：{added}。",
+  "timetable_import_replaces": "這將取代您目前的課表以及您對其所做的任何修改。",
+  "timetable_import_confirm": "匯入",
+  "timetable_import_done": "課表已匯入。",
+  "timetable_import_not_a_timetable": "該檔案不是 Blue Pocket 課表。",
+  "timetable_import_newer": "該課表由較新版本的應用程式建立。請更新應用程式後重試。",
+  "timetable_import_unknown_group": "此應用程式沒有該小組的課表。請更新應用程式後重試。",
+  "timetable_import_too_big": "該檔案太大，不可能是課表。",
+  "timetable_import_invalid": "該課表檔案已損毀，或包含應用程式無法使用的值。",
+  "timetable_import_read_failed": "無法讀取該檔案。"
 }

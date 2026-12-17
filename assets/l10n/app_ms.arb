@@ -638,5 +638,20 @@
   "timetable_keep_confirm": "Tukar",
   "calendar_export_title": "Tambah ke kalendar",
   "calendar_export_failed": "Fail kalendar tidak dapat dikongsi.",
-  "timetable_more_options": "Pilihan lain"
+  "timetable_more_options": "Pilihan lain",
+  "timetable_share_title": "Kongsi jadual",
+  "timetable_share_subject": "Jadual saya",
+  "timetable_share_failed": "Jadual tidak dapat dikongsi.",
+  "timetable_import_title": "Import jadual",
+  "timetable_import_confirm_title": "Import jadual ini?",
+  "timetable_import_confirm_body": "{group} · {semester}\nPerubahan: {changes}. Kelas ditambah: {added}.",
+  "timetable_import_replaces": "Ini akan menggantikan jadual semasa anda dan sebarang perubahan yang anda buat padanya.",
+  "timetable_import_confirm": "Import",
+  "timetable_import_done": "Jadual diimport.",
+  "timetable_import_not_a_timetable": "Fail itu bukan jadual Blue Pocket.",
+  "timetable_import_newer": "Jadual itu dibuat dengan versi aplikasi yang lebih baharu. Kemas kini aplikasi dan cuba lagi.",
+  "timetable_import_unknown_group": "Aplikasi ini tidak mempunyai jadual kumpulan itu. Kemas kini aplikasi dan cuba lagi.",
+  "timetable_import_too_big": "Fail itu terlalu besar untuk menjadi jadual.",
+  "timetable_import_invalid": "Fail jadual itu rosak atau mengandungi nilai yang tidak boleh digunakan oleh aplikasi.",
+  "timetable_import_read_failed": "Fail itu tidak dapat dibaca."
 }
