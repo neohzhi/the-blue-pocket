@@ -55,14 +55,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         centerTitle: true,
         actions: [
           if (group.value != null) ...[
-            IconButton(
-              tooltip: t('calendar_export_title'),
-              icon: const Icon(Icons.ios_share),
-              onPressed: classes == null || classes.isEmpty
-                  ? null
-                  : () =>
-                        shareTimetableCalendar(context, classes: classes, t: t),
-            ),
+            if (classes != null && classes.isNotEmpty)
+              IconButton(
+                tooltip: t('calendar_export_title'),
+                icon: const Icon(Icons.ios_share),
+                onPressed: () =>
+                    shareTimetableCalendar(context, classes: classes, t: t),
+              ),
             IconButton(
               tooltip: t('reminders_title'),
               icon: const Icon(Icons.notifications_outlined),

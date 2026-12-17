@@ -19,35 +19,33 @@ class SwitchImpact {
   /// Classes the person added. They carry no dates, so they stay by default.
   final int added;
 
-  /// The new choice is in another semester than the saved one.
-  final bool semesterChanged;
+  /// The new choice differs from the one the saved changes belong to.
+  final bool switching;
 
   const SwitchImpact({
     required this.groupBound,
     required this.added,
-    required this.semesterChanged,
+    required this.switching,
   });
 
-  /// Added classes would silently repeat into a new semester, so the person
-  /// is asked whether to keep them.
-  bool get offersKeepAdded => semesterChanged && added > 0;
+  /// Added classes would silently carry over, so the person is asked.
+  bool get offersKeepAdded => switching && added > 0;
 
   bool get needsConfirm => groupBound > 0 || offersKeepAdded;
 }
 
-/// [current] is the saved choice (null before the first one), compared with
-/// [next] by semester id.
+/// Compares [next] with the choice the saved [overrides] belong to.
 SwitchImpact switchImpact({
-  required TimetableSelection? current,
   required TimetableSelection next,
   required TimetableOverrides overrides,
-}) => SwitchImpact(
-  groupBound: overrides.selectionId == selectionId(next)
-      ? 0
-      : overrides.groupBoundCount,
-  added: overrides.added.length,
-  semesterChanged: current != null && current.semesterId != next.semesterId,
-);
+}) {
+  final switching = overrides.selectionId != selectionId(next);
+  return SwitchImpact(
+    groupBound: switching ? overrides.groupBoundCount : 0,
+    added: overrides.added.length,
+    switching: switching,
+  );
+}
 
 /// The fields of an official class the person changed. Only changed fields
 /// are kept, so an unedited field still follows later official updates.
