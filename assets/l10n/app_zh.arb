@@ -638,5 +638,20 @@
   "timetable_keep_confirm": "切换",
   "calendar_export_title": "添加到日历",
   "calendar_export_failed": "无法分享日历文件。",
-  "timetable_more_options": "更多选项"
+  "timetable_more_options": "更多选项",
+  "timetable_share_title": "分享课表",
+  "timetable_share_subject": "我的课表",
+  "timetable_share_failed": "无法分享课表。",
+  "timetable_import_title": "导入课表",
+  "timetable_import_confirm_title": "导入此课表？",
+  "timetable_import_confirm_body": "{group} · {semester}\n修改：{changes}。添加的课程：{added}。",
+  "timetable_import_replaces": "这将替换您当前的课表以及您对其所做的任何修改。",
+  "timetable_import_confirm": "导入",
+  "timetable_import_done": "课表已导入。",
+  "timetable_import_not_a_timetable": "该文件不是 Blue Pocket 课表。",
+  "timetable_import_newer": "该课表由更新版本的应用创建。请更新应用后重试。",
+  "timetable_import_unknown_group": "此应用没有该小组的课表。请更新应用后重试。",
+  "timetable_import_too_big": "该文件太大，不可能是课表。",
+  "timetable_import_invalid": "该课表文件已损坏，或包含应用无法使用的值。",
+  "timetable_import_read_failed": "无法读取该文件。"
 }

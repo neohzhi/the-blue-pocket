@@ -144,17 +144,41 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 - "Pause reminders" skips classes through a chosen date. It stands in for a
   semester calendar (holidays, exam weeks), which the XML does not contain.
 
-## Calendar export
+## Sharing a timetable between students
 
-The timetable screen's ⋮ button opens the shared option sheet (plain text rows,
-no icons) with "Add to calendar" and "Change group"; only the reminders bell
-stays on the bar. "Add to calendar" shares a `.ics` file through the system
-share sheet (`share_plus`, MIME `text/calendar`), with no questions asked. Each
-class repeats weekly from its next occurrence with no end, so it is right
-whenever a student joins or adds a class; the timetable has no semester dates,
-and the person ends the series, or skips a break week, in their calendar app.
-`buildTimetableCalendar` keeps one stable UID per class, so importing a newer
-file updates the older events.
+The ⋮ button on the timetable screen opens the shared option sheet (plain text
+rows, no icons): **Share timetable**, **Import timetable**, **Add to calendar**
+and **Change group**. Only the reminders bell stays on the bar. With no group
+chosen yet, the setup screen offers **Import timetable** under "Choose group".
+
+- **Share** sends `blue-pocket-timetable.json` through the system share sheet
+  (`share_plus`): the chosen official group plus the person's changes to it
+  (edits, removed classes, added classes). Nothing about the person is in it.
+  Format and checks: `timetable_share.dart`; marker `app`/`kind`, version `v`
+  (a newer file is refused, never misread).
+- **Import** (`file_selector`, any file type) reads the file, checks it, and
+  shows the group, semester and counts in a confirmation. Confirming replaces
+  the current timetable and every change to it; the changes are written before
+  the group is selected, so old ones cannot come back. It never changes
+  anything unless every check passes:
+  - at most 256 KB, valid UTF-8, JSON, our marker, a version this app knows;
+  - the semester, programme and group exist in this app's data (otherwise
+    "update the app");
+  - strict limits on counts, text lengths, weekdays and times; added classes
+    must carry the added-class key prefix, so a file cannot collide with an
+    official class; edit keys cannot look like added ones;
+  - after applying the changes to the official group, every class must still
+    be showable (an edit that sets only an end time before the start is
+    refused).
+- **Add to calendar** is separate: it shares a `.ics` file (`share_plus`, MIME
+  `text/calendar`) for a calendar app. Each class repeats weekly from its next
+  occurrence with no end, so it is right whenever a student joins or adds a
+  class; the person ends the series, or skips a break week, in their calendar
+  app. `buildTimetableCalendar` keeps one stable UID per class, so importing a
+  newer file updates the older events.
+
+Not built: opening a shared file straight from a chat app ("Open with Blue
+Pocket"). Students save it and use Import timetable.
 
 ## Not built yet
 
@@ -182,6 +206,9 @@ Not automated, check on a real device before a release:
   screen: each opens the timetable once (Android and iOS).
 - Share the calendar file and open it in Google Calendar and Apple Calendar:
   right days and times, repeating weekly, no duplicates on a second import.
+- Share the timetable file through WhatsApp or Telegram to a second phone, save
+  it, and import it there (Android and iOS); also try a file that is not a
+  timetable, and one shared from a newer or older build.
 
 - Turn reminders on: the permission prompt appears once, and a test class
   reminder arrives at the chosen lead time on Android and iOS.

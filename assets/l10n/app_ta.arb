@@ -638,5 +638,20 @@
   "timetable_keep_confirm": "மாறு",
   "calendar_export_title": "நாட்காட்டியில் சேர்",
   "calendar_export_failed": "நாட்காட்டி கோப்பைப் பகிர முடியவில்லை.",
-  "timetable_more_options": "மேலும் விருப்பங்கள்"
+  "timetable_more_options": "மேலும் விருப்பங்கள்",
+  "timetable_share_title": "கால அட்டவணையைப் பகிரவும்",
+  "timetable_share_subject": "என் கால அட்டவணை",
+  "timetable_share_failed": "கால அட்டவணையைப் பகிர முடியவில்லை.",
+  "timetable_import_title": "கால அட்டவணையை இறக்குமதி செய்யவும்",
+  "timetable_import_confirm_title": "இந்த கால அட்டவணையை இறக்குமதி செய்யவா?",
+  "timetable_import_confirm_body": "{group} · {semester}\nமாற்றங்கள்: {changes}. சேர்த்த வகுப்புகள்: {added}.",
+  "timetable_import_replaces": "இது உங்கள் தற்போதைய கால அட்டவணையையும் அதில் நீங்கள் செய்த மாற்றங்களையும் மாற்றிவிடும்.",
+  "timetable_import_confirm": "இறக்குமதி",
+  "timetable_import_done": "கால அட்டவணை இறக்குமதி செய்யப்பட்டது.",
+  "timetable_import_not_a_timetable": "அந்தக் கோப்பு Blue Pocket கால அட்டவணை அல்ல.",
+  "timetable_import_newer": "அந்த கால அட்டவணை பயன்பாட்டின் புதிய பதிப்பில் உருவாக்கப்பட்டது. பயன்பாட்டைப் புதுப்பித்து மீண்டும் முயலவும்.",
+  "timetable_import_unknown_group": "இந்தப் பயன்பாட்டில் அந்தக் குழுவின் கால அட்டவணை இல்லை. பயன்பாட்டைப் புதுப்பித்து மீண்டும் முயலவும்.",
+  "timetable_import_too_big": "அந்தக் கோப்பு கால அட்டவணைக்கு மிகப் பெரியது.",
+  "timetable_import_invalid": "அந்த கால அட்டவணைக் கோப்பு சேதமடைந்துள்ளது அல்லது பயன்பாடு பயன்படுத்த முடியாத மதிப்புகள் உள்ளன.",
+  "timetable_import_read_failed": "அந்தக் கோப்பைப் படிக்க முடியவில்லை."
 }

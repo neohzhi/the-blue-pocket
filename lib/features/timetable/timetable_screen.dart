@@ -15,13 +15,14 @@ import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
-enum _MenuAction { calendar, change }
+enum _MenuAction { share, importFile, calendar, change }
 
 class TimetableScreen extends ConsumerStatefulWidget {
   const TimetableScreen({super.key});
@@ -36,6 +37,19 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   /// Stops a quick double tap on the menu button from stacking two sheets.
   bool _menuOpen = false;
 
+  /// Stops a second file picker opening while one is already up.
+  bool _importing = false;
+
+  Future<void> _import() async {
+    if (_importing) return;
+    _importing = true;
+    try {
+      await importTimetable(context);
+    } finally {
+      _importing = false;
+    }
+  }
+
   Future<void> _openMenu() async {
     if (_menuOpen) return;
     _menuOpen = true;
@@ -47,6 +61,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         context,
         title: t('timetable_more_options'),
         options: [
+          SheetOption(
+            value: _MenuAction.share,
+            label: t('timetable_share_title'),
+          ),
+          SheetOption(
+            value: _MenuAction.importFile,
+            label: t('timetable_import_title'),
+          ),
           if (hasClasses)
             SheetOption(
               value: _MenuAction.calendar,
@@ -60,6 +82,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
       );
       if (!mounted || action == null) return;
       switch (action) {
+        case _MenuAction.share:
+          await shareTimetable(context);
+        case _MenuAction.importFile:
+          await _import();
         case _MenuAction.calendar:
           // Read again: the classes may have changed while the sheet was open.
           final classes = ref.read(effectiveClassesProvider);
@@ -131,6 +157,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   body: selection == null ? null : t('timetable_stale_body'),
                   actionLabel: t('timetable_choose_group'),
                   onAction: () => _push(const TimetablePickerScreen()),
+                  secondaryLabel: t('timetable_import_title'),
+                  onSecondary: _import,
                 )
               : _DayView(
                   classes: classes ?? timetable.classes,
@@ -356,11 +384,17 @@ class _Message extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onAction;
 
+  /// A quieter second choice under the main button.
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+
   const _Message({
     required this.title,
     this.body,
     required this.actionLabel,
     required this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   @override
@@ -392,6 +426,10 @@ class _Message extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            if (secondaryLabel != null && onSecondary != null) ...[
+              const SizedBox(height: 8),
+              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+            ],
           ],
         ),
       ),
