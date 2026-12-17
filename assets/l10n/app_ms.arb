@@ -637,5 +637,6 @@
   "timetable_keep_toggle": "Kekalkan kelas yang saya tambah ({count})",
   "timetable_keep_confirm": "Tukar",
   "calendar_export_title": "Tambah ke kalendar",
-  "calendar_export_failed": "Fail kalendar tidak dapat dikongsi."
+  "calendar_export_failed": "Fail kalendar tidak dapat dikongsi.",
+  "timetable_more_options": "Pilihan lain"
 }

@@ -637,5 +637,6 @@
   "timetable_keep_toggle": "保留我新增的課程（{count}）",
   "timetable_keep_confirm": "切換",
   "calendar_export_title": "加入行事曆",
-  "calendar_export_failed": "無法分享行事曆檔案。"
+  "calendar_export_failed": "無法分享行事曆檔案。",
+  "timetable_more_options": "更多選項"
 }
