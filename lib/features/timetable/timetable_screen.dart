@@ -5,7 +5,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
-import 'package:the_blue_pocket/features/timetable/calendar_share.dart';
+import 'package:the_blue_pocket/features/timetable/calendar_add.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/my_changes_screen.dart';
@@ -99,7 +99,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         // Read again: the classes may have changed while the sheet was open.
         final classes = ref.read(effectiveClassesProvider);
         if (classes == null || classes.isEmpty) return;
-        await shareTimetableCalendar(context, classes: classes, t: t);
+        await addTimetableToCalendar(context, classes: classes, t: t);
       case _ShareAction.save:
         await saveTimetable(context);
     }

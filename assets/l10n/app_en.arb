@@ -639,7 +639,7 @@
   "timetable_keep_toggle": "Keep my added classes ({count})",
   "timetable_keep_confirm": "Switch",
   "calendar_export_title": "Add to calendar",
-  "calendar_export_failed": "Couldn't share the calendar file.",
+  "calendar_export_failed": "Couldn't add the timetable to your calendar.",
   "timetable_more_options": "More options",
   "timetable_share_title": "Share timetable",
   "timetable_share_subject": "My timetable",

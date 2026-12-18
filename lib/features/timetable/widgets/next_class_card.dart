@@ -48,10 +48,7 @@ class NextClassCard extends ConsumerWidget {
           ? null
           : '${relativeDayLabel(t, next.day, DateTime.utc(now.year, now.month, now.day))}'
                 ' · ${timeRange(context, next.entry)}';
-      room = switch (next?.entry.room) {
-        final r? => t('timetable_room', {'room': r}),
-        null => null,
-      };
+      room = next?.entry.room;
     }
 
     final theme = Theme.of(context);
@@ -62,7 +59,12 @@ class NextClassCard extends ConsumerWidget {
         enableBlur: false,
         borderRadius: 20,
         padding: const EdgeInsets.all(16),
-        semanticLabel: [overline, title, ?subtitle, ?room].join('. '),
+        semanticLabel: [
+          overline,
+          title,
+          ?subtitle,
+          if (room != null) t('timetable_room', {'room': room}),
+        ].join('. '),
         onTap: () => Navigator.of(context).push(
           classes == null
               ? MaterialPageRoute<void>(
