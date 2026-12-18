@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/timetable/calendar_add.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 import '../../support/harness.dart';
@@ -57,6 +58,8 @@ Future<void> _tapAdd(
 }
 
 void main() {
+  setUpAll(ensureTranslationsLoaded);
+
   final android = TargetPlatformVariant.only(TargetPlatform.android);
 
   group('add to calendar on Android', () {
