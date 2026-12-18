@@ -639,7 +639,7 @@
   "timetable_keep_toggle": "நான் சேர்த்த வகுப்புகளை வைத்திரு ({count})",
   "timetable_keep_confirm": "மாறு",
   "calendar_export_title": "நாட்காட்டியில் சேர்",
-  "calendar_export_failed": "நாட்காட்டி கோப்பைப் பகிர முடியவில்லை.",
+  "calendar_export_failed": "நேரஅட்டவணையை உங்கள் நாட்காட்டியில் சேர்க்க முடியவில்லை.",
   "timetable_more_options": "மேலும் விருப்பங்கள்",
   "timetable_share_title": "கால அட்டவணையைப் பகிரவும்",
   "timetable_share_subject": "என் கால அட்டவணை",

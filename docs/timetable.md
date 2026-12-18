@@ -182,12 +182,15 @@ With no group chosen yet, the setup screen offers **Import timetable** under
   - after applying the changes to the official group, every class must still
     be showable (an edit that sets only an end time before the start is
     refused).
-- **Add to calendar** is separate: it shares a `.ics` file (`share_plus`, MIME
-  `text/calendar`) for a calendar app. Each class repeats weekly from its next
-  occurrence with no end, so it is right whenever a student joins or adds a
-  class; the person ends the series, or skips a break week, in their calendar
-  app. `buildTimetableCalendar` keeps one stable UID per class, so importing a
-  newer file updates the older events.
+- **Add to calendar** is separate: it builds a `.ics` file (MIME `text/calendar`)
+  for a calendar app. Android writes it to the app cache and opens it straight
+  in the calendar app (`open_file`); if no app takes it, the person saves it
+  with the system file dialog. iOS uses the share sheet (`share_plus`), which
+  lists Calendar. Each class repeats weekly from its next occurrence with no
+  end, so it is right whenever a student joins or adds a class; the person ends
+  the series, or skips a break week, in their calendar app.
+  `buildTimetableCalendar` keeps one stable UID per class, so importing a newer
+  file updates the older events.
 
 Not built: opening a shared file straight from a chat app ("Open with Blue
 Pocket"). Students save it and use Import timetable.
@@ -216,8 +219,10 @@ Not automated, check on a real device before a release:
 
 - Tap a reminder with the app closed, in the background and open on another
   screen: each opens the timetable once (Android and iOS).
-- Share the calendar file and open it in Google Calendar and Apple Calendar:
-  right days and times, repeating weekly, no duplicates on a second import.
+- Add to calendar: Android opens Google or Samsung Calendar directly, and with
+  no calendar app offers to save the file; iOS lists Calendar in the share
+  sheet. Check the right days and times, weekly repeat, and no duplicates on a
+  second import.
 - Share the timetable file through WhatsApp or Telegram to a second phone, save
   it, and import it there (Android and iOS); also try a file that is not a
   timetable, and one shared from a newer or older build.
