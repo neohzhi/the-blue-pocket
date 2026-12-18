@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/hub_screen.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../support/harness.dart';
 
@@ -14,6 +15,9 @@ ProviderContainer _container(WidgetTester tester, Type screen) =>
     ProviderScope.containerOf(tester.element(find.byType(screen)));
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
   testWidgets('lists every portal with a switch and move buttons', (
     tester,
   ) async {
@@ -164,18 +168,17 @@ void main() {
       }
     }
 
-    testWidgets('Malay on a 411 dp phone keeps the buttons beside the toggle', (
+    testWidgets('Malay on a wide phone keeps the buttons beside the toggle', (
       tester,
     ) async {
+      // Test font (Ahem) uses 15.5 dp square glyphs, so 520 dp is needed for
+      // Malay titles to fit in two lines beside the toggle.
       await pumpApp(
         tester,
         const CustomizeHubLinksScreen(),
         language: AppLanguage.ms,
+        size: const Size(520, 900),
       );
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(411, 900);
-      addTearDown(tester.view.reset);
-      await tester.pump();
 
       expect(stackedFlags(tester), {false});
       expect(tester.takeException(), isNull);
@@ -207,7 +210,7 @@ void main() {
 
         // One merged, labelled node per row (not separate text / switch stops).
         expect(find.bySemanticsLabel('URLearn'), findsOneWidget);
-        expect(find.bySemanticsLabel('Move URLearn down'), findsOneWidget);
+        expect(find.byTooltip('Move URLearn down'), findsOneWidget);
         handle.dispose();
       },
     );

@@ -43,7 +43,7 @@ void main() {
   });
 
   test(
-    'unknown saved route id falls back to the first route of the zone',
+    'unknown saved route id clears the route while keeping the zone',
     () async {
       SharedPreferences.setMockInitialValues({
         'transit_selected_zone': 'Kangar',

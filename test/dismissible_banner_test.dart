@@ -33,7 +33,10 @@ void main() {
 
     expect(find.text('A short note.'), findsNothing);
     // A dismissed banner leaves no gap behind, padding included.
-    expect(tester.getSize(find.byType(PersistentBanner)).height, 0);
+    expect(
+      tester.getSize(find.byType(PersistentBanner, skipOffstage: false)).height,
+      0,
+    );
 
     final prefs = await tester.runAsync(SharedPreferences.getInstance);
     expect(prefs!.getBool('test_banner'), isTrue);

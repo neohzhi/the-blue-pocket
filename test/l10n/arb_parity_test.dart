@@ -81,4 +81,23 @@ void main() {
       expect(en.containsKey(l.nameKey), isTrue, reason: 'missing ${l.nameKey}');
     }
   });
+
+  test("every literal t('key') used in lib/ exists", () {
+    final call = RegExp(r"\bt\(\s*'([A-Za-z0-9_]+)'");
+    final missing = <String>{};
+
+    for (final file
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            .where((f) => !f.path.contains('l10n'))) {
+      for (final m in call.allMatches(file.readAsStringSync())) {
+        final key = m.group(1)!;
+        if (!en.containsKey(key)) missing.add('$key (${file.path})');
+      }
+    }
+
+    expect(missing, isEmpty);
+  });
 }

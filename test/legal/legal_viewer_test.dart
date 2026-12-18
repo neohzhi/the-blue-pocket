@@ -94,11 +94,12 @@ void main() {
       captureClipboard(tester);
       await pumpApp(
         tester,
-        const LegalDocumentScreen(document: kPrivacyPolicy),
+        LegalDocumentScreen(
+          document: kPrivacyPolicy,
+          launchEmail: (_) async => false,
+        ),
       );
 
-      // No url_launcher implementation exists under test, which behaves like a
-      // device with no mail app.
       await tester.tap(find.byIcon(Icons.mail_outline_rounded));
       await tester.pump();
       await tester.pump();

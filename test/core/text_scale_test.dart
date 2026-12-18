@@ -101,13 +101,13 @@ void main() {
 
   group('measureLineHeight', () {
     testWidgets('grows with the text scale', (tester) async {
-      final at1 = await _context(tester);
-      final at2 = await _context(tester, scale: 2.0);
-
-      expect(
-        measureLineHeight(at2, _ahem),
-        greaterThan(measureLineHeight(at1, _ahem)),
+      final heightAt1 = measureLineHeight(await _context(tester), _ahem);
+      final heightAt2 = measureLineHeight(
+        await _context(tester, scale: 2.0),
+        _ahem,
       );
+
+      expect(heightAt2, greaterThan(heightAt1));
     });
   });
 

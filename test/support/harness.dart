@@ -72,6 +72,7 @@ Future<void> pumpApp(
 
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         localeProvider.overrideWith(() => _FixedLocale(language)),
         currentTimeProvider.overrideWith((ref) => Stream.value(instant)),

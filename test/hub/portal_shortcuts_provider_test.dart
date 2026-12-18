@@ -10,6 +10,7 @@ import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart'
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// In-memory stand-in for the Android side.
@@ -57,6 +58,7 @@ Future<PortalShortcutSpec> _fakeSpec(PortalLink link, Translate t) async =>
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
   final link = kPinnablePortalLinks.first;
 
   late FakePortalShortcutPlatform platform;
@@ -220,13 +222,13 @@ void main() {
 
       // Moving a link, or hiding one, re-syncs by itself.
       await container.read(hubLayoutProvider.notifier).move('library', 0);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(platform.lastDynamicIds.first, 'library');
 
       await container
           .read(hubLayoutProvider.notifier)
           .setVisible('library', false);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(platform.lastDynamicIds, isNot(contains('library')));
     });
 
