@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,21 +92,41 @@ Future<ProviderContainer> _open(
   WidgetTester tester,
   Future<XFile?> Function() pick, {
   bool hasCurrent = true,
+  Future<TimetableIndex> Function()? loadIndex,
+
+  /// Puts the import button on a second screen that can be left.
+  bool pushed = false,
 }) async {
-  await pumpApp(
-    tester,
-    Builder(
-      builder: (context) => Scaffold(
-        body: Center(
-          child: FilledButton(
-            onPressed: () => importTimetable(context, pick: pick),
-            child: const Text('import'),
-          ),
+  final importScreen = Builder(
+    builder: (context) => Scaffold(
+      body: Center(
+        child: FilledButton(
+          onPressed: () => importTimetable(context, pick: pick),
+          child: const Text('import'),
         ),
       ),
     ),
+  );
+  await pumpApp(
+    tester,
+    pushed
+        ? Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => importScreen)),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          )
+        : importScreen,
     overrides: [
-      timetableIndexProvider.overrideWith((ref) async => _index),
+      timetableIndexProvider.overrideWith(
+        (ref) async => loadIndex == null ? _index : loadIndex(),
+      ),
       programmeGroupsProvider.overrideWith((ref, file) async => _groups),
       timetableOverridesProvider.overrideWith(
         () => _Seeded(
@@ -160,6 +181,48 @@ void main() {
       expect(changes.hidden, {'X|2|540'});
       expect(changes.added.map((c) => c.key), ['+9']);
       expect(find.text('Timetable imported.'), findsOneWidget);
+    });
+
+    testWidgets('tapping outside the confirmation changes nothing', (
+      tester,
+    ) async {
+      final container = await _open(tester, () async => _file(_friendsFile()));
+      await _tapImport(tester);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Import this timetable?'), findsNothing);
+      expect(container.read(timetableSelectionProvider), _mine);
+      expect(
+        container.read(timetableOverridesProvider).added.map((c) => c.key),
+        ['+1'],
+      );
+      expect(find.text('Timetable imported.'), findsNothing);
+    });
+
+    testWidgets('leaving the screen while the picker is open changes nothing', (
+      tester,
+    ) async {
+      final pickerOpen = Completer<XFile?>();
+      final container = await _open(
+        tester,
+        () => pickerOpen.future,
+        pushed: true,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('import'));
+      await tester.pump();
+
+      // The person goes back before choosing a file, then a file arrives.
+      Navigator.of(tester.element(find.text('import'))).pop();
+      await tester.pumpAndSettle();
+      pickerOpen.complete(_file(_friendsFile()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Import this timetable?'), findsNothing);
+      expect(container.read(timetableSelectionProvider), _mine);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Cancel changes nothing', (tester) async {
@@ -320,12 +383,87 @@ void main() {
       );
     });
 
+    testWidgets('the timetable data itself fails to load', (tester) async {
+      final container = await _open(
+        tester,
+        () async => _file(_friendsFile()),
+        loadIndex: () async => throw Exception('asset missing'),
+      );
+      await _tapImport(tester);
+
+      expect(find.text("Couldn't import that file."), findsOneWidget);
+      expect(container.read(timetableSelectionProvider), _mine);
+    });
+
     testWidgets('reading the file fails', (tester) async {
       await expectRefused(
         tester,
         () async => throw Exception('permission denied'),
-        "Couldn't read that file.",
+        "Couldn't import that file.",
       );
+    });
+  });
+
+  group('save to device', () {
+    Future<ProviderContainer> openSave(
+      WidgetTester tester,
+      Future<Uri?> Function(String, Uint8List) save,
+    ) async {
+      await pumpApp(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => saveTimetable(context, save: save),
+                child: const Text('save'),
+              ),
+            ),
+          ),
+        ),
+        overrides: [
+          timetableOverridesProvider.overrideWith(() => _Seeded(_myChanges())),
+          timetableSelectionProvider.overrideWith(
+            () => _SeededSelection(_mine),
+          ),
+        ],
+      );
+      return ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
+    }
+
+    testWidgets('writes the file the other student can import', (tester) async {
+      String? name;
+      Uint8List? bytes;
+      await openSave(tester, (n, b) async {
+        name = n;
+        bytes = b;
+        return Uri.parse('content://saved/blue-pocket-timetable.json');
+      });
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+
+      expect(name, 'blue-pocket-timetable.json');
+      final back = decodeSharedTimetable(utf8.decode(bytes!));
+      expect(back.selection, _mine);
+      expect(back.changes.added.map((c) => c.key), ['+1']);
+      expect(find.text('Timetable saved.'), findsOneWidget);
+    });
+
+    testWidgets('says nothing when the person backs out', (tester) async {
+      await openSave(tester, (_, _) async => null);
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('says so when saving fails', (tester) async {
+      await openSave(tester, (_, _) async => throw Exception('disk full'));
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't save the timetable."), findsOneWidget);
+      expect(find.text('Timetable saved.'), findsNothing);
     });
   });
 }

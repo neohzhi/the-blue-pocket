@@ -130,7 +130,13 @@ void main() {
       await useTimetable(tester);
 
       expect(find.text('Switch timetable?'), findsOneWidget);
-      expect(find.textContaining('2 in total'), findsOneWidget);
+      expect(
+        find.text(
+          "Your edits and removed classes for this timetable will be deleted (2). This can't be undone.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Keep my added classes (1)'), findsOneWidget);
       expect(ticked(tester), isTrue);
     });
 
@@ -179,9 +185,30 @@ void main() {
       await _openPreview(tester, _saved(edits: false));
       await useTimetable(tester);
 
-      expect(find.text('Keep your added classes?'), findsOneWidget);
-      expect(find.text('Switch timetable?'), findsNothing);
+      expect(find.text('Switch timetable?'), findsOneWidget);
+      expect(find.text('Keep my added classes (1)'), findsOneWidget);
       expect(ticked(tester), isTrue);
+    });
+
+    testWidgets('added-only dialog has no body line', (tester) async {
+      await _openPreview(tester, _saved(edits: false));
+      await useTimetable(tester);
+
+      final texts = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((w) => w.data)
+          .toList();
+      expect(texts, [
+        'Switch timetable?',
+        'Keep my added classes (1)',
+        'Cancel',
+        'Switch',
+      ]);
     });
 
     testWidgets('keeps them when left ticked', (tester) async {
@@ -223,6 +250,12 @@ void main() {
     await useTimetable(tester);
 
     expect(find.text('Switch timetable?'), findsOneWidget);
+    expect(
+      find.text(
+        "Your edits and removed classes for this timetable will be deleted (1). This can't be undone.",
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(CheckboxListTile), findsNothing);
 
     await tester.tap(find.text('Switch and delete'));

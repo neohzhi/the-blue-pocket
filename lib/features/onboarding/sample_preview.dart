@@ -261,3 +261,100 @@ class _SampleStop extends StatelessWidget {
     );
   }
 }
+
+/// Sample of My Timetable: a heading with a reminder icon and two kind-labelled
+/// class rows. Shows no times or subjects, so nothing depends on locale formats.
+class TimetableSample extends ConsumerWidget {
+  const TimetableSample({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationProvider);
+    final scheme = Theme.of(context).colorScheme;
+
+    return GlassCard(
+      borderRadius: 20,
+      enableBlur: false,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.calendar_month_rounded, color: scheme.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  t('timetable_title'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.notifications_active_outlined,
+                size: 20,
+                color: scheme.primary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _SampleClassRow(
+            label: t('timetable_kind_lecture'),
+            accent: UniMapAccents.blue,
+          ),
+          const SizedBox(height: 8),
+          _SampleClassRow(
+            label: t('timetable_kind_lab'),
+            accent: UniMapAccents.violet,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SampleClassRow extends StatelessWidget {
+  final String label;
+  final Color accent;
+
+  const _SampleClassRow({required this.label, required this.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final badgeColor = accessibleAccent(accent, scheme.surface);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: badgeColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: BorderDirectional(
+          start: BorderSide(color: badgeColor, width: 3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

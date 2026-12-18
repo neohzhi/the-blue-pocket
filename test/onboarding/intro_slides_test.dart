@@ -19,7 +19,7 @@ void main() {
     onBackFromFirst: () => log?.add('back'),
   );
 
-  Finder step(int n) => find.bySemanticsLabel('Step $n of 3');
+  Finder step(int n) => find.bySemanticsLabel('Step $n of 4');
 
   group('controls', () {
     testWidgets('Next walks through the slides; the last says Get started', (
@@ -39,6 +39,10 @@ void main() {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(step(3), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(step(4), findsOneWidget);
       expect(find.text('Skip'), findsNothing);
       expect(find.text('Get started'), findsOneWidget);
 
@@ -61,6 +65,8 @@ void main() {
         slides(replay: true, log: log),
         size: const Size(360, 640),
       );
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));

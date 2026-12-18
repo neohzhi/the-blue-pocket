@@ -179,6 +179,13 @@ class AboutScreen extends ConsumerWidget {
                   ),
                   const RowDivider(),
                   _FeatureRow(
+                    icon: Icons.calendar_month_outlined,
+                    color: UniMapAccents.violet,
+                    title: t('about_feature_timetable_title'),
+                    description: t('about_feature_timetable_desc'),
+                  ),
+                  const RowDivider(),
+                  _FeatureRow(
                     icon: Icons.widgets_outlined,
                     color: UniMapAccents.coral,
                     title: t('about_feature_widgets_title'),

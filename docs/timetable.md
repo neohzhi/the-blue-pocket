@@ -102,8 +102,8 @@ data (`timetable_edits`), keyed by the chosen group's `selectionId`
   screen lists them for that. Reset all changes removes them too.
 - **Switching asks about the added classes.** Choosing a different group or
   semester than the one the saved changes belong to (`switchImpact`) shows a
-  "Keep the classes I added" checkbox, ticked by default, when any were added;
-  with edits to delete, it is the same dialog.
+  "Keep my added classes (N)" checkbox, ticked by default, when any were added;
+  with edits to delete, it is the same dialog with the deletion line added.
 - Anything that stores more must be covered by Reset app data.
 
 ## Colour
@@ -146,20 +146,32 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
 
 ## Sharing a timetable between students
 
-The ⋮ button on the timetable screen opens the shared option sheet (plain text
-rows, no icons): **Share timetable**, **Import timetable**, **Add to calendar**
-and **Change group**. Only the reminders bell stays on the bar. With no group
-chosen yet, the setup screen offers **Import timetable** under "Choose group".
+The timetable screen's bar has two buttons, each opening the shared option
+sheet (text rows with a one-line explanation, no icons):
 
-- **Share** sends `blue-pocket-timetable.json` through the system share sheet
+- **Share** (share icon): everything that sends the timetable out. *Send to a
+  friend*, *Add to calendar* and *Save a copy*.
+- **More** (⋮): bringing one in, and settings. *Class reminders*, *Import
+  timetable* and *Change group*.
+
+With no group chosen yet, the setup screen offers **Import timetable** under
+"Choose group".
+
+- **Send to a friend** sends `blue-pocket-timetable.json` through the system share sheet
   (`share_plus`): the chosen official group plus the person's changes to it
   (edits, removed classes, added classes). Nothing about the person is in it.
   Format and checks: `timetable_share.dart`; marker `app`/`kind`, version `v`
   (a newer file is refused, never misread).
+- **Save a copy** writes the same file where the person chooses
+  (`file_picker`'s `saveFile`: the system "create document" dialog on Android,
+  "Save to Files" on iOS), because many Android share sheets have no save entry.
 - **Import** (`file_selector`, any file type) reads the file, checks it, and
   shows the group, semester and counts in a confirmation. Confirming replaces
-  the current timetable and every change to it; the changes are written before
-  the group is selected, so old ones cannot come back. It never changes
+  the current timetable and every change to it. The group and its changes are
+  set in the same turn (`replaceTimetable`), so no screen or reminder ever sees
+  half of it, and the old changes cannot come back. If the app is killed between
+  the two disk writes, the next start has the old group and changes that belong
+  to another group, which the app already ignores (added classes aside). It never changes
   anything unless every check passes:
   - at most 256 KB, valid UTF-8, JSON, our marker, a version this app knows;
   - the semester, programme and group exist in this app's data (otherwise
