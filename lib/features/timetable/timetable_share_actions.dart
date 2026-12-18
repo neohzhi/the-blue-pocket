@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
+import 'package:file_picker/file_picker.dart' show FilePicker;
+import 'package:file_selector/file_selector.dart' show XFile, openFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -17,6 +19,21 @@ const _fileName = 'blue-pocket-timetable.json';
 /// Picks one file, or null if the person backs out. Replaceable in tests.
 typedef PickTimetableFile = Future<XFile?> Function();
 
+/// The file for the chosen group and the person's changes to it, or null when
+/// no group is chosen.
+Uint8List? _timetableBytes(ProviderContainer container) {
+  final selection = container.read(timetableSelectionProvider);
+  if (selection == null) return null;
+  return Uint8List.fromList(
+    utf8.encode(
+      encodeSharedTimetable(
+        selection,
+        container.read(timetableOverridesProvider),
+      ),
+    ),
+  );
+}
+
 /// Sends the chosen group and the person's changes to it to another student,
 /// as a small file, through the system share sheet.
 Future<void> shareTimetable(BuildContext context) async {
@@ -24,23 +41,15 @@ Future<void> shareTimetable(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
   final t = container.read(translationProvider);
-  final selection = container.read(timetableSelectionProvider);
-  if (selection == null) return;
+  final bytes = _timetableBytes(container);
+  if (bytes == null) return;
   final box = context.findRenderObject() as RenderBox?;
   final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   try {
-    final text = encodeSharedTimetable(
-      selection,
-      container.read(timetableOverridesProvider),
-    );
     await SharePlus.instance.share(
       ShareParams(
         files: [
-          XFile.fromData(
-            utf8.encode(text),
-            mimeType: 'application/json',
-            name: _fileName,
-          ),
+          XFile.fromData(bytes, mimeType: 'application/json', name: _fileName),
         ],
         fileNameOverrides: const [_fileName],
         subject: t('timetable_share_subject'),
@@ -50,6 +59,40 @@ Future<void> shareTimetable(BuildContext context) async {
   } catch (e, st) {
     debugPrint('Sharing the timetable failed: $e\n$st');
     showAppSnackBar(messenger, scheme, t('timetable_share_failed'));
+  }
+}
+
+/// Writes the file where the person chooses, and returns where, or null if they
+/// back out. Replaceable in tests.
+typedef SaveTimetableFile = Future<Uri?> Function(String name, Uint8List bytes);
+
+Future<Uri?> _saveWithPicker(String name, Uint8List bytes) =>
+    FilePicker.saveFile(
+      fileName: name,
+      bytes: bytes,
+      mimeType: 'application/json',
+    );
+
+/// Saves the same file as [shareTimetable] to the phone, for the many phones
+/// whose share sheet has no "save" entry.
+Future<void> saveTimetable(
+  BuildContext context, {
+  SaveTimetableFile save = _saveWithPicker,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.of(context);
+  final scheme = Theme.of(context).colorScheme;
+  final t = container.read(translationProvider);
+  final bytes = _timetableBytes(container);
+  if (bytes == null) return;
+  try {
+    final saved = await save(_fileName, bytes);
+    if (saved != null) {
+      showAppSnackBar(messenger, scheme, t('timetable_save_done'));
+    }
+  } catch (e, st) {
+    debugPrint('Saving the timetable failed: $e\n$st');
+    showAppSnackBar(messenger, scheme, t('timetable_save_failed'));
   }
 }
 
@@ -149,12 +192,8 @@ Future<void> importTimetable(
   );
   if (!confirmed) return;
 
-  // The changes go first, so the old ones can never come back for this group.
   await container
       .read(timetableOverridesProvider.notifier)
-      .replaceWith(changes);
-  await container
-      .read(timetableSelectionProvider.notifier)
-      .select(shared.selection);
+      .replaceTimetable(shared.selection, changes);
   showAppSnackBar(messenger, scheme, t('timetable_import_done'));
 }

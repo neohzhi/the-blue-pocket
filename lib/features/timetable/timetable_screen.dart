@@ -22,7 +22,11 @@ import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
-enum _MenuAction { share, importFile, calendar, change }
+/// What the share button offers: everything that sends the timetable out.
+enum _ShareAction { send, calendar, save }
+
+/// What the ⋮ button offers: bringing one in, and settings.
+enum _MoreAction { reminders, importFile, change }
 
 class TimetableScreen extends ConsumerStatefulWidget {
   const TimetableScreen({super.key});
@@ -34,8 +38,9 @@ class TimetableScreen extends ConsumerStatefulWidget {
 class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   int _day = toCampusTime(DateTime.now()).weekday;
 
-  /// Stops a quick double tap on the menu button from stacking two sheets.
-  bool _menuOpen = false;
+  /// Stops a quick double tap on a button from stacking two sheets, and a
+  /// second sheet from opening while an action from the first still runs.
+  bool _sheetOpen = false;
 
   /// Stops a second file picker opening while one is already up.
   bool _importing = false;
@@ -50,54 +55,89 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     }
   }
 
-  Future<void> _openMenu() async {
-    if (_menuOpen) return;
-    _menuOpen = true;
+  Future<void> _withSheet(Future<void> Function() body) async {
+    if (_sheetOpen) return;
+    _sheetOpen = true;
     try {
-      final t = ref.read(translationProvider);
-      final hasClasses =
-          (ref.read(effectiveClassesProvider) ?? const []).isNotEmpty;
-      final action = await showOptionSheet<_MenuAction>(
-        context,
-        title: t('timetable_more_options'),
-        options: [
-          SheetOption(
-            value: _MenuAction.share,
-            label: t('timetable_share_title'),
-          ),
-          SheetOption(
-            value: _MenuAction.importFile,
-            label: t('timetable_import_title'),
-          ),
-          if (hasClasses)
-            SheetOption(
-              value: _MenuAction.calendar,
-              label: t('calendar_export_title'),
-            ),
-          SheetOption(
-            value: _MenuAction.change,
-            label: t('timetable_change_group'),
-          ),
-        ],
-      );
-      if (!mounted || action == null) return;
-      switch (action) {
-        case _MenuAction.share:
-          await shareTimetable(context);
-        case _MenuAction.importFile:
-          await _import();
-        case _MenuAction.calendar:
-          // Read again: the classes may have changed while the sheet was open.
-          final classes = ref.read(effectiveClassesProvider);
-          if (classes == null || classes.isEmpty) return;
-          await shareTimetableCalendar(context, classes: classes, t: t);
-        case _MenuAction.change:
-          _push(const TimetablePickerScreen());
-      }
+      await body();
     } finally {
-      _menuOpen = false;
+      _sheetOpen = false;
     }
   }
+
+  Future<void> _openShareSheet() => _withSheet(() async {
+    final t = ref.read(translationProvider);
+    final hasClasses =
+        (ref.read(effectiveClassesProvider) ?? const []).isNotEmpty;
+    final action = await showOptionSheet<_ShareAction>(
+      context,
+      title: t('timetable_share_title'),
+      options: [
+        SheetOption(
+          value: _ShareAction.send,
+          label: t('timetable_share_send'),
+          subtitle: t('timetable_share_send_desc'),
+        ),
+        if (hasClasses)
+          SheetOption(
+            value: _ShareAction.calendar,
+            label: t('calendar_export_title'),
+            subtitle: t('calendar_export_desc'),
+          ),
+        SheetOption(
+          value: _ShareAction.save,
+          label: t('timetable_save_title'),
+          subtitle: t('timetable_save_desc'),
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _ShareAction.send:
+        await shareTimetable(context);
+      case _ShareAction.calendar:
+        // Read again: the classes may have changed while the sheet was open.
+        final classes = ref.read(effectiveClassesProvider);
+        if (classes == null || classes.isEmpty) return;
+        await shareTimetableCalendar(context, classes: classes, t: t);
+      case _ShareAction.save:
+        await saveTimetable(context);
+    }
+  });
+
+  Future<void> _openMoreSheet() => _withSheet(() async {
+    final t = ref.read(translationProvider);
+    final action = await showOptionSheet<_MoreAction>(
+      context,
+      title: t('timetable_more_options'),
+      options: [
+        SheetOption(
+          value: _MoreAction.reminders,
+          label: t('reminders_title'),
+          subtitle: t('reminders_menu_desc'),
+        ),
+        SheetOption(
+          value: _MoreAction.importFile,
+          label: t('timetable_import_title'),
+          subtitle: t('timetable_import_desc'),
+        ),
+        SheetOption(
+          value: _MoreAction.change,
+          label: t('timetable_change_group'),
+          subtitle: t('timetable_change_desc'),
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _MoreAction.reminders:
+        _push(const ReminderSettingsScreen());
+      case _MoreAction.importFile:
+        await _import();
+      case _MoreAction.change:
+        _push(const TimetablePickerScreen());
+    }
+  });
 
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -124,16 +164,17 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         centerTitle: true,
         actions: [
           if (group.value != null) ...[
+            // Sending the timetable out is the screen's main extra action;
+            // reminders, import and group change are in the ⋮ sheet.
             IconButton(
-              tooltip: t('reminders_title'),
-              icon: const Icon(Icons.notifications_outlined),
-              onPressed: () => _push(const ReminderSettingsScreen()),
+              tooltip: t('timetable_share_title'),
+              icon: Icon(Icons.adaptive.share),
+              onPressed: _openShareSheet,
             ),
-            // Rarely used actions live in a sheet of plain text rows.
             IconButton(
               tooltip: t('timetable_more_options'),
               icon: const Icon(Icons.more_vert),
-              onPressed: _openMenu,
+              onPressed: _openMoreSheet,
             ),
           ],
         ],

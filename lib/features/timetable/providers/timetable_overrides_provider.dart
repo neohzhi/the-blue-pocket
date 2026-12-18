@@ -117,9 +117,23 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
     );
   }
 
-  /// Replaces every saved change with [next], which belongs to its own group.
-  /// Call it before selecting that group, as with [discardForSelection].
-  Future<void> replaceWith(TimetableOverrides next) => _set(next);
+  /// Makes [selection] the chosen group with [changes] as its only changes,
+  /// dropping everything saved before (an import). Both are set in the same
+  /// turn, before either is written, so nothing waits on the disk between them
+  /// and the old changes cannot come back for this group. If the app stops
+  /// between the two writes, the next start finds changes for a group other
+  /// than the chosen one, which [forSelection] ignores apart from added classes.
+  Future<void> replaceTimetable(
+    TimetableSelection selection,
+    TimetableOverrides changes,
+  ) {
+    assert(changes.selectionId == selectionId(selection));
+    final overrides = _set(changes);
+    final chosen = ref
+        .read(timetableSelectionProvider.notifier)
+        .select(selection);
+    return Future.wait([overrides, chosen]);
+  }
 
   /// Forgets the edits and removals saved for any group other than [next],
   /// and keeps the classes the person added unless [keepAdded] is false. Call

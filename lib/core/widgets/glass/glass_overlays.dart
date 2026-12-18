@@ -195,7 +195,7 @@ Future<bool> showGlassConfirmDialog(
 Future<({bool confirmed, bool toggled})> showGlassConfirmDialogWithToggle(
   BuildContext context, {
   required String title,
-  required String body,
+  String? body,
   required String confirmLabel,
   required String cancelLabel,
   required String toggleLabel,
@@ -215,7 +215,7 @@ Future<({bool confirmed, bool toggled})> showGlassConfirmDialogWithToggle(
 Future<({bool confirmed, bool toggled})> _showConfirm(
   BuildContext context, {
   required String title,
-  required String body,
+  String? body,
   required String confirmLabel,
   required String cancelLabel,
   required bool destructive,
@@ -243,13 +243,15 @@ Future<({bool confirmed, bool toggled})> _showConfirm(
               header: true,
               child: Text(title, style: theme.textTheme.titleLarge),
             ),
-            const SizedBox(height: 12),
-            Text(
-              body,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+            if (body != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                body,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             if (toggleLabel != null) ...[
               const SizedBox(height: 8),
               ValueListenableBuilder<bool>(

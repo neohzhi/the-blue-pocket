@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,5 +110,108 @@ void main() {
     final state = container.read(timetableOverridesProvider);
     expect(state.selectionId, selectionId(_nextSemester));
     expect(state.isEmpty, isTrue);
+  });
+
+  group('replaceTimetable', () {
+    final theirs = TimetableOverrides(
+      selectionId: selectionId(_groupB),
+      hidden: const {'X|2|540'},
+      added: [_class('+9', day: 4)],
+    );
+
+    test(
+      'sets the group and its changes together, dropping the old ones',
+      () async {
+        final notifier = await startInGroupA();
+        await makeChanges(notifier);
+
+        await notifier.replaceTimetable(_groupB, theirs);
+
+        expect(container.read(timetableSelectionProvider), _groupB);
+        final state = container.read(timetableOverridesProvider);
+        expect(state.selectionId, selectionId(_groupB));
+        expect(state.edits, isEmpty);
+        expect(state.hidden, {'X|2|540'});
+        expect(state.added.map((c) => c.key), ['+9']);
+      },
+    );
+
+    test(
+      'both are already in place when the call returns, before any write',
+      () async {
+        final notifier = await startInGroupA();
+        await makeChanges(notifier);
+
+        final done = notifier.replaceTimetable(_groupB, theirs);
+
+        expect(container.read(timetableSelectionProvider), _groupB);
+        expect(
+          container.read(timetableOverridesProvider).selectionId,
+          selectionId(_groupB),
+        );
+        await done;
+      },
+    );
+
+    test('is what the app finds after a restart', () async {
+      final notifier = await startInGroupA();
+      await makeChanges(notifier);
+      await notifier.replaceTimetable(_groupB, theirs);
+
+      final restarted = ProviderContainer();
+      addTearDown(restarted.dispose);
+      await restarted.read(timetableSelectionProvider.notifier).load();
+      await restarted.read(timetableOverridesProvider.notifier).load();
+
+      expect(restarted.read(timetableSelectionProvider), _groupB);
+      final state = restarted.read(timetableOverridesProvider);
+      expect(state.hidden, {'X|2|540'});
+      expect(state.added.map((c) => c.key), ['+9']);
+      expect(state.edits, isEmpty);
+    });
+
+    test(
+      'importing the group already chosen still replaces its changes',
+      () async {
+        final notifier = await startInGroupA();
+        await makeChanges(notifier);
+        final same = TimetableOverrides(
+          selectionId: selectionId(_groupA),
+          hidden: const {'Y|1|600'},
+        );
+
+        await notifier.replaceTimetable(_groupA, same);
+
+        final state = container.read(timetableOverridesProvider);
+        expect(state.hidden, {'Y|1|600'});
+        expect(state.edits, isEmpty);
+        expect(state.added, isEmpty);
+      },
+    );
+
+    test(
+      'an app stopped between the two writes is left in a usable state',
+      () async {
+        // The changes reached the disk, the new group did not.
+        SharedPreferences.setMockInitialValues({
+          'timetable_semester': _groupA.semesterId,
+          'timetable_programme': _groupA.programme,
+          'timetable_group': _groupA.groupId,
+          'timetable_edits': jsonEncode(theirs.toJson()),
+        });
+        final restarted = ProviderContainer();
+        addTearDown(restarted.dispose);
+        await restarted.read(timetableSelectionProvider.notifier).load();
+        await restarted.read(timetableOverridesProvider.notifier).load();
+        final notifier = restarted.read(timetableOverridesProvider.notifier);
+
+        // Still the old group; the other group's removals do not apply to it.
+        expect(restarted.read(timetableSelectionProvider), _groupA);
+        await notifier.hide('K|1|480');
+        final state = restarted.read(timetableOverridesProvider);
+        expect(state.selectionId, selectionId(_groupA));
+        expect(state.hidden, {'K|1|480'});
+      },
+    );
   });
 }

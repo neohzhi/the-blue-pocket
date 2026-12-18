@@ -66,12 +66,8 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
           final deleting = impact.groupBound > 0;
           final choice = await showGlassConfirmDialogWithToggle(
             context,
-            title: deleting
-                ? t('timetable_switch_title')
-                : t('timetable_keep_title'),
-            body: deleting
-                ? t('timetable_switch_body_choose', losing)
-                : t('timetable_keep_body'),
+            title: t('timetable_switch_title'),
+            body: deleting ? t('timetable_switch_body', losing) : null,
             confirmLabel: deleting
                 ? t('timetable_switch_confirm')
                 : t('timetable_keep_confirm'),

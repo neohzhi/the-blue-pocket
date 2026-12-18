@@ -9,9 +9,9 @@ import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
-/// The short intro: what the app does, its signature workflow, then what it does
-/// with data. Three swipeable slides with a page indicator, Skip and Next /
-/// Get started (Done when replayed from Settings).
+/// The short intro: what the app does, its signature workflows, then what it
+/// does with data. Four swipeable slides with a page indicator, Skip and
+/// Next / Get started (Done when replayed from Settings).
 ///
 /// System Back steps to the previous slide; on the first slide it calls
 /// [onBackFromFirst] (a no-op when null), so it never drops the person into the
@@ -38,7 +38,7 @@ class IntroSlides extends ConsumerStatefulWidget {
     this.initialPage = 0,
   });
 
-  static const int slideCount = 3;
+  static const int slideCount = 4;
 
   @override
   ConsumerState<IntroSlides> createState() => _IntroSlidesState();
@@ -139,6 +139,14 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                   visual: SamplePreview(
                     semanticLabel: t('intro2_preview_label'),
                     child: const TransitSample(),
+                  ),
+                ),
+                _Slide(
+                  title: t('intro_timetable_title'),
+                  body: t('intro_timetable_body'),
+                  visual: SamplePreview(
+                    semanticLabel: t('intro_timetable_preview_label'),
+                    child: const TimetableSample(),
                   ),
                 ),
                 _Slide(
