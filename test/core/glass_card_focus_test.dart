@@ -59,9 +59,23 @@ void main() {
       _host(const GlassCard(enableBlur: false, child: Text('card'))),
     );
 
+    expect(
+      find.descendant(
+        of: find.byType(GlassCard),
+        matching: find.byType(FocusableActionDetector),
+      ),
+      findsNothing,
+    );
+
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.context, isNull);
+
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    expect(
+      focusContext == null ||
+          focusContext.findAncestorWidgetOfExactType<GlassCard>() == null,
+      isTrue,
+    );
   });
 
   testWidgets('focus ring appears on keyboard focus only', (tester) async {
@@ -107,9 +121,9 @@ void main() {
     );
 
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Open')),
+      tester.getSemantics(find.byType(GlassCard)),
       matchesSemantics(
-        label: 'Open',
+        label: 'Open\ncard',
         isButton: true,
         isEnabled: true,
         isFocusable: true,

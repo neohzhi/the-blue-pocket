@@ -15,8 +15,13 @@ export 'package:the_blue_pocket/features/legal/legal_model.dart';
 /// be selected, and the app bar can copy the whole document or write to support.
 class LegalDocumentScreen extends ConsumerWidget {
   final LegalDocument document;
+  final Future<bool> Function(Uri) launchEmail;
 
-  const LegalDocumentScreen({super.key, required this.document});
+  const LegalDocumentScreen({
+    super.key,
+    required this.document,
+    this.launchEmail = launchUrl,
+  });
 
   Future<void> _copy(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -44,7 +49,7 @@ class LegalDocumentScreen extends ConsumerWidget {
 
     var opened = false;
     try {
-      opened = await launchUrl(uri);
+      opened = await launchEmail(uri);
     } catch (e, st) {
       debugPrint('Opening mail app failed: $e\n$st');
     }

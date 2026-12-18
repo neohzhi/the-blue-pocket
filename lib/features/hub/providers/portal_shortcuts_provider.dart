@@ -278,11 +278,15 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
 
   Future<void> _syncOnce() async {
     try {
+      if (_disposed) return;
       final t = ref.read(localeProvider.notifier).t;
       final links = kPinnablePortalLinks;
       // Long-press shortcuts: the Hub's visible links, in the user's order.
+      // Read hubLayoutProvider directly so a listener-triggered sync sees the
+      // new layout immediately without depending on derived-provider order.
+      final visible = ref.read(hubLayoutProvider).visible(kAcademicLinks);
       final dynamicIds = [
-        for (final l in ref.read(visibleAcademicLinksProvider))
+        for (final l in visible)
           if (links.contains(l)) l.id,
       ].take(kDynamicShortcutCount).toList();
       final disabledMessage = t('hub_shortcut_disabled_message');
@@ -295,10 +299,15 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
       ].join('\n');
 
       final prefs = await SharedPreferences.getInstance();
+      if (_disposed) return;
       if (prefs.getString(_syncSignatureKey) == signature) return;
 
       final build = ref.read(portalSpecBuilderProvider);
-      final specs = [for (final l in links) await build(l, t)];
+      final specs = [
+        for (final l in links)
+          if (!_disposed) await build(l, t),
+      ];
+      if (_disposed) return;
 
       final applied = await _platform.sync(
         specs: specs,
@@ -307,9 +316,11 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
       );
 
       // Only remembered on success, so a rate-limited or failed sync retries next launch.
-      if (applied) await prefs.setString(_syncSignatureKey, signature);
+      if (applied && !_disposed) {
+        await prefs.setString(_syncSignatureKey, signature);
+      }
     } catch (e, st) {
-      debugPrint('syncDefinitions failed: $e\n$st');
+      if (!_disposed) debugPrint('syncDefinitions failed: $e\n$st');
     }
   }
 }

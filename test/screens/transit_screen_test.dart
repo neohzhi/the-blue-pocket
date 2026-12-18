@@ -7,6 +7,9 @@ import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import '../support/harness.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
   group('lays out without overflow on a small phone', () {
     for (final language in AppLanguage.values) {
       for (final scale in kTextScales) {

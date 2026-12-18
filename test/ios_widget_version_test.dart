@@ -11,7 +11,10 @@ void main() {
         .readAsStringSync();
 
     final configs =
-        RegExp(r'isa = XCBuildConfiguration;\n(.*?)\n\t\t\};', dotAll: true)
+        RegExp(
+              r'isa = XCBuildConfiguration;\r?\n(.*?)\r?\n\t\t\};',
+              dotAll: true,
+            )
             .allMatches(project)
             .map((m) => m.group(1)!)
             .where(

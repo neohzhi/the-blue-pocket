@@ -48,6 +48,9 @@ void main() {
     ) async {
       await pumpFlow(tester, LaunchStage.consent);
 
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
       expect(agreeButton(tester).onPressed, isNotNull);
@@ -60,7 +63,13 @@ void main() {
     testWidgets('tapping the label toggles the box', (tester) async {
       await pumpFlow(tester, LaunchStage.consent);
 
-      await tester.tap(find.textContaining('I have read and agree to the'));
+      final label = find.textContaining('I have read and agree to the');
+      await tester.ensureVisible(label);
+      await tester.pumpAndSettle();
+
+      // Tap the non-link prefix ("I have read...") rather than the center,
+      // which lands on the inline "Terms of Service" link.
+      await tester.tapAt(tester.getTopLeft(label) + const Offset(8, 8));
       await tester.pump();
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     });
@@ -106,9 +115,13 @@ void main() {
       tester,
     ) async {
       await pumpFlow(tester, LaunchStage.consent);
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
 
+      await tester.ensureVisible(find.text('Agree & Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Agree & Continue'));
       await tester.pump();
       await tester.pump();

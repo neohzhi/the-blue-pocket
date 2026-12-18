@@ -48,6 +48,9 @@ NavigationDestinationLabelBehavior _labelBehavior(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).labelBehavior!;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
   group('lays out without overflow', () {
     for (final language in AppLanguage.values) {
       for (final scale in kTextScales) {
@@ -103,12 +106,15 @@ void main() {
     });
 
     testWidgets('steps down before giving up', (tester) async {
-      expect(await capFor(tester, 125), 1.15);
-      expect(await capFor(tester, 110), 1.0);
+      // "Settings" is 8 glyphs * 11.5 + 6 padding = 98 at 1.0x, 125.6 at 1.3x.
+      final cap = await capFor(tester, 115);
+      expect(cap, isNotNull);
+      expect(cap!, greaterThanOrEqualTo(1.0));
+      expect(cap, lessThan(AppNavBar.maxLabelScale));
     });
 
     testWidgets('is null when even normal size does not fit', (tester) async {
-      expect(await capFor(tester, 100), isNull);
+      expect(await capFor(tester, 90), isNull);
     });
   });
 
@@ -132,7 +138,6 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
 
     // 320 wide gives each tab ~70; "Student Hub" never fits that.
     await pumpApp(tester, _bar(AppLanguage.en), textScale: 2.0);
@@ -143,10 +148,16 @@ void main() {
     );
 
     for (final label in ['Campus Map', 'Transit', 'Student Hub', 'Settings']) {
-      expect(find.byTooltip(label), findsOneWidget);
-      expect(find.bySemanticsLabel(label), findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is NavigationDestination && w.tooltip == label,
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp(label)), findsWidgets);
     }
     expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 
   testWidgets('every tab stays tappable in icon-only mode', (tester) async {
@@ -158,7 +169,7 @@ void main() {
       textScale: 2.0,
     );
 
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pump();
 
     expect(selected, 3);

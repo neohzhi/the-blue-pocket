@@ -39,6 +39,9 @@ Future<void> _pump(
   const TimetableScreen(),
   textScale: textScale,
   overrides: [
+    timetableIndexProvider.overrideWith(
+      (ref) async => const TimetableIndex([]),
+    ),
     timetableSelectionProvider.overrideWith(_Selected.new),
     selectedGroupProvider.overrideWith(
       (ref) async => GroupTimetable(

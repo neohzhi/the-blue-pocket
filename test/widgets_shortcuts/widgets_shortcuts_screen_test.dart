@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.d
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 import '../hub/portal_shortcuts_provider_test.dart'
@@ -70,6 +71,9 @@ void platformTest(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureTranslationsLoaded);
+
   setUp(() {
     PortalShortcutsNotifier.pollInterval = const Duration(milliseconds: 50);
   });
@@ -89,6 +93,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
 
