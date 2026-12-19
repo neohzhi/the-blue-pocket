@@ -96,6 +96,17 @@ Future<void> saveTimetable(
   }
 }
 
+/// [importTimetable] for a file the app already holds, such as one another app
+/// opened with Blue Pocket. The platform sends nothing for a file it could not
+/// read, so empty bytes report as a failed read.
+Future<void> importTimetableBytes(BuildContext context, Uint8List bytes) =>
+    importTimetable(
+      context,
+      pick: () async => bytes.isEmpty
+          ? throw const FormatException('The file is empty or unreadable')
+          : XFile.fromData(bytes),
+    );
+
 /// Reads a timetable file from another student, shows what is in it, and on
 /// confirmation makes it the person's timetable, replacing the current one and
 /// its changes. Nothing changes unless the file passes every check.

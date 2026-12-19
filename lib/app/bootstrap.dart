@@ -17,10 +17,12 @@ import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/incoming_file_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
+import 'package:the_blue_pocket/features/timetable/services/shared_timetable_channel.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
@@ -79,6 +81,9 @@ Future<void> bootstrap() async {
     ReminderService.init(
       onOpenTimetable: () =>
           container.read(timetableOpenRequestProvider.notifier).request(),
+    ),
+    SharedTimetableChannel.init(
+      onFile: container.read(incomingTimetableFileProvider.notifier).offer,
     ),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),

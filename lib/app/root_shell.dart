@@ -15,7 +15,8 @@ import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
-import 'package:the_blue_pocket/features/timetable/timetable_navigation.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/incoming_file_handler.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/timetable_open_request_handler.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -55,14 +56,17 @@ class _RootShellState extends ConsumerState<RootShell>
 
   StreamSubscription<Uri?>? _widgetClickSub;
 
-  /// The last reminder tap acted on; see [timetableOpenRequestProvider].
-  int _openHandled = 0;
-  bool _openQueued = false;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    // These only run side effects. A watching widget stops hearing providers
+    // while a screen covers it, which would hold the syncs back, so listen
+    // without that pause.
+    ref
+      ..listenManual(widgetSyncProvider, (_, _) {})
+      ..listenManual(reminderSyncProvider, (_, _) {});
 
     _widgetClickSub = HomeWidget.widgetClicked.listen(_handleWidgetLaunch);
     HomeWidget.initiallyLaunchedFromHomeWidget()
@@ -74,19 +78,6 @@ class _RootShellState extends ConsumerState<RootShell>
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _reconcilePinnedWidget(),
     );
-  }
-
-  /// Opens the timetable for a reminder tap once the app itself is on screen,
-  /// so a tap during first run or re-consent never skips that flow.
-  void _queueOpenTimetable(int requests) {
-    if (_openQueued) return;
-    _openQueued = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _openQueued = false;
-      if (!mounted) return;
-      _openHandled = requests;
-      openTimetable(Navigator.of(context));
-    });
   }
 
   void _handleWidgetLaunch(Uri? uri) {
@@ -175,12 +166,8 @@ class _RootShellState extends ConsumerState<RootShell>
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widgetSyncProvider);
-    ref.watch(reminderSyncProvider);
-
     final t = ref.watch(translationProvider);
     final currentIndex = ref.watch(activeTabProvider);
-    final openRequests = ref.watch(timetableOpenRequestProvider);
     // Until the current terms are accepted the app is replaced by the first-run
     // flow, which also keeps MapScreen from initializing Mapbox before consent.
     final stage = resolveLaunchStage(
@@ -190,54 +177,57 @@ class _RootShellState extends ConsumerState<RootShell>
       introSeen: ref.watch(introSeenProvider),
     );
     if (stage != LaunchStage.app) return OnboardingFlow(startAt: stage);
-    if (openRequests != _openHandled) _queueOpenTimetable(openRequests);
 
     // Material navigation: back from a secondary tab returns to the start
     // destination (Map); only from Map does back leave the app. Routes pushed
     // above the shell (Settings sub-pages, sheets) handle back themselves,
     // because only the topmost route's PopScope is consulted.
-    return PopScope(
-      canPop: currentIndex == kMapTabIndex,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        ref.read(activeTabProvider.notifier).setActiveTab(kMapTabIndex);
-      },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        extendBody: true,
-        backgroundColor: Colors.transparent,
-        body: IndexedStack(
-          index: currentIndex,
-          children: _buildTabs(currentIndex),
-        ),
-        bottomNavigationBar: AppNavBar(
-          currentIndex: currentIndex,
-          // The map tab sits over a live platform view; see AppNavBar.
-          blurBackdrop: currentIndex != kMapTabIndex,
-          onSelected: (index) =>
-              ref.read(activeTabProvider.notifier).setActiveTab(index),
-          items: [
-            AppNavItem(
-              icon: Icons.map_outlined,
-              selectedIcon: Icons.map,
-              label: t('nav_map'),
+    return IncomingTimetableFileHandler(
+      child: TimetableOpenRequestHandler(
+        child: PopScope(
+          canPop: currentIndex == kMapTabIndex,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            ref.read(activeTabProvider.notifier).setActiveTab(kMapTabIndex);
+          },
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            extendBody: true,
+            backgroundColor: Colors.transparent,
+            body: IndexedStack(
+              index: currentIndex,
+              children: _buildTabs(currentIndex),
             ),
-            AppNavItem(
-              icon: Icons.directions_bus_outlined,
-              selectedIcon: Icons.directions_bus,
-              label: t('nav_transit'),
+            bottomNavigationBar: AppNavBar(
+              currentIndex: currentIndex,
+              // The map tab sits over a live platform view; see AppNavBar.
+              blurBackdrop: currentIndex != kMapTabIndex,
+              onSelected: (index) =>
+                  ref.read(activeTabProvider.notifier).setActiveTab(index),
+              items: [
+                AppNavItem(
+                  icon: Icons.map_outlined,
+                  selectedIcon: Icons.map,
+                  label: t('nav_map'),
+                ),
+                AppNavItem(
+                  icon: Icons.directions_bus_outlined,
+                  selectedIcon: Icons.directions_bus,
+                  label: t('nav_transit'),
+                ),
+                AppNavItem(
+                  icon: Icons.school_outlined,
+                  selectedIcon: Icons.school,
+                  label: t('nav_hub'),
+                ),
+                AppNavItem(
+                  icon: Icons.settings_outlined,
+                  selectedIcon: Icons.settings,
+                  label: t('nav_settings'),
+                ),
+              ],
             ),
-            AppNavItem(
-              icon: Icons.school_outlined,
-              selectedIcon: Icons.school,
-              label: t('nav_hub'),
-            ),
-            AppNavItem(
-              icon: Icons.settings_outlined,
-              selectedIcon: Icons.settings,
-              label: t('nav_settings'),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -55,6 +55,26 @@
 		</dict>
 	</array>
 
+	<!-- "Open in Blue Pocket" for a timetable file (JSON) from a chat app or Files.
+	     Alternate rank, so the app is offered but never the default for JSON.
+	     The app checks the file and asks before it changes anything. See
+	     SharedTimetablePlugin. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>JSON</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.json</string>
+			</array>
+		</dict>
+	</array>
+
 	<!-- Query schemes for external links (mailto) -->
 	<key>LSApplicationQueriesSchemes</key>
 	<array>

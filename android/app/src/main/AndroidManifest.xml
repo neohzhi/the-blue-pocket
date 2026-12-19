@@ -28,7 +28,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -61,6 +61,18 @@
                  "thebluepocket://" filter is needed. Leaving it out means
                  web pages and other apps cannot launch the app into a
                  chosen route. Re-add it only if you add real deep links. -->
+
+            <!-- singleTask: a file opened from another app must reach the running
+                 app (onNewIntent), not start a second copy inside that app's task. -->
+            <!-- "Open with Blue Pocket" for a timetable file (JSON) from a chat app
+                 or Files. Content URIs only, and not BROWSABLE, so web pages cannot
+                 start the app. The app checks the file and asks before it changes
+                 anything. See SharedTimetableChannel. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/json"/>
+            </intent-filter>
         </activity>
 
         <!-- Invisible trampoline behind Student Hub Home Screen shortcuts. It opens the
