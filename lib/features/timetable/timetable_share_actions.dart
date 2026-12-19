@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
+import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart'
+    show isBlankSelection;
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
@@ -121,8 +123,7 @@ Future<void> importTimetable(
   void fail(String key) => showAppSnackBar(messenger, scheme, t(key));
 
   final SharedTimetable shared;
-  final String groupLabel;
-  final String semesterLabel;
+  final String summary;
   try {
     final file = await pick();
     if (file == null) return;
@@ -145,26 +146,43 @@ Future<void> importTimetable(
     }
     shared = decodeSharedTimetable(text);
 
-    // The file names an official group; this app must have it.
-    final index = await container.read(timetableIndexProvider.future);
-    final semester = index.semester(shared.selection.semesterId);
-    final programme = semester?.programme(shared.selection.programme);
-    final groups = programme == null
-        ? null
-        : await container.read(programmeGroupsProvider(programme.file).future);
-    final group = groups
-        ?.where((g) => g.id == shared.selection.groupId)
-        .firstOrNull;
-    if (semester == null || group == null) {
-      fail('timetable_import_unknown_group');
-      return;
+    if (isBlankSelection(shared.selection)) {
+      // No official group, so there is nothing to edit or remove.
+      if (shared.changes.edits.isNotEmpty || shared.changes.hidden.isNotEmpty) {
+        fail('timetable_import_invalid');
+        return;
+      }
+      summary = t('timetable_import_confirm_blank', {
+        'added': '${shared.changes.added.length}',
+      });
+    } else {
+      // The file names an official group; this app must have it.
+      final index = await container.read(timetableIndexProvider.future);
+      final semester = index.semester(shared.selection.semesterId);
+      final programme = semester?.programme(shared.selection.programme);
+      final groups = programme == null
+          ? null
+          : await container.read(
+              programmeGroupsProvider(programme.file).future,
+            );
+      final group = groups
+          ?.where((g) => g.id == shared.selection.groupId)
+          .firstOrNull;
+      if (semester == null || group == null) {
+        fail('timetable_import_unknown_group');
+        return;
+      }
+      if (!changesApplySanely(group.classes, shared.changes)) {
+        fail('timetable_import_invalid');
+        return;
+      }
+      summary = t('timetable_import_confirm_body', {
+        'group': group.label,
+        'semester': semester.label,
+        'changes': '${shared.changes.groupBoundCount}',
+        'added': '${shared.changes.added.length}',
+      });
     }
-    if (!changesApplySanely(group.classes, shared.changes)) {
-      fail('timetable_import_invalid');
-      return;
-    }
-    groupLabel = group.label;
-    semesterLabel = semester.label;
   } on TimetableShareException catch (e) {
     fail(switch (e.problem) {
       TimetableShareProblem.notATimetable => 'timetable_import_not_a_timetable',
@@ -188,15 +206,7 @@ Future<void> importTimetable(
   final confirmed = await showGlassConfirmDialog(
     context,
     title: t('timetable_import_confirm_title'),
-    body: [
-      t('timetable_import_confirm_body', {
-        'group': groupLabel,
-        'semester': semesterLabel,
-        'changes': '${changes.groupBoundCount}',
-        'added': '${changes.added.length}',
-      }),
-      if (replacing) t('timetable_import_replaces'),
-    ].join('\n\n'),
+    body: [summary, if (replacing) t('timetable_import_replaces')].join('\n\n'),
     confirmLabel: t('timetable_import_confirm'),
     cancelLabel: t('action_cancel'),
     destructive: losingChanges,

@@ -206,3 +206,23 @@ typedef TimetableSelection = ({
   String programme,
   String groupId,
 });
+
+/// The choice of a timetable with no official group: the person adds every
+/// class. Its parts are not empty and hold no `|`, so it is saved, shared and
+/// imported like any other choice, and no official semester, programme or group
+/// has these ids.
+const TimetableSelection kBlankSelection = (
+  semesterId: 'blank',
+  programme: 'blank',
+  groupId: 'blank',
+);
+
+bool isBlankSelection(TimetableSelection? selection) =>
+    selection == kBlankSelection;
+
+/// What a blank timetable starts from: no classes.
+const GroupTimetable kBlankGroup = GroupTimetable(
+  id: 'blank',
+  label: '',
+  classes: [],
+);

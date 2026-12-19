@@ -104,6 +104,20 @@ data (`timetable_edits`), keyed by the chosen group's `selectionId`
   semester than the one the saved changes belong to (`switchImpact`) shows a
   "Keep my added classes (N)" checkbox, ticked by default, when any were added;
   with edits to delete, it is the same dialog with the deletion line added.
+- **Start blank** is for a student whose group is not in the data: a timetable
+  with no official group, where every class is one the person added. It is the
+  choice `kBlankSelection` (`blank|blank|blank`), so it saves, shares and
+  imports like any other and nothing about the storage changed. Its official
+  group, `kBlankGroup`, is empty and needs no bundled data, so it works even if
+  the index cannot be read. Because nothing is official, the screen drops the
+  "based on the official timetable" notice, the "Added by you" marks and the
+  My changes entry, and an empty one shows a prompt to add the first class.
+  It is offered on the picker's first step (also when the data fails to load,
+  and when a programme search finds nothing) and next to Import when nothing is
+  chosen. `chooseTimetable` is the one place a choice is made, so going to or
+  from blank asks the same questions as any switch. Importing a blank file
+  needs no group lookup, but refuses one that edits or removes official
+  classes. Builds without this feature report such a file as an unknown group.
 - Anything that stores more must be covered by Reset app data.
 
 ## Colour
@@ -226,8 +240,8 @@ With no group chosen yet, the setup screen offers **Import timetable** under
 
 ## Not built yet
 
-Week grid, per-class reminder times, quiet hours, room-to-map links, a
-next-class home widget, and a "start blank" timetable with no official group.
+Week grid, per-class reminder times, quiet hours, room-to-map links, and a
+next-class home widget.
 
 ## Testing
 
@@ -239,6 +253,8 @@ Runs with `flutter test`:
 - `test/features/timetable/`: models, schedule, edits, planner and scheduler
   (plain Dart), plus accessibility checks of the pill bar and class tile in
   both themes.
+- `test/features/timetable/timetable_blank_test.dart`: the blank choice (no
+  bundled data needed, sharing, picker entry points, screen states, import).
 - `test/core/option_sheet_test.dart`: the shared choice sheet (selection,
   dismissal, radio semantics, 200% text) and the sheet's colour contrast.
 - `test/core/glass_card_focus_test.dart`: keyboard focus on cards.

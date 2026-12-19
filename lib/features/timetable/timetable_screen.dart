@@ -15,6 +15,7 @@ import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_selection_actions.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
@@ -142,6 +143,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
+  Future<void> _startBlank() async {
+    await chooseTimetable(context, kBlankSelection);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
@@ -152,8 +157,12 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final orphans = ref.watch(orphanedChangesProvider);
     final drifted = ref.watch(driftedChangesProvider);
     final summary = ref.watch(changeSummaryProvider);
+    // A blank timetable is all the person's own, so there is nothing to compare
+    // with an official one.
+    final isBlank = isBlankSelection(selection);
     final hasEdits =
         selection != null &&
+        !isBlank &&
         !overrides.forSelection(selectionId(selection)).isEmpty;
     final now = campusClock(ref.watch(campusTimeProvider));
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
@@ -198,12 +207,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   body: selection == null ? null : t('timetable_stale_body'),
                   actionLabel: t('timetable_choose_group'),
                   onAction: () => _push(const TimetablePickerScreen()),
-                  secondaryLabel: t('timetable_import_title'),
-                  onSecondary: _import,
+                  secondary: [
+                    (label: t('timetable_import_title'), onTap: _import),
+                    (label: t('timetable_blank_title'), onTap: _startBlank),
+                  ],
                 )
               : _DayView(
                   classes: classes ?? timetable.classes,
                   hasEdits: hasEdits,
+                  isBlank: isBlank,
                   orphanCount: orphans.count,
                   onDiscardOrphans: () => ref
                       .read(timetableOverridesProvider.notifier)
@@ -218,7 +230,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),
-                  changeCount: summary.count,
+                  changeCount: isBlank ? 0 : summary.count,
                   editedKeys: {for (final e in summary.edited) e.mine.key},
                   onOpenChanges: () => _push(const MyChangesScreen()),
                   now: now,
@@ -236,6 +248,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 class _DayView extends StatelessWidget {
   final List<ClassEntry> classes;
   final bool hasEdits;
+
+  /// The person's own timetable, with no official group behind it.
+  final bool isBlank;
   final int orphanCount;
   final VoidCallback onDiscardOrphans;
   final int driftedCount;
@@ -255,6 +270,7 @@ class _DayView extends StatelessWidget {
   const _DayView({
     required this.classes,
     required this.hasEdits,
+    required this.isBlank,
     required this.orphanCount,
     required this.onDiscardOrphans,
     required this.driftedCount,
@@ -273,7 +289,8 @@ class _DayView extends StatelessWidget {
   });
 
   Widget _tile(ClassEntry c, bool inProgress) {
-    final added = isUserKey(c.key);
+    // Every class of a blank timetable is the person's own.
+    final added = isUserKey(c.key) && !isBlank;
     final edited = editedKeys.contains(c.key);
     return ClassTile(
       entry: c,
@@ -370,7 +387,9 @@ class _DayView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              if (dayClasses.isEmpty)
+              if (dayClasses.isEmpty && isBlank && classes.isEmpty)
+                _BlankEmpty(t: t, onAdd: () => onAdd(day))
+              else if (dayClasses.isEmpty)
                 Text(
                   t('timetable_no_classes_day'),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -410,11 +429,51 @@ class _DayView extends StatelessWidget {
                   ),
                 ),
               ],
-              TimetableDisclaimer(t: t),
+              // A timetable the person made is not "based on the official one".
+              if (!isBlank) TimetableDisclaimer(t: t),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A blank timetable with nothing in it yet.
+class _BlankEmpty extends StatelessWidget {
+  final Translate t;
+  final VoidCallback onAdd;
+
+  const _BlankEmpty({required this.t, required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          Text(
+            t('timetable_blank_empty_title'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t('timetable_blank_empty_body'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: onAdd,
+            icon: const Icon(Icons.add),
+            label: Text(t('timetable_add_title')),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -425,17 +484,15 @@ class _Message extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onAction;
 
-  /// A quieter second choice under the main button.
-  final String? secondaryLabel;
-  final VoidCallback? onSecondary;
+  /// Quieter choices under the main button.
+  final List<({String label, VoidCallback onTap})> secondary;
 
   const _Message({
     required this.title,
     this.body,
     required this.actionLabel,
     required this.onAction,
-    this.secondaryLabel,
-    this.onSecondary,
+    this.secondary = const [],
   });
 
   @override
@@ -467,9 +524,9 @@ class _Message extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             FilledButton(onPressed: onAction, child: Text(actionLabel)),
-            if (secondaryLabel != null && onSecondary != null) ...[
+            for (final choice in secondary) ...[
               const SizedBox(height: 8),
-              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+              TextButton(onPressed: choice.onTap, child: Text(choice.label)),
             ],
           ],
         ),
