@@ -47,10 +47,12 @@ final timetableSelectionProvider =
     );
 
 /// The chosen group's timetable. Null when nothing is chosen, or when the
-/// bundled timetable no longer contains the saved group (a new semester).
+/// bundled timetable no longer contains the saved group (a new semester). A
+/// blank timetable has no official classes and needs no bundled data.
 final selectedGroupProvider = FutureProvider<GroupTimetable?>((ref) async {
   final selection = ref.watch(timetableSelectionProvider);
   if (selection == null) return null;
+  if (isBlankSelection(selection)) return kBlankGroup;
   final index = await ref.watch(timetableIndexProvider.future);
   final programme = index
       .semester(selection.semesterId)

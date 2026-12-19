@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
-import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
-import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_selection_actions.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
@@ -43,63 +41,24 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
     }
   });
 
-  Future<void> _confirm() async {
+  Future<void> _apply(TimetableSelection selection) async {
     // A second tap would pop again and leave the timetable screen too.
     if (_confirming) return;
     _confirming = true;
     try {
-      final selection = (
-        semesterId: _semester!.id,
-        programme: _programme!.code,
-        groupId: _group!.id,
-      );
-      final overrides = ref.read(timetableOverridesProvider);
-      final impact = switchImpact(next: selection, overrides: overrides);
-      var keepAdded = true;
-      if (impact.needsConfirm) {
-        final t = ref.read(translationProvider);
-        final losing = {'count': '${impact.groupBound}'};
-        if (impact.offersKeepAdded) {
-          // Edits and removals go with the old group; the person decides about
-          // the classes they added, which have no dates and would otherwise
-          // keep repeating in the new timetable.
-          final deleting = impact.groupBound > 0;
-          final choice = await showGlassConfirmDialogWithToggle(
-            context,
-            title: t('timetable_switch_title'),
-            body: deleting ? t('timetable_switch_body', losing) : null,
-            confirmLabel: deleting
-                ? t('timetable_switch_confirm')
-                : t('timetable_keep_confirm'),
-            cancelLabel: t('action_cancel'),
-            toggleLabel: t('timetable_keep_toggle', {
-              'count': '${impact.added}',
-            }),
-            destructive: deleting,
-          );
-          if (!choice.confirmed || !mounted) return;
-          keepAdded = choice.toggled;
-        } else {
-          final confirmed = await showGlassConfirmDialog(
-            context,
-            title: t('timetable_switch_title'),
-            body: t('timetable_switch_body', losing),
-            confirmLabel: t('timetable_switch_confirm'),
-            cancelLabel: t('action_cancel'),
-            destructive: true,
-          );
-          if (!confirmed || !mounted) return;
-        }
+      if (await chooseTimetable(context, selection) && mounted) {
+        Navigator.of(context).pop();
       }
-      await ref
-          .read(timetableOverridesProvider.notifier)
-          .discardForSelection(selection, keepAdded: keepAdded);
-      await ref.read(timetableSelectionProvider.notifier).select(selection);
-      if (mounted) Navigator.of(context).pop();
     } finally {
       _confirming = false;
     }
   }
+
+  Future<void> _confirm() => _apply((
+    semesterId: _semester!.id,
+    programme: _programme!.code,
+    groupId: _group!.id,
+  ));
 
   @override
   Widget build(BuildContext context) {
@@ -155,11 +114,13 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
               bottomPadding: bottom + 30,
               onQueryChanged: (value) => setState(() => _query = value),
               onSelect: (p) => setState(() => _programme = p),
+              onStartBlank: () => _apply(kBlankSelection),
             ),
             _ => _SemesterList(
               t: t,
               bottomPadding: bottom + 30,
               onSelect: (s) => setState(() => _semester = s),
+              onStartBlank: () => _apply(kBlankSelection),
             ),
           },
         ),
@@ -172,11 +133,13 @@ class _SemesterList extends ConsumerWidget {
   final Translate t;
   final double bottomPadding;
   final ValueChanged<SemesterEntry> onSelect;
+  final VoidCallback onStartBlank;
 
   const _SemesterList({
     required this.t,
     required this.bottomPadding,
     required this.onSelect,
+    required this.onStartBlank,
   });
 
   @override
@@ -185,12 +148,25 @@ class _SemesterList extends ConsumerWidget {
         .watch(timetableIndexProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => _LoadError(
-            t: t,
-            onRetry: () => ref.invalidate(timetableIndexProvider),
+          // A blank timetable needs none of the bundled data, so it stays
+          // available when that cannot be read.
+          error: (_, _) => Column(
+            children: [
+              Expanded(
+                child: _LoadError(
+                  t: t,
+                  onRetry: () => ref.invalidate(timetableIndexProvider),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: bottomPadding),
+                child: _StartBlankCard(t: t, onTap: onStartBlank),
+              ),
+            ],
           ),
           data: (index) => _PickerList(
             bottomPadding: bottomPadding,
+            footer: _StartBlankCard(t: t, onTap: onStartBlank),
             rows: [
               for (final s in index.semesters)
                 _PickerRow(title: s.label, onTap: () => onSelect(s)),
@@ -207,6 +183,7 @@ class _ProgrammeList extends StatelessWidget {
   final double bottomPadding;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<ProgrammeEntry> onSelect;
+  final VoidCallback onStartBlank;
 
   const _ProgrammeList({
     required this.semester,
@@ -215,6 +192,7 @@ class _ProgrammeList extends StatelessWidget {
     required this.bottomPadding,
     required this.onQueryChanged,
     required this.onSelect,
+    required this.onStartBlank,
   });
 
   @override
@@ -243,12 +221,21 @@ class _ProgrammeList extends StatelessWidget {
           child: programmes.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(32),
-                  child: Text(
-                    t('timetable_picker_no_results'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  child: Column(
+                    children: [
+                      Text(
+                        t('timetable_picker_no_results'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: onStartBlank,
+                        child: Text(t('timetable_blank_title')),
+                      ),
+                    ],
                   ),
                 )
               : _PickerList(
@@ -330,7 +317,14 @@ class _PickerList extends StatelessWidget {
   final List<_PickerRow> rows;
   final double bottomPadding;
 
-  const _PickerList({required this.rows, required this.bottomPadding});
+  /// Below the list, for a choice that is not one of the rows.
+  final Widget? footer;
+
+  const _PickerList({
+    required this.rows,
+    required this.bottomPadding,
+    this.footer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +357,34 @@ class _PickerList extends StatelessWidget {
             ],
           ),
         ),
+        ?footer,
       ],
+    );
+  }
+}
+
+/// For a student whose group is not listed: only their own classes.
+class _StartBlankCard extends StatelessWidget {
+  final Translate t;
+  final VoidCallback onTap;
+
+  const _StartBlankCard({required this.t, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: GroupedCard(
+        child: ListTile(
+          leading: const ExcludeSemantics(
+            child: Icon(Icons.add_circle_outline),
+          ),
+          title: Text(t('timetable_blank_title')),
+          subtitle: Text(t('timetable_blank_desc')),
+          trailing: const ExcludeSemantics(child: Icon(Icons.chevron_right)),
+          onTap: onTap,
+        ),
+      ),
     );
   }
 }
