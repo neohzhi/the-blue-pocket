@@ -138,8 +138,16 @@ the 4.5:1 that text needs. Icons and borders keep `primary` (3:1 is enough).
   timetable (`openTimetable`), unless it is already on top. A tap while the app
   runs arrives through `onDidReceiveNotificationResponse`; the tap that started
   the app is read once at start-up (`getNotificationAppLaunchDetails`). Both
-  bump `timetableOpenRequestProvider`, and the app shell acts on it only once
-  the app itself is showing, so first run and re-consent are never skipped.
+  bump `timetableOpenRequestProvider`, and `TimetableOpenRequestHandler` acts on
+  it only once the app itself is showing, so first run and re-consent are never
+  skipped.
+- Riverpod 3 pauses what a widget `watch`es while another screen covers it, and
+  a provider nobody active listens to stops running its own `ref.listen`s. The
+  shell is covered whenever the person is in the timetable or Settings, so it
+  holds `reminderSyncProvider` and `widgetSyncProvider` with `listenManual`
+  (never paused), and both handlers above listen the same way. A new
+  side-effect provider, or a handler that must act while a screen is open,
+  needs the same.
 - Permission is requested only when the person turns reminders on.
 - "Pause reminders" skips classes through a chosen date. It stands in for a
   semester calendar (holidays, exam weeks), which the XML does not contain.
@@ -192,8 +200,29 @@ With no group chosen yet, the setup screen offers **Import timetable** under
   `buildTimetableCalendar` keeps one stable UID per class, so importing a newer
   file updates the older events.
 
-Not built: opening a shared file straight from a chat app ("Open with Blue
-Pocket"). Students save it and use Import timetable.
+- **Open with Blue Pocket**: tapping a shared timetable file in a chat app or
+  Files offers the app for JSON files, then runs the same Import checks and
+  confirmation. Nothing changes unless the person confirms.
+  - Android: a `content://` + `application/json` VIEW filter, not BROWSABLE, so
+    web pages cannot start the app. `MainActivity` is `singleTask`, so the file
+    reaches the running app instead of starting a second copy.
+    `SharedTimetableChannel.kt` reads it off the main thread, once per intent
+    (Recents and restarts are ignored, as are the app's own providers).
+  - iOS: a `public.json` document type at Alternate rank.
+    `SharedTimetablePlugin.swift` is a scene-lifecycle delegate (cold start and
+    already running); it reads the file off the main thread and removes the
+    Inbox copy iOS made, never the person's own file.
+  - Both cap the read one byte over 256 KB, so Dart can say "too big", and send
+    empty bytes for a file they could not read, which Dart reports as a failed
+    read.
+  - `IncomingTimetableFileHandler` wraps the app shell, so a file waits through
+    first run and re-consent. It listens with `listenManual`: a widget that
+    `watch`es a provider stops hearing it while another screen covers it, which
+    left the confirmation hidden until the person pressed back. It opens the
+    timetable and handles one file at a time: a newer file waits for the open
+    confirmation to close, and if several arrive first the newest is used.
+  - The app is offered for any JSON file; one that is not a timetable gets "not
+    a Blue Pocket timetable".
 
 ## Not built yet
 
@@ -226,6 +255,15 @@ Not automated, check on a real device before a release:
 - Share the timetable file through WhatsApp or Telegram to a second phone, save
   it, and import it there (Android and iOS); also try a file that is not a
   timetable, and one shared from a newer or older build.
+- Tap the received file in WhatsApp or Telegram and choose Blue Pocket (Android
+  and iOS). Try it with the app closed, in the background, with the app already
+  open in Recents (there must be one copy of the app, not two), and during first
+  run (the confirmation waits until the app is on screen). Also a JSON file that
+  is not a timetable, an empty file, and a second file while the first
+  confirmation is open. Cancelling changes nothing. On iOS check cold start
+  especially, and that the Inbox copy is gone afterwards.
+- Widget tap, reminder tap and the portal shortcut still open the right screen
+  now that `MainActivity` is `singleTask`.
 
 - Turn reminders on: the permission prompt appears once, and a test class
   reminder arrives at the chosen lead time on Android and iOS.
