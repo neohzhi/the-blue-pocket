@@ -21,7 +21,7 @@ class BusWidgetService {
 
   static const String _iOSWidgetName = 'BusWidget';
 
-  static const String _iOSAppGroupId = 'group.my.unimap.the_blue_pocket.widget';
+  static const String _iOSAppGroupId = 'group.com.thebluepocket.app';
 
   static const String prefsRouteIdKey = 'unimap_pinned_route_id';
   static const String prefsLanguageKey = 'unimap_app_language';

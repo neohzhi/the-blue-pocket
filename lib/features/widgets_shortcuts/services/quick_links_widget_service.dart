@@ -14,7 +14,7 @@ class QuickLinksWidgetService {
   static const String iOSKind = 'PortalLinksWidget';
 
   /// App Group shared with the widget extension (same one the bus widget uses).
-  static const String _appGroupId = 'group.my.unimap.the_blue_pocket.widget';
+  static const String _appGroupId = 'group.com.thebluepocket.app';
 
   /// Must equal the key read by `PortalLinksStrings.links` in BusWidgetBundle.swift.
   static const String _layoutKey = 'portal_links_layout';
