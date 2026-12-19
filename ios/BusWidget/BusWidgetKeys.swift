@@ -10,7 +10,7 @@ enum BusWidgetKeys {
     /// `HomeWidget.setAppGroupId`. Both Runner and this extension must list
     /// it under Signing & Capabilities -> App Groups for `UserDefaults`
     /// reads here to see what Flutter writes.
-    static let appGroupId = "group.my.unimap.the_blue_pocket.widget"
+    static let appGroupId = "group.com.thebluepocket.app"
 
     /// Matches HomeWidgetPlugin's iOS `kind` -- WidgetCenter identifies
     /// widget families by the string passed to `kind:` in the Widget
