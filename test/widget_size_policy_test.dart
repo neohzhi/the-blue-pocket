@@ -36,7 +36,12 @@ void main() {
 
   test('no iOS widget offers a family bigger than medium', () {
     for (final f in swiftFiles) {
-      final src = f.readAsStringSync();
+      // Comments may name the banned families to explain the policy, so only
+      // the code is checked.
+      final src = f
+          .readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+          .replaceAll(RegExp(r'//.*'), '');
       expect(src, isNot(contains('.systemLarge')), reason: f.path);
       expect(src, isNot(contains('.systemExtraLarge')), reason: f.path);
     }
