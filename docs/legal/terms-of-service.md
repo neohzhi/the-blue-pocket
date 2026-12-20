@@ -1,6 +1,6 @@
 # Terms of Service for The Blue Pocket
 
-Last updated: December 10, 2026 (version 2)
+Last updated: December 10, 2026 (version 1)
 
 Welcome to The Blue Pocket. Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using The Blue Pocket, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
 

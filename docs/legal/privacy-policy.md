@@ -1,6 +1,6 @@
 # Privacy Policy for The Blue Pocket
 
-Last updated: December 10, 2026 (version 2)
+Last updated: December 10, 2026 (version 1)
 
 The Blue Pocket ("we", "our", or "the app") is an independent, unofficial campus companion application designed for Universiti Malaysia Perlis (UniMAP) students, staff, and campus visitors. It is published by Neoh Kai Zhi, an individual developer. This Privacy Policy explains what information the app processes, why it is processed, and how it is handled. We follow a minimal-data approach and are committed to transparency about the information processed by the app and its third-party services.
 
