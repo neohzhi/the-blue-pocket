@@ -15,7 +15,7 @@ import 'package:the_blue_pocket/features/legal/legal_model.dart';
 
 /// Integer version of the two documents. [kTermsVersion] in the consent
 /// provider follows it.
-const int kLegalVersion = 2;
+const int kLegalVersion = 1;
 
 const String kLegalLastUpdated = 'December 10, 2026';
 
