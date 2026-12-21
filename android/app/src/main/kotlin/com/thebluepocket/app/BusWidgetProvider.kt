@@ -17,7 +17,6 @@ import com.thebluepocket.app.widget.BusWidgetKeys
 import com.thebluepocket.app.widget.BusWidgetPresenter
 import com.thebluepocket.app.widget.BusWidgetRefresh
 import com.thebluepocket.app.widget.BusWidgetSizeReader
-import com.thebluepocket.app.widget.BusWidgetSizeSelector
 import com.thebluepocket.app.widget.BusWidgetTickAlarm
 import com.thebluepocket.app.widget.WidgetSize
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -106,17 +105,26 @@ class BusWidgetProvider : HomeWidgetProvider() {
             }
         }
 
-        // Android 12+ (API 31+): hand the launcher a map of layouts so rotations,
-        // folds, and split-screen changes switch instantaneously without waiting
-        // for a broadcast. Older Android versions fall back to the reported size.
+        // Android 12+ (API 31+): when the launcher reports exact sizes via
+        // OPTION_APPWIDGET_SIZES (typically portrait + landscape), build one
+        // exact RemoteViews per reported size so rotations switch instantly
+        // without waiting for a broadcast, and resizes never fall back to a
+        // mismatched fixed-lattice bucket (which could show fewer stops on a
+        // taller widget). Fall back to the single reported size otherwise.
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val reported = BusWidgetSizeReader.readReportedSizes(resolvedOptions)
-            val sizes = BusWidgetCapacity.withExactSizes(BusWidgetSizeSelector.RESPONSIVE_SIZES, reported)
-            val map = LinkedHashMap<SizeF, RemoteViews>(sizes.size)
-            for ((w, h) in sizes) {
-                map[SizeF(w, h)] = buildForSize(WidgetSize(w, h))
+                .filter { (w, h) -> w >= 40f && h >= 40f }
+                .distinct()
+                .take(BusWidgetCapacity.MAX_RESPONSIVE_SIZES)
+            if (reported.isNotEmpty()) {
+                val map = LinkedHashMap<SizeF, RemoteViews>(reported.size)
+                for ((w, h) in reported) {
+                    map[SizeF(w, h)] = buildForSize(WidgetSize(w, h))
+                }
+                RemoteViews(map)
+            } else {
+                buildForSize(BusWidgetSizeReader.read(context, resolvedOptions))
             }
-            RemoteViews(map)
         } else {
             buildForSize(BusWidgetSizeReader.read(context, resolvedOptions))
         }
