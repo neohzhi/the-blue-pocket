@@ -183,4 +183,21 @@ class BusWidgetSizeClassTest {
             assertTrue("h=$h fs=$fs", (p.titleLines == 1 && !p.showSubtitle) || need <= h)
         }
     }
+
+    @Test fun stripPlanUsesProvidedValueSpForStatusBadges() {
+        val msg = "Service is paused for Friday prayers"
+        val badge = "CURRENT BUS"
+        val asCountdown = BusWidgetSizeSelector.stripPlan(250f, 60f, 1f, msg, "Route B", badge, valueSp = 18f)
+        val asBadge = BusWidgetSizeSelector.stripPlan(250f, 60f, 1f, msg, "Route B", badge, valueSp = 12f)
+        assertTrue(asBadge.titleLines <= asCountdown.titleLines)
+    }
+
+    @Test fun tileEmptyLinesNeverClipsShortCellsAndScalesWithFont() {
+        assertEquals(1, BusWidgetSizeSelector.tileEmptyLines(40f, 1f))
+        assertTrue(BusWidgetSizeSelector.tileEmptyLines(110f, 1f) >= 2)
+        assertTrue(
+            BusWidgetSizeSelector.tileEmptyLines(60f, 2f) <=
+                BusWidgetSizeSelector.tileEmptyLines(60f, 1f),
+        )
+    }
 }

@@ -47,6 +47,18 @@ internal object BusWidgetSizeSelector {
     const val EMPTY_FULL_MIN_WIDTH_DP = 200f
     const val EMPTY_FULL_MIN_HEIGHT_DP = 130f
 
+    /**
+     * Canonical size lattice for Android 12+ responsive RemoteViews (max 16).
+     * Covers 2x1..5x4 cells across Pixel, Samsung, and tablet launchers.
+     */
+    val RESPONSIVE_SIZES: List<Pair<Float, Float>> = listOf(
+        110f to 40f, 110f to 60f, 110f to 110f, 140f to 150f,
+        180f to 50f, 180f to 110f, 180f to 180f,
+        250f to 50f, 250f to 110f, 250f to 140f,
+        320f to 60f, 320f to 140f, 320f to 160f,
+        320f to 210f, 320f to 280f, 320f to 360f,
+    )
+
     // ---- Mirrors of bus_widget_strip.xml / bus_widget_tile.xml (dp / sp) ----
     private const val STRIP_PAD_V = 12f            // 6 + 6
     private const val STRIP_SUBTITLE_MIN_WIDTH = 200f
@@ -127,6 +139,19 @@ internal object BusWidgetSizeSelector {
         return TilePlan(showHeader, showTitle, lines)
     }
 
+    /** Max lines for the empty-state title in a TILE so short 2x1 cells never clip. */
+    fun tileEmptyLines(heightDp: Float, fontScale: Float): Int {
+        val height = h(heightDp)
+        val scale = fs(fontScale)
+        val lineH = BusWidgetCapacity.lineHeight(TILE_TITLE_SP, scale)
+        val avail = height - (TILE_PAD_V + SAFETY)
+        return when {
+            avail >= 3 * lineH -> 3
+            avail >= 2 * lineH -> 2
+            else -> 1
+        }
+    }
+
     /**
      * What a STRIP shows at this size. A clipped stop name or status sentence is
      * worse than a missing route line, so spare height goes to the title's second
@@ -138,6 +163,9 @@ internal object BusWidgetSizeSelector {
      * a short stop name leaves its spare height to the route line, which then
      * wraps to two lines instead of ending in an ellipsis. Without texts the
      * original height-only behaviour applies.
+     *
+     * [valueSp] should match the actual rendered text size of `compact_value`
+     * (e.g. `12f` for status badges, `18f` for countdowns).
      */
     fun stripPlan(
         widthDp: Float,
@@ -146,11 +174,12 @@ internal object BusWidgetSizeSelector {
         title: String? = null,
         subtitle: String? = null,
         value: String? = null,
+        valueSp: Float = STRIP_VALUE_SP,
     ): StripPlan {
         val scale = fs(fontScale)
         val height = h(heightDp)
-        val titleH = BusWidgetCapacity.lineHeight(12f, scale)
-        val subH = BusWidgetCapacity.lineHeight(10f, scale)
+        val titleH = if (title != null) BusWidgetCapacity.lineHeightFor(title, 12f, scale) else BusWidgetCapacity.lineHeight(12f, scale)
+        val subH = if (subtitle != null) BusWidgetCapacity.lineHeightFor(subtitle, 10f, scale) else BusWidgetCapacity.lineHeight(10f, scale)
         val base = STRIP_PAD_V + SAFETY
         val subtitleFitsWidth = w(widthDp) >= STRIP_SUBTITLE_MIN_WIDTH
         fun fits(titleLines: Int, subLines: Int) =
@@ -166,10 +195,10 @@ internal object BusWidgetSizeSelector {
             )
         }
 
-        // Width of the text column: whatever the icon and the countdown leave.
+        // Width of the text column: whatever the icon and the countdown/badge leave.
         val valueW = if (value.isNullOrEmpty()) 0f else
             minOf(
-                BusWidgetCapacity.textWidth(value, STRIP_VALUE_SP, scale, bold = true) + 2f,
+                BusWidgetCapacity.textWidth(value, valueSp, scale, bold = true) + 2f,
                 STRIP_VALUE_MAX,
             ) + 8f
         val col = w(widthDp) - STRIP_PAD_H - STRIP_ICON - STRIP_GAP - (if (valueW > 0f) valueW else 0f)

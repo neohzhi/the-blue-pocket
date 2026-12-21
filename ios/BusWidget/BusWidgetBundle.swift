@@ -209,7 +209,14 @@ struct PortalLinksView: View {
         case .systemSmall:
             smallBody
         case .systemMedium:
-            grid(Array(links.prefix(isAccessibilitySize ? 2 : 4)))
+            if isAccessibilitySize {
+                ViewThatFits(in: .vertical) {
+                    grid(Array(links.prefix(2)))
+                    grid(Array(links.prefix(1)))
+                }
+            } else {
+                grid(Array(links.prefix(4)))
+            }
         default:
             grid(Array(links.prefix(isAccessibilitySize ? 4 : 8)))
         }
