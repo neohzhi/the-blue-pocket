@@ -18,14 +18,14 @@ struct BusWidget: Widget {
         // bus_widget_description (en, ms, zh).
         .configurationDisplayName(BusWidgetStrings.title)
         .description(BusWidgetStrings.description)
-        // Android lets the widget be resized from 2x1 up to about 4x2 (the cap set by
-        // maxResizeHeight): small / medium cover its tile, strip and full
-        // layouts, and the lock-screen families are the iOS counterpart of its
-        // 2x1 and 3x1 cells (countdown + stop name at a glance).
-        // .systemLarge and .systemExtraLarge are deliberately NOT offered: a
-        // bigger canvas only adds blank space.
+        // Android lets the widget be resized from 2x1 up to a full screen:
+        // small / medium / large cover its tile, strip and full layouts, and
+        // the lock-screen families are the iOS counterpart of its 2x1 and 3x1
+        // cells (countdown + stop name at a glance).
+        // .systemExtraLarge (iPad only) is deliberately NOT offered: the card
+        // already lists every stop at large, so a bigger canvas adds nothing.
         .supportedFamilies([
-            .systemSmall, .systemMedium,
+            .systemSmall, .systemMedium, .systemLarge,
             .accessoryRectangular, .accessoryInline, .accessoryCircular,
         ])
     }

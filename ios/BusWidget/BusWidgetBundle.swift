@@ -52,7 +52,7 @@ struct PortalLinksWidget: Widget {
         }
         .configurationDisplayName(PortalLinksStrings.title)
         .description(PortalLinksStrings.description)
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
