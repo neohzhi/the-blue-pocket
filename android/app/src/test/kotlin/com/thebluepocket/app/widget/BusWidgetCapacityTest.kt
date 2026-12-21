@@ -197,4 +197,27 @@ class BusWidgetCapacityTest {
         assertTrue(BusWidgetCapacity.textWidth("Dewan Ilmu", 11.5f, 1.3f, bold = false) > regular)
         assertTrue(BusWidgetCapacity.textWidth("Dewan Ilmu", 11.5f, 1f, bold = true) > regular)
     }
+
+    @Test fun tamilTextUsesWiderGlyphsAndTallerLineHeight() {
+        val tamil = "\u0B9A\u0BC7\u0BB5\u0BC8 \u0B87\u0BB2\u0BCD\u0BB2\u0BC8" // "சேவை இல்லை"
+        val latin = "abcdefghij"
+        assertTrue(
+            BusWidgetCapacity.textWidth(tamil, 12f, 1f, bold = false) >
+                BusWidgetCapacity.textWidth(latin, 12f, 1f, bold = false),
+        )
+        assertTrue(
+            BusWidgetCapacity.lineHeightFor(tamil, 12f, 1f) >
+                BusWidgetCapacity.lineHeightFor(latin, 12f, 1f),
+        )
+    }
+
+    @Test fun withExactSizesCapsAtMaxAndIgnoresTinyEntries() {
+        val fixed = BusWidgetSizeSelector.RESPONSIVE_SIZES
+        assertTrue(fixed.size <= BusWidgetCapacity.MAX_RESPONSIVE_SIZES)
+        val merged = BusWidgetCapacity.withExactSizes(fixed, listOf(10f to 10f, 305f to 155f, 275f to 135f))
+        assertEquals(BusWidgetCapacity.MAX_RESPONSIVE_SIZES, merged.size)
+        assertTrue((305f to 155f) in merged)
+        assertTrue((275f to 135f) in merged)
+        assertFalse((10f to 10f) in merged)
+    }
 }

@@ -73,17 +73,23 @@ struct BusWidgetView: View {
     /// same priority Android uses (the first stop row, then the bus chip,
     /// then further rows); ViewThatFits shows the first one that fits the
     /// height. Row candidates are capped at 8, like Android.
+    @ViewBuilder
     private var card: some View {
-        ViewThatFits(in: .vertical) {
-            plan(rows: 8, chip: true)
-            plan(rows: 7, chip: true)
-            plan(rows: 6, chip: true)
-            plan(rows: 5, chip: true)
-            plan(rows: 4, chip: true)
-            plan(rows: 3, chip: true)
-            plan(rows: 2, chip: true)
-            plan(rows: 1, chip: true)
-            plan(rows: 1, chip: false)
+        switch entry.content.body {
+        case .stops:
+            ViewThatFits(in: .vertical) {
+                plan(rows: 8, chip: true)
+                plan(rows: 7, chip: true)
+                plan(rows: 6, chip: true)
+                plan(rows: 5, chip: true)
+                plan(rows: 4, chip: true)
+                plan(rows: 3, chip: true)
+                plan(rows: 2, chip: true)
+                plan(rows: 1, chip: true)
+                plan(rows: 1, chip: false)
+                plan(rows: 0, chip: false)
+            }
+        case .status, .empty:
             plan(rows: 0, chip: false)
         }
     }
@@ -145,19 +151,23 @@ private struct IconChip: View {
 
 private struct TitleBlock: View {
     let content: BusWidgetContent
+    @ScaledMetric(relativeTo: .caption) private var routeSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption2) private var updatedSize: CGFloat = 10
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(content.routeName)
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: min(routeSize, 18), weight: .bold))
                 .tracking(0.24)
                 .foregroundStyle(BusWidgetColors.textSecondary)
                 .lineLimit(2)
+                .minimumScaleFactor(0.8)
             if !content.updatedAtText.isEmpty {
                 Text(content.updatedAtText)
-                    .font(.system(size: 10))
+                    .font(.system(size: min(updatedSize, 14)))
                     .foregroundStyle(BusWidgetColors.textMuted)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -169,14 +179,16 @@ private struct TitleBlock: View {
 private struct StatusBadge: View {
     let label: String
     let tone: BadgeTone
+    @ScaledMetric(relativeTo: .caption2) private var badgeSize: CGFloat = 10
 
     var body: some View {
         if !label.isEmpty {
             Text(label)
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: min(badgeSize, 14), weight: .bold))
                 .tracking(0.3)
                 .foregroundStyle(BusWidgetColors.badgeFg(tone))
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(Capsule().fill(BusWidgetColors.badgeBg(tone)))
@@ -211,6 +223,7 @@ private struct BodyView: View {
     let content: BusWidgetBody
     let maxRows: Int
     let showChip: Bool
+    @ScaledMetric(relativeTo: .caption) private var statusSize: CGFloat = 12
 
     var body: some View {
         switch content {
@@ -218,10 +231,11 @@ private struct BodyView: View {
             EmptyView()
         case .status(let message):
             Text(message)
-                .font(.system(size: 12))
+                .font(.system(size: min(statusSize, 18)))
                 .lineSpacing(3)
                 .foregroundStyle(BusWidgetColors.textSecondary)
                 .lineLimit(3)
+                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)
@@ -237,6 +251,10 @@ private struct BodyView: View {
 
 private struct StopsSection: View {
     @Environment(\.widgetFamily) private var family
+    @ScaledMetric(relativeTo: .caption2) private var captionSize: CGFloat = 9.5
+    @ScaledMetric(relativeTo: .caption) private var stopSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .title2) private var heroRegularSize: CGFloat = 21
+    @ScaledMetric(relativeTo: .title) private var heroSmallSize: CGFloat = 28
     let caption: String
     let stopName: String
     let headline: String
@@ -259,23 +277,24 @@ private struct StopsSection: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if !caption.isEmpty {
                         Text(caption)
-                            .font(.system(size: 9.5, weight: .bold))
+                            .font(.system(size: min(captionSize, 14), weight: .bold))
                             .tracking(0.57)
                             .foregroundStyle(BusWidgetColors.nextBusRowFg)
                             .lineLimit(1)
                             .fixedSize()
                     }
                     Text(stopName)
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: min(stopSize, 18), weight: .bold))
                         .foregroundStyle(BusWidgetColors.textSecondary)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(heroText)
-                    .font(.system(size: family == .systemSmall ? 28 : 21, weight: .bold))
+                    .font(.system(size: family == .systemSmall ? min(heroSmallSize, 36) : min(heroRegularSize, 28), weight: .bold))
                     .foregroundStyle(BusWidgetColors.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(family == .systemSmall ? 0.6 : 0.7)
+                    .minimumScaleFactor(family == .systemSmall ? 0.55 : 0.65)
                     .widgetAccentable()
             }
             .padding(.top, 8)
@@ -298,16 +317,17 @@ private struct StopsSection: View {
 
 private struct StopRowView: View {
     let row: StopRow
+    @ScaledMetric(relativeTo: .caption) private var rowSize: CGFloat = 11.5
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Text(row.name)
-                .font(.system(size: 11.5))
+                .font(.system(size: min(rowSize, 16)))
                 .foregroundStyle(BusWidgetColors.textMuted)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(row.time)
-                .font(.system(size: 11.5, weight: .bold))
+                .font(.system(size: min(rowSize, 16), weight: .bold))
                 .foregroundStyle(BusWidgetColors.textMuted)
                 .lineLimit(1)
                 .fixedSize()
@@ -320,19 +340,24 @@ private struct StopRowView: View {
 /// The highlighted "Next Bus" / "Following Bus" chip.
 private struct BusRowView: View {
     let row: BusRow
+    @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 11.5
+    @ScaledMetric(relativeTo: .footnote) private var timeSize: CGFloat = 12.5
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "bus.fill")
                 .font(.system(size: 12))
             Text(row.label.uppercased())
-                .font(.system(size: 11.5, weight: .bold))
+                .font(.system(size: min(labelSize, 16), weight: .bold))
                 .tracking(0.46)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: 6)
             Text(row.time)
-                .font(.system(size: 12.5, weight: .bold))
+                .font(.system(size: min(timeSize, 17), weight: .bold))
                 .lineLimit(1)
+                .fixedSize()
+                .layoutPriority(1)
         }
         .foregroundStyle(BusWidgetColors.busRowFg(isNextBus: row.isNextBus))
         .padding(.horizontal, 10)
@@ -350,6 +375,8 @@ private struct BusRowView: View {
 private struct EmptyStateView: View {
     let title: String
     let bodyText: String
+    @ScaledMetric(relativeTo: .subheadline) private var titleSize: CGFloat = 13.5
+    @ScaledMetric(relativeTo: .caption) private var bodySize: CGFloat = 11
 
     var body: some View {
         VStack(spacing: 6) {
@@ -360,15 +387,17 @@ private struct EmptyStateView: View {
                 .background(Circle().fill(BusWidgetColors.iconChipBg))
                 .accessibilityHidden(true)
             Text(title)
-                .font(.system(size: 13.5, weight: .bold))
+                .font(.system(size: min(titleSize, 18), weight: .bold))
                 .foregroundStyle(BusWidgetColors.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+                .minimumScaleFactor(0.75)
             Text(bodyText)
-                .font(.system(size: 11))
+                .font(.system(size: min(bodySize, 15)))
                 .foregroundStyle(BusWidgetColors.textSecondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+                .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)

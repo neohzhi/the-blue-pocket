@@ -34,7 +34,7 @@ internal object BusWidgetCapacity {
     private const val HEADER_CHIP = 22f
     private const val HEADER_GAP_AFTER_CHIP = 8f
     private const val HEADER_GAP_BEFORE_BADGE = 6f
-    private const val HEADER_REFRESH_NET = 42f   // 48dp - 8dp negative end margin + 2dp start margin
+    private const val HEADER_REFRESH_NET = 50f   // 48dp + 2dp start margin (no negative end margin)
     private const val BADGE_H_PADDING = 18f      // 8 + 8 padding + 2 stroke
     private const val BADGE_MAX_WIDTH = 112f     // android:maxWidth on @id/badge_label
 
@@ -53,8 +53,44 @@ internal object BusWidgetCapacity {
     /** Font metrics: Roboto ascent + descent with includeFontPadding. */
     private const val LINE_FACTOR = 1.17f
 
+    /** Taller line factor for Indic scripts (e.g. Tamil) with stacked vowel signs. */
+    private const val TALL_LINE_FACTOR = 1.28f
+
     /** Slack for launcher insets / rounding / estimate error. */
     private const val SAFETY = 6f
+
+    /** Android accepts at most this many sizes in one responsive RemoteViews. */
+    const val MAX_RESPONSIVE_SIZES = 16
+
+    /**
+     * Merges [fixed] with sizes reported by the launcher via OPTION_APPWIDGET_SIZES.
+     * Each valid reported size replaces the nearest fixed entry so the total never
+     * exceeds [MAX_RESPONSIVE_SIZES].
+     */
+    fun withExactSizes(
+        fixed: List<Pair<Float, Float>>,
+        reported: List<Pair<Float, Float>>,
+    ): List<Pair<Float, Float>> {
+        val out = fixed.toMutableList()
+        val exact = reported
+            .filter { it.first >= 40f && it.second >= 40f }
+            .map { (w, h) -> kotlin.math.round(w) to kotlin.math.round(h) }
+            .distinct()
+            .take(4)
+        for (e in exact) {
+            if (e in out) continue
+            if (out.size >= MAX_RESPONSIVE_SIZES) {
+                val nearest = out.indices.minByOrNull { i ->
+                    val dx = out[i].first - e.first
+                    val dy = out[i].second - e.second
+                    dx * dx + dy * dy
+                } ?: break
+                out.removeAt(nearest)
+            }
+            out.add(e)
+        }
+        return out
+    }
 
     const val MAX_STOP_ROWS = 8
 
@@ -95,7 +131,7 @@ internal object BusWidgetCapacity {
             val timeW = textWidth(time, 11.5f, fs, bold = true)
             val nameW = inner - timeW - ROW_TIME_GAP
             val lines = lineCount(name, 11.5f, fs, bold = false, widthDp = nameW, maxLines = 2)
-            (if (i == 0) FIRST_ROW_GAP else NEXT_ROW_GAP) + lines * lineHeight(11.5f, fs)
+            (if (i == 0) FIRST_ROW_GAP else NEXT_ROW_GAP) + lines * lineHeightFor(name, 11.5f, fs)
         }
         val chipHeight = CHIP_TOP_GAP + CHIP_V_PADDING + CHIP_STROKE +
             max(12f, lineHeight(12.5f, fs))
@@ -158,7 +194,7 @@ internal object BusWidgetCapacity {
         val colW = headerColumnWidth(inner, fs, c)
         val routeLines = lineCount(c.routeName, 12f, fs, bold = true, widthDp = colW, maxLines = 2)
         val updLines = lineCount(c.updatedText, 10f, fs, bold = false, widthDp = colW, maxLines = 2)
-        val text = routeLines * lineHeight(12f, fs) + 1f + updLines * lineHeight(10f, fs)
+        val text = routeLines * lineHeightFor(c.routeName, 12f, fs) + 1f + updLines * lineHeightFor(c.updatedText, 10f, fs)
         return max(HEADER_MIN, text)
     }
 
@@ -166,26 +202,40 @@ internal object BusWidgetCapacity {
         val capW = if (c.captionText.isEmpty()) 0f else
             textWidth(c.captionText.uppercase(), 9.5f, fs, bold = true, letterSpacingEm = 0.06f) + CAPTION_GAP
         val lines = lineCount(c.headlineStop, 12f, fs, bold = true, widthDp = inner - capW, maxLines = 2)
-        return ETA_TOP_GAP + lines * lineHeight(12f, fs) + ETA_LINE_GAP + lineHeight(21f, fs)
+        return ETA_TOP_GAP + lines * lineHeightFor(c.headlineStop, 12f, fs) + ETA_LINE_GAP + lineHeight(21f, fs)
     }
 
     // ---- Text estimation -----------------------------------------------------
 
     internal fun lineHeight(sp: Float, fontScale: Float): Float = ceil(sp * fontScale * LINE_FACTOR)
 
-    /** Average Roboto advance in em, by glyph class. Deliberately a touch wide. */
-    private fun glyphEm(c: Char): Float = when {
-        c == ' ' -> 0.26f
-        c.code >= 0x2E80 -> 1.0f                    // CJK
-        c == '\u2192' -> 0.95f                      // arrow
-        c == 'm' || c == 'w' -> 0.86f
-        c == 'M' || c == 'W' -> 0.92f
-        "il.,:;'|!".indexOf(c) >= 0 -> 0.27f
-        "fjrt()[]-/".indexOf(c) >= 0 -> 0.36f
-        c == '&' -> 0.68f
-        c.isUpperCase() -> 0.68f
-        c.isDigit() -> 0.58f
-        else -> 0.55f
+    internal fun lineHeightFor(text: String, sp: Float, fontScale: Float): Float {
+        val factor = if (containsTallScript(text)) TALL_LINE_FACTOR else LINE_FACTOR
+        return ceil(sp * fontScale * factor)
+    }
+
+    private fun containsTallScript(text: String): Boolean =
+        text.any { it.code in 0x0900..0x0DFF }
+
+    /** Average Roboto / fallback advance in em, by glyph class. Deliberately a touch wide. */
+    private fun glyphEm(c: Char): Float {
+        val code = c.code
+        return when {
+            c == ' ' -> 0.26f
+            code in 0x0300..0x036F -> 0.0f              // Latin combining marks
+            code == 0x0B82 || code in 0x0BBE..0x0BCD || code == 0x0BD7 -> 0.30f // Tamil vowel/combining signs
+            code in 0x0900..0x0DFF -> 0.95f             // Indic scripts (incl. Tamil)
+            code >= 0x2E80 -> 1.0f                      // CJK
+            c == '\u2192' -> 0.95f                      // arrow
+            c == 'm' || c == 'w' -> 0.86f
+            c == 'M' || c == 'W' -> 0.92f
+            "il.,:;'|!".indexOf(c) >= 0 -> 0.27f
+            "fjrt()[]-/".indexOf(c) >= 0 -> 0.36f
+            c == '&' -> 0.68f
+            c.isUpperCase() -> 0.68f
+            c.isDigit() -> 0.58f
+            else -> 0.55f
+        }
     }
 
     fun textWidth(

@@ -8,14 +8,18 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.util.SizeF
 import android.widget.RemoteViews
 import com.thebluepocket.app.widget.BusWidgetBinder
+import com.thebluepocket.app.widget.BusWidgetCapacity
 import com.thebluepocket.app.widget.BusWidgetIntents
 import com.thebluepocket.app.widget.BusWidgetKeys
 import com.thebluepocket.app.widget.BusWidgetPresenter
 import com.thebluepocket.app.widget.BusWidgetRefresh
 import com.thebluepocket.app.widget.BusWidgetSizeReader
+import com.thebluepocket.app.widget.BusWidgetSizeSelector
 import com.thebluepocket.app.widget.BusWidgetTickAlarm
+import com.thebluepocket.app.widget.WidgetSize
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -83,20 +87,38 @@ class BusWidgetProvider : HomeWidgetProvider() {
         options: Bundle? = null,
     ): Long? {
         val hasPin = widgetData.getString(BusWidgetKeys.HAS_PIN, "false") == "true"
-        val size = BusWidgetSizeReader.read(context, options ?: appWidgetManager.getAppWidgetOptions(widgetId))
+        val resolvedOptions = options ?: appWidgetManager.getAppWidgetOptions(widgetId)
         val fontScale = context.resources.configuration.fontScale
         val launch = BusWidgetIntents.openApp(context, widgetData, hasPin)
 
-        val views: RemoteViews
-        var target: Long? = null
-        if (hasPin) {
-            val presentation = BusWidgetPresenter.resolve(context, widgetData)
-            target = presentation.nextTargetMs
-            views = BusWidgetBinder.bindPinned(context, presentation, size, fontScale, launch)
-        } else {
+        val presentation = if (hasPin) BusWidgetPresenter.resolve(context, widgetData) else null
+        val target: Long? = presentation?.nextTargetMs
+        if (!hasPin) {
             // Nothing pinned: nothing to count down, so the minute tick must not outlive the pin.
             BusWidgetPresenter.setTicking(widgetData, false)
-            views = BusWidgetBinder.bindEmpty(context, widgetData, size, fontScale, launch)
+        }
+
+        val buildForSize: (WidgetSize?) -> RemoteViews = { size ->
+            if (presentation != null) {
+                BusWidgetBinder.bindPinned(context, presentation, size, fontScale, launch)
+            } else {
+                BusWidgetBinder.bindEmpty(context, widgetData, size, fontScale, launch)
+            }
+        }
+
+        // Android 12+ (API 31+): hand the launcher a map of layouts so rotations,
+        // folds, and split-screen changes switch instantaneously without waiting
+        // for a broadcast. Older Android versions fall back to the reported size.
+        val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val reported = BusWidgetSizeReader.readReportedSizes(resolvedOptions)
+            val sizes = BusWidgetCapacity.withExactSizes(BusWidgetSizeSelector.RESPONSIVE_SIZES, reported)
+            val map = LinkedHashMap<SizeF, RemoteViews>(sizes.size)
+            for ((w, h) in sizes) {
+                map[SizeF(w, h)] = buildForSize(WidgetSize(w, h))
+            }
+            RemoteViews(map)
+        } else {
+            buildForSize(BusWidgetSizeReader.read(context, resolvedOptions))
         }
         appWidgetManager.updateAppWidget(widgetId, views)
         return target

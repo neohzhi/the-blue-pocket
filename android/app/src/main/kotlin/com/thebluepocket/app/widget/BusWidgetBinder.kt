@@ -132,7 +132,8 @@ internal object BusWidgetBinder {
         launch: PendingIntent,
     ): RemoteViews {
         val c = compactText(context, p)
-        val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale, c.title, c.subtitle, c.value)
+        val valueSp = if (c.longTitle) STRIP_BADGE_SP else 18f
+        val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale, c.title, c.subtitle, c.value, valueSp)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
         views.setTextViewText(R.id.compact_title, c.title)
         views.setInt(R.id.compact_title, "setMaxLines", plan.titleLines)
@@ -159,8 +160,10 @@ internal object BusWidgetBinder {
         val c = compactText(context, p)
         val plan = BusWidgetSizeSelector.tilePlan(heightDp, fontScale)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_tile)
-        views.setViewVisibility(R.id.compact_header, if (plan.showHeader && c.subtitle.isNotEmpty()) View.VISIBLE else View.GONE)
-        views.setTextViewText(R.id.compact_subtitle, c.subtitle)
+        views.setViewVisibility(R.id.compact_header, if (plan.showHeader && p.routeName.isNotEmpty()) View.VISIBLE else View.GONE)
+        // Keep the narrow TILE header focused on the route name (the badge/stale suffix
+        // would ellipsize it into "Route B · C..." inside ~64dp); TalkBack still reads everything.
+        views.setTextViewText(R.id.compact_subtitle, p.routeName)
         bindCompactValue(context, views, c.value, p.isStale)
         views.setViewVisibility(R.id.compact_title, if (plan.showTitle) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.compact_title, c.title)
@@ -303,7 +306,7 @@ internal object BusWidgetBinder {
                 views.setViewVisibility(R.id.compact_value, View.GONE)
                 views.setViewVisibility(R.id.compact_title, View.VISIBLE)
                 views.setTextViewText(R.id.compact_title, title)
-                views.setInt(R.id.compact_title, "setMaxLines", 3)
+                views.setInt(R.id.compact_title, "setMaxLines", BusWidgetSizeSelector.tileEmptyLines(h, fontScale))
                 views.setContentDescription(R.id.compact_group, description)
                 views.setOnClickPendingIntent(R.id.compact_group, launch)
                 views

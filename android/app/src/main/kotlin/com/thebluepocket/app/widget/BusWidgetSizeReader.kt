@@ -3,7 +3,9 @@ package com.thebluepocket.app.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.util.SizeF
 
 internal data class WidgetSize(val widthDp: Float, val heightDp: Float)
 
@@ -30,5 +32,22 @@ internal object BusWidgetSizeReader {
             0,
         )
         return if (width > 0 && height > 0) WidgetSize(width.toFloat(), height.toFloat()) else null
+    }
+
+    /**
+     * Exact sizes reported by Android 12+ (API 31+) launchers via OPTION_APPWIDGET_SIZES.
+     * Returns an empty list below API 31 or when the launcher reports none.
+     */
+    @Suppress("DEPRECATION")
+    fun readReportedSizes(options: Bundle?): List<Pair<Float, Float>> {
+        if (options == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return emptyList()
+        val sizes: ArrayList<SizeF>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+        } else {
+            options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+        }
+        return sizes?.mapNotNull { s ->
+            if (s.width > 0f && s.height > 0f) s.width to s.height else null
+        }.orEmpty()
     }
 }
