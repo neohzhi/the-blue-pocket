@@ -1,8 +1,5 @@
 name: iOS build check
 
-# Compiles Runner and the widget extension without signing, so Swift or Xcode project
-# errors show up here instead of on a Mac. It does not check App Group provisioning.
-
 on:
   pull_request:
     paths:
@@ -26,36 +23,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Write .env (optional)
-        env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
-        run: |
-          if [ -n "$ENV_FILE" ]; then
-            printf "%s\n" "$ENV_FILE" > .env
-          fi
-
-      - name: Install dependencies
-        run: |
-          flutter pub get
-          if grep -Eq '^[[:space:]]+build_runner:' pubspec.yaml; then
-            dart run build_runner build --delete-conflicting-outputs
-          fi
-
-      - name: Build iOS without signing
-        run: flutter build ios --release --no-codesign
-
-      - name: Confirm the widget extension is in the app
-        run: |
-          test -d build/ios/iphoneos/Runner.app/PlugIns/BusWidgetExtension.appex
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-ios-build-check.yml@main
+    with:
+      widget-extension: BusWidgetExtension.appex
+    secrets:
+      ENV_FILE: ${{ secrets.ENV_FILE }}
