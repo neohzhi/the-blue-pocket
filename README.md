@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/pin_rounded_1024.png" width="96" height="96" alt="The Blue Pocket app icon" />
+  <img src="assets/icons/pin_rounded_256.png" width="96" height="96" alt="The Blue Pocket app icon" />
   <h1>The Blue Pocket</h1>
   <p>A Flutter companion app for <strong>UniMAP (Universiti Malaysia Perlis)</strong> students—combining an interactive campus map, transit tracker with home-screen widgets, and a customizable student hub.</p>
 </div>
