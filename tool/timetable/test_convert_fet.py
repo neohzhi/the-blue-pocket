@@ -162,6 +162,27 @@ class BuildAndCheckTest(unittest.TestCase):
         (self.out / "stale--UR9.json").write_text("{}", encoding="utf8")
         self.assertEqual(self.run_cli("--check").returncode, 1)
 
+    def test_rejects_out_of_range_times_and_does_not_merge_missing_activity_id(self):
+        import xml.etree.ElementTree as ET
+
+        subgroup = ET.fromstring(
+            """
+            <Subgroup name="UR6523001 - Y1G1 (20)">
+              <Day name="Monday">
+                <Hour name="08:00-08:50"><Activity/><Subject name="EEE11111 - Alpha"/></Hour>
+                <Hour name="09:00-09:50"><Activity/><Subject name="EEE22222 - Beta"/></Hour>
+                <Hour name="25:99-30:88"><Activity id="9"/><Subject name="EEE33333 - Bad"/></Hour>
+              </Day>
+            </Subgroup>
+            """
+        )
+        errors = []
+        classes = fet.parse_classes(subgroup, errors)
+        self.assertEqual(len(classes), 2)
+        self.assertEqual([c["code"] for c in classes], ["EEE11111", "EEE22222"])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("invalid hour", errors[0])
+
 
 if __name__ == "__main__":
     unittest.main()

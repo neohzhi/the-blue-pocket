@@ -28,6 +28,7 @@ class _MarqueeTextState extends State<MarqueeText>
   static const Duration _startDelay = Duration(seconds: 1);
 
   Timer? _startTimer;
+  double? _activeScrollDistance;
   bool _reduceMotion = false;
 
   @override
@@ -65,6 +66,8 @@ class _MarqueeTextState extends State<MarqueeText>
 
   void _rest() {
     _startTimer?.cancel();
+    _startTimer = null;
+    _activeScrollDistance = null;
     _controller.stop();
     _controller.value = 0;
   }
@@ -72,7 +75,11 @@ class _MarqueeTextState extends State<MarqueeText>
   /// [_rest] for use from build, where the controller must not be touched
   /// synchronously.
   void _restAfterFrame() {
-    if (!_controller.isAnimating) return;
+    final hadTimer = _startTimer != null;
+    _startTimer?.cancel();
+    _startTimer = null;
+    _activeScrollDistance = null;
+    if (!hadTimer && !_controller.isAnimating) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _rest();
@@ -80,19 +87,41 @@ class _MarqueeTextState extends State<MarqueeText>
   }
 
   void _startIfNeeded(double scrollDistance) {
-    if (_reduceMotion ||
-        _controller.isAnimating ||
-        (_startTimer?.isActive ?? false)) {
+    if (_reduceMotion) return;
+
+    final distanceChanged =
+        _activeScrollDistance != null &&
+        (scrollDistance - _activeScrollDistance!).abs() > 1.0;
+
+    if (distanceChanged) {
+      _startTimer?.cancel();
+      _startTimer = null;
+      _activeScrollDistance = scrollDistance;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _reduceMotion) return;
+        _controller.stop();
+        _controller.value = 0;
+        _scheduleStart(scrollDistance);
+      });
       return;
     }
 
-    final ms = (scrollDistance / _pixelsPerSecond * 1000).round();
+    if (_controller.isAnimating || (_startTimer?.isActive ?? false)) {
+      return;
+    }
 
+    _activeScrollDistance = scrollDistance;
+    _scheduleStart(scrollDistance);
+  }
+
+  void _scheduleStart(double scrollDistance) {
+    final ms = (scrollDistance / _pixelsPerSecond * 1000).round();
     _controller.duration = Duration(milliseconds: ms);
 
     // One cancellable timer, so rebuilds during the delay don't queue more
     // starts and a disposed bar leaves nothing pending.
     _startTimer = Timer(_startDelay, () {
+      _startTimer = null;
       if (mounted && !_reduceMotion && !_controller.isAnimating) {
         _controller.repeat();
       }
@@ -127,6 +156,7 @@ class _MarqueeTextState extends State<MarqueeText>
         final lineHeight = measureLineHeight(
           context,
           widget.style,
+          text: widget.text,
           scaler: scaler,
         );
         final scrollDistance = textWidth + _gap;

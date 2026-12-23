@@ -62,9 +62,9 @@ void main() {
     expect(plan.refreshAt, plan.reminders.last.fireAt);
   });
 
-  test('without truncation, asks to refresh the morning after the horizon', () {
+  test('without truncation, asks to refresh the evening before the horizon ends', () {
     final plan = _plan([_class(1, 600)], horizon: 14);
-    expect(plan.refreshAt, DateTime.utc(2026, 12, 21, 9));
+    expect(plan.refreshAt, DateTime.utc(2026, 12, 20, 20));
   });
 
   test('an empty plan has nothing to refresh', () {
@@ -87,7 +87,7 @@ void main() {
     });
 
     test(
-      'a pause that covers everything leaves a nudge for the morning after',
+      'a pause that covers everything leaves a nudge for the evening before resume',
       () {
         final plan = _plan(
           [monday],
@@ -95,9 +95,38 @@ void main() {
           pausedThrough: DateTime.utc(2026, 12, 30),
         );
         expect(plan.reminders, isEmpty);
-        expect(plan.refreshAt, DateTime.utc(2026, 12, 31, 9));
+        expect(plan.refreshAt, DateTime.utc(2026, 12, 30, 20));
       },
     );
+
+    test('midnight wrap-around reminder respects pause and horizon cutoff', () {
+      // Tuesday 00:10 class with 15-min lead fires Monday 23:55.
+      final earlyTue = _class(2, 10, 'EARLY');
+      final paused = _plan(
+        [earlyTue],
+        now: DateTime(2026, 12, 7, 8),
+        horizon: 8,
+        pausedThrough: DateTime.utc(2026, 12, 7),
+      );
+      // Monday Dec 7 is paused, so Monday Dec 7 23:55 is skipped; next Monday Dec 14 23:55 is kept.
+      expect(paused.reminders.single.fireAt, DateTime.utc(2026, 12, 14, 23, 55));
+
+      // Horizon ends Monday Dec 14 00:00 (7 days from Dec 7).
+      // Tuesday Dec 15 00:10 fires Monday Dec 14 23:55 -> outside horizon.
+      // With horizon=8 (ends Tue Dec 15 00:00), Tue Dec 15 00:10 fires Mon Dec 14 23:55 -> included!
+      final included = _plan(
+        [earlyTue],
+        now: DateTime(2026, 12, 7, 8),
+        horizon: 8,
+      );
+      expect(
+        included.reminders.map((r) => r.fireAt).toList(),
+        [
+          DateTime.utc(2026, 12, 7, 23, 55),
+          DateTime.utc(2026, 12, 14, 23, 55),
+        ],
+      );
+    });
 
     test('a pause that has already ended changes nothing', () {
       final plan = _plan(
@@ -112,6 +141,16 @@ void main() {
       final plan = _plan(const [], pausedThrough: DateTime.utc(2026, 12, 30));
       expect(plan.refreshAt, isNull);
     });
+  });
+
+  test('respects sub-minute nowInstant when a reminder minute has started', () {
+    // 08:00:30 should skip an 08:00:00 reminder.
+    final plan = _plan(
+      [_class(1, 480 + 15), _class(1, 480 + 16)],
+      now: DateTime(2026, 12, 7, 8, 0, 30),
+      horizon: 7,
+    );
+    expect(plan.reminders.map((r) => r.entry.start).toList(), [496]);
   });
 
   test('ids are stable, per day and clear of the reserved id', () {

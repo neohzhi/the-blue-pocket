@@ -136,7 +136,7 @@ final List<PoiMarker> pauhPutraPois = [
     ],
   ),
   PoiMarker(
-    'Richiamo Coffee UniMAP',
+    'place_richiamo_coffee',
     Position(100.350425, 6.459271),
     PoiCategory.food,
     flutterIcon: Icons.coffee_rounded,
@@ -156,7 +156,7 @@ final List<PoiMarker> pauhPutraPois = [
     ],
   ),
   PoiMarker(
-    'Summer Cafe',
+    'place_summer_cafe',
     Position(100.352721, 6.462368),
     PoiCategory.food,
     flutterIcon: Icons.flatware_rounded,
@@ -184,7 +184,7 @@ final List<PoiMarker> pauhPutraPois = [
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
   ),
   PoiMarker(
-    'He & She Coffee',
+    'place_he_and_she_coffee',
     Position(100.350132, 6.460793),
     PoiCategory.food,
     flutterIcon: Icons.coffee_rounded,
@@ -221,7 +221,7 @@ final List<PoiMarker> pauhPutraPois = [
     Position(100.360692, 6.461256),
     PoiCategory.food,
     operatingHours: [
-      PoiHours(startDayKey: 'poi_mon', timeString: '4:00 AM - 9:00 PM'),
+      PoiHours(startDayKey: 'poi_mon', timeString: '4:00 PM - 9:00 PM'),
     ],
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
   ),

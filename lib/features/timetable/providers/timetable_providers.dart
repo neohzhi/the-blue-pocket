@@ -10,7 +10,7 @@ final timetableIndexProvider = FutureProvider<TimetableIndex>(
 
 /// The groups of one programme file from the index.
 final programmeGroupsProvider =
-    FutureProvider.family<List<GroupTimetable>, String>(
+    FutureProvider.autoDispose.family<List<GroupTimetable>, String>(
       (ref, file) => loadProgrammeGroups(file),
     );
 

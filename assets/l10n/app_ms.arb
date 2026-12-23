@@ -670,5 +670,8 @@
   "timetable_save_desc": "Simpan fail jadual di telefon ini",
   "timetable_import_desc": "Guna fail yang dihantar oleh rakan",
   "reminders_menu_desc": "Dapatkan pemberitahuan sebelum setiap kelas",
-  "timetable_change_desc": "Tukar kepada jadual kumpulan lain"
+  "timetable_change_desc": "Tukar kepada jadual kumpulan lain",
+  "place_richiamo_coffee": "Richiamo Coffee UniMAP",
+  "place_summer_cafe": "Summer Cafe",
+  "place_he_and_she_coffee": "He & She Coffee"
 }

@@ -85,8 +85,32 @@ struct BusWidgetProvider: TimelineProvider {
             }
 
             guard let next = nextChange else {
-                reloadAt = now.addingTimeInterval(idleBackoff)
-                break
+                // With static weekly rules, roll over natively at the next UTC+8
+                // campus midnight and schedule a fresh timeline after it.
+                if store.bool(BusWidgetKeys.hasPin),
+                   let nextMidnight = BusWidgetFormatting.campusCalendar.nextDate(
+                       after: cursor,
+                       matching: DateComponents(hour: 0, minute: 0, second: 0),
+                       matchingPolicy: .nextTime
+                   ) {
+                    if !store.string(BusWidgetKeys.weeklyScheduleJson).isEmpty {
+                        entries.append(BusWidgetEntry(
+                            date: nextMidnight,
+                            content: BusWidgetStateEngine.computeContent(now: nextMidnight, store: store)
+                        ))
+                        return Timeline(entries: entries, policy: .after(nextMidnight))
+                    }
+                    // Legacy snapshot without weekly rules: flip to stale at midnight
+                    // and avoid burning WidgetKit's daily reload budget while idle.
+                    if let lastRefresh = store.date(BusWidgetKeys.lastRefreshEpochMs),
+                       BusWidgetFormatting.campusCalendar.isDate(lastRefresh, inSameDayAs: cursor) {
+                        entries.append(BusWidgetEntry(
+                            date: nextMidnight,
+                            content: BusWidgetStateEngine.computeContent(now: nextMidnight, store: store)
+                        ))
+                    }
+                }
+                return Timeline(entries: entries, policy: .never)
             }
             if next >= horizonEnd || entries.count >= maxEntries {
                 reloadAt = next

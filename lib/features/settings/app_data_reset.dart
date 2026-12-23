@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/theme/theme_provider.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
@@ -13,39 +13,62 @@ import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
+import 'package:the_blue_pocket/features/timetable/providers/incoming_file_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
+import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
+import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/active_tab_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/map_focus_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
 
 /// Erases everything the app has saved on this device and returns it to its
 /// first-run state. Consent is cleared too, so the welcome and consent screens
 /// appear again at once (the launch redirect watches the consent provider).
 ///
-/// Returns false, having changed nothing the person can see, if storage could
-/// not be cleared.
+/// Clears persistent storage first so a failure leaves reminders, pinned
+/// routes, and widgets intact. Returns false if storage could not be cleared.
 ///
 /// What it does not touch: widgets and shortcuts the person placed on their home
 /// screen (the launcher owns those), the device's location permission, and
 /// whatever Mapbox holds. The Privacy Policy says so.
 Future<bool> resetAppData(ProviderContainer container) async {
   try {
-    // First: stops the periodic widget refresh and, through widgetSyncProvider,
-    // blanks the home-screen widget.
-    await container.read(pinnedRouteProvider.notifier).unpin();
-    await ReminderService.cancelAll();
-
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.clear()) return false;
   } catch (e, st) {
     debugPrint('Reset app data failed: $e\n$st');
     return false;
+  }
+
+  // Storage is already erased; best-effort cleanup of OS-side schedules and
+  // widget caches follows so a plugin error cannot leave the app half-reset.
+  try {
+    await BusWidgetService.cancelPeriodicRefresh();
+  } catch (e, st) {
+    debugPrint('Cancel widget refresh after reset failed: $e\n$st');
+  }
+  try {
+    await BusWidgetService.clear();
+  } catch (e, st) {
+    debugPrint('Clear bus widget after reset failed: $e\n$st');
+  }
+  try {
+    await QuickLinksWidgetService.clear();
+  } catch (e, st) {
+    debugPrint('Clear quick links widget after reset failed: $e\n$st');
+  }
+  try {
+    await ReminderService.cancelAll();
+  } catch (e, st) {
+    debugPrint('Cancel reminders after reset failed: $e\n$st');
   }
 
   // Each provider still holds the values that were just erased. Invalidating
@@ -69,6 +92,10 @@ Future<bool> resetAppData(ProviderContainer container) async {
     ..invalidate(timetableOverridesProvider)
     ..invalidate(reminderPrefsProvider)
     ..invalidate(activeTabProvider)
+    ..invalidate(mapFocusProvider)
+    ..invalidate(pendingWidgetRouteProvider)
+    ..invalidate(incomingTimetableFileProvider)
+    ..invalidate(timetableOpenRequestProvider)
     // Last: this is what brings the first-run screens back.
     ..invalidate(consentProvider);
 
@@ -86,75 +113,12 @@ Future<bool> resetAppData(ProviderContainer container) async {
 }
 
 /// Asks for confirmation before [resetAppData]. True means "reset".
-Future<bool?> confirmResetAppData(BuildContext context, Translate t) {
-  return showGlassDialog<bool>(
-    context: context,
-    builder: (ctx) {
-      final scheme = Theme.of(ctx).colorScheme;
-
-      return Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                t('reset_title'),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              t('reset_body'),
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(ctx).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor: scheme.onSurface,
-                      side: BorderSide(color: scheme.outline),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: Text(t('action_cancel')),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(ctx).pop(true),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      backgroundColor: scheme.error,
-                      foregroundColor: scheme.onError,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: Text(t('reset_confirm')),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
+Future<bool?> confirmResetAppData(BuildContext context, Translate t) =>
+    showGlassConfirmDialog(
+      context,
+      title: t('reset_title'),
+      body: t('reset_body'),
+      cancelLabel: t('action_cancel'),
+      confirmLabel: t('reset_confirm'),
+      destructive: true,
+    );

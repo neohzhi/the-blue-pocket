@@ -16,9 +16,9 @@ struct BusWidgetBundle: WidgetBundle {
 // file of its own, drag these types into a new `PortalLinksWidget.swift` in Xcode
 // (target membership: BusWidgetExtension only).
 //
-// A tap on a `Link` / `widgetURL` with an https URL is opened by iOS itself (Safari),
-// so the main app is never launched. The URLs and their order mirror `kAcademicLinks`
-// in lib/features/hub/hub_links.dart. Keep the two in sync.
+// A tap on a `Link` / `widgetURL` routes through `thebluepocket://openPortal?id=<id>&homeWidget=1`
+// so the host app opens the portal in its in-app `SFSafariViewController` (never raw Safari).
+// The URLs and their order mirror `kAcademicLinks` in lib/features/hub/hub_links.dart. Keep the two in sync.
 
 struct PortalLinksEntry: TimelineEntry {
     let date: Date
@@ -53,6 +53,9 @@ struct PortalLinksWidget: Widget {
         .configurationDisplayName(PortalLinksStrings.title)
         .description(PortalLinksStrings.description)
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        // Prevent StandBy / iPad Lock Screen background removal on iOS 17+;
+        // a no-op on iOS 16 (verified on macos-latest via ios-verify.yml).
+        .containerBackgroundRemovable(false)
     }
 }
 
@@ -61,6 +64,16 @@ struct PortalQuickLink: Identifiable {
     let symbol: String
     let url: URL
     let title: String
+
+    var launchURL: URL {
+        let fallback = URL(string: "thebluepocket://openPortal?homeWidget=1")!
+        guard var components = URLComponents(string: "thebluepocket://openPortal") else { return fallback }
+        components.queryItems = [
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "homeWidget", value: "1"),
+        ]
+        return components.url ?? fallback
+    }
 }
 
 enum PortalLinksStrings {
@@ -218,7 +231,16 @@ struct PortalLinksView: View {
                 grid(Array(links.prefix(4)))
             }
         default:
-            grid(Array(links.prefix(isAccessibilitySize ? 4 : 8)))
+            if isAccessibilitySize {
+                ViewThatFits(in: .vertical) {
+                    grid(Array(links.prefix(4)))
+                    grid(Array(links.prefix(3)))
+                    grid(Array(links.prefix(2)))
+                    grid(Array(links.prefix(1)))
+                }
+            } else {
+                grid(Array(links.prefix(8)))
+            }
         }
     }
 
@@ -242,7 +264,7 @@ struct PortalLinksView: View {
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .widgetURL(first.url)
+            .widgetURL(first.launchURL)
         }
     }
 
@@ -251,7 +273,7 @@ struct PortalLinksView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: count)
         return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(items) { item in
-                Link(destination: item.url) {
+                Link(destination: item.launchURL) {
                     tile(item)
                 }
             }
@@ -292,6 +314,7 @@ struct PortalLinksView: View {
             Image(systemName: symbol)
                 .font(.system(size: size * 0.46, weight: .semibold))
                 .foregroundColor(BusWidgetColors.nextBusRowFg)
+                .widgetAccentable()
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

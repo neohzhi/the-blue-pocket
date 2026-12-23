@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
@@ -27,7 +29,7 @@ class AppNavItem {
 /// do not fit even at normal size it switches to icon-only. Each tab keeps a
 /// tooltip and a screen-reader label either way, so nothing is lost and every
 /// tab keeps its full-height tap target.
-class AppNavBar extends StatelessWidget {
+class AppNavBar extends StatefulWidget {
   final List<AppNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onSelected;
@@ -115,6 +117,64 @@ class AppNavBar extends StatelessWidget {
   }
 
   @override
+  State<AppNavBar> createState() => _AppNavBarState();
+}
+
+class _AppNavBarState extends State<AppNavBar> {
+  double? _cachedTabWidth;
+  List<String>? _cachedLabels;
+  TextScaler? _cachedScaler;
+  TextDirection? _cachedDirection;
+  Locale? _cachedLocale;
+  TextStyle? _cachedDefaultStyle;
+  double? _cachedCap;
+  double _cachedExtraHeight = 0.0;
+
+  (double?, double) _measureLayout(BuildContext context, double tabWidth) {
+    final labels = [for (final item in widget.items) item.label];
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final defaultStyle = DefaultTextStyle.of(context).style;
+
+    if (_cachedTabWidth == tabWidth &&
+        listEquals(_cachedLabels, labels) &&
+        _cachedScaler == scaler &&
+        _cachedDirection == direction &&
+        _cachedLocale == locale &&
+        _cachedDefaultStyle == defaultStyle) {
+      return (_cachedCap, _cachedExtraHeight);
+    }
+
+    final cap = AppNavBar.labelScaleCap(context, labels, tabWidth);
+    final extraHeight = cap == null
+        ? 0.0
+        : math.max(
+            0.0,
+            measureLineHeight(
+                  context,
+                  AppNavBar._fitStyle,
+                  scaler: scaler.clamp(maxScaleFactor: cap),
+                ) -
+                measureLineHeight(
+                  context,
+                  AppNavBar._fitStyle,
+                  scaler: TextScaler.noScaling,
+                ),
+          );
+
+    _cachedTabWidth = tabWidth;
+    _cachedLabels = labels;
+    _cachedScaler = scaler;
+    _cachedDirection = direction;
+    _cachedLocale = locale;
+    _cachedDefaultStyle = defaultStyle;
+    _cachedCap = cap;
+    _cachedExtraHeight = extraHeight;
+    return (cap, extraHeight);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -125,45 +185,26 @@ class AppNavBar extends StatelessWidget {
         child: GlassCard(
           borderRadius: 28,
           padding: const EdgeInsets.all(4),
-          enableBlur: blurBackdrop,
+          enableBlur: widget.blurBackdrop,
           fillColor: isDark
               ? UniMapColors.surfaceDarkCard.withValues(
-                  alpha: blurBackdrop ? 0.78 : 0.94,
+                  alpha: widget.blurBackdrop ? 0.78 : 0.94,
                 )
-              : Colors.white.withValues(alpha: blurBackdrop ? 0.82 : 0.94),
-          blur: 24,
+              : Colors.white.withValues(
+                  alpha: widget.blurBackdrop ? 0.82 : 0.94,
+                ),
+          blur: 12,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final tabWidth = constraints.maxWidth / items.length;
-              final cap = labelScaleCap(context, [
-                for (final item in items) item.label,
-              ], tabWidth);
+              final tabWidth = constraints.maxWidth / widget.items.length;
+              final (cap, extraHeight) = _measureLayout(context, tabWidth);
               final showLabels = cap != null;
-
-              // Grow the bar by exactly the extra height the scaled label
-              // needs, so a larger label never overflows its tab.
-              final extraHeight = cap == null
-                  ? 0.0
-                  : math.max(
-                      0.0,
-                      measureLineHeight(
-                            context,
-                            _fitStyle,
-                            scaler: MediaQuery.textScalerOf(context)
-                                .clamp(maxScaleFactor: cap),
-                          ) -
-                          measureLineHeight(
-                            context,
-                            _fitStyle,
-                            scaler: TextScaler.noScaling,
-                          ),
-                    );
-              final height = baseHeight + extraHeight;
+              final height = AppNavBar.baseHeight + extraHeight;
 
               return SizedBox(
                 height: height,
                 child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: cap ?? maxLabelScale,
+                  maxScaleFactor: cap ?? AppNavBar.maxLabelScale,
                   child: Theme(
                     data: Theme.of(context).copyWith(
                       navigationBarTheme: NavigationBarThemeData(
@@ -180,12 +221,12 @@ class AppNavBar extends StatelessWidget {
                           );
 
                           return TextStyle(
-                            fontSize: _labelFontSize,
+                            fontSize: AppNavBar._labelFontSize,
                             fontWeight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                             color: isSelected
-                                ? scheme.primary
+                                ? scheme.primaryText
                                 : scheme.onSurfaceVariant.withValues(
                                     alpha: 0.8,
                                   ),
@@ -195,10 +236,10 @@ class AppNavBar extends StatelessWidget {
                     ),
                     child: NavigationBar(
                       height: height,
-                      selectedIndex: currentIndex,
+                      selectedIndex: widget.currentIndex,
                       backgroundColor: Colors.transparent,
                       elevation: 0,
-                      onDestinationSelected: onSelected,
+                      onDestinationSelected: widget.onSelected,
                       labelBehavior: showLabels
                           ? NavigationDestinationLabelBehavior.alwaysShow
                           : NavigationDestinationLabelBehavior.alwaysHide,
@@ -215,7 +256,7 @@ class AppNavBar extends StatelessWidget {
                         return null;
                       }),
                       destinations: [
-                        for (final item in items)
+                        for (final item in widget.items)
                           NavigationDestination(
                             tooltip: item.label,
                             icon: _icon(item, item.icon, showLabels),
@@ -223,7 +264,7 @@ class AppNavBar extends StatelessWidget {
                               item,
                               item.selectedIcon,
                               showLabels,
-                              color: scheme.primary,
+                              color: scheme.primaryText,
                             ),
                             label: item.label,
                           ),

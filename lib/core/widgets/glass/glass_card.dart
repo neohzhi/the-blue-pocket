@@ -24,10 +24,6 @@ class GlassCard extends StatefulWidget {
   /// blur is very expensive.
   final bool enableBlur;
 
-  /// Shares one blur pass with sibling cards via [BackdropFilter.grouped]. Use
-  /// for cards repeated in a list, with a [BackdropGroup] ancestor.
-  final bool useGroupedFilter;
-
   /// Screen-reader label used when [onTap] is set. Falls back to the text
   /// inside [child].
   final String? semanticLabel;
@@ -56,7 +52,6 @@ class GlassCard extends StatefulWidget {
     this.showShadow = true,
     this.border,
     this.enableBlur = true,
-    this.useGroupedFilter = false,
     this.semanticLabel,
     this.semanticIsToggle = false,
     this.semanticSelected,
@@ -69,12 +64,12 @@ class GlassCard extends StatefulWidget {
 
 class _GlassCardState extends State<GlassCard>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+  AnimationController? _controller;
+  Animation<double>? _scaleAnimation;
 
   /// True while the card shows its keyboard / D-pad focus ring. A notifier
   /// keeps focus changes from rebuilding the blur subtree.
-  final ValueNotifier<bool> _focused = ValueNotifier<bool>(false);
+  ValueNotifier<bool>? _focused;
 
   /// Created once so [FocusableActionDetector] doesn't get a new map per build.
   late final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
@@ -86,24 +81,37 @@ class _GlassCardState extends State<GlassCard>
     ),
   };
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
+  void _ensureInteractive() {
+    if (_controller != null) return;
+    final controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 90),
       reverseDuration: const Duration(milliseconds: 100),
     );
+    _controller = controller;
     _scaleAnimation = Tween<double>(
       begin: 1.0,
       end: 0.97,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.decelerate));
+    ).animate(CurvedAnimation(parent: controller, curve: Curves.decelerate));
+    _focused = ValueNotifier<bool>(false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.onTap != null) _ensureInteractive();
+  }
+
+  @override
+  void didUpdateWidget(GlassCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onTap != null) _ensureInteractive();
   }
 
   @override
   void dispose() {
-    _focused.dispose();
-    _controller.dispose();
+    _focused?.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -118,10 +126,11 @@ class _GlassCardState extends State<GlassCard>
   /// tap, but skips the haptic since there is nothing to feel on a keyboard.
   Future<void> _activateFromKeyboard() async {
     final onTap = widget.onTap;
-    if (onTap == null || !widget.enabled) return;
+    final controller = _controller;
+    if (onTap == null || !widget.enabled || controller == null) return;
     onTap();
-    await _controller.forward();
-    if (mounted) await _controller.reverse();
+    await controller.forward();
+    if (mounted) await controller.reverse();
   }
 
   @override
@@ -165,21 +174,13 @@ class _GlassCardState extends State<GlassCard>
 
     final Widget surface = !doBlur
         ? filledChild
-        : (widget.useGroupedFilter
-              ? BackdropFilter.grouped(
-                  filter: ImageFilter.blur(
-                    sigmaX: widget.blur,
-                    sigmaY: widget.blur,
-                  ),
-                  child: filledChild,
-                )
-              : BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: widget.blur,
-                    sigmaY: widget.blur,
-                  ),
-                  child: filledChild,
-                ));
+        : BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: widget.blur,
+              sigmaY: widget.blur,
+            ),
+            child: filledChild,
+          );
 
     final Widget clipped = ClipRRect(
       borderRadius: radius,
@@ -193,7 +194,7 @@ class _GlassCardState extends State<GlassCard>
                 surface,
                 Positioned.fill(
                   child: _FocusRing(
-                    focused: _focused,
+                    focused: _focused!,
                     borderRadius: radius,
                     color: scheme.primary,
                   ),
@@ -214,6 +215,9 @@ class _GlassCardState extends State<GlassCard>
     );
 
     if (widget.onTap != null) {
+      final controller = _controller!;
+      final scaleAnimation = _scaleAnimation!;
+      final focusedNotifier = _focused!;
       // Adds a focus stop, Enter / Space (ActivateIntent) and a click cursor
       // so keyboards, D-pads and desktop / web pointers can use the card.
       // Touch and screen readers are unchanged.
@@ -222,24 +226,24 @@ class _GlassCardState extends State<GlassCard>
         mouseCursor: widget.enabled
             ? SystemMouseCursors.click
             : MouseCursor.defer,
-        onShowFocusHighlight: (focused) => _focused.value = focused,
+        onShowFocusHighlight: (focused) => focusedNotifier.value = focused,
         actions: _actions,
         child: GestureDetector(
           // Handled by the Semantics wrapper below to avoid a duplicate tap
           // target.
           excludeFromSemantics: true,
-          onTapDown: widget.enabled ? (_) => _controller.forward() : null,
+          onTapDown: widget.enabled ? (_) => controller.forward() : null,
           onTapUp: widget.enabled
               ? (_) {
-                  _controller.reverse();
+                  controller.reverse();
                   _handleTap();
                 }
               : null,
-          onTapCancel: widget.enabled ? () => _controller.reverse() : null,
+          onTapCancel: widget.enabled ? () => controller.reverse() : null,
           child: AnimatedBuilder(
-            animation: _scaleAnimation,
+            animation: scaleAnimation,
             builder: (context, child) =>
-                Transform.scale(scale: _scaleAnimation.value, child: child),
+                Transform.scale(scale: scaleAnimation.value, child: child),
             child: content,
           ),
         ),

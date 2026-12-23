@@ -19,7 +19,7 @@ class CampusNotifier extends Notifier<int> {
   }
 
   Future<void> setCampus(int index) async {
-    if (state == index) return;
+    if (index < 0 || index >= campuses.length || state == index) return;
 
     state = index;
 

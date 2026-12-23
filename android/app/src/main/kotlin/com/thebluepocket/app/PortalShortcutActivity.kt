@@ -23,10 +23,13 @@ class PortalShortcutActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val url = intent?.dataString
-        val valid = intent?.action == PortalShortcuts.ACTION_OPEN && PortalUrlPolicy.isAllowed(url)
+        val normalizedUrl = if (intent?.action == PortalShortcuts.ACTION_OPEN) {
+            PortalUrlPolicy.normalizeAllowed(intent?.dataString)
+        } else {
+            null
+        }
 
-        if (valid) openInBrowser(Uri.parse(url)) else showFailure()
+        if (normalizedUrl != null) openInBrowser(Uri.parse(normalizedUrl)) else showFailure()
 
         // Finishing here (before the browser is on screen) leaves no empty app screen behind
         // and makes Back from the browser return to wherever the user was.
@@ -47,6 +50,9 @@ class PortalShortcutActivity : Activity() {
             tabs.launchUrl(this, uri)
         } catch (_: ActivityNotFoundException) {
             // No browser installed or enabled.
+            showFailure()
+        } catch (_: SecurityException) {
+            // Restricted/work-profile browser policy blocked launching.
             showFailure()
         }
     }

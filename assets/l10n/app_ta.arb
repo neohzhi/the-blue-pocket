@@ -670,5 +670,8 @@
   "timetable_save_desc": "கால அட்டவணைக் கோப்பை இந்த தொலைபேசியில் வைத்துக்கொள்ளவும்",
   "timetable_import_desc": "நண்பர் அனுப்பிய கோப்பைப் பயன்படுத்தவும்",
   "reminders_menu_desc": "ஒவ்வொரு வகுப்புக்கும் முன் அறிவிப்பைப் பெறவும்",
-  "timetable_change_desc": "வேறு குழுவின் கால அட்டவணைக்கு மாறவும்"
+  "timetable_change_desc": "வேறு குழுவின் கால அட்டவணைக்கு மாறவும்",
+  "place_richiamo_coffee": "Richiamo Coffee UniMAP",
+  "place_summer_cafe": "Summer Cafe",
+  "place_he_and_she_coffee": "He & She Coffee"
 }

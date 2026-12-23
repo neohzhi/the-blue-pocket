@@ -30,7 +30,7 @@ class QuickChip extends ConsumerWidget {
       semanticLabel: localizedLabel,
       onTap: () => onTap(labelKey),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(

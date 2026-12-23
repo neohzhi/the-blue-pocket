@@ -115,6 +115,14 @@ internal object BusWidgetPresenter {
                     target = card.resumesAtMs,
                 )
             }
+            is BusWidgetCard.NoService -> {
+                setTicking(data, false)
+                presentation(
+                    Body.Status(s(BusWidgetKeys.NO_SERVICE_MESSAGE).ifEmpty { statusMessage }),
+                    badge = noServiceLabel,
+                    tone = "muted",
+                )
+            }
             is BusWidgetCard.Ended -> {
                 setTicking(data, false)
                 presentation(

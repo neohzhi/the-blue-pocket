@@ -213,3 +213,111 @@ bool hasRouteStopPassed(
   }
   return (last, next);
 }
+
+/// A campus wall-clock [DateTime] for [tod] on [campusDay]'s calendar date.
+DateTime campusDateAt(DateTime campusDay, TimeOfDay tod) => DateTime(
+  campusDay.year,
+  campusDay.month,
+  campusDay.day,
+  tod.hour,
+  tod.minute,
+);
+
+/// Whether the stop at [offsetMinutes] after [departure] has been reached at
+/// [now] (comparing at whole-minute precision across midnight).
+bool hasDepartureStopPassed(
+  DateTime departure,
+  int offsetMinutes,
+  DateTime now,
+) {
+  final nowMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+  final stopAt = departure.add(Duration(minutes: offsetMinutes));
+  return !nowMinute.isBefore(stopAt);
+}
+
+/// Schedule state for [route] at campus wall-clock time [campusNow], including
+/// any late-night bus from the previous campus day that has not finished yet.
+class ResolvedScheduleState {
+  final DateTime? lastBus;
+  final DateTime? nextBus;
+  final bool hasTodayService;
+  final bool lastBusCompleted;
+  final bool isCarryover;
+  final List<DateTime> todayDepartures;
+  final List<DateTime> carryoverDepartures;
+
+  const ResolvedScheduleState({
+    required this.lastBus,
+    required this.nextBus,
+    required this.hasTodayService,
+    required this.lastBusCompleted,
+    required this.isCarryover,
+    required this.todayDepartures,
+    required this.carryoverDepartures,
+  });
+}
+
+/// Resolves [route]'s live state at [campusNow], carrying over active
+/// overnight trips (e.g. `23:00 → 00:20`) and exact-`00:00` arrivals from the
+/// previous campus day without disturbing today's first/last departure logic.
+ResolvedScheduleState resolveScheduleState(
+  RouteDefinition route,
+  DateTime campusNow,
+) {
+  final tripMinutes = finalStopOffset(route.stops);
+  final yesterday = DateTime(
+    campusNow.year,
+    campusNow.month,
+    campusNow.day - 1,
+  );
+  final yesterdaySchedule = route.getSchedule(yesterday);
+  final todaySchedule = route.getSchedule(campusNow);
+
+  final carryoverDepartures = <DateTime>[
+    for (final dep in yesterdaySchedule)
+      if (timeOfDayToMinutes(dep) + tripMinutes >= 1440)
+        campusDateAt(yesterday, dep),
+  ];
+  final todayDepartures = <DateTime>[
+    for (final dep in todaySchedule) campusDateAt(campusNow, dep),
+  ];
+
+  final nowMinute = DateTime(
+    campusNow.year,
+    campusNow.month,
+    campusNow.day,
+    campusNow.hour,
+    campusNow.minute,
+  );
+
+  DateTime? todayLast;
+  DateTime? todayNext;
+  for (final dep in todayDepartures) {
+    if (!dep.isAfter(nowMinute)) {
+      todayLast = dep;
+    } else {
+      todayNext ??= dep;
+    }
+  }
+
+  DateTime? activeCarryover;
+  for (final dep in carryoverDepartures) {
+    if (!hasDepartureStopPassed(dep, tripMinutes, campusNow)) {
+      activeCarryover = dep;
+    }
+  }
+
+  final lastBus = todayLast ?? activeCarryover;
+  final lastBusCompleted =
+      lastBus != null && hasDepartureStopPassed(lastBus, tripMinutes, campusNow);
+
+  return ResolvedScheduleState(
+    lastBus: lastBus,
+    nextBus: todayNext,
+    hasTodayService: todayDepartures.isNotEmpty,
+    lastBusCompleted: lastBusCompleted,
+    isCarryover: todayLast == null && activeCarryover != null,
+    todayDepartures: todayDepartures,
+    carryoverDepartures: carryoverDepartures,
+  );
+}

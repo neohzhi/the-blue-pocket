@@ -198,6 +198,7 @@ class OptionTile extends StatelessWidget {
         onTap: onTap,
         child: ListTile(
           selected: isSelected,
+          selectedColor: scheme.primaryText,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

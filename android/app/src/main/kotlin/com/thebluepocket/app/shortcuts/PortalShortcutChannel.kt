@@ -19,7 +19,7 @@ internal class PortalShortcutChannel(private val activity: Activity) {
         // Pinning relies on API 26's confirmation flow; older devices report "unsupported".
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             when (call.method) {
-                "isPinSupported", "requestPin", "sync" -> result.success(false)
+                "isPinSupported", "isSyncSupported", "requestPin", "sync" -> result.success(false)
                 "pinnedIds" -> result.success(emptyList<String>())
                 else -> result.notImplemented()
             }
@@ -29,6 +29,8 @@ internal class PortalShortcutChannel(private val activity: Activity) {
         try {
             when (call.method) {
                 "isPinSupported" -> result.success(PortalShortcuts.isPinSupported(activity))
+
+                "isSyncSupported" -> result.success(true)
 
                 "requestPin" -> {
                     val spec = PortalShortcutSpec.fromMap(call.arguments as? Map<*, *>)

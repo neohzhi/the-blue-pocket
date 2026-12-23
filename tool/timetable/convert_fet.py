@@ -86,8 +86,15 @@ def parse_classes(subgroup, errors):
                 errors.append(f"{raw!r}: unreadable hour {hour.get('name')!r}")
                 current = None
                 continue
-            start = int(match[1]) * 60 + int(match[2])
-            end = int(match[3]) * 60 + int(match[4])
+            h1, m1, h2, m2 = map(int, match.groups())
+            valid_start = 0 <= h1 <= 23 and 0 <= m1 <= 59
+            valid_end = (0 <= h2 <= 23 and 0 <= m2 <= 59) or (h2 == 24 and m2 == 0)
+            if not (valid_start and valid_end):
+                errors.append(f"{raw!r}: invalid hour {hour.get('name')!r}")
+                current = None
+                continue
+            start = h1 * 60 + m1
+            end = h2 * 60 + m2
             if end <= start:
                 errors.append(f"{raw!r}: hour {hour.get('name')!r} ends before it starts")
                 current = None
@@ -95,6 +102,7 @@ def parse_classes(subgroup, errors):
             activity_id = activity.get("id")
             if (
                 current
+                and activity_id
                 and current["activity"] == activity_id
                 and 0 <= start - current["end"] <= MAX_HOUR_GAP
             ):

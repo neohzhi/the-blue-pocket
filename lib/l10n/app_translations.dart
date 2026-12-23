@@ -83,11 +83,12 @@ String translateKey(
     return true;
   }());
 
-  var text = found ?? key;
-  if (params != null) {
-    for (final entry in params.entries) {
-      text = text.replaceAll('{${entry.key}}', entry.value);
-    }
-  }
-  return text;
+  final text = found ?? key;
+  if (params == null || params.isEmpty) return text;
+  return text.replaceAllMapped(
+    _paramPattern,
+    (match) => params[match[1]!] ?? match[0]!,
+  );
 }
+
+final RegExp _paramPattern = RegExp(r'\{([A-Za-z0-9_]+)\}');

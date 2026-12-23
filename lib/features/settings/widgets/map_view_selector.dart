@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
@@ -71,7 +72,7 @@ class MapViewSelector extends ConsumerWidget {
               side: BorderSide.none,
               backgroundColor: Colors.transparent,
               selectedBackgroundColor: scheme.primary.withValues(alpha: 0.20),
-              selectedForegroundColor: scheme.primary,
+              selectedForegroundColor: scheme.primaryText,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

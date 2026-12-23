@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/theme_provider.dart';
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
@@ -23,21 +25,13 @@ class ThemeSelector extends ConsumerWidget {
     List<String> labels,
     double totalWidth,
   ) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
     final segmentWidth = totalWidth / labels.length;
 
     for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: _labelStyle),
-        maxLines: 1,
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      final needed = painter.width + _segmentChrome;
-      painter.dispose();
-
-      if (needed > segmentWidth) return false;
+      if (measureTextWidth(context, label, _labelStyle) + _segmentChrome >
+          segmentWidth) {
+        return false;
+      }
     }
     return true;
   }
@@ -93,7 +87,7 @@ class ThemeSelector extends ConsumerWidget {
                 side: BorderSide.none,
                 backgroundColor: Colors.transparent,
                 selectedBackgroundColor: scheme.primary.withValues(alpha: 0.20),
-                selectedForegroundColor: scheme.primary,
+                selectedForegroundColor: scheme.primaryText,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

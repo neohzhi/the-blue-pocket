@@ -56,12 +56,14 @@ struct BusWidgetView: View {
     }
 
     private var openURL: URL {
-        let fallback = URL(string: BusWidgetKeys.openTransitURL)!
+        let fallback = URL(string: "\(BusWidgetKeys.openTransitURL)?homeWidget=1")!
         guard var components = URLComponents(string: BusWidgetKeys.openTransitURL) else { return fallback }
+        var items = [URLQueryItem(name: "homeWidget", value: "1")]
         let routeId = entry.content.routeId
         if !routeId.isEmpty {
-            components.queryItems = [URLQueryItem(name: "routeId", value: routeId)]
+            items.append(URLQueryItem(name: "routeId", value: routeId))
         }
+        components.queryItems = items
         return components.url ?? fallback
     }
 
@@ -88,18 +90,19 @@ struct BusWidgetView: View {
                 plan(rows: 1, chip: true)
                 plan(rows: 1, chip: false)
                 plan(rows: 0, chip: false)
+                plan(rows: 0, chip: false, compactStop: true)
             }
         case .status, .empty:
             plan(rows: 0, chip: false)
         }
     }
 
-    private func plan(rows: Int, chip: Bool) -> some View {
+    private func plan(rows: Int, chip: Bool, compactStop: Bool = false) -> some View {
         let data = entry.content
         return VStack(alignment: .leading, spacing: 0) {
-            HeaderView(content: data, compact: compact)
+            HeaderView(content: data, compact: compact, compactStop: compactStop)
             Spacer(minLength: 0)
-            BodyView(content: data.body, maxRows: rows, showChip: chip)
+            BodyView(content: data.body, maxRows: rows, showChip: chip, compactStop: compactStop)
             Spacer(minLength: 0)
         }
     }
@@ -112,20 +115,21 @@ struct BusWidgetView: View {
 private struct HeaderView: View {
     let content: BusWidgetContent
     let compact: Bool
+    var compactStop: Bool = false
 
     var body: some View {
         if compact {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     IconChip()
-                    TitleBlock(content: content)
+                    TitleBlock(content: content, compactStop: compactStop)
                 }
                 StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
             }
         } else {
             HStack(spacing: 0) {
                 IconChip()
-                TitleBlock(content: content)
+                TitleBlock(content: content, compactStop: compactStop)
                     .padding(.leading, 8)
                     .layoutPriority(0)
                 StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
@@ -151,6 +155,7 @@ private struct IconChip: View {
 
 private struct TitleBlock: View {
     let content: BusWidgetContent
+    var compactStop: Bool = false
     @ScaledMetric(relativeTo: .caption) private var routeSize: CGFloat = 12
     @ScaledMetric(relativeTo: .caption2) private var updatedSize: CGFloat = 10
 
@@ -160,13 +165,13 @@ private struct TitleBlock: View {
                 .font(.system(size: min(routeSize, 18), weight: .bold))
                 .tracking(0.24)
                 .foregroundStyle(BusWidgetColors.textSecondary)
-                .lineLimit(2)
+                .lineLimit(compactStop ? 1 : 2)
                 .minimumScaleFactor(0.8)
             if !content.updatedAtText.isEmpty {
                 Text(content.updatedAtText)
                     .font(.system(size: min(updatedSize, 14)))
                     .foregroundStyle(BusWidgetColors.textMuted)
-                    .lineLimit(2)
+                    .lineLimit(compactStop ? 1 : 2)
                     .minimumScaleFactor(0.8)
             }
         }
@@ -193,6 +198,7 @@ private struct StatusBadge: View {
                 .padding(.vertical, 3)
                 .background(Capsule().fill(BusWidgetColors.badgeBg(tone)))
                 .overlay(Capsule().strokeBorder(BusWidgetColors.badgeStroke(tone), lineWidth: 1))
+                .widgetAccentable()
                 .frame(maxWidth: 112, alignment: .trailing)
         }
     }
@@ -223,6 +229,7 @@ private struct BodyView: View {
     let content: BusWidgetBody
     let maxRows: Int
     let showChip: Bool
+    var compactStop: Bool = false
     @ScaledMetric(relativeTo: .caption) private var statusSize: CGFloat = 12
 
     var body: some View {
@@ -243,7 +250,8 @@ private struct BodyView: View {
             StopsSection(
                 caption: caption, stopName: stopName, headline: headline, shortETA: shortETA,
                 rows: Array(rows.prefix(maxRows)),
-                busRow: showChip ? busRow : nil
+                busRow: showChip ? busRow : nil,
+                compactStop: compactStop
             )
         }
     }
@@ -261,6 +269,7 @@ private struct StopsSection: View {
     let shortETA: String
     let rows: [StopRow]
     let busRow: BusRow?
+    var compactStop: Bool = false
 
     /// systemSmall is ~130pt of text width: the full "10:45 AM · Arriving in
     /// 4 min" sentence cannot fit one line there (it used to be truncated
@@ -274,27 +283,48 @@ private struct StopsSection: View {
         VStack(alignment: .leading, spacing: 0) {
             // Next stop + live countdown.
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if !caption.isEmpty {
-                        Text(caption)
-                            .font(.system(size: min(captionSize, 14), weight: .bold))
-                            .tracking(0.57)
-                            .foregroundStyle(BusWidgetColors.nextBusRowFg)
-                            .lineLimit(1)
-                            .fixedSize()
+                if family == .systemSmall {
+                    VStack(alignment: .leading, spacing: 1) {
+                        if !caption.isEmpty {
+                            Text(caption)
+                                .font(.system(size: min(captionSize, 14), weight: .bold))
+                                .tracking(0.57)
+                                .foregroundStyle(BusWidgetColors.nextBusRowFg)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Text(stopName)
+                            .font(.system(size: min(stopSize, 18), weight: .bold))
+                            .foregroundStyle(BusWidgetColors.textSecondary)
+                            .lineLimit(compactStop ? 1 : 2)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(stopName)
-                        .font(.system(size: min(stopSize, 18), weight: .bold))
-                        .foregroundStyle(BusWidgetColors.textSecondary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if !caption.isEmpty {
+                            Text(caption)
+                                .font(.system(size: min(captionSize, 14), weight: .bold))
+                                .tracking(0.57)
+                                .foregroundStyle(BusWidgetColors.nextBusRowFg)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                        Text(stopName)
+                            .font(.system(size: min(stopSize, 18), weight: .bold))
+                            .foregroundStyle(BusWidgetColors.textSecondary)
+                            .lineLimit(compactStop ? 1 : 2)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Text(heroText)
                     .font(.system(size: family == .systemSmall ? min(heroSmallSize, 36) : min(heroRegularSize, 28), weight: .bold))
                     .foregroundStyle(BusWidgetColors.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(family == .systemSmall ? 0.55 : 0.65)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                     .widgetAccentable()
             }
             .padding(.top, 8)

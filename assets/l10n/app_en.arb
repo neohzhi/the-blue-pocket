@@ -670,5 +670,8 @@
   "timetable_save_desc": "Keep the timetable file on this phone",
   "timetable_import_desc": "Use a file a friend sent you",
   "reminders_menu_desc": "Get a notification before each class",
-  "timetable_change_desc": "Switch to another group's timetable"
+  "timetable_change_desc": "Switch to another group's timetable",
+  "place_richiamo_coffee": "Richiamo Coffee UniMAP",
+  "place_summer_cafe": "Summer Cafe",
+  "place_he_and_she_coffee": "He & She Coffee"
 }

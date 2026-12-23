@@ -14,11 +14,16 @@ const int kShareVersion = 1;
 /// A real timetable is a few KB. Anything near this is not one.
 const int kShareMaxBytes = 256 * 1024;
 
+/// Longest room name accepted in edits and shared files. Bundled official
+/// rooms reach 98 characters.
+const int kMaxRoomLength = 120;
+
 const int _maxEdits = 500;
 const int _maxHidden = 500;
 const int _maxAdded = 200;
 const int _maxKey = 100;
 const int _maxName = 120;
+const int _maxTag = 120;
 const int _maxShort = 60;
 
 enum TimetableShareProblem {
@@ -129,10 +134,45 @@ SharedTimetable _decode(Map<dynamic, dynamic> root) {
   if (inner > kOverridesVersion) {
     throw const TimetableShareException(TimetableShareProblem.newerVersion);
   }
-  final changes = TimetableOverrides.fromJson(json);
-  if (changes.selectionId != selectionId(selection)) _invalid();
+  final rawChanges = TimetableOverrides.fromJson(json);
+  if (rawChanges.selectionId != selectionId(selection)) _invalid();
+  final changes = TimetableOverrides(
+    selectionId: rawChanges.selectionId,
+    edits: {
+      for (final e in rawChanges.edits.entries)
+        // Preserve '' sentinel on ClassPatch.room ("room cleared"); trim whitespace.
+        e.key: e.value.room == null
+            ? e.value
+            : ClassPatch(
+                name: e.value.name,
+                room: e.value.room!.trim(),
+                day: e.value.day,
+                start: e.value.start,
+                end: e.value.end,
+                kind: e.value.kind,
+                base: e.value.base,
+              ),
+    },
+    hidden: rawChanges.hidden,
+    added: [
+      for (final a in rawChanges.added)
+        a.withDetails(
+          name: a.name,
+          room: _trimmedOrNull(a.room),
+          day: a.day,
+          start: a.start,
+          end: a.end,
+          kind: a.kind,
+        ),
+    ],
+  );
   _checkChanges(changes);
   return SharedTimetable(selection: selection, changes: changes);
+}
+
+String? _trimmedOrNull(String? value) {
+  final trimmed = value?.trim();
+  return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
 }
 
 void _checkChanges(TimetableOverrides c) {
@@ -155,8 +195,8 @@ void _checkChanges(TimetableOverrides c) {
     }
     if (!isSaneClass(a) ||
         a.code.length > _maxShort ||
-        (a.tag?.length ?? 0) > _maxShort ||
-        (a.room?.length ?? 0) > _maxShort) {
+        (a.tag?.length ?? 0) > _maxTag ||
+        (a.room?.length ?? 0) > kMaxRoomLength) {
       _invalid();
     }
   }
@@ -167,7 +207,7 @@ void _checkPatch(ClassPatch p) {
   if (name != null && (name.trim().isEmpty || name.length > _maxName)) {
     _invalid();
   }
-  if ((p.room?.length ?? 0) > _maxShort) _invalid();
+  if ((p.room?.length ?? 0) > kMaxRoomLength) _invalid();
   final day = p.day;
   if (day != null && (day < 1 || day > 7)) _invalid();
   final start = p.start;
@@ -195,11 +235,17 @@ bool isSaneClass(ClassEntry c) =>
     c.name.trim().isNotEmpty &&
     c.name.length <= _maxName;
 
-/// Whether [changes] leave [official] with only classes the app can show. An
-/// edit that sets only the end or only the start can break a class once it is
-/// applied, which [decodeSharedTimetable] cannot see without the official
-/// classes.
+/// Whether [changes] leave [official] with only classes the app can show,
+/// including hidden classes that have edits (so restoring them later cannot
+/// produce an invalid time range).
 bool changesApplySanely(
   List<ClassEntry> official,
   TimetableOverrides changes,
-) => applyOverrides(official, changes).every(isSaneClass);
+) {
+  if (!applyOverrides(official, changes).every(isSaneClass)) return false;
+  for (final c in official) {
+    final patch = changes.edits[c.key];
+    if (patch != null && !isSaneClass(patch.apply(c))) return false;
+  }
+  return true;
+}

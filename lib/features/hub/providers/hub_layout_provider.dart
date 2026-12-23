@@ -32,8 +32,12 @@ class HubLayoutNotifier extends Notifier<HubLayout> {
     } catch (e) {
       debugPrint('HubLayoutNotifier.load failed: $e');
     }
-    await _publishToWidgets();
   }
+
+  /// Publishes the current layout and titles to the iOS Quick Links widget.
+  /// Deferred post-frame at startup so it does not block first frame or race
+  /// with `localeProvider.load()`.
+  Future<void> publishToWidgets() => _publishToWidgets();
 
   Future<void> move(String id, int newIndex) =>
       _commit(state.moved(kAcademicLinks, id, newIndex));

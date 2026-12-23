@@ -3,9 +3,13 @@ package com.thebluepocket.app.widget
 import android.content.SharedPreferences
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 /** Text and date helpers shared by the presenter and the refresh logic. */
 internal object BusWidgetFormat {
+    /** Fixed UTC+8 matching Dart's `kCampusUtcOffset` (Malaysia has no DST). */
+    private val CAMPUS_TIME_ZONE: TimeZone = TimeZone.getTimeZone("GMT+08:00")
+
     /** A translation key that leaked through untranslated: lowercase snake_case, no spaces. */
     private val RAW_KEY_REGEX = Regex("^[a-z][a-z0-9]*(_[a-z0-9]+)+$")
 
@@ -21,9 +25,9 @@ internal object BusWidgetFormat {
         return result
     }
 
-    /** Formats time using the same 12-hour format as Dart. */
+    /** Formats time using the same 12-hour campus-time (UTC+8) format as Dart. */
     fun formatTime12h(epochMillis: Long): String {
-        val cal = Calendar.getInstance().apply { timeInMillis = epochMillis }
+        val cal = Calendar.getInstance(CAMPUS_TIME_ZONE).apply { timeInMillis = epochMillis }
         val hour24 = cal.get(Calendar.HOUR_OF_DAY)
         val minute = cal.get(Calendar.MINUTE)
         val hour12 = if (hour24 % 12 == 0) 12 else hour24 % 12
@@ -49,10 +53,20 @@ internal object BusWidgetFormat {
     }
 
     fun isSameLocalDay(a: Long, b: Long): Boolean {
-        val ca = Calendar.getInstance().apply { timeInMillis = a }
-        val cb = Calendar.getInstance().apply { timeInMillis = b }
+        val ca = Calendar.getInstance(CAMPUS_TIME_ZONE).apply { timeInMillis = a }
+        val cb = Calendar.getInstance(CAMPUS_TIME_ZONE).apply { timeInMillis = b }
         return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) &&
             ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
     }
+
+    /** Epoch ms of 00:00:00.000 UTC+8 on [epochMillis]'s campus calendar day. */
+    fun campusDayStartMs(epochMillis: Long): Long =
+        Calendar.getInstance(CAMPUS_TIME_ZONE).apply {
+            timeInMillis = epochMillis
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
 
 }

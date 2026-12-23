@@ -43,6 +43,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String? _currentStyleUri;
   Timer? _filterDebounceTimer;
   Timer? _popAnimationTimer;
+  Timer? _hidePinTimer;
   PoiMarker? _activeSearchPoi;
 
   final ValueNotifier<bool> _isLocating = ValueNotifier(false);
@@ -52,6 +53,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   /// Blocks overlapping taps while a mode change is still being set up.
   bool _modeBusy = false;
+
+  /// Incremented on every cancel/tab-leave/campus-change/pan so stale async
+  /// locate/follow calls cannot hijack the camera or show feedback off-tab.
+  int _locateGeneration = 0;
+
+  bool _styleLoaded = false;
+  bool _tapInFlight = false;
+  bool _isPoiSheetOpen = false;
 
   /// Whether follow mode turns the map with the heading. Fixed per follow
   /// session, because it depends on the reduce-motion setting at the time.
@@ -65,6 +74,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
   double get _pitch => ref.read(mapViewModeProvider).pitch;
 
   final Map<String, PoiMarker> _annotationToPoiMap = {};
+
+  bool get _isMapVisibleAndForeground {
+    if (!mounted) return false;
+    if (ref.read(activeTabProvider) != kMapTabIndex) return false;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
+  }
 
   Offset? _tapDownPosition;
 
@@ -89,6 +105,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    for (final entry in campusPois.entries) {
+      for (final poi in entry.value) {
+        _annotationToPoiMap['${entry.key}_${poi.labelKey}'] = poi;
+      }
+    }
     _initialViewport = CameraViewportState(
       center: Point(coordinates: _selectedCampus.center),
       zoom: _selectedCampus.zoom,
@@ -117,6 +138,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     if (_currentStyleUri != targetStyle) {
       _currentStyleUri = targetStyle;
+      _styleLoaded = false;
       _mapboxMap?.loadStyleURI(targetStyle);
     }
   }
@@ -161,6 +183,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _filterDebounceTimer?.cancel();
     _popAnimationTimer?.cancel();
+    _hidePinTimer?.cancel();
     _serviceStatusSub?.cancel();
     _isLocating.dispose();
     _locateMode.dispose();
@@ -169,19 +192,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   String _generateGeoJson() {
-    final allPois = campusPois[ref.read(campusProvider)] ?? [];
+    final campusIndex = ref.read(campusProvider);
+    final allPois = campusPois[campusIndex] ?? [];
     final t = ref.read(localeProvider.notifier).t;
     final poiFilter = ref.read(poiFilterProvider);
 
-    _annotationToPoiMap.clear();
     final List<Map<String, dynamic>> features = [];
 
-    for (int i = 0; i < allPois.length; i++) {
-      final poi = allPois[i];
+    for (final poi in allPois) {
       if (!(poiFilter[poi.category] ?? true)) continue;
 
-      final id = "poi_$i";
-      _annotationToPoiMap[id] = poi;
+      final id = '${campusIndex}_${poi.labelKey}';
 
       features.add({
         "type": "Feature",
@@ -201,24 +222,42 @@ class _MapScreenState extends ConsumerState<MapScreen>
     return jsonEncode({"type": "FeatureCollection", "features": features});
   }
 
+  Future<void> _disableLocationPuck() async {
+    _locationPuckEnabled = false;
+    final map = _mapboxMap;
+    if (map == null) return;
+    try {
+      await map.location.updateSettings(
+        LocationComponentSettings(enabled: false),
+      );
+    } catch (_) {}
+  }
+
   Future<void> _enableLocationPuck() async {
-    if (_mapboxMap == null) return;
+    if (_mapboxMap == null || !_isMapVisibleAndForeground) return;
 
     try {
       final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) return;
+      if (!mounted) return;
+      if (!serviceEnabled) {
+        await _disableLocationPuck();
+        return;
+      }
 
       final permission = await geo.Geolocator.checkPermission();
+      if (!mounted) return;
 
       if (permission == geo.LocationPermission.whileInUse ||
           permission == geo.LocationPermission.always) {
-        if (!mounted) return;
+        if (!_isMapVisibleAndForeground) return;
         final dpr = View.of(context).devicePixelRatio;
         final puck = await LocationPuckImages.build(
           devicePixelRatio: dpr,
           tilted: ref.read(mapViewModeProvider).isTilted,
         );
-        if (!mounted || _mapboxMap == null) return;
+        if (!mounted || _mapboxMap == null || !_isMapVisibleAndForeground) {
+          return;
+        }
 
         await _mapboxMap!.location.updateSettings(
           LocationComponentSettings(
@@ -246,6 +285,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         );
         _locationPuckEnabled = true;
+      } else {
+        await _disableLocationPuck();
       }
     } catch (e) {
       debugPrint("Error enabling location puck: $e");
@@ -329,6 +370,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     _activeSearchPoi = poi;
     _popAnimationTimer?.cancel();
+    _hidePinTimer?.cancel();
 
     final t = ref.read(localeProvider.notifier).t;
     final reducedMotion = prefersReducedMotion(context);
@@ -481,18 +523,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         ]);
 
-        Future.delayed(const Duration(milliseconds: 300), () async {
-          if (!mounted || _activeSearchPoi != null) return;
-
-          await _mapboxMap!.setStyleSourceProperty(
-            kSourceActivePin,
-            'data',
-            kEmptyFeatureCollection,
-          );
-          await _mapboxMap!.setStyleLayerProperty(
-            kLayerActivePin,
-            'icon-size',
-            kBaseIconSize,
+        _hidePinTimer?.cancel();
+        _hidePinTimer = Timer(const Duration(milliseconds: 300), () {
+          final map = _mapboxMap;
+          if (!mounted || _activeSearchPoi != null || map == null || !_styleLoaded) {
+            return;
+          }
+          _fireAndForget(
+            Future.wait([
+              map.setStyleSourceProperty(
+                kSourceActivePin,
+                'data',
+                kEmptyFeatureCollection,
+              ),
+              map.setStyleLayerProperty(
+                kLayerActivePin,
+                'icon-size',
+                kBaseIconSize,
+              ),
+            ]),
+            'clear active pin',
           );
         });
       }
@@ -670,11 +720,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Future<void> _handleMapTap(Offset localPosition) async {
-    if (_mapboxMap == null) return;
+    if (_mapboxMap == null || _tapInFlight || _isPoiSheetOpen) return;
+    _tapInFlight = true;
 
     try {
       final tappedPoi = await _poiNearTap(localPosition);
-      if (tappedPoi == null || !mounted) return;
+      if (tappedPoi == null || !mounted || _isPoiSheetOpen) return;
 
       HapticFeedback.selectionClick();
 
@@ -691,6 +742,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
       );
     } catch (e) {
       debugPrint("Error handling map tap: $e");
+    } finally {
+      _tapInFlight = false;
     }
   }
 
@@ -916,6 +969,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     // Allow the notice again if this attempt fails too.
     _lastLoadErrorNoticeAt = null;
+    _styleLoaded = false;
     try {
       await mapboxMap.loadStyleURI(_currentStyleUri ?? kCustomStyleLight);
     } catch (e) {
@@ -932,6 +986,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
     await _syncAnnotations();
     // After the POI layer, so the selected pin draws on top of it.
     await _ensureActivePinLayer();
+    _styleLoaded = true;
+
+    final pending = ref.read(mapFocusProvider);
+    if (pending != null) {
+      _handleMapFocusRequest(pending);
+    } else if (_activeSearchPoi != null) {
+      await _showActiveSearchPin(_activeSearchPoi!);
+    }
   }
 
   Future<void> _showPoiDetailSheet(
@@ -940,6 +1002,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     int flyDurationMs = 350,
     bool nearby = false,
   }) async {
+    if (_isPoiSheetOpen) return;
+    _isPoiSheetOpen = true;
+    try {
     FocusManager.instance.primaryFocus?.unfocus();
 
     final reducedMotion = prefersReducedMotion(context);
@@ -1036,6 +1101,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       // safety net for a sheet that closed without animating.
       restoreCamera(350);
     }
+    } finally {
+      _isPoiSheetOpen = false;
+    }
   }
 
   /// Keeps the zoom the user already has when it is closer than [minZoom], so
@@ -1116,6 +1184,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _handleMapFocusRequest(MapFocusRequest request) {
+    if (_mapboxMap == null || !_styleLoaded) return;
     ref.read(mapFocusProvider.notifier).consume();
     _onPoiSearched(request.poi, request.campusIndex);
   }
@@ -1244,6 +1313,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   /// Ends centred/following because the camera moved away from the user.
   /// Safe to call at any time, including when already idle.
   void _resetLocateMode() {
+    ++_locateGeneration;
     final wasFollowing = _locateMode.value == LocateMode.following;
 
     _serviceStatusSub?.cancel();
@@ -1265,7 +1335,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   /// Any one-finger drag or two-finger gesture is the user taking the camera.
   void _handleMapPointerMove(PointerMoveEvent event) {
-    if (_locateMode.value == LocateMode.idle) return;
+    if (_locateMode.value == LocateMode.idle &&
+        !_isLocating.value &&
+        !_modeBusy) {
+      return;
+    }
 
     final down = _tapDownPosition;
     if (down == null) return;
@@ -1277,8 +1351,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   Future<void> _startFollowing() async {
     final map = _mapboxMap;
-    if (map == null) return;
+    if (map == null || !_isMapVisibleAndForeground) return;
 
+    final gen = ++_locateGeneration;
     _modeBusy = true;
     // Read everything that needs the BuildContext before the first await.
     final t = ref.read(localeProvider.notifier).t;
@@ -1292,7 +1367,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
           permission == geo.LocationPermission.whileInUse ||
           permission == geo.LocationPermission.always;
 
-      if (!mounted) return;
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       if (!serviceEnabled || !granted) {
         _resetLocateMode();
@@ -1301,7 +1378,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
 
       if (!_locationPuckEnabled) await _enableLocationPuck();
-      if (!mounted) return;
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       if (!_locationPuckEnabled) {
         _resetLocateMode();
@@ -1310,7 +1389,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
 
       final zoom = await _zoomForLocate();
-      if (!mounted) return;
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       // Heading-up turns the map continuously, which is a problem for people
       // who asked the system for reduced motion. They get north-up following.
@@ -1332,7 +1413,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       );
     } catch (e, st) {
       debugPrint('Start following failed: $e\n$st');
-      if (mounted) {
+      if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
         _resetLocateMode();
         _showMessage(t('map_err_follow_failed'));
       }
@@ -1344,8 +1425,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
   /// Back to a north-up camera on the user.
   Future<void> _stopFollowing() async {
     final map = _mapboxMap;
-    if (map == null) return;
+    if (map == null || !_isMapVisibleAndForeground) return;
 
+    final gen = ++_locateGeneration;
     _modeBusy = true;
     final t = ref.read(localeProvider.notifier).t;
 
@@ -1364,12 +1446,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
         MapAnimationOptions(duration: _motionMs(500)),
       );
 
-      if (!mounted) return;
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
       _locateMode.value = LocateMode.centered;
       _announce(t('map_announce_follow_stopped'));
     } catch (e, st) {
       debugPrint('Stop following failed: $e\n$st');
-      if (mounted) _resetLocateMode();
+      if (mounted && gen == _locateGeneration) _resetLocateMode();
     } finally {
       _modeBusy = false;
     }
@@ -1397,12 +1481,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Future<void> _centerOnUserLocation() async {
-    if (_isLocating.value) return;
+    if (_isLocating.value || !_isMapVisibleAndForeground) return;
+    final gen = ++_locateGeneration;
     _isLocating.value = true;
     final t = ref.read(localeProvider.notifier).t;
 
     try {
       final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       if (!serviceEnabled) {
         _showMessage(
@@ -1418,9 +1506,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       geo.LocationPermission permission =
           await geo.Geolocator.checkPermission();
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       if (permission == geo.LocationPermission.denied) {
         permission = await geo.Geolocator.requestPermission();
+        if (!mounted ||
+            gen != _locateGeneration ||
+            !_isMapVisibleAndForeground) {
+          return;
+        }
       }
 
       if (permission == geo.LocationPermission.deniedForever) {
@@ -1441,6 +1537,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
 
       await _enableLocationPuck();
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       final position = await geo.Geolocator.getCurrentPosition(
         locationSettings: const geo.LocationSettings(
@@ -1451,7 +1550,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
         ),
       );
 
-      if (!mounted) return;
+      if (!mounted || gen != _locateGeneration || !_isMapVisibleAndForeground) {
+        return;
+      }
 
       final bool isOutsideBounds =
           position.longitude < kCampusBounds.swLng ||
@@ -1476,7 +1577,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
         );
       } else {
         final zoom = await _zoomForLocate();
-        if (!mounted) return;
+        if (!mounted ||
+            gen != _locateGeneration ||
+            !_isMapVisibleAndForeground) {
+          return;
+        }
 
         _mapboxMap?.flyTo(
           CameraOptions(
@@ -1495,12 +1600,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
         _announceNearbyPois(position);
       }
     } on TimeoutException {
-      _showMessage(t('map_err_location_timeout'));
+      if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
+        _showMessage(t('map_err_location_timeout'));
+      }
     } catch (e, st) {
       debugPrint('Locate-me failed: $e\n$st');
-      _showMessage(t('map_err_get_location'));
+      if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
+        _showMessage(t('map_err_get_location'));
+      }
     } finally {
-      if (mounted) _isLocating.value = false;
+      if (mounted && gen == _locateGeneration) _isLocating.value = false;
     }
   }
 

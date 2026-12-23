@@ -134,7 +134,7 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
   /// Asks the launcher to pin [link]. Completes once the outcome is known.
   Future<PortalPinOutcome> requestPin(PortalLink link, Translate t) async {
     if (!state.supported) return PortalPinOutcome.unsupported;
-    if (state.awaiting.contains(link.id)) return PortalPinOutcome.busy;
+    if (state.awaiting.isNotEmpty) return PortalPinOutcome.busy;
 
     // Marked before any await so a double tap can't start two requests.
     state = state.copyWith(awaiting: {...state.awaiting, link.id});
@@ -275,10 +275,13 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
 
   bool _syncing = false;
   bool _syncAgain = false;
+  bool? _syncSupported;
 
   Future<void> _syncOnce() async {
     try {
       if (_disposed) return;
+      final supported = _syncSupported ??= await _platform.isSyncSupported();
+      if (!supported || _disposed) return;
       final t = ref.read(localeProvider.notifier).t;
       final links = kPinnablePortalLinks;
       // Long-press shortcuts: the Hub's visible links, in the user's order.

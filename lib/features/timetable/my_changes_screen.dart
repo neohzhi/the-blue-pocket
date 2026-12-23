@@ -16,30 +16,39 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Everything the person changed in their timetable, next to the official
 /// version, with a way to undo each change.
-class MyChangesScreen extends ConsumerWidget {
+class MyChangesScreen extends ConsumerStatefulWidget {
   const MyChangesScreen({super.key});
 
-  Future<void> _resetAll(BuildContext context, WidgetRef ref) async {
-    final t = ref.read(translationProvider);
-    final notifier = ref.read(timetableOverridesProvider.notifier);
-    final confirmed = await showGlassConfirmDialog(
-      context,
-      title: t('timetable_reset_all_title'),
-      body: t('timetable_reset_all_body'),
-      confirmLabel: t('reset_confirm'),
-      cancelLabel: t('action_cancel'),
-      destructive: true,
-    );
-    if (!confirmed) return;
-    await notifier.clear();
-    if (context.mounted) Navigator.of(context).pop();
+  @override
+  ConsumerState<MyChangesScreen> createState() => _MyChangesScreenState();
+}
+
+class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
+  bool _resetting = false;
+
+  Future<void> _resetAll() async {
+    if (_resetting) return;
+    _resetting = true;
+    try {
+      final t = ref.read(translationProvider);
+      final notifier = ref.read(timetableOverridesProvider.notifier);
+      final confirmed = await showGlassConfirmDialog(
+        context,
+        title: t('timetable_reset_all_title'),
+        body: t('timetable_reset_all_body'),
+        confirmLabel: t('reset_confirm'),
+        cancelLabel: t('action_cancel'),
+        destructive: true,
+      );
+      if (!confirmed) return;
+      await notifier.clear();
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      _resetting = false;
+    }
   }
 
-  Future<void> _removeAdded(
-    BuildContext context,
-    WidgetRef ref,
-    ClassEntry entry,
-  ) async {
+  Future<void> _removeAdded(ClassEntry entry) async {
     final t = ref.read(translationProvider);
     final notifier = ref.read(timetableOverridesProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
@@ -55,7 +64,7 @@ class MyChangesScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
     final summary = ref.watch(changeSummaryProvider);
     final notifier = ref.read(timetableOverridesProvider.notifier);
@@ -126,7 +135,7 @@ class MyChangesScreen extends ConsumerWidget {
                           t: t,
                           actionLabel: t('timetable_delete'),
                           icon: Icons.delete_outline,
-                          onAction: () => _removeAdded(context, ref, c),
+                          onAction: () => _removeAdded(c),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -140,7 +149,7 @@ class MyChangesScreen extends ConsumerWidget {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton.icon(
-                        onPressed: () => _resetAll(context, ref),
+                        onPressed: _resetAll,
                         icon: const Icon(Icons.restart_alt),
                         label: Text(t('timetable_reset_all')),
                       ),

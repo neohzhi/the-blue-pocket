@@ -60,11 +60,12 @@ double measureTextWidth(
 double measureLineHeight(
   BuildContext context,
   TextStyle style, {
+  String text = 'Ag\u6C49',
   TextScaler? scaler,
 }) {
   final painter = _layout(
     context,
-    'Ag\u6C49',
+    text,
     style,
     maxLines: 1,
     maxWidth: double.infinity,

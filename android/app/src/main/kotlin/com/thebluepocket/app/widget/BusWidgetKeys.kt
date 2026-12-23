@@ -8,6 +8,9 @@ package com.thebluepocket.app.widget
 internal object BusWidgetKeys {
     const val LOG_TAG = "BusWidgetProvider"
 
+    /** Unique WorkManager name registered by `BusWidgetService.schedulePeriodicRefresh()`. */
+    const val PERIODIC_REFRESH_UNIQUE_NAME = "com.thebluepocket.app.widget_periodic_refresh"
+
     /** "true" while a route is pinned. */
     const val HAS_PIN = "widget_has_pin"
     const val ROUTE_ID = "widget_route_id"
@@ -40,6 +43,7 @@ internal object BusWidgetKeys {
     const val NEXT_STOP_LABEL = "widget_next_stop_label"
     const val DEPARTING_FROM_LABEL = "widget_departing_from_label"
     const val FRIDAY_BREAK_MESSAGE = "widget_friday_break_message"
+    const val NO_SERVICE_MESSAGE = "widget_no_service_message"
     const val SERVICE_STARTS_MESSAGE = "widget_service_starts_message"
     const val SERVICE_ENDED_MESSAGE = "widget_service_ended_message"
 }

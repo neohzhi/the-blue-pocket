@@ -23,6 +23,7 @@ class TimetablePickerScreen extends ConsumerStatefulWidget {
 }
 
 class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
+  final TextEditingController _queryController = TextEditingController();
   SemesterEntry? _semester;
   ProgrammeEntry? _programme;
   GroupTimetable? _group;
@@ -31,6 +32,17 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
 
   bool get _atStart => _semester == null;
 
+  @override
+  void dispose() {
+    _queryController.dispose();
+    super.dispose();
+  }
+
+  void _clearQuery() {
+    _query = '';
+    _queryController.clear();
+  }
+
   void _back() => setState(() {
     if (_group != null) {
       _group = null;
@@ -38,6 +50,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
       _programme = null;
     } else {
       _semester = null;
+      _clearQuery();
     }
   });
 
@@ -109,6 +122,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
             ),
             (_, _, final semester?) => _ProgrammeList(
               semester: semester,
+              controller: _queryController,
               query: _query,
               t: t,
               bottomPadding: bottom + 30,
@@ -119,7 +133,10 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
             _ => _SemesterList(
               t: t,
               bottomPadding: bottom + 30,
-              onSelect: (s) => setState(() => _semester = s),
+              onSelect: (s) => setState(() {
+                if (_semester?.id != s.id) _clearQuery();
+                _semester = s;
+              }),
               onStartBlank: () => _apply(kBlankSelection),
             ),
           },
@@ -178,6 +195,7 @@ class _SemesterList extends ConsumerWidget {
 
 class _ProgrammeList extends StatelessWidget {
   final SemesterEntry semester;
+  final TextEditingController controller;
   final String query;
   final Translate t;
   final double bottomPadding;
@@ -187,6 +205,7 @@ class _ProgrammeList extends StatelessWidget {
 
   const _ProgrammeList({
     required this.semester,
+    required this.controller,
     required this.query,
     required this.t,
     required this.bottomPadding,
@@ -207,6 +226,7 @@ class _ProgrammeList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: TextField(
+            controller: controller,
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.search,
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),

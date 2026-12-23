@@ -34,6 +34,11 @@ abstract class PortalShortcutPlatform {
   /// True only where the platform can show its own "Add to Home screen" prompt.
   Future<bool> isPinSupported();
 
+  /// True where dynamic/pinned shortcut definitions can be synced (Android API 26+).
+  /// Distinct from [isPinSupported], which may be false on launchers that still
+  /// support long-press dynamic shortcuts.
+  Future<bool> isSyncSupported();
+
   /// Hands the request to the launcher, which asks the user to confirm. True means
   /// the prompt was requested, not that the user accepted it.
   Future<bool> requestPin(PortalShortcutSpec spec);
@@ -75,6 +80,9 @@ class MethodChannelPortalShortcuts implements PortalShortcutPlatform {
 
   @override
   Future<bool> isPinSupported() => _call<bool>('isPinSupported', false);
+
+  @override
+  Future<bool> isSyncSupported() => _call<bool>('isSyncSupported', false);
 
   @override
   Future<bool> requestPin(PortalShortcutSpec spec) =>

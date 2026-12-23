@@ -22,18 +22,18 @@ Future<T?> showGlassModalBottomSheet<T>({
   Color? barrierColor,
   AnimationStyle? sheetAnimationStyle,
 }) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  final screenHeight = MediaQuery.of(context).size.height;
-
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
     backgroundColor: Colors.transparent,
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.45),
     sheetAnimationStyle: sheetAnimationStyle,
-    constraints: BoxConstraints(maxHeight: screenHeight * maxHeightRatio),
     builder: (ctx) {
-      final card = Container(
+      final isDark = Theme.of(ctx).brightness == Brightness.dark;
+      final maxHeight = MediaQuery.sizeOf(ctx).height * maxHeightRatio;
+      final card = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Container(
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
         decoration: BoxDecoration(
           borderRadius: const BorderRadius.vertical(
@@ -82,6 +82,7 @@ Future<T?> showGlassModalBottomSheet<T>({
               ],
             ),
           ),
+        ),
         ),
       );
 

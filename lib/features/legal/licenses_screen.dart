@@ -69,7 +69,7 @@ class LicensesScreen extends ConsumerStatefulWidget {
 }
 
 class _LicensesScreenState extends ConsumerState<LicensesScreen> {
-  late final Future<GroupedLicenses> _future = _load();
+  late Future<GroupedLicenses> _future = _load();
 
   static Future<GroupedLicenses> _load() async {
     final entries = <LicenseEntry>[];
@@ -90,6 +90,28 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        t('hub_err_open', {'title': t('legal_licenses')}),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () => setState(() => _future = _load()),
+                        child: Text(t('common_retry')),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final data = snapshot.data;
             if (data == null) {
               return const Center(child: CircularProgressIndicator());
@@ -155,37 +177,10 @@ class _LicenseDetailScreen extends StatelessWidget {
       color: scheme.onSurfaceVariant,
     );
 
-    final children = <Widget>[];
+    final items = <LicenseParagraph?>[];
     for (var i = 0; i < entries.length; i++) {
-      if (i > 0) {
-        children.add(
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Divider(
-              height: 1,
-              color: scheme.outlineVariant.withValues(alpha: 0.4),
-            ),
-          ),
-        );
-      }
-      for (final LicenseParagraph p in entries[i].paragraphs) {
-        final centered = p.indent == LicenseParagraph.centeredIndent;
-        children.add(
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: 8,
-              left: centered ? 0 : p.indent * 12.0,
-            ),
-            child: Text(
-              p.text,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
-              style: centered
-                  ? style.copyWith(fontWeight: FontWeight.w600)
-                  : style,
-            ),
-          ),
-        );
-      }
+      if (i > 0) items.add(null);
+      items.addAll(entries[i].paragraphs);
     }
 
     return GlassScaffold(
@@ -197,9 +192,35 @@ class _LicenseDetailScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: ListView(
+        child: ListView.builder(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-          children: children,
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final p = items[index];
+            if (p == null) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Divider(
+                  height: 1,
+                  color: scheme.outlineVariant.withValues(alpha: 0.4),
+                ),
+              );
+            }
+            final centered = p.indent == LicenseParagraph.centeredIndent;
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: 8,
+                left: centered ? 0 : p.indent * 12.0,
+              ),
+              child: Text(
+                p.text,
+                textAlign: centered ? TextAlign.center : TextAlign.start,
+                style: centered
+                    ? style.copyWith(fontWeight: FontWeight.w600)
+                    : style,
+              ),
+            );
+          },
         ),
       ),
     );

@@ -11,6 +11,7 @@ import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provide
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/settings/app_data_reset.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
+import 'package:the_blue_pocket/features/timetable/providers/incoming_file_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
@@ -18,12 +19,16 @@ import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/map_focus_provider.dart';
+import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
 
 import '../support/harness.dart';
 
 class _NoShortcuts implements PortalShortcutPlatform {
   @override
   Future<bool> isPinSupported() async => false;
+  @override
+  Future<bool> isSyncSupported() async => false;
   @override
   Future<bool> requestPin(PortalShortcutSpec spec) async => false;
   @override
@@ -121,6 +126,10 @@ void main() {
       expect(container.read(reminderPrefsProvider).enabled, isFalse);
       expect(container.read(reminderPrefsProvider).pausedThrough, isNull);
       expect(container.read(timetableOverridesProvider).isEmpty, isTrue);
+      expect(container.read(mapFocusProvider), isNull);
+      expect(container.read(pendingWidgetRouteProvider), isNull);
+      expect(container.read(incomingTimetableFileProvider), isNull);
+      expect(container.read(timetableOpenRequestProvider), 0);
     },
   );
 

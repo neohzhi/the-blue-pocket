@@ -24,6 +24,7 @@ class ReminderService {
   static final ReminderScheduler _scheduler = ReminderScheduler(
     _gateway,
     _PrefsSignatureStore(),
+    now: () => toCampusTime(DateTime.now()),
   );
 
   /// How many days ahead reminders are scheduled.
@@ -263,6 +264,9 @@ class _PluginGateway implements NotificationGateway {
     for (final request in await _plugin.pendingNotificationRequests())
       request.id,
   };
+
+  @override
+  Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
   Future<void> cancelAll() => _plugin.cancelAllPendingNotifications();

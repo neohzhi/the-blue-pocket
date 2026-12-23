@@ -14,7 +14,7 @@ final List<PoiMarker> unicityPois = [
       PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sat',
-        timeString: '3:00 AM - 11:00 PM',
+        timeString: '3:00 PM - 11:00 PM',
       ),
     ],
   ),

@@ -31,8 +31,8 @@ internal class PortalShortcutSpec(
             val url = map["url"] as? String
             val icon = map["iconPng"] as? ByteArray
             if (!ID_PATTERN.matches(id) || label.isEmpty() || icon == null) return null
-            if (!PortalUrlPolicy.isAllowed(url)) return null
-            return PortalShortcutSpec(id, label, longLabel.ifEmpty { label }, url!!, icon)
+            val normalizedUrl = PortalUrlPolicy.normalizeAllowed(url) ?: return null
+            return PortalShortcutSpec(id, label, longLabel.ifEmpty { label }, normalizedUrl, icon)
         }
     }
 }

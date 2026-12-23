@@ -59,10 +59,15 @@ final class SharedTimetablePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycl
   // MARK: Reading
 
   /// Takes the first file URL and ignores any other kind, such as the widget's
-  /// thebluepocket:// links.
+  /// thebluepocket:// links. Discards Inbox copies of any extra file URLs.
   private func open(_ contexts: Set<UIOpenURLContext>) -> Bool {
-    guard let url = contexts.map(\.url).first(where: \.isFileURL) else { return false }
+    let fileURLs = contexts.map(\.url).filter(\.isFileURL)
+    guard let url = fileURLs.first else { return false }
+    let extras = Array(fileURLs.dropFirst())
     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      for extra in extras {
+        Self.discardCopy(extra)
+      }
       let data = Self.read(url)
       DispatchQueue.main.async { self?.deliver(data) }
     }
@@ -77,25 +82,54 @@ final class SharedTimetablePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycl
     }
   }
 
-  /// A file that cannot be read arrives empty, and Dart reports it.
+  /// Streams at most `maxBytes` via `InputStream` (iOS 2.0+, compatible with Runner's iOS 13.0
+  /// deployment target; avoids full-file RAM loads and mmap SIGBUS). A file that cannot be read
+  /// arrives empty, and Dart reports it.
   private static func read(_ url: URL) -> Data {
     let scoped = url.startAccessingSecurityScopedResource()
     defer {
       if scoped { url.stopAccessingSecurityScopedResource() }
       discardCopy(url)
     }
-    guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return Data() }
-    return Data(data.prefix(maxBytes))
+    guard let stream = InputStream(url: url) else { return Data() }
+    stream.open()
+    defer { stream.close() }
+
+    var result = Data()
+    result.reserveCapacity(min(8 * 1024, maxBytes))
+    var buffer = [UInt8](repeating: 0, count: 8 * 1024)
+    while result.count < maxBytes {
+      let remaining = maxBytes - result.count
+      let toRead = min(buffer.count, remaining)
+      let count = stream.read(&buffer, maxLength: toRead)
+      if count < 0 { return Data() }
+      if count == 0 { break }
+      result.append(buffer, count: count)
+    }
+    return result
   }
 
   /// iOS copies an opened file into the app's Inbox. Remove that copy, never the person's own
   /// file.
   private static func discardCopy(_ url: URL) {
-    let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
-    let resolved = url.resolvingSymlinksInPath()
-    let inInbox = resolved.pathComponents.contains { $0 == "Inbox" || $0.hasSuffix("-Inbox") }
-    if inInbox && resolved.path.hasPrefix(home) {
-      try? FileManager.default.removeItem(at: resolved)
+    let rawHome = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
+    let home = rawHome.hasSuffix("/") ? rawHome : rawHome + "/"
+    let resolved = url.resolvingSymlinksInPath().path
+
+    let documentsInbox = home + "Documents/Inbox/"
+    if resolved.hasPrefix(documentsInbox) {
+      try? FileManager.default.removeItem(atPath: resolved)
+      return
+    }
+
+    let rawTmp = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().path
+    let tmp = rawTmp.hasSuffix("/") ? rawTmp : rawTmp + "/"
+    if resolved.hasPrefix(tmp) {
+      let relative = String(resolved.dropFirst(tmp.count))
+      if let slash = relative.firstIndex(of: "/"),
+         relative[..<slash].hasSuffix("-Inbox") {
+        try? FileManager.default.removeItem(atPath: resolved)
+      }
     }
   }
 }

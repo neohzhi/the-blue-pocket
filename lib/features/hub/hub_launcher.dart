@@ -13,38 +13,37 @@ Future<void> openExternalLink(
   required String rawUrl,
   required String title,
 }) async {
-  final uri = Uri.parse(rawUrl);
+  final scheme = Theme.of(context).colorScheme;
+  final messenger = ScaffoldMessenger.of(context);
+  void showError() =>
+      showAppSnackBar(messenger, scheme, t('hub_err_open', {'title': title}));
 
   try {
+    final uri = Uri.parse(rawUrl);
     if (uri.scheme == 'http' || uri.scheme == 'https') {
       await launchUrl(
         uri,
         customTabsOptions: CustomTabsOptions(
           colorSchemes: CustomTabsColorSchemes.defaults(
-            toolbarColor: Theme.of(context).colorScheme.primary,
+            toolbarColor: scheme.primary,
           ),
           shareState: CustomTabsShareState.on,
           urlBarHidingEnabled: true,
           showTitle: true,
         ),
         safariVCOptions: SafariViewControllerOptions(
-          preferredBarTintColor: Theme.of(context).colorScheme.primary,
+          preferredBarTintColor: scheme.primary,
           preferredControlTintColor: Colors.white,
           barCollapsingEnabled: true,
           dismissButtonStyle: SafariViewControllerDismissButtonStyle.close,
         ),
       );
     } else {
-      await standard_launcher.launchUrl(uri);
+      final launched = await standard_launcher.launchUrl(uri);
+      if (!launched) showError();
     }
   } catch (e, st) {
     debugPrint('Open link failed ($title): $e\n$st');
-    if (context.mounted) {
-      showAppSnackBar(
-        ScaffoldMessenger.of(context),
-        Theme.of(context).colorScheme,
-        t('hub_err_open', {'title': title}),
-      );
-    }
+    showError();
   }
 }

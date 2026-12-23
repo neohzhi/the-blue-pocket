@@ -24,6 +24,12 @@ class _FakeGateway implements NotificationGateway {
   Future<Set<int>> pendingIds() async => scheduled.keys.toSet();
 
   @override
+  Future<void> cancel(int id) async {
+    calls.add(_Call('cancel', id));
+    scheduled.remove(id);
+  }
+
+  @override
   Future<void> cancelAll() async {
     calls.add(const _Call('cancelAll'));
     scheduled.clear();
@@ -174,12 +180,22 @@ void main() {
 
     await sync([_class(1, 660)]);
 
-    expect(gateway.calls.first.name, 'cancelAll');
+    expect(gateway.calls.any((c) => c.name == 'cancel'), isTrue);
     expect(gateway.scheduled.values.any((n) => n.body.contains('660')), isTrue);
     expect(
       gateway.scheduled.values.any((n) => n.body.contains('600')),
       isFalse,
     );
+  });
+
+  test('a room-only edit reschedules the affected reminder', () async {
+    await sync([_class(1, 600, room: 'DK 3')]);
+    gateway.calls.clear();
+
+    await sync([_class(1, 600, room: 'DK 5')]);
+
+    expect(gateway.scheduleCalls, 1);
+    expect(gateway.scheduled.values.any((n) => n.body.contains('DK 5')), isTrue);
   });
 
   test('a new language replaces the texts', () async {
@@ -188,7 +204,60 @@ void main() {
 
     await sync([_class(1, 600)], texts: _texts('ms'));
 
+    expect(gateway.scheduleCalls, 2);
+  });
+
+  test('daily roll-forward diffs instead of cancelling all', () async {
+    final classes = [_class(1, 600), _class(2, 600), _class(3, 600), _class(4, 600)];
+    await sync(classes, now: DateTime(2026, 12, 7, 8));
+    gateway.calls.clear();
+
+    // Advance one day: existing IDs that stay in the window remain untouched.
+    await sync(classes, now: DateTime(2026, 12, 8, 8));
+
+    expect(gateway.calls.where((c) => c.name == 'cancelAll'), isEmpty);
+    expect(gateway.calls.where((c) => c.name == 'cancel'), hasLength(1));
+    expect(gateway.scheduleCalls, 2); // new day-7 class + moved refresh notice
+  });
+
+  test('legacy non-JSON signature triggers one clean rebuild', () async {
+    store.value = 'exact=true|old-format';
+    await sync([_class(1, 600)]);
+
     expect(gateway.calls.first.name, 'cancelAll');
+    expect(gateway.scheduled, hasLength(2));
+  });
+
+  test('minute-boundary expiration skips past-due item without wiping others', () async {
+    var clock = DateTime(2026, 12, 7, 8, 44, 59);
+    final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
+
+    // Trigger clock crossing past 08:45:00 right when scheduling runs.
+    gateway.failOnSchedule = ArgumentError('Must be a date in the future');
+    final future = liveScheduler.sync(
+      classes: [_class(1, 540), _class(2, 600)],
+      lead: const Duration(minutes: 15),
+      campusNow: clock,
+      horizonDays: 7,
+      maxReminders: 50,
+      texts: _texts(),
+    );
+    clock = DateTime(2026, 12, 7, 8, 45, 1);
+    await expectLater(future, throwsA(isA<ArgumentError>()));
+
+    // Now simulate clock already past first item before schedule() is invoked.
+    gateway.failOnSchedule = null;
+    await liveScheduler.sync(
+      classes: [_class(1, 540), _class(2, 600)],
+      lead: const Duration(minutes: 15),
+      campusNow: DateTime(2026, 12, 7, 8, 44, 59),
+      horizonDays: 7,
+      maxReminders: 50,
+      texts: _texts(),
+    );
+
+    expect(gateway.scheduled.values.any((n) => n.body.contains('600')), isTrue);
+    expect(gateway.scheduled.values.any((n) => n.body.contains('540')), isFalse);
   });
 
   test('notifications the system dropped are scheduled again', () async {
@@ -258,11 +327,12 @@ void main() {
     );
   });
 
-  test('a cancelAll queued after a sync still clears everything', () async {
+  test('a cancelAll queued after a sync skips the queued sync', () async {
     final pending = sync([_class(1, 600)]);
     final cancel = scheduler.cancelAll();
     await Future.wait([pending, cancel]);
 
+    expect(gateway.scheduleCalls, 0);
     expect(gateway.scheduled, isEmpty);
     expect(store.value, isNull);
   });

@@ -16,7 +16,7 @@ class SectionHeaderLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(left: 28, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 28, bottom: 8),
       child: Semantics(
         header: true,
         child: Text(

@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_planner.dart';
 
 /// The platform side of reminders, implemented over the notifications plugin.
 abstract interface class NotificationGateway {
   Future<Set<int>> pendingIds();
+
+  Future<void> cancel(int id);
 
   Future<void> cancelAll();
 
@@ -54,18 +58,44 @@ class ReminderTexts {
   });
 }
 
+class _DesiredNotification {
+  final int id;
+  final DateTime at;
+  final String title;
+  final String body;
+  final String fingerprint;
+
+  const _DesiredNotification({
+    required this.id,
+    required this.at,
+    required this.title,
+    required this.body,
+    required this.fingerprint,
+  });
+}
+
 /// Keeps the scheduled notifications in step with the planned ones. Calls run
 /// one at a time so overlapping ones can't interleave their cancel and
 /// schedule steps; one failing doesn't stop the next.
 class ReminderScheduler {
+  static const int _signatureVersion = 2;
+
   final NotificationGateway _gateway;
   final SignatureStore _store;
+  final DateTime Function()? _now;
   Future<void> _tail = Future.value();
   int _syncTickets = 0;
 
-  ReminderScheduler(this._gateway, this._store);
+  ReminderScheduler(
+    this._gateway,
+    this._store, {
+    DateTime Function()? now,
+  }) : _now = now; // ignore: prefer_initializing_formals
 
-  Future<void> cancelAll() => _serialized(_cancelAll);
+  Future<void> cancelAll() {
+    ++_syncTickets;
+    return _serialized(_cancelAll);
+  }
 
   /// The ids waiting to fire, read between scheduling runs, never during one.
   Future<Set<int>> pendingIds() => _serialized(_gateway.pendingIds);
@@ -86,63 +116,167 @@ class ReminderScheduler {
     final ticket = ++_syncTickets;
     return _serialized(() async {
       if (ticket != _syncTickets) return;
+      final effectiveNow = _now?.call() ?? campusNow;
       final plan = planReminders(
         classes: classes,
-        campusNow: campusNow,
+        campusNow: effectiveNow,
         lead: lead,
         horizonDays: horizonDays,
         maxReminders: maxReminders,
         pausedThrough: pausedThrough,
       );
       final refreshAt = plan.refreshAt;
-      final expected = {
-        for (final r in plan.reminders) r.id,
-        if (refreshAt != null) kRefreshNotificationId,
-      };
-      if (expected.isEmpty) return _cancelAll();
+      if (plan.reminders.isEmpty && refreshAt == null) return _cancelAll();
 
-      // Part of the signature: reminders set without exact timing must be
+      // Part of every fingerprint: reminders set without exact timing must be
       // set again once it is allowed, and the other way round.
       final exact = await _gateway.canScheduleExact();
-      final signature = [
-        'exact=$exact',
+      final desired = <int, _DesiredNotification>{
         for (final r in plan.reminders)
-          '${r.id}@${r.fireAt.millisecondsSinceEpoch}',
-        if (refreshAt != null) 'refresh@${refreshAt.millisecondsSinceEpoch}',
-        texts.fingerprint,
-      ].join('|');
+          r.id: _buildDesired(
+            id: r.id,
+            at: r.fireAt,
+            exact: exact,
+            title: r.entry.name,
+            body: texts.body(r.entry),
+            texts: texts,
+          ),
+        if (refreshAt != null)
+          kRefreshNotificationId: _buildDesired(
+            id: kRefreshNotificationId,
+            at: refreshAt,
+            exact: exact,
+            title: texts.refreshTitle,
+            body: texts.refreshBody,
+            texts: texts,
+          ),
+      };
+
       final pending = await _gateway.pendingIds();
-      if (pending.length == expected.length &&
-          pending.containsAll(expected) &&
-          await _store.read() == signature) {
+      final prevItems = _decodeItems(await _store.read());
+      final isLegacy = prevItems == null;
+      final previous = prevItems ?? const <int, String>{};
+
+      final obsolete = pending.difference(desired.keys.toSet());
+      final toSchedule = <_DesiredNotification>[
+        for (final item in desired.values)
+          if (isLegacy ||
+              !pending.contains(item.id) ||
+              previous[item.id] != item.fingerprint)
+            item,
+      ];
+
+      if (!isLegacy && obsolete.isEmpty && toSchedule.isEmpty) {
         return;
       }
 
-      await _gateway.cancelAll();
-      for (final r in plan.reminders) {
-        await _gateway.schedule(
-          id: r.id,
-          at: r.fireAt,
-          exact: exact,
-          title: r.entry.name,
-          body: texts.body(r.entry),
-          channelName: texts.channelName,
-          channelDescription: texts.channelDescription,
-        );
+      final persisted = <String, String>{};
+      final useCancelAll =
+          isLegacy || (pending.isNotEmpty && obsolete.length > pending.length ~/ 2);
+
+      if (useCancelAll) {
+        await _gateway.cancelAll();
+        for (final item in desired.values) {
+          if (await _scheduleIfFuture(item, exact, texts)) {
+            persisted['${item.id}'] = item.fingerprint;
+          }
+        }
+      } else {
+        for (final item in desired.values) {
+          if (pending.contains(item.id) && previous[item.id] == item.fingerprint) {
+            persisted['${item.id}'] = item.fingerprint;
+          }
+        }
+        for (final id in obsolete) {
+          await _gateway.cancel(id);
+        }
+        for (final item in toSchedule) {
+          if (await _scheduleIfFuture(item, exact, texts)) {
+            persisted['${item.id}'] = item.fingerprint;
+          }
+        }
       }
-      if (refreshAt != null) {
-        await _gateway.schedule(
-          id: kRefreshNotificationId,
-          at: refreshAt,
-          exact: exact,
-          title: texts.refreshTitle,
-          body: texts.refreshBody,
-          channelName: texts.channelName,
-          channelDescription: texts.channelDescription,
-        );
-      }
-      await _store.write(signature);
+
+      await _store.write(
+        persisted.isEmpty
+            ? null
+            : jsonEncode({'v': _signatureVersion, 'items': persisted}),
+      );
     });
+  }
+
+  Future<bool> _scheduleIfFuture(
+    _DesiredNotification item,
+    bool exact,
+    ReminderTexts texts,
+  ) async {
+    final before = _now?.call();
+    if (before != null && !item.at.isAfter(before)) return false;
+    try {
+      await _gateway.schedule(
+        id: item.id,
+        at: item.at,
+        exact: exact,
+        title: item.title,
+        body: item.body,
+        channelName: texts.channelName,
+        channelDescription: texts.channelDescription,
+      );
+      return true;
+    } on ArgumentError {
+      // Only skip if the clock crossed this item's fire time mid-sync.
+      final after = _now?.call();
+      if (after != null && !item.at.isAfter(after)) return false;
+      rethrow;
+    }
+  }
+
+  _DesiredNotification _buildDesired({
+    required int id,
+    required DateTime at,
+    required bool exact,
+    required String title,
+    required String body,
+    required ReminderTexts texts,
+  }) {
+    final fingerprint = jsonEncode([
+      exact,
+      at.millisecondsSinceEpoch,
+      title,
+      body,
+      texts.channelName,
+      texts.channelDescription,
+      texts.fingerprint,
+    ]);
+    return _DesiredNotification(
+      id: id,
+      at: at,
+      title: title,
+      body: body,
+      fingerprint: fingerprint,
+    );
+  }
+
+  /// Returns null when the stored signature is missing or uses an older format.
+  Map<int, String>? _decodeItems(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, Object?>) return null;
+      if (decoded['v'] != _signatureVersion) return null;
+      final items = decoded['items'];
+      if (items is! Map<String, Object?>) return null;
+      final result = <int, String>{};
+      for (final entry in items.entries) {
+        final id = int.tryParse(entry.key);
+        final fp = entry.value;
+        if (id == null || fp is! String) return null;
+        result[id] = fp;
+      }
+      return result;
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<void> _cancelAll() async {

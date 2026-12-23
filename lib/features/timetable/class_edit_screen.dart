@@ -11,6 +11,8 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_share.dart'
+    show kMaxRoomLength;
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
@@ -287,7 +289,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
               TextField(
                 controller: _room,
                 textInputAction: TextInputAction.done,
-                maxLength: 40,
+                maxLength: kMaxRoomLength,
                 decoration: InputDecoration(
                   labelText: t('timetable_field_room'),
                 ),

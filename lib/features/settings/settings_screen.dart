@@ -21,11 +21,39 @@ import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _resetting = false;
+
+  Future<void> _resetAppData() async {
+    if (_resetting) return;
+    _resetting = true;
+    try {
+      // Resetting swaps the whole app for the first-run screens, so everything
+      // needed afterwards is captured before the first await.
+      final t = ref.read(localeProvider.notifier).t;
+      final messenger = ScaffoldMessenger.of(context);
+      final scheme = Theme.of(context).colorScheme;
+      final container = ProviderScope.containerOf(context);
+
+      final confirmed = await confirmResetAppData(context, t);
+      if (confirmed != true) return;
+
+      final done = await resetAppData(container);
+      if (!done) showAppSnackBar(messenger, scheme, t('reset_error'));
+    } finally {
+      _resetting = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
     final scheme = Theme.of(context).colorScheme;
 
@@ -173,7 +201,7 @@ class SettingsScreen extends ConsumerWidget {
                   label: t('settings_reset_data'),
                   showChevron: false,
                   destructive: true,
-                  onTap: () => _resetAppData(context, ref),
+                  onTap: _resetAppData,
                 ),
               ),
             ),
@@ -194,19 +222,4 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-Future<void> _resetAppData(BuildContext context, WidgetRef ref) async {
-  // Resetting swaps the whole app for the first-run screens, so everything
-  // needed afterwards is captured before the first await.
-  final t = ref.read(localeProvider.notifier).t;
-  final messenger = ScaffoldMessenger.of(context);
-  final scheme = Theme.of(context).colorScheme;
-  final container = ProviderScope.containerOf(context);
-
-  final confirmed = await confirmResetAppData(context, t);
-  if (confirmed != true) return;
-
-  final done = await resetAppData(container);
-  if (!done) showAppSnackBar(messenger, scheme, t('reset_error'));
 }

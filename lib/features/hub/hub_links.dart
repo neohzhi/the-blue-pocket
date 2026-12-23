@@ -25,11 +25,13 @@ class PortalLink {
   });
 }
 
+enum SocialGlyph { instagram }
+
 class SocialLink {
   final String name;
   final String url;
   final IconData? icon;
-  final String? svgAsset;
+  final SocialGlyph? customGlyph;
   final Color brandColor;
   final Color? iconColor;
 
@@ -40,7 +42,7 @@ class SocialLink {
     required this.url,
     required this.brandColor,
     this.icon,
-    this.svgAsset,
+    this.customGlyph,
     this.iconColor,
   });
 }
@@ -167,7 +169,7 @@ const List<SocialLink> kSocialLinks = [
   SocialLink(
     name: 'Instagram',
     url: 'https://www.instagram.com/universitimalaysiaperlis/?hl=en',
-    svgAsset: 'assets/icons/ig.svg',
+    customGlyph: SocialGlyph.instagram,
     brandColor: Color(0xFFE4405F),
   ),
   SocialLink(

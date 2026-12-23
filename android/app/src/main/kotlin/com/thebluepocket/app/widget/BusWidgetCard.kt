@@ -15,6 +15,9 @@ internal sealed interface BusWidgetCard {
     /** Every bus of the day has finished. */
     object Ended : BusWidgetCard
 
+    /** No buses are scheduled on the current campus day (even if a carryover just finished). */
+    object NoService : BusWidgetCard
+
     /** Hours before the first bus; the countdown window opens at [countdownOpensAtMs]. */
     data class StartsLater(val firstDepartureMs: Long, val countdownOpensAtMs: Long) : BusWidgetCard
 
@@ -50,18 +53,15 @@ internal object BusWidgetCardResolver {
         stops: List<RouteStop>,
         fridayBreakStartMs: Long?,
         fridayBreakEndMs: Long?,
+        campusDayStartMs: Long = BusWidgetFormat.campusDayStartMs(nowMs),
     ): BusWidgetCard {
-        if (fridayBreakStartMs != null && fridayBreakEndMs != null &&
-            nowMs in fridayBreakStartMs until fridayBreakEndMs
-        ) {
-            return BusWidgetCard.Paused(fridayBreakEndMs)
-        }
         if (departures.isEmpty()) return BusWidgetCard.Ended
         if (stops.isEmpty()) return BusWidgetCard.Exhausted
 
         val tripDurationMs = stops.maxOf { it.offsetMinutes } * 60_000L
 
         // The bus on the road, if any (it stays "live" briefly after its last stop).
+        // Includes yesterday's overnight carryovers and pre-break trips finishing mid-break.
         val active = departures.lastOrNull { dep ->
             dep <= nowMs && nowMs < dep + tripDurationMs + STOP_DWELL_MS
         }
@@ -70,9 +70,15 @@ internal object BusWidgetCardResolver {
         if (active != null) {
             baseEpoch = active
             isCurrentBus = true
+        } else if (fridayBreakStartMs != null && fridayBreakEndMs != null &&
+            nowMs in fridayBreakStartMs until fridayBreakEndMs
+        ) {
+            return BusWidgetCard.Paused(fridayBreakEndMs)
         } else {
+            val firstTodayDeparture = departures.firstOrNull { it >= campusDayStartMs }
+                ?: return BusWidgetCard.NoService
             val upcoming = departures.firstOrNull { it > nowMs } ?: return BusWidgetCard.Ended
-            if (upcoming == departures.first() && upcoming - nowMs > SERVICE_START_COUNTDOWN_MS) {
+            if (upcoming == firstTodayDeparture && upcoming - nowMs > SERVICE_START_COUNTDOWN_MS) {
                 return BusWidgetCard.StartsLater(upcoming, upcoming - SERVICE_START_COUNTDOWN_MS)
             }
             baseEpoch = upcoming

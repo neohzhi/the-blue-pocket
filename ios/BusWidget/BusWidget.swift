@@ -28,6 +28,9 @@ struct BusWidget: Widget {
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryRectangular, .accessoryInline, .accessoryCircular,
         ])
+        // Prevent StandBy / iPad Lock Screen background removal on iOS 17+;
+        // a no-op on iOS 16 (verified on macos-latest via ios-verify.yml).
+        .containerBackgroundRemovable(false)
     }
 }
 

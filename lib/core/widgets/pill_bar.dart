@@ -50,6 +50,8 @@ class _PillBarState<T> extends State<PillBar<T>> {
   @override
   void didUpdateWidget(PillBar<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final validValues = {for (final o in widget.options) o.value};
+    _keys.removeWhere((k, _) => !validValues.contains(k));
     if (oldWidget.selected != widget.selected) _revealSelected(animate: true);
   }
 

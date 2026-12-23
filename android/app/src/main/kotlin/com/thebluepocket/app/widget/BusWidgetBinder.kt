@@ -143,8 +143,9 @@ internal object BusWidgetBinder {
         views.setTextViewText(R.id.compact_subtitle, c.subtitle)
         bindCompactValue(context, views, c.value, p.isStale)
         // A status badge ("NEXT BUS", "ENDED") is a label, not a countdown: keep it small
-        // so the title gets the width.
-        if (c.longTitle) views.setTextViewTextSize(R.id.compact_value, TypedValue.COMPLEX_UNIT_SP, STRIP_BADGE_SP)
+        // so the title gets the width. Always set the size so RemoteViews.reapply()
+        // restores 18sp when switching back to a live countdown.
+        views.setTextViewTextSize(R.id.compact_value, TypedValue.COMPLEX_UNIT_SP, valueSp)
         views.setContentDescription(R.id.compact_group, p.describe(emptyList(), null))
         views.setOnClickPendingIntent(R.id.compact_group, launch)
         return views

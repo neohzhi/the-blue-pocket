@@ -57,7 +57,12 @@ void main() {
       'https://unimap.edu.my.evil.example/',
       'https://notunimap.edu.my/',
       'https://unimap.edu.my@evil.example/',
+      'https://@unimap.edu.my/',
+      'https://evil.com%2f.unimap.edu.my/',
+      'https://.unimap.edu.my/',
+      'https://a..unimap.edu.my/',
       'https://urlearn.unimap.edu.my:8443/',
+      'https://${'a' * 2048}.unimap.edu.my/',
     ]) {
       expect(isPinnablePortalUrl(url), isFalse, reason: url);
     }

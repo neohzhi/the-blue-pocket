@@ -1,9 +1,9 @@
 import 'dart:async' show unawaited;
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
 import 'package:the_blue_pocket/app/app.dart';
 import 'package:the_blue_pocket/app/config_error_app.dart';
@@ -16,7 +16,6 @@ import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provide
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_secure_banner_provider.dart';
-import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/incoming_file_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
@@ -26,7 +25,6 @@ import 'package:the_blue_pocket/features/timetable/services/shared_timetable_cha
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
-import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/l10n/system_locale_observer.dart';
@@ -44,11 +42,16 @@ Future<void> bootstrap() async {
   // privacy policy and Play Data safety form if you do).
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    debugPrint('FlutterError: ${details.exceptionAsString()}');
+    if (kDebugMode) {
+      debugPrint('FlutterError: ${details.exceptionAsString()}');
+    }
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    debugPrint('Uncaught error: $error\n$stack');
-    return true;
+    if (kDebugMode) {
+      debugPrint('Uncaught error: $error\n$stack');
+      return true;
+    }
+    return false;
   };
 
   // Every t() call reads these tables (assets/l10n/*.arb), so they load first.
@@ -62,8 +65,6 @@ Future<void> bootstrap() async {
     return;
   }
 
-  MapboxOptions.setAccessToken(Env.mapboxAccessToken);
-
   final container = ProviderContainer();
 
   Future<void> initBusWidget() async {
@@ -75,15 +76,13 @@ Future<void> bootstrap() async {
   }
 
   // Each load() handles its own storage errors, so one failure doesn't block
-  // the others or app start.
+  // the others or app start. SharedTimetableChannel.init, portalShortcuts load,
+  // Workmanager init, and widget publishing are deferred post-frame / post-consent.
   await Future.wait([
     initBusWidget(),
     ReminderService.init(
       onOpenTimetable: () =>
           container.read(timetableOpenRequestProvider.notifier).request(),
-    ),
-    SharedTimetableChannel.init(
-      onFile: container.read(incomingTimetableFileProvider.notifier).offer,
     ),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),
@@ -95,7 +94,6 @@ Future<void> bootstrap() async {
     container.read(introSeenProvider.notifier).load(),
     container.read(pinnedRouteProvider.notifier).load(),
     container.read(transitSelectionProvider.notifier).load(),
-    container.read(portalShortcutsProvider.notifier).load(),
     container.read(hubLayoutProvider.notifier).load(),
     container.read(hubSecureBannerProvider.notifier).load(),
     container.read(timetableSelectionProvider.notifier).load(),
@@ -105,8 +103,12 @@ Future<void> bootstrap() async {
   ]);
 
   // After load(), so the language already in use is the baseline it compares with.
+  // Look up the notifier dynamically so resetAppData()'s invalidation never leaves
+  // this observer calling a disposed instance.
   WidgetsBinding.instance.addObserver(
-    SystemLocaleObserver(container.read(localeProvider.notifier).followSystem),
+    SystemLocaleObserver(
+      (locales) => container.read(localeProvider.notifier).followSystem(locales),
+    ),
   );
 
   runApp(
@@ -116,17 +118,13 @@ Future<void> bootstrap() async {
     ),
   );
 
-  // Not needed to show the first frame, so it runs after it: initializes
-  // background widget refresh, publishes the app icon's long-press portal
-  // shortcuts, and refreshes pinned shortcut labels when the language changes.
+  // Initialize incoming shared-file delivery after the first frame so a slow
+  // external ContentProvider can never stall the splash screen.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(BusWidgetService.ensureWorkmanagerInitialized());
-    container.listen<AppLanguage>(
-      localeProvider,
-      (previous, next) => unawaited(
-        container.read(portalShortcutsProvider.notifier).syncDefinitions(),
+    unawaited(
+      SharedTimetableChannel.init(
+        onFile: container.read(incomingTimetableFileProvider.notifier).offer,
       ),
-      fireImmediately: true,
     );
   });
 }

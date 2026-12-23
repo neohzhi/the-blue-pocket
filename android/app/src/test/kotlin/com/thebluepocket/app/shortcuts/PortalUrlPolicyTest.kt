@@ -36,6 +36,7 @@ class PortalUrlPolicyTest {
             "https://unimap.edu.my.evil.example/",           // suffix trick
             "https://notunimap.edu.my/",                     // not a subdomain
             "https://unimap.edu.my@evil.example/",           // userinfo trick
+            "https://@unimap.edu.my/",                       // empty userinfo trick
             "https://urlearn.unimap.edu.my:8443/",           // odd port
             "https://urlearn.unimap.edu.my./",               // trailing dot
             "not a url",
@@ -58,6 +59,8 @@ class PortalUrlPolicyTest {
         assertNotNull(spec)
         assertEquals("URLearn", spec!!.longLabel) // falls back to the short label
 
+        assertEquals("https://urlearn.unimap.edu.my/", PortalUrlPolicy.normalizeAllowed("  https://urlearn.unimap.edu.my/  "))
+        assertNull(PortalUrlPolicy.normalizeAllowed("https://@unimap.edu.my/"))
         assertNull(PortalShortcutSpec.fromMap(null))
         assertNull(PortalShortcutSpec.fromMap(good + ("id" to "Bad Id!")))
         assertNull(PortalShortcutSpec.fromMap(good + ("label" to "  ")))

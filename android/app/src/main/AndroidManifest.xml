@@ -12,9 +12,9 @@
     <!-- Lets class reminders be rescheduled after a reboot or app update. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Class reminders at their exact time. The person grants it under
-         "Alarms & reminders"; without it reminders fall back to inexact
-         delivery. Not USE_EXACT_ALARM: Play limits that to alarm clock and
-         calendar apps. -->
+         "Alarms & reminders"; if not granted or revoked, reminders fall back
+         to inexact delivery when the app next runs. Not USE_EXACT_ALARM: Play
+         limits that to alarm clock and calendar apps. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
 
@@ -23,6 +23,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config">
         <activity

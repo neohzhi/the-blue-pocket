@@ -61,14 +61,59 @@ enum BusWidgetStateEngine {
 
         let updatedAt = store.string(BusWidgetKeys.updatedAt)
         let lastRefresh = store.date(BusWidgetKeys.lastRefreshEpochMs)
-        // Timetable data is deterministic within a day, so a same-day snapshot
-        // is accurate. Flag it only once the date has rolled over without the
-        // app refreshing it.
-        let isStale = lastRefresh.map { !Calendar.current.isDate($0, inSameDayAs: now) } ?? false
+        let weeklySchedule = BusWidgetFormatting.parseWeeklySchedule(store.string(BusWidgetKeys.weeklyScheduleJson))
+        // When static weekly schedule rules are stored, the widget rolls over
+        // accurately at campus midnight without needing Dart, so suppress the
+        // day-rollover stale badge. Legacy snapshots keep the old check.
+        let isStale = weeklySchedule == nil
+            ? (lastRefresh.map { !BusWidgetFormatting.campusCalendar.isDate($0, inSameDayAs: now) } ?? false)
+            : false
         let updatedAtText = isStale ? updatedAt + BusWidgetStrings.staleSuffix : updatedAt
 
-        let departures = BusWidgetFormatting.parseDepartures(store.string(BusWidgetKeys.departuresRaw))
         let stops = BusWidgetFormatting.parseStops(store.string(BusWidgetKeys.stopsRaw))
+        let todayStart = BusWidgetFormatting.campusDayStart(for: now)
+
+        let departures: [Date]
+        let firstTodayDeparture: Date?
+        let lastTodayDeparture: Date?
+        let fridayBreakStart: Date?
+        let fridayBreakEnd: Date?
+
+        if let weekly = weeklySchedule {
+            let yesterdayStart = BusWidgetFormatting.campusCalendar.date(byAdding: .day, value: -1, to: todayStart)
+                ?? todayStart.addingTimeInterval(-86_400)
+            let todayWeekday = BusWidgetFormatting.isoWeekday(for: now)
+            let yesterdayWeekday = BusWidgetFormatting.isoWeekday(for: yesterdayStart)
+            let tripDurationMin = stops.map(\.offsetMinutes).max() ?? 0
+            let yesterdayMins = weekly.days[String(yesterdayWeekday)] ?? []
+            let todayMins = weekly.days[String(todayWeekday)] ?? []
+
+            let carryover = yesterdayMins
+                .filter { $0 + tripDurationMin >= 1440 }
+                .map { yesterdayStart.addingTimeInterval(TimeInterval($0 * 60)) }
+            let today = todayMins
+                .map { todayStart.addingTimeInterval(TimeInterval($0 * 60)) }
+                .sorted()
+
+            departures = (carryover + today).sorted()
+            firstTodayDeparture = today.first
+            lastTodayDeparture = today.last
+            if weekly.fridayBreak && todayWeekday == 5 {
+                fridayBreakStart = todayStart.addingTimeInterval(TimeInterval(weekly.fridayBreakStartMin * 60))
+                fridayBreakEnd = todayStart.addingTimeInterval(TimeInterval(weekly.fridayBreakEndMin * 60))
+            } else {
+                fridayBreakStart = nil
+                fridayBreakEnd = nil
+            }
+        } else {
+            let parsed = BusWidgetFormatting.parseDepartures(store.string(BusWidgetKeys.departuresRaw))
+            let today = parsed.filter { $0 >= todayStart }
+            departures = parsed
+            firstTodayDeparture = today.first
+            lastTodayDeparture = today.last ?? parsed.last
+            fridayBreakStart = store.date(BusWidgetKeys.fridayBreakStartEpoch)
+            fridayBreakEnd = store.date(BusWidgetKeys.fridayBreakEndEpoch)
+        }
 
         // Mutable header state, overridden as the live state is worked out.
         var header = (label: badgeLabel, tone: badgeTone)
@@ -82,10 +127,25 @@ enum BusWidgetStateEngine {
             )
         }
 
-        // No service today, or a snapshot written before departures/stops were
-        // stored. Show Dart's sentence; with none, the empty state asks the
-        // user to open the app (iOS cannot self-heal the snapshot).
-        guard !departures.isEmpty, !stops.isEmpty else {
+        let noServiceMsg = store.string(BusWidgetKeys.noServiceMessage).isEmpty
+            ? statusMessage
+            : store.string(BusWidgetKeys.noServiceMessage)
+
+        guard !stops.isEmpty else {
+            if !statusMessage.isEmpty {
+                return content(.status(message: statusMessage), nil)
+            }
+            return emptyContent()
+        }
+
+        // No departures at all (including carryovers): show "No service" when
+        // weekly rules confirm it, otherwise preserve legacy status/empty fallback.
+        if departures.isEmpty {
+            if weeklySchedule != nil {
+                header.label = noServiceLabel
+                header.tone = .muted
+                return content(.status(message: noServiceMsg), nil)
+            }
             if !statusMessage.isEmpty {
                 return content(.status(message: statusMessage), nil)
             }
@@ -101,41 +161,62 @@ enum BusWidgetStateEngine {
             return v.isEmpty ? BusWidgetFormatting.usableLabel(rawBadge) : v
         }()
 
-        // 1. Friday prayer break: nothing runs, so say so instead of counting down.
-        if let start = store.date(BusWidgetKeys.fridayBreakStartEpoch),
-           let end = store.date(BusWidgetKeys.fridayBreakEndEpoch),
-           now >= start, now < end {
-            let paused = BusWidgetFormatting.usableLabel(store.string(BusWidgetKeys.badgePaused))
-            header.label = paused.isEmpty ? "PAUSED" : paused
-            header.tone = .alert
-            return content(.status(message: store.string(BusWidgetKeys.fridayBreakMessage)), end)
-        }
-
         let tripDuration = TimeInterval((stops.map(\.offsetMinutes).max() ?? 0) * 60)
 
-        // 2. Which departure the card is about: the bus on the road (it stays
-        //    "live" briefly after its last stop), else the next one.
+        // 1. A bus already on the road (including yesterday's overnight carryover
+        //    and pre-break trips finishing mid-break) stays live until dwell ends.
         let baseDeparture: Date
         let isCurrentBus: Bool
         if let active = departures.last(where: { $0 <= now && now < $0.addingTimeInterval(tripDuration + stopDwell) }) {
             baseDeparture = active
             isCurrentBus = true
+        } else if let start = fridayBreakStart,
+                  let end = fridayBreakEnd,
+                  now >= start, now < end {
+            // 2. Friday prayer break: nothing runs, so say so instead of counting down.
+            let paused = BusWidgetFormatting.usableLabel(store.string(BusWidgetKeys.badgePaused))
+            header.label = paused.isEmpty ? "PAUSED" : paused
+            header.tone = .alert
+            return content(.status(message: store.string(BusWidgetKeys.fridayBreakMessage)), end)
         } else {
+            // 3. After any carryover ends on a day with no service (e.g. Saturday),
+            //    report "No service" instead of "Ended".
+            guard let firstToday = firstTodayDeparture else {
+                header.label = noServiceLabel
+                header.tone = .muted
+                return content(.status(message: noServiceMsg), nil)
+            }
             guard let upcoming = departures.first(where: { $0 > now }) else {
                 let ended = BusWidgetFormatting.usableLabel(store.string(BusWidgetKeys.badgeEnded))
                 header.label = ended.isEmpty ? "ENDED" : ended
                 header.tone = .muted
-                return content(.status(message: store.string(BusWidgetKeys.serviceEndedMessage)), nil)
+                let endedTemplate = store.string(BusWidgetKeys.serviceEndedTemplate)
+                let endedMsg: String
+                if let lastToday = lastTodayDeparture, !endedTemplate.isEmpty {
+                    endedMsg = BusWidgetFormatting.fillTemplate(
+                        endedTemplate,
+                        ["time": BusWidgetFormatting.formatTime12h(lastToday)]
+                    )
+                } else {
+                    endedMsg = store.string(BusWidgetKeys.serviceEndedMessage)
+                }
+                return content(.status(message: endedMsg), nil)
             }
-            if upcoming == departures.first, upcoming.timeIntervalSince(now) > serviceStartCountdown {
-                // Hours before the first bus: a sentence reads better than a long
-                // countdown. Nothing changes until the countdown window opens, so
-                // the next entry goes there (Android sleeps until then too).
+            if upcoming == firstToday, upcoming.timeIntervalSince(now) > serviceStartCountdown {
+                // Hours before the first bus of today: a sentence reads better than
+                // a long countdown. Nothing changes until the countdown window opens.
                 header.label = nextBusBadge
                 header.tone = .primary
-                let message = store.string(BusWidgetKeys.serviceStartsMessage).isEmpty
-                    ? BusWidgetFormatting.formatTime12h(upcoming)
-                    : store.string(BusWidgetKeys.serviceStartsMessage)
+                let startsTemplate = store.string(BusWidgetKeys.serviceStartsTemplate)
+                let fallbackTime = BusWidgetFormatting.formatTime12h(upcoming)
+                let message: String
+                if !startsTemplate.isEmpty {
+                    message = BusWidgetFormatting.fillTemplate(startsTemplate, ["time": fallbackTime])
+                } else if !store.string(BusWidgetKeys.serviceStartsMessage).isEmpty {
+                    message = store.string(BusWidgetKeys.serviceStartsMessage)
+                } else {
+                    message = fallbackTime
+                }
                 return content(.status(message: message), upcoming.addingTimeInterval(-serviceStartCountdown))
             }
             baseDeparture = upcoming
