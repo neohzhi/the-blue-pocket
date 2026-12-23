@@ -2,6 +2,7 @@ name: Check Timetable Data
 
 on:
   push:
+    branches: [main]
     paths:
       - "assets/timetable/**"
       - "tool/timetable/**"
@@ -11,6 +12,7 @@ on:
       - "assets/timetable/**"
       - "tool/timetable/**"
       - ".github/workflows/timetable-data.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
