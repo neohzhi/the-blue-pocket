@@ -58,20 +58,31 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
 
   Future<void> _setEnabled(bool on) async {
     final notifier = ref.read(reminderPrefsProvider.notifier);
-    if (!on) return notifier.setEnabled(false);
-
-    final t = ref.read(translationProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    // Also covers a saved group the latest timetable no longer has.
-    if (ref.read(selectedGroupProvider).value == null) {
-      showAppSnackBar(messenger, scheme, t('reminders_need_group'));
+    if (!on) {
+      await notifier.setEnabled(false);
+      if (mounted) _refreshStatus();
       return;
     }
+
     // A second request while the prompt is up fails and would show "blocked".
     if (_asking) return;
     _asking = true;
+    final t = ref.read(translationProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final scheme = Theme.of(context).colorScheme;
     try {
+      // Wait if the group is still loading so we don't falsely warn.
+      Object? group;
+      try {
+        group = await ref.read(selectedGroupProvider.future);
+      } catch (_) {
+        group = null;
+      }
+      if (!mounted) return;
+      if (group == null) {
+        showAppSnackBar(messenger, scheme, t('reminders_need_group'));
+        return;
+      }
       if (await ReminderService.requestPermission()) {
         await notifier.setEnabled(true);
       } else if (mounted) {
@@ -99,9 +110,10 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
       _asking = false;
     }
     if (!mounted) return;
-    _refreshStatus();
-    // Reminders set before the grant are still the late kind.
+    // Reminders set before the grant are still the late kind; queue resync
+    // before reading pending counts so status reflects the updated schedule.
     ref.read(reminderResyncProvider.notifier).request();
+    _refreshStatus();
   }
 
   void _chooseGroup() => Navigator.of(context).push(
@@ -112,14 +124,18 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     final notifier = ref.read(reminderPrefsProvider.notifier);
     final now = ref.read(campusTimeProvider);
     final today = DateTime(now.year, now.month, now.day);
+    final lastDate = DateTime(today.year, today.month, today.day + 120);
     final current = prefs.pausedThrough;
+    var initialDate = current != null && isPausedOn(current, now)
+        ? DateTime(current.year, current.month, current.day)
+        : DateTime(today.year, today.month, today.day + 7);
+    if (initialDate.isBefore(today)) initialDate = today;
+    if (initialDate.isAfter(lastDate)) initialDate = lastDate;
     final picked = await showDatePicker(
       context: context,
       firstDate: today,
-      lastDate: today.add(const Duration(days: 120)),
-      initialDate: current != null && isPausedOn(current, now)
-          ? DateTime(current.year, current.month, current.day)
-          : today.add(const Duration(days: 7)),
+      lastDate: lastDate,
+      initialDate: initialDate,
     );
     if (picked == null) return;
     await notifier.setPausedThrough(
@@ -257,9 +273,12 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                       ],
                       selected: {prefs.leadMinutes},
                       onSelectionChanged: prefs.enabled
-                          ? (selection) => ref
-                                .read(reminderPrefsProvider.notifier)
-                                .setLeadMinutes(selection.first)
+                          ? (selection) async {
+                              await ref
+                                  .read(reminderPrefsProvider.notifier)
+                                  .setLeadMinutes(selection.first);
+                              if (mounted) _refreshStatus();
+                            }
                           : null,
                       style: SegmentedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(

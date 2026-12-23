@@ -13,8 +13,29 @@ val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
 
 if (hasReleaseSigning) {
-    keyProperties.load(FileInputStream(keyPropertiesFile))
+    FileInputStream(keyPropertiesFile).use { keyProperties.load(it) }
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredKeys.filter { keyProperties.getProperty(it).isNullOrBlank() }
+    if (missingKeys.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing required keys: ${missingKeys.joinToString(", ")}"
+        )
+    }
 } else {
+    val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+    val isBundleRelease = taskNames.any { it.contains("bundle") && it.contains("release") }
+    val isAssembleRelease = taskNames.any { it.contains("assemble") && it.contains("release") }
+    val isCi = System.getenv("CI")?.equals("true", ignoreCase = true) == true
+    val allowDebugReleaseSigning =
+        project.findProperty("allowDebugReleaseSigning")?.toString()?.toBoolean() == true
+
+    if (isBundleRelease || (isAssembleRelease && (isCi || !allowDebugReleaseSigning))) {
+        throw GradleException(
+            "Release signing requires android/key.properties. " +
+                "For local testing with assembleRelease, pass -PallowDebugReleaseSigning=true."
+        )
+    }
+
     // Keep the fallback visible so an unsigned release build is not mistaken
     // for a production-ready build.
     logger.warn(
@@ -91,6 +112,10 @@ dependencies {
     // flutter_custom_tabs already pulls this in transitively, but only as an
     // implementation dependency of the plugin, so the app module declares its own.
     implementation("androidx.browser:browser:1.8.0")
+
+    // WorkManager cancellation when the last Bus Widget is removed (BusWidgetProvider.onDisabled).
+    // Matches workmanager_android's resolved version.
+    implementation("androidx.work:work-runtime:2.11.2")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 

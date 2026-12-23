@@ -1,5 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,32 +77,40 @@ class BusWidgetService {
     }
   }
 
+  static bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   static bool _initialized = false;
   static Future<void>? _workmanagerInitFuture;
 
-  /// Initializes Workmanager once, deduplicating concurrent callers so
-  /// post-frame startup and early pin/resume actions cannot race.
-  static Future<void> ensureWorkmanagerInitialized() =>
-      _workmanagerInitFuture ??= Workmanager()
-          .initialize(widgetRefreshCallbackDispatcher)
-          .catchError((Object e, StackTrace st) {
-            _workmanagerInitFuture = null;
-            debugPrint('Workmanager().initialize failed: $e\n$st');
-          });
+  /// Initializes Workmanager once on Android, deduplicating concurrent callers so
+  /// post-frame startup and early pin/resume actions cannot race. iOS rolls over
+  /// natively from the stored weekly schedule rules instead.
+  static Future<void> ensureWorkmanagerInitialized() {
+    if (!_isAndroid) return Future<void>.value();
+    return _workmanagerInitFuture ??= Workmanager()
+        .initialize(widgetRefreshCallbackDispatcher)
+        .catchError((Object e, StackTrace st) {
+          _workmanagerInitFuture = null;
+          debugPrint('Workmanager().initialize failed: $e\n$st');
+        });
+  }
 
   static Future<void> init() async {
     if (_initialized) return;
 
     await HomeWidget.setAppGroupId(_iOSAppGroupId);
 
-    try {
-      await HomeWidget.registerInteractivityCallback(
-        busWidgetBackgroundCallback,
-      );
-    } catch (e, st) {
-      debugPrint(
-        'BusWidgetService.init: registerInteractivityCallback failed: $e\n$st',
-      );
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await HomeWidget.registerInteractivityCallback(
+          busWidgetBackgroundCallback,
+        );
+      } catch (e, st) {
+        debugPrint(
+          'BusWidgetService.init: registerInteractivityCallback failed: $e\n$st',
+        );
+      }
     }
 
     _initialized = true;
@@ -122,9 +132,10 @@ class BusWidgetService {
     }
   }
 
-  /// Checks whether a widget instance is currently placed. Returns `true`
-  /// when that can't be determined, so a failed query never unpins.
-  static Future<bool> hasPlacedWidget() async {
+  /// Checks whether a widget instance is currently placed. Returns
+  /// [fallbackOnError] when that can't be determined (default `true` so a
+  /// failed background reconciliation query never unpins).
+  static Future<bool> hasPlacedWidget({bool fallbackOnError = true}) async {
     try {
       final widgets = await HomeWidget.getInstalledWidgets();
       return widgets.any((w) {
@@ -135,9 +146,9 @@ class BusWidgetService {
       });
     } catch (e, st) {
       // Unknown state: reporting "not placed" would silently drop the user's
-      // pin.
+      // pin during reconciliation.
       debugPrint('hasPlacedWidget failed: $e\n$st');
-      return true;
+      return fallbackOnError;
     }
   }
 
@@ -153,6 +164,7 @@ class BusWidgetService {
   /// background Flutter engine starts (battery drain, flagged by Android
   /// vitals).
   static Future<void> schedulePeriodicRefresh() async {
+    if (!_isAndroid) return;
     try {
       await ensureWorkmanagerInitialized();
       final prefs = await SharedPreferences.getInstance();
@@ -176,6 +188,7 @@ class BusWidgetService {
   }
 
   static Future<void> cancelPeriodicRefresh() async {
+    if (!_isAndroid) return;
     try {
       await ensureWorkmanagerInitialized();
       await Workmanager().cancelByUniqueName(_periodicRefreshUniqueName);
@@ -211,8 +224,12 @@ class BusWidgetService {
       'com.thebluepocket.app.widget_periodic_refresh';
   static const String _periodicRefreshTaskName = 'widgetPeriodicRefresh';
 
-  /// Today's departures as comma-separated epoch milliseconds.
+  /// Today's departures (plus active overnight carryovers from yesterday) as
+  /// comma-separated epoch milliseconds.
   static const kDeparturesRaw = 'widget_departures_raw';
+
+  /// Static weekly departure table JSON for native iOS midnight rollover.
+  static const kWeeklyScheduleJson = 'widget_weekly_schedule_json';
 
   /// Encoded stops (`offsetMinutes<US>name` records joined by `<RS>`).
   static const kStopsRaw = 'widget_stops_raw';
@@ -237,8 +254,11 @@ class BusWidgetService {
   static const kFridayBreakStartEpoch = 'widget_friday_break_start_epoch_ms';
   static const kFridayBreakEndEpoch = 'widget_friday_break_end_epoch_ms';
   static const kFridayBreakMessage = 'widget_friday_break_message';
+  static const kNoServiceMessage = 'widget_no_service_message';
   static const kServiceStartsMessage = 'widget_service_starts_message';
   static const kServiceEndedMessage = 'widget_service_ended_message';
+  static const kServiceStartsTemplate = 'widget_service_starts_template';
+  static const kServiceEndedTemplate = 'widget_service_ended_template';
 
   static const kBadgePaused = 'widget_badge_paused';
   static const kBadgeEnded = 'widget_badge_ended';
@@ -282,8 +302,9 @@ class BusWidgetService {
     // campus time and only convert back to real instants for the native side.
     final campusNow = toCampusTime(now);
     final timeOfDayNow = TimeOfDay.fromDateTime(campusNow);
-    final schedule = route.getSchedule(campusNow);
-    final (lastBus, nextBus) = bracketingDepartures(schedule, timeOfDayNow);
+    final state = resolveScheduleState(route, campusNow);
+    final lastBus = state.lastBus;
+    final nextBus = state.nextBus;
 
     final isPaused =
         route.hasFridayBreak &&
@@ -291,13 +312,7 @@ class BusWidgetService {
         isDuringJumaatBreak(timeOfDayNow);
 
     // A bus that has left but not yet reached its last stop is still "live".
-    final lastBusRunning =
-        lastBus != null &&
-        !hasRouteStopPassed(
-          lastBus,
-          finalStopOffset(route.stops),
-          timeOfDayNow,
-        );
+    final lastBusRunning = lastBus != null && !state.lastBusCompleted;
 
     // Fallback text for the header. The native side recomputes the live state
     // every tick from the departures and stops below; this only covers the
@@ -306,52 +321,71 @@ class BusWidgetService {
     String badgeTone;
     String statusMessage = '';
 
-    if (isPaused) {
+    if (lastBusRunning) {
+      badgeLabel = t('transit_current_bus');
+      badgeTone = 'secondary';
+    } else if (isPaused) {
       badgeLabel = t('widget_badge_paused');
       badgeTone = 'alert';
       statusMessage = t('transit_notice_friday_on', {
         'break_time': formatJumaatBreakWindow(),
       });
-    } else if (schedule.isEmpty) {
+    } else if (!state.hasTodayService) {
       // The pill is a short label; the full sentence belongs in the message
       // only. Putting the sentence in both repeated it and, being unbounded,
       // squeezed the route name out of the header.
       badgeLabel = t('widget_badge_no_service');
       badgeTone = 'muted';
       statusMessage = t('transit_no_services');
-    } else if (lastBusRunning) {
-      badgeLabel = t('transit_current_bus');
-      badgeTone = 'secondary';
     } else if (nextBus != null) {
       badgeLabel = t('transit_next_bus');
       badgeTone = 'primary';
       if (lastBus == null) {
         statusMessage = t('transit_service_starts', {
-          'time': formatTimeOfDay12h(nextBus),
+          'time': formatTimeOfDay12h(TimeOfDay.fromDateTime(nextBus)),
         });
       }
     } else {
       badgeLabel = t('widget_badge_ended');
       badgeTone = 'muted';
       statusMessage = t('transit_service_ended', {
-        'time': formatTimeOfDay12h(lastBus ?? schedule.last),
+        'time': formatTimeOfDay12h(
+          TimeOfDay.fromDateTime(lastBus ?? state.todayDepartures.last),
+        ),
       });
     }
 
     // Drives the native tick cadence: per-minute while a bus is running or
     // upcoming, backed off otherwise.
     final serviceActive =
-        !isPaused && schedule.isNotEmpty && (lastBusRunning || nextBus != null);
+        lastBusRunning || (state.hasTodayService && !isPaused && nextBus != null);
 
-    final departuresRaw = schedule
+    final departuresRaw = [
+      ...state.carryoverDepartures,
+      ...state.todayDepartures,
+    ]
         .map(
           (dep) => campusWallClockToInstant(
-            campusNow,
+            dep,
             dep.hour,
             dep.minute,
           ).millisecondsSinceEpoch.toString(),
         )
         .join(',');
+
+    // 2026-01-05 is a Monday; index 1..7 matches ISO weekday numbers.
+    final weeklyScheduleJson = jsonEncode({
+      'days': {
+        for (var wd = 1; wd <= 7; wd++)
+          '$wd': [
+            for (final d in route.getSchedule(DateTime(2026, 1, 5 + wd - 1)))
+              timeOfDayToMinutes(d),
+          ],
+      },
+      'fridayBreak': route.hasFridayBreak,
+      'fridayBreakStartMin': jumaatBreakStartMin,
+      'fridayBreakEndMin': jumaatBreakEndMin,
+    });
 
     final stopsRaw = route.stops
         .map((s) => '${s.offsetMinutes}\u001F${t(s.nameKey)}')
@@ -359,7 +393,14 @@ class BusWidgetService {
 
     var fridayBreakStartEpoch = '';
     var fridayBreakEndEpoch = '';
-    var fridayBreakMessage = '';
+    // Keep the localized Friday break message populated for any route with a
+    // Jumaat break so iOS native rollover can display it on Friday even when
+    // the app was last opened earlier in the week.
+    final fridayBreakMessage = route.hasFridayBreak
+        ? t('transit_notice_friday_on', {
+            'break_time': formatJumaatBreakWindow(),
+          })
+        : '';
     if (route.hasFridayBreak && campusNow.weekday == DateTime.friday) {
       fridayBreakStartEpoch = campusWallClockToInstant(
         campusNow,
@@ -371,19 +412,20 @@ class BusWidgetService {
         0,
         jumaatBreakEndMin,
       ).millisecondsSinceEpoch.toString();
-      fridayBreakMessage = t('transit_notice_friday_on', {
-        'break_time': formatJumaatBreakWindow(),
-      });
     }
 
-    final serviceStartsMessage = schedule.isNotEmpty
+    final serviceStartsMessage = state.todayDepartures.isNotEmpty
         ? t('transit_service_starts', {
-            'time': formatTimeOfDay12h(schedule.first),
+            'time': formatTimeOfDay12h(
+              TimeOfDay.fromDateTime(state.todayDepartures.first),
+            ),
           })
         : '';
-    final serviceEndedMessage = schedule.isNotEmpty
+    final serviceEndedMessage = state.todayDepartures.isNotEmpty
         ? t('transit_service_ended', {
-            'time': formatTimeOfDay12h(schedule.last),
+            'time': formatTimeOfDay12h(
+              TimeOfDay.fromDateTime(state.todayDepartures.last),
+            ),
           })
         : '';
 
@@ -396,12 +438,13 @@ class BusWidgetService {
       kStatusMessage: statusMessage,
       kServiceActive: serviceActive.toString(),
       kUpdatedAt: t('widget_updated_at_label', {
-        'time': formatTimeOfDay12h(TimeOfDay.fromDateTime(now)),
+        'time': formatTimeOfDay12h(timeOfDayNow),
       }),
       kLastRefreshEpoch: now.millisecondsSinceEpoch.toString(),
       kOpenLabel: t('widget_open_action'),
       kRefreshLabel: t('widget_refresh_action'),
       kDeparturesRaw: departuresRaw,
+      kWeeklyScheduleJson: weeklyScheduleJson,
       kStopsRaw: stopsRaw,
       kCurrentBusBadgeLabel: t('transit_current_bus'),
       kNextBusBadgeLabel: t('transit_next_bus'),
@@ -411,8 +454,11 @@ class BusWidgetService {
       kFridayBreakStartEpoch: fridayBreakStartEpoch,
       kFridayBreakEndEpoch: fridayBreakEndEpoch,
       kFridayBreakMessage: fridayBreakMessage,
+      kNoServiceMessage: t('transit_no_services'),
       kServiceStartsMessage: serviceStartsMessage,
       kServiceEndedMessage: serviceEndedMessage,
+      kServiceStartsTemplate: t('transit_service_starts'),
+      kServiceEndedTemplate: t('transit_service_ended'),
       kBadgePaused: t('widget_badge_paused'),
       kBadgeEnded: t('widget_badge_ended'),
       kBadgeNoService: t('widget_badge_no_service'),
@@ -453,6 +499,17 @@ class BusWidgetService {
 
   static Future<void> _clear({Translate? t}) async {
     String tr(String key) => t?.call(key) ?? translateKey(AppLanguage.en, key);
+    final emptyTitle = tr('widget_empty_title');
+    final emptyBody = tr('widget_empty_body');
+
+    // Skip redundant writes and reloads on cold start when the widget is
+    // already cleared with the same localized empty-state strings.
+    final currentHasPin = await HomeWidget.getWidgetData<String>(kHasPin);
+    if (currentHasPin == 'false') {
+      final currentTitle = await HomeWidget.getWidgetData<String>(kEmptyTitle);
+      final currentBody = await HomeWidget.getWidgetData<String>(kEmptyBody);
+      if (currentTitle == emptyTitle && currentBody == emptyBody) return;
+    }
 
     await HomeWidget.saveWidgetData<String>(
       kWriteInProgress,
@@ -465,11 +522,9 @@ class BusWidgetService {
         // Nothing pinned: stop the native minute tick.
         HomeWidget.saveWidgetData<String>(kServiceActive, 'false'),
         HomeWidget.saveWidgetData<String>(kRouteId, ''),
-        HomeWidget.saveWidgetData<String>(
-          kEmptyTitle,
-          tr('widget_empty_title'),
-        ),
-        HomeWidget.saveWidgetData<String>(kEmptyBody, tr('widget_empty_body')),
+        HomeWidget.saveWidgetData<String>(kWeeklyScheduleJson, ''),
+        HomeWidget.saveWidgetData<String>(kEmptyTitle, emptyTitle),
+        HomeWidget.saveWidgetData<String>(kEmptyBody, emptyBody),
       ]);
     } finally {
       await HomeWidget.saveWidgetData<String>(kWriteInProgress, '');
@@ -491,6 +546,9 @@ class BusWidgetService {
   ///
   /// Used by headless callbacks and does not depend on Riverpod or UI state.
   static Future<void> refreshFromStorage() async {
+    // Headless engines start without HomeWidget's static iOS App Group id.
+    await HomeWidget.setAppGroupId(_iOSAppGroupId);
+
     // Headless callbacks start with empty translation tables; the first call in
     // this engine loads them from assets/l10n, later calls are free.
     await ensureTranslationsLoaded();
@@ -548,6 +606,11 @@ Future<void> busWidgetBackgroundCallback(Uri? uri) async {
 void widgetRefreshCallbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
+      if (!await BusWidgetService.hasPlacedWidget() &&
+          await BusWidgetService.shouldDropPin()) {
+        await BusWidgetService.cancelPeriodicRefresh();
+        return true;
+      }
       await BusWidgetService.refreshFromStorage();
       return true;
     } catch (e, st) {

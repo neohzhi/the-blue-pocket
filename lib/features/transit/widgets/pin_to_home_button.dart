@@ -48,6 +48,16 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
   }
 
   @override
+  void didUpdateWidget(PinToHomeScreenButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.route.id != widget.route.id) {
+      _giveUpTimer?.cancel();
+      _awaitingConfirmationForRouteId = null;
+      _awaitingConfirmation = false;
+    }
+  }
+
+  @override
   void dispose() {
     _giveUpTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -68,21 +78,22 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     if (routeId == null) return;
     _awaitingConfirmationForRouteId = null;
 
-    var placed = await BusWidgetService.hasPlacedWidget();
+    var placed = await BusWidgetService.hasPlacedWidget(fallbackOnError: false);
 
     // Launchers can report a freshly added widget a moment late.
     if (!placed) {
       await Future<void>.delayed(const Duration(seconds: 1));
       if (!mounted) return;
-      placed = await BusWidgetService.hasPlacedWidget();
+      placed = await BusWidgetService.hasPlacedWidget(fallbackOnError: false);
     }
 
     if (!mounted) return;
 
     setState(() => _awaitingConfirmation = false);
 
-    if (!placed) return;
+    if (!placed || widget.route.id != routeId) return;
 
+    final targetRoute = widget.route;
     final t = ref.read(localeProvider.notifier).t;
     final scheme = Theme.of(context).colorScheme;
 
@@ -94,7 +105,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
     _showPinFeedback(
       context,
       scheme,
-      t('widget_pin_confirm_snackbar', {'route': t(widget.route.nameKey)}),
+      t('widget_pin_confirm_snackbar', {'route': t(targetRoute.nameKey)}),
     );
   }
 
@@ -109,22 +120,26 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
   }
 
   Future<void> _togglePin(bool isPinned) async {
+    final route = widget.route;
     final t = ref.read(localeProvider.notifier).t;
     final notifier = ref.read(pinnedRouteProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
 
     if (isPinned) {
-      notifier.unpin();
+      await notifier.unpin();
+      if (!mounted) return;
       _showPinFeedback(context, scheme, t('widget_unpin_confirm_snackbar'));
       return;
     }
 
-    final alreadyPlaced = await BusWidgetService.hasPlacedWidget();
+    final alreadyPlaced = await BusWidgetService.hasPlacedWidget(
+      fallbackOnError: false,
+    );
 
-    if (!mounted) return;
+    if (!mounted || widget.route.id != route.id) return;
 
     if (alreadyPlaced) {
-      await notifier.pin(widget.route.id);
+      await notifier.pin(route.id);
       await BusWidgetService.markPlaced();
 
       if (!mounted) return;
@@ -132,14 +147,14 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
       _showPinFeedback(
         context,
         scheme,
-        t('widget_pin_confirm_snackbar', {'route': t(widget.route.nameKey)}),
+        t('widget_pin_confirm_snackbar', {'route': t(route.nameKey)}),
       );
       return;
     }
 
     final requested = await BusWidgetService.requestPin();
 
-    if (!mounted) return;
+    if (!mounted || widget.route.id != route.id) return;
 
     if (!requested) {
       // The platform cannot place a widget from inside the app (iOS, or an
@@ -148,21 +163,21 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton>
       // moment the user adds it from the widget picker. The snackbar copy
       // ("will show once you add the widget") assumes exactly this; without
       // it the user would have to press Pin a second time after adding it.
-      await notifier.pin(widget.route.id);
+      await notifier.pin(route.id);
 
       if (!mounted) return;
 
       _showPinFeedback(
         context,
         scheme,
-        t('widget_pin_manual_snackbar', {'route': t(widget.route.nameKey)}),
+        t('widget_pin_manual_snackbar', {'route': t(route.nameKey)}),
       );
       return;
     }
 
     setState(() {
       _awaitingConfirmation = true;
-      _awaitingConfirmationForRouteId = widget.route.id;
+      _awaitingConfirmationForRouteId = route.id;
     });
     _giveUpTimer?.cancel();
     _giveUpTimer = Timer(giveUpAfter, () {

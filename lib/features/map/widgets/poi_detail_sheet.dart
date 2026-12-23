@@ -70,12 +70,16 @@ class PoiDetailSheet extends ConsumerWidget {
         children: [
           Icon(_getIcon(poi), size: 14, color: scheme.primary),
           const SizedBox(width: 6),
-          Text(
-            t(poi.category.labelKey),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: scheme.primaryText,
+          Flexible(
+            child: Text(
+              t(poi.category.labelKey),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: scheme.primaryText,
+              ),
             ),
           ),
         ],
@@ -123,7 +127,15 @@ class PoiDetailSheet extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        Positioned(top: 12, right: 12, child: categoryBadge),
+                        PositionedDirectional(
+                          top: 12,
+                          start: 12,
+                          end: 12,
+                          child: Align(
+                            alignment: AlignmentDirectional.topEnd,
+                            child: categoryBadge,
+                          ),
+                        ),
                       ],
                     ),
                   ),

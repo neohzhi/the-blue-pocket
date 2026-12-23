@@ -21,25 +21,32 @@ class PinnedRouteNotifier extends Notifier<PinnedRouteState> {
   @override
   PinnedRouteState build() => const PinnedRouteState();
 
-  /// Called before runApp.
+  /// Called before runApp. Only reads persisted state; Workmanager scheduling
+  /// runs post-frame via [syncPeriodicRefresh] so cold start is not blocked.
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_prefsKey);
       if (saved != null && allRoutes.any((r) => r.id == saved)) {
         state = PinnedRouteState(routeId: saved);
-        // Re-confirms the periodic task on every cold start, covering a
-        // reinstall or app-data clear that left a route pinned with no refresh
-        // scheduled. A no-op if it already exists (ExistingWorkPolicy.keep).
-        await BusWidgetService.schedulePeriodicRefresh();
       } else if (saved != null) {
         // The pinned route no longer exists (timetable update): drop the pin
         // so the background refresh stops targeting it.
         await prefs.remove(_prefsKey);
-        await BusWidgetService.cancelPeriodicRefresh();
       }
     } catch (_) {
       // If storage is unavailable, the widget stays unpinned this session.
+    }
+  }
+
+  /// Re-confirms or cancels the periodic Workmanager refresh post-frame.
+  Future<void> syncPeriodicRefresh() async {
+    if (state.routeId != null) {
+      // Covers a reinstall or app-data clear that left a route pinned with no
+      // refresh scheduled. A no-op if it already exists (ExistingWorkPolicy.keep).
+      await BusWidgetService.schedulePeriodicRefresh();
+    } else {
+      await BusWidgetService.cancelPeriodicRefresh();
     }
   }
 
@@ -79,14 +86,16 @@ final pinnedRouteDefinitionProvider = Provider<RouteDefinition?>((ref) {
   return allRoutes.where((r) => r.id == pinnedId).firstOrNull;
 });
 
+/// Current campus calendar day `(year, month, day)`. Changes only at campus
+/// midnight (UTC+8), preventing minute-by-minute widget snapshot pushes.
+final campusDayProvider = Provider<(int, int, int)>((ref) {
+  return ref.watch(campusTimeProvider.select((t) => (t.year, t.month, t.day)));
+});
+
 /// Side-effect-only provider that keeps the native widget in sync with the
-/// pinned route. Watch it once near the app root (`RootShell`); it pushes a
-/// snapshot when the pinned route, the clock (every minute via
-/// [currentTimeProvider]) or the language changes.
-///
-/// It reacts through `ref.listen`, so the provider body runs once and the
-/// platform-channel work happens in listener callbacks, not in a build that
-/// Riverpod may re-run for any dependency change.
+/// pinned route. Watch it once near the app root; it pushes a snapshot only
+/// when the pinned route, the language, or the campus calendar day changes
+/// (native widgets compute per-minute countdowns locally).
 final widgetSyncProvider = Provider<void>((ref) {
   void sync() {
     final route = ref.read(pinnedRouteDefinitionProvider);
@@ -97,15 +106,12 @@ final widgetSyncProvider = Provider<void>((ref) {
       return;
     }
 
-    final now = ref.read(currentTimeProvider).asData?.value ?? DateTime.now();
-    BusWidgetService.pushSnapshot(route: route, now: now, t: t);
+    BusWidgetService.pushSnapshot(route: route, now: DateTime.now(), t: t);
   }
 
   ref.listen(pinnedRouteDefinitionProvider, (_, _) => sync());
   ref.listen(translationProvider, (_, _) => sync());
-  // The clock only matters while something is pinned; with nothing pinned
-  // there is no snapshot to refresh, so a tick must not re-clear the widget.
-  ref.listen(currentTimeProvider, (_, _) {
+  ref.listen(campusDayProvider, (_, _) {
     if (ref.read(pinnedRouteDefinitionProvider) != null) sync();
   });
 

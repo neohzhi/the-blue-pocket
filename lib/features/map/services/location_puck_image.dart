@@ -42,7 +42,8 @@ class LocationPuckImages {
     bool tilted = false,
     ui.Color color = const ui.Color(0xFF1A73E8),
   }) async {
-    final key = '${devicePixelRatio.toStringAsFixed(2)}_$tilted';
+    final key =
+        '${devicePixelRatio.toStringAsFixed(2)}_${tilted}_${color.toARGB32()}';
     final cached = _cache[key];
     if (cached != null) return cached;
 
@@ -160,10 +161,15 @@ class LocationPuckImages {
     );
 
     final picture = recorder.endRecording();
-    final image = await picture.toImage(size, size);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return bytes!.buffer.asUint8List();
+    ui.Image? image;
+    try {
+      image = await picture.toImage(size, size);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      return bytes!.buffer.asUint8List();
+    } finally {
+      image?.dispose();
+      picture.dispose();
+    }
   }
 
   /// Soft ground shadow, nudged toward the bottom of the screen.
@@ -180,18 +186,30 @@ class LocationPuckImages {
         ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, s * 0.05),
     );
 
-    final image = await recorder.endRecording().toImage(size, size);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return bytes!.buffer.asUint8List();
+    final picture = recorder.endRecording();
+    ui.Image? image;
+    try {
+      image = await picture.toImage(size, size);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      return bytes!.buffer.asUint8List();
+    } finally {
+      image?.dispose();
+      picture.dispose();
+    }
   }
 
   static Future<Uint8List> _drawTransparentPixel() async {
     final recorder = ui.PictureRecorder();
     ui.Canvas(recorder);
-    final image = await recorder.endRecording().toImage(1, 1);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return bytes!.buffer.asUint8List();
+    final picture = recorder.endRecording();
+    ui.Image? image;
+    try {
+      image = await picture.toImage(1, 1);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      return bytes!.buffer.asUint8List();
+    } finally {
+      image?.dispose();
+      picture.dispose();
+    }
   }
 }

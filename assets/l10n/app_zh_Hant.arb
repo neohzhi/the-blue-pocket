@@ -670,5 +670,8 @@
   "timetable_save_desc": "將課表檔案儲存在此手機上",
   "timetable_import_desc": "使用朋友傳給您的檔案",
   "reminders_menu_desc": "每節課前收到通知",
-  "timetable_change_desc": "切換到其他小組的課表"
+  "timetable_change_desc": "切換到其他小組的課表",
+  "place_richiamo_coffee": "Richiamo Coffee UniMAP",
+  "place_summer_cafe": "Summer Cafe",
+  "place_he_and_she_coffee": "He & She Coffee"
 }

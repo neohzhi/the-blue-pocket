@@ -184,6 +184,9 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
   }
 
   void _onSubmitted(String _) {
+    _searchDebounceTimer?.cancel();
+    final query = _searchController.text;
+    if (query != _resultsQuery) _runSearch(query);
     if (_filteredPois.isEmpty) return;
     _selectResult(_filteredPois.first);
   }
@@ -268,9 +271,23 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(campusProvider, (prev, next) {
+      if (prev != next && _resultsQuery.isNotEmpty) {
+        _runSearch(_resultsQuery);
+      }
+    });
     final scheme = Theme.of(context).colorScheme;
     final t = ref.watch(translationProvider);
     final selectedCampusIndex = ref.watch(campusProvider);
+
+    final mediaSize = MediaQuery.sizeOf(context);
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    final viewPaddingTop = MediaQuery.viewPaddingOf(context).top;
+    // Leave room for the search field and chip row above the dropdown.
+    final availableHeight =
+        mediaSize.height - viewInsetsBottom - viewPaddingTop - 150.0;
+    final resultsMaxHeight =
+        availableHeight.isFinite ? availableHeight.clamp(0.0, 260.0) : 260.0;
 
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -441,7 +458,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
             enableBlur: false,
             padding: EdgeInsets.zero,
             child: Container(
-              constraints: const BoxConstraints(maxHeight: 260),
+              constraints: BoxConstraints(maxHeight: resultsMaxHeight),
               child: _filteredPois.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(

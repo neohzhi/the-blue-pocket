@@ -16,6 +16,7 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 /// In-memory stand-in for the Android side.
 class FakePortalShortcutPlatform implements PortalShortcutPlatform {
   bool supported = true;
+  bool syncSupported = true;
   bool acceptPinRequests = true;
   bool syncSucceeds = true;
   final Set<String> pinned = {};
@@ -25,6 +26,9 @@ class FakePortalShortcutPlatform implements PortalShortcutPlatform {
 
   @override
   Future<bool> isPinSupported() async => supported;
+
+  @override
+  Future<bool> isSyncSupported() async => syncSupported;
 
   @override
   Future<bool> requestPin(PortalShortcutSpec spec) async {
@@ -238,6 +242,45 @@ void main() {
       await notifier().syncDefinitions();
 
       expect(platform.syncCalls, 2);
+    });
+
+    test('skips spec building entirely when sync is unsupported', () async {
+      var buildCalls = 0;
+      final unsupportedPlatform = FakePortalShortcutPlatform()
+        ..syncSupported = false;
+      final c = ProviderContainer(
+        overrides: [
+          portalShortcutPlatformProvider.overrideWithValue(unsupportedPlatform),
+          portalSpecBuilderProvider.overrideWithValue((link, t) async {
+            buildCalls++;
+            return _fakeSpec(link, t);
+          }),
+        ],
+      );
+      addTearDown(c.dispose);
+
+      await c.read(portalShortcutsProvider.notifier).syncDefinitions();
+
+      expect(buildCalls, 0);
+      expect(unsupportedPlatform.syncCalls, 0);
+    });
+
+    test('rejects a second pin request while another portal is awaiting', () async {
+      await notifier().load();
+      final first = notifier().requestPin(
+        kPinnablePortalLinks[0],
+        container.read(localeProvider.notifier).t,
+      );
+      final second = await notifier().requestPin(
+        kPinnablePortalLinks[1],
+        container.read(localeProvider.notifier).t,
+      );
+      expect(second, PortalPinOutcome.busy);
+
+      platform.pinned.add(kPinnablePortalLinks[0].id);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await expectLater(first, completion(PortalPinOutcome.added));
     });
   });
 }

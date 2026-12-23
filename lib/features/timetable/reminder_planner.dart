@@ -61,7 +61,21 @@ ReminderPlan planReminders({
   required int maxReminders,
   DateTime? pausedThrough,
 }) {
-  final now = campusClock(campusNow);
+  final today = DateTime.utc(campusNow.year, campusNow.month, campusNow.day);
+  final nowInstant = DateTime.utc(
+    campusNow.year,
+    campusNow.month,
+    campusNow.day,
+    campusNow.hour,
+    campusNow.minute,
+    campusNow.second,
+    campusNow.millisecond,
+  );
+  final horizonEnd = DateTime.utc(
+    today.year,
+    today.month,
+    today.day + horizonDays,
+  );
   final resumeDay = pausedThrough == null
       ? null
       : DateTime.utc(
@@ -70,12 +84,16 @@ ReminderPlan planReminders({
           pausedThrough.day + 1,
         );
   final all = <PlannedReminder>[];
-  for (var offset = 0; offset < horizonDays; offset++) {
-    final day = DateTime.utc(now.year, now.month, now.day + offset);
-    if (resumeDay != null && day.isBefore(resumeDay)) continue;
+  // Scan through horizonDays inclusive so a class just after midnight on day
+  // horizonDays whose reminder wraps into the evening of day horizonDays - 1
+  // is still included.
+  for (var offset = 0; offset <= horizonDays; offset++) {
+    final day = DateTime.utc(today.year, today.month, today.day + offset);
     for (final c in classesOnDay(classes, day.weekday)) {
       final fireAt = day.add(Duration(minutes: c.start)).subtract(lead);
-      if (!fireAt.isAfter(now)) continue;
+      final fireDay = DateTime.utc(fireAt.year, fireAt.month, fireAt.day);
+      if (resumeDay != null && fireDay.isBefore(resumeDay)) continue;
+      if (!fireAt.isAfter(nowInstant) || !fireAt.isBefore(horizonEnd)) continue;
       all.add(
         PlannedReminder(
           id: reminderId(c.key, day),
@@ -92,16 +110,33 @@ ReminderPlan planReminders({
   if (reminders.isEmpty) {
     final nudge = resumeDay == null || classes.isEmpty
         ? null
-        : DateTime.utc(resumeDay.year, resumeDay.month, resumeDay.day, 9);
-    return ReminderPlan(
-      reminders: const [],
-      refreshAt: nudge != null && nudge.isAfter(now) ? nudge : null,
-    );
+        : _refreshNudgeFor(resumeDay, nowInstant);
+    return ReminderPlan(reminders: const [], refreshAt: nudge);
   }
   return ReminderPlan(
     reminders: reminders,
     refreshAt: truncated
         ? reminders.last.fireAt
-        : DateTime.utc(now.year, now.month, now.day + horizonDays, 9),
+        : _refreshNudgeFor(horizonEnd, nowInstant),
   );
+}
+
+/// Evening before [targetDay] (20:00) so the person is nudged before 08:00 AM
+/// classes; falls back to 07:00 on [targetDay] if that evening has already
+/// passed.
+DateTime? _refreshNudgeFor(DateTime targetDay, DateTime nowInstant) {
+  final evening = DateTime.utc(
+    targetDay.year,
+    targetDay.month,
+    targetDay.day - 1,
+    20,
+  );
+  if (evening.isAfter(nowInstant)) return evening;
+  final morning = DateTime.utc(
+    targetDay.year,
+    targetDay.month,
+    targetDay.day,
+    7,
+  );
+  return morning.isAfter(nowInstant) ? morning : null;
 }

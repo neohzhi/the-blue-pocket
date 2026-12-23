@@ -7,6 +7,15 @@ struct RouteStop: Equatable {
     let name: String
 }
 
+/// Static weekly schedule serialized by Dart (`widget_weekly_schedule_json`)
+/// so iOS can roll over natively at campus midnight without running Dart.
+struct WeeklySchedule: Decodable {
+    let days: [String: [Int]]
+    let fridayBreak: Bool
+    let fridayBreakStartMin: Int
+    let fridayBreakEndMin: Int
+}
+
 /// Native fallback strings, mirroring res/values, values-ms, values-zh,
 /// values-b+zh+Hant and values-ta bus_widget_strings.xml. Used when Dart has
 /// not written a snapshot yet (widget added straight from the gallery) or
@@ -128,10 +137,35 @@ enum BusWidgetFormatting {
         return result
     }
 
+    static func parseWeeklySchedule(_ raw: String) -> WeeklySchedule? {
+        guard !raw.isEmpty, let data = raw.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(WeeklySchedule.self, from: data)
+    }
+
+    static func campusDayStart(for date: Date) -> Date {
+        campusCalendar.startOfDay(for: date)
+    }
+
+    /// ISO weekday (1 = Monday ... 7 = Sunday) in campus UTC+8 time.
+    static func isoWeekday(for date: Date) -> Int {
+        let wd = campusCalendar.component(.weekday, from: date)
+        return wd == 1 ? 7 : wd - 1
+    }
+
+    /// Fixed UTC+8 matching Dart's `kCampusUtcOffset` (Malaysia has no DST).
+    static let campusTimeZone = TimeZone(secondsFromGMT: 8 * 3600)!
+
+    static let campusCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = campusTimeZone
+        return calendar
+    }()
+
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "h:mm a"
         formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = campusTimeZone
         return formatter
     }()
 

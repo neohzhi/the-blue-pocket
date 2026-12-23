@@ -28,8 +28,9 @@ class _NoticeBarState extends ConsumerState<NoticeBar> {
       format: (tod) => formatTimeLocalized(context, tod),
     );
 
-    final now = ref.watch(campusTimeProvider);
-    final isFriday = now.weekday == DateTime.friday;
+    final isFriday = ref.watch(
+      campusTimeProvider.select((t) => t.weekday == DateTime.friday),
+    );
 
     final showFridayAlert = isFriday && widget.hasFridayBreak;
 

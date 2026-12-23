@@ -127,15 +127,24 @@ void main() {
     expect(second.contains('UID:EEE-101-1-480@thebluepocket.app'), isTrue);
   });
 
-  test('escapes commas, semicolons, backslashes and line breaks', () {
+  test('escapes commas, semicolons, backslashes, bare CR and line breaks', () {
     final lines = _unfold(
       _build([
-        _class('A|1|480', name: r'Maths, part 2; a\b', room: 'DK 3\nL2'),
+        _class('A|1|480', name: 'Maths, part 2; a\\b\x07', room: 'DK 3\rL2\nB'),
       ]),
     );
 
     expect(lines.contains(r'SUMMARY:Maths\, part 2\; a\\b'), isTrue);
-    expect(lines.contains(r'LOCATION:DK 3\nL2'), isTrue);
+    expect(lines.contains(r'LOCATION:DK 3\nL2\nB'), isTrue);
+  });
+
+  test('distinct non-ASCII keys never collide on UID', () {
+    final first = _unfold(_build([_class('+课1')]))
+        .firstWhere((l) => l.startsWith('UID:'));
+    final second = _unfold(_build([_class('+班1')]))
+        .firstWhere((l) => l.startsWith('UID:'));
+
+    expect(first, isNot(equals(second)));
   });
 
   test('leaves out the location when there is no room', () {

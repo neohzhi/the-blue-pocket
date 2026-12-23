@@ -76,6 +76,12 @@ class PoiSearchIndex {
         names.add(_Name(normalized));
       }
     }
+    if (names.isEmpty) {
+      final normalized = normalizeSearchText(key);
+      if (normalized.isNotEmpty) {
+        names.add(_Name(normalized));
+      }
+    }
     return names;
   }
 

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
 import android.widget.RemoteViews
+import androidx.work.WorkManager
 import com.thebluepocket.app.widget.BusWidgetBinder
 import com.thebluepocket.app.widget.BusWidgetCapacity
 import com.thebluepocket.app.widget.BusWidgetIntents
@@ -174,6 +175,12 @@ class BusWidgetProvider : HomeWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         BusWidgetTickAlarm.cancel(context, javaClass)
+        try {
+            WorkManager.getInstance(context)
+                .cancelUniqueWork(BusWidgetKeys.PERIODIC_REFRESH_UNIQUE_NAME)
+        } catch (e: Exception) {
+            Log.e(TAG, "onDisabled: failed to cancel periodic refresh", e)
+        }
         super.onDisabled(context)
     }
 }

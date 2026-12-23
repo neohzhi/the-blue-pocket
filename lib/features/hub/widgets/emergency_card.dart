@@ -65,6 +65,7 @@ class EmergencyCard extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 12),
           Container(
             width: 34,
             height: 34,

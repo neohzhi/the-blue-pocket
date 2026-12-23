@@ -13,6 +13,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_shadows.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
+import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Encodes [params] as a mailto query string. `Uri.encodeComponent` keeps
@@ -214,9 +215,9 @@ class AboutScreen extends ConsumerWidget {
               borderRadius: 20,
               enableBlur: false,
               padding: EdgeInsets.zero,
-              child: _LinkRow(
+              child: NavRow(
                 icon: Icons.mail_outline,
-                color: scheme.primary,
+                iconColor: scheme.primary,
                 label: t('about_feedback_label'),
                 subtitle: kSupportEmail,
                 onTap: () => _sendFeedback(context, t),
@@ -243,6 +244,9 @@ class _AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final iconCachePx = (56 * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 256);
     final versionLabel = t('about_version_label')
         .replaceAll('{version}', version);
     return Column(
@@ -273,6 +277,8 @@ class _AppHeader extends StatelessWidget {
             child: ExcludeSemantics(
               child: Image.asset(
                 'assets/icons/pin_rounded_1024.png',
+                cacheWidth: iconCachePx,
+                cacheHeight: iconCachePx,
                 errorBuilder: (context, error, stackTrace) => Icon(
                   Icons.map_rounded,
                   size: 40,
@@ -301,25 +307,31 @@ class _AppHeader extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: onCopyVersion,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    versionLabel,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: scheme.onSurfaceVariant,
-                    ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  widthFactor: 1,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        versionLabel,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.copy_rounded,
+                        size: 14,
+                        color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.copy_rounded,
-                    size: 14,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -378,82 +390,6 @@ class _FeatureRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Tappable row with an icon badge, label, optional subtitle and chevron.
-/// Announced as a single button to screen readers.
-class _LinkRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String? subtitle;
-  final VoidCallback onTap;
-
-  const _LinkRow({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.onTap,
-    this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        label: subtitle == null ? label : '$label, $subtitle',
-        onTap: onTap,
-        child: InkWell(
-          onTap: onTap,
-          excludeFromSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                RowIconBadge(icon: icon, color: color),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 15,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.chevron_right,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

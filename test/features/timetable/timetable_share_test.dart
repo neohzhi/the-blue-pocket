@@ -310,9 +310,48 @@ void main() {
         TimetableShareProblem.invalid,
       );
       expect(
-        refused([added('+1', room: 'x' * 61)]),
+        refused([added('+1', room: 'x' * 121)]),
         TimetableShareProblem.invalid,
       );
+    });
+
+    test('accepts a 98-character official room name and trims blank rooms', () {
+      final longRoom =
+          'FKTM - A3 (C) - MAKMAL ERGONOMIK & METROLOGI - MAKMAL PENGUKURAN (CMM, SEM, HARDNESS, S.ROUGHNESS)';
+      final decoded = decodeSharedTimetable(
+        jsonEncode(
+          _file(
+            changes: _changesJson(
+              added: [
+                added('+1', room: longRoom),
+                added('+2', room: '   '),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(decoded.changes.added[0].room, longRoom);
+      expect(decoded.changes.added[1].room, isNull);
+    });
+
+    test('changesApplySanely rejects insane edits even when hidden', () {
+      final official = [
+        ClassEntry(
+          key: 'A|1|600',
+          day: 1,
+          start: 600,
+          end: 720,
+          code: 'A',
+          name: 'Signals',
+          kind: ClassKind.lecture,
+        ),
+      ];
+      final changes = TimetableOverrides(
+        selectionId: 's|p|g',
+        edits: {'A|1|600': const ClassPatch(end: 300)},
+        hidden: {'A|1|600'},
+      );
+      expect(changesApplySanely(official, changes), isFalse);
     });
 
     test('too many', () {

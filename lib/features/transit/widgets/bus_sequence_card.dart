@@ -15,9 +15,9 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 class BusSequenceCard extends ConsumerWidget {
   final String badgeLabel;
   final Color badgeColor;
-  final TimeOfDay departureTime;
+  final DateTime departure;
   final List<RouteStop> stops;
-  final TimeOfDay now;
+  final DateTime now;
   final String Function(TimeOfDay) formatTime;
 
   final bool showCountdown;
@@ -38,7 +38,7 @@ class BusSequenceCard extends ConsumerWidget {
     super.key,
     required this.badgeLabel,
     required this.badgeColor,
-    required this.departureTime,
+    required this.departure,
     required this.stops,
     required this.now,
     required this.formatTime,
@@ -53,10 +53,10 @@ class BusSequenceCard extends ConsumerWidget {
 
     final isCompleted =
         stops.isNotEmpty &&
-        hasRouteStopPassed(departureTime, finalStopOffset(stops), now);
+        hasDepartureStopPassed(departure, finalStopOffset(stops), now);
 
-    final minutesUntil =
-        timeOfDayToMinutes(departureTime) - timeOfDayToMinutes(now);
+    final nowMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    final minutesUntil = departure.difference(nowMinute).inMinutes;
     final countdownText = showCountdown && minutesUntil > 0 && minutesUntil < 60
         ? t('transit_departs_in', {'min': '$minutesUntil'})
         : null;
@@ -140,11 +140,11 @@ class BusSequenceCard extends ConsumerWidget {
                   isFirst: i == 0,
                   isLast: i == stops.length - 1,
                   stopTime: addMinutesToTimeOfDay(
-                    departureTime,
+                    TimeOfDay.fromDateTime(departure),
                     stops[i].offsetMinutes,
                   ),
-                  hasPassed: hasRouteStopPassed(
-                    departureTime,
+                  hasPassed: hasDepartureStopPassed(
+                    departure,
                     stops[i].offsetMinutes,
                     now,
                   ),

@@ -134,6 +134,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                       child: PinToHomeScreenButton(
+                        key: ValueKey(route.id),
                         route: route,
                         longLabel: true,
                       ),

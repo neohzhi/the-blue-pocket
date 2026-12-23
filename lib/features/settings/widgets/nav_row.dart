@@ -6,6 +6,7 @@ class NavRow extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String label;
+  final String? subtitle;
   final VoidCallback onTap;
 
   /// Optional badge shown before the chevron.
@@ -25,6 +26,7 @@ class NavRow extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.label,
+    this.subtitle,
     required this.onTap,
     this.trailing,
     this.hint,
@@ -38,7 +40,7 @@ class NavRow extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        label: label,
+        label: subtitle == null ? label : '$label, $subtitle',
         hint: hint,
         onTap: onTap,
         child: InkWell(
@@ -46,20 +48,36 @@ class NavRow extends StatelessWidget {
           excludeFromSemantics: true,
           child: Container(
             constraints: const BoxConstraints(minHeight: kSettingsRowHeight),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
                 RowIconBadge(icon: icon, color: iconColor),
                 const SizedBox(width: 16),
                 Expanded(
                   child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15,
-                        color: destructive ? scheme.error : scheme.onSurface,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 15,
+                            color: destructive ? scheme.error : scheme.onSurface,
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),

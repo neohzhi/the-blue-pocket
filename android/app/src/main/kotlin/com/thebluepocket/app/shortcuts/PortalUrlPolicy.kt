@@ -17,21 +17,26 @@ internal object PortalUrlPolicy {
     private const val ALLOWED_ROOT = "unimap.edu.my"
     private const val MAX_URL_LENGTH = 2048
 
-    fun isAllowed(raw: String?): Boolean {
-        if (raw.isNullOrBlank() || raw.length > MAX_URL_LENGTH) return false
+    fun isAllowed(raw: String?): Boolean = normalizeAllowed(raw) != null
+
+    /** Returns the trimmed URL when it passes policy checks, or null otherwise. */
+    fun normalizeAllowed(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty() || trimmed.length > MAX_URL_LENGTH) return null
 
         val uri = try {
-            URI(raw.trim())
+            URI(trimmed)
         } catch (_: Exception) {
-            return false
+            return null
         }
 
-        if (!"https".equals(uri.scheme, ignoreCase = true)) return false
-        // Rejects "https://unimap.edu.my@evil.example/" style tricks outright.
-        if (uri.rawUserInfo != null) return false
-        if (uri.port != -1 && uri.port != 443) return false
+        if (!"https".equals(uri.scheme, ignoreCase = true)) return null
+        // Rejects "https://unimap.edu.my@evil.example/" and "https://@unimap.edu.my/".
+        if (uri.rawUserInfo != null) return null
+        if (uri.port != -1 && uri.port != 443) return null
 
-        val host = uri.host?.lowercase() ?: return false
-        return host == ALLOWED_ROOT || host.endsWith(".$ALLOWED_ROOT")
+        val host = uri.host?.lowercase() ?: return null
+        return if (host == ALLOWED_ROOT || host.endsWith(".$ALLOWED_ROOT")) trimmed else null
     }
 }

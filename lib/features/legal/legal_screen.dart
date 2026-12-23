@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
+import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/legal/licenses_screen.dart';
 import 'package:the_blue_pocket/features/legal/privacy_policy_screen.dart';
 import 'package:the_blue_pocket/features/legal/terms_of_service_screen.dart';
+import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class LegalScreen extends ConsumerWidget {
@@ -38,9 +40,9 @@ class LegalScreen extends ConsumerWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  _LegalNavRow(
+                  NavRow(
                     icon: Icons.privacy_tip_outlined,
-                    color: UniMapAccents.teal,
+                    iconColor: UniMapAccents.teal,
                     label: t('legal_privacy_policy'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -48,14 +50,10 @@ class LegalScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: scheme.outlineVariant.withValues(alpha: 0.2),
-                  ),
-                  _LegalNavRow(
+                  const RowDivider(),
+                  NavRow(
                     icon: Icons.description_outlined,
-                    color: UniMapAccents.blue,
+                    iconColor: UniMapAccents.blue,
                     label: t('legal_terms'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -63,14 +61,10 @@ class LegalScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: scheme.outlineVariant.withValues(alpha: 0.2),
-                  ),
-                  _LegalNavRow(
+                  const RowDivider(),
+                  NavRow(
                     icon: Icons.article_outlined,
-                    color: UniMapAccents.gold,
+                    iconColor: UniMapAccents.gold,
                     label: t('legal_licenses'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const LicensesScreen()),
@@ -80,72 +74,6 @@ class LegalScreen extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LegalNavRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final VoidCallback onTap;
-
-  const _LegalNavRow({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        label: label,
-        onTap: onTap,
-        child: InkWell(
-          onTap: onTap,
-          excludeFromSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(icon, size: 18, color: color),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15.5,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.chevron_right,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

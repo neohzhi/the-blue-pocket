@@ -1,24 +1,50 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Emits the device time immediately, then at the start of every minute so
-/// "next bus" and countdowns flip on the minute.
+/// "next bus" and countdowns flip on the minute. Also emits immediately when
+/// the app returns to the foreground so countdowns are never stale after resume.
 ///
 /// This is the device's real clock. The Home Screen widget sync reads it as an
 /// *instant* (native code compares epoch milliseconds against the device
 /// clock) and converts to campus wall-clock time itself with
 /// [toCampusTime] / [campusWallClockToInstant]. For the campus timetable in
 /// the UI use [campusTimeProvider].
-final currentTimeProvider = StreamProvider.autoDispose<DateTime>((ref) async* {
-  while (true) {
-    final now = DateTime.now();
-    yield now;
+final currentTimeProvider = StreamProvider.autoDispose<DateTime>((ref) {
+  final controller = StreamController<DateTime>();
+  Timer? timer;
+  AppLifecycleListener? lifecycleListener;
 
+  void emitAndSchedule() {
+    if (controller.isClosed) return;
+    final now = DateTime.now();
+    controller.add(now);
+
+    timer?.cancel();
     final msIntoMinute = now.second * 1000 + now.millisecond;
     // +250 ms so we land just after the boundary, never just before it.
-    await Future<void>.delayed(
+    timer = Timer(
       Duration(milliseconds: 60000 - msIntoMinute + 250),
+      emitAndSchedule,
     );
   }
+
+  emitAndSchedule();
+
+  // Guard for pure-Dart ProviderContainer tests where WidgetsBinding may not be initialized.
+  try {
+    lifecycleListener = AppLifecycleListener(onResume: emitAndSchedule);
+  } catch (_) {}
+
+  ref.onDispose(() {
+    timer?.cancel();
+    lifecycleListener?.dispose();
+    controller.close();
+  });
+
+  return controller.stream;
 });
 
 /// Malaysia has no daylight saving time and is fixed at UTC+8.

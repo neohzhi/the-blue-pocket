@@ -1,8 +1,8 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart' show FilePicker;
-import 'package:file_selector/file_selector.dart' show XFile, openFile;
+import 'package:file_picker/file_picker.dart' show FilePicker, FileType;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -109,30 +109,62 @@ Future<void> importTimetableBytes(BuildContext context, Uint8List bytes) =>
           : XFile.fromData(bytes),
     );
 
+/// Tracks an in-flight import per [ProviderContainer] so manual and incoming
+/// import dialogs cannot stack (while isolating separate test containers).
+final Expando<bool> _activeImports = Expando<bool>('timetable_import');
+
+/// Picks one file using `file_picker`, or null if the person backs out.
+Future<XFile?> _pickWithFilePicker() async {
+  final picked = await FilePicker.pickFile(type: FileType.any);
+  return picked?.xFile;
+}
+
+/// Reads at most [maxBytes] from [file], returning null if it exceeds the cap
+/// without loading an oversized file into memory.
+Future<Uint8List?> _readCappedBytes(XFile file, int maxBytes) async {
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in file.openRead()) {
+    builder.add(chunk);
+    if (builder.length > maxBytes) return null;
+  }
+  return builder.takeBytes();
+}
+
 /// Reads a timetable file from another student, shows what is in it, and on
 /// confirmation makes it the person's timetable, replacing the current one and
 /// its changes. Nothing changes unless the file passes every check.
 Future<void> importTimetable(
   BuildContext context, {
-  PickTimetableFile pick = openFile,
+  PickTimetableFile pick = _pickWithFilePicker,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
+  if (_activeImports[container] == true) return;
+  _activeImports[container] = true;
+  try {
+    await _importTimetableImpl(context, container: container, pick: pick);
+  } finally {
+    _activeImports[container] = false;
+  }
+}
+
+Future<void> _importTimetableImpl(
+  BuildContext context, {
+  required ProviderContainer container,
+  PickTimetableFile pick = _pickWithFilePicker,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
   final t = container.read(translationProvider);
   void fail(String key) => showAppSnackBar(messenger, scheme, t(key));
 
+  final usedDefaultPicker = identical(pick, _pickWithFilePicker);
   final SharedTimetable shared;
   final String summary;
   try {
     final file = await pick();
     if (file == null) return;
-    if (await file.length() > kShareMaxBytes) {
-      fail('timetable_import_too_big');
-      return;
-    }
-    final bytes = await file.readAsBytes();
-    if (bytes.length > kShareMaxBytes) {
+    final bytes = await _readCappedBytes(file, kShareMaxBytes);
+    if (bytes == null) {
       fail('timetable_import_too_big');
       return;
     }
@@ -195,6 +227,10 @@ Future<void> importTimetable(
     debugPrint('Reading the timetable file failed: $e\n$st');
     fail('timetable_import_read_failed');
     return;
+  } finally {
+    if (usedDefaultPicker) {
+      unawaited(FilePicker.clearTemporaryFiles().catchError((_) {}));
+    }
   }
 
   if (!context.mounted) return;

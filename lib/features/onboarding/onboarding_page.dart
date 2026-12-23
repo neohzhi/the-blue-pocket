@@ -140,6 +140,7 @@ class OnboardingHero extends StatelessWidget {
                     ),
                     child: Text(
                       glyphs[i],
+                      textScaler: TextScaler.noScaling,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,

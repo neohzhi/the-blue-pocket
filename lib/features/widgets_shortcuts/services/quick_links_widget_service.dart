@@ -60,6 +60,21 @@ class QuickLinksWidgetService {
     }
   }
 
+  /// Clears persisted iOS App Group data so the Quick Links widget falls back
+  /// to defaults after an app-data reset. No-op off iOS.
+  static Future<void> clear() async {
+    if (!supported) return;
+    try {
+      await HomeWidget.setAppGroupId(_appGroupId);
+      await HomeWidget.saveWidgetData<String>(_layoutKey, null);
+      await HomeWidget.saveWidgetData<String>(_titlesKey, null);
+      await HomeWidget.saveWidgetData<String>(_nameKey, null);
+      await HomeWidget.updateWidget(iOSName: iOSKind);
+    } catch (e) {
+      debugPrint('QuickLinksWidgetService.clear failed: $e');
+    }
+  }
+
   /// Whether a Quick Links widget is on a Home Screen. Display only, so an
   /// unreadable answer is reported as "not added".
   static Future<bool> isPlacedOnIOS() async {

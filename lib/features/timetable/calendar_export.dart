@@ -102,15 +102,37 @@ String _local(DateTime day, int minutes) {
 String _utc(DateTime t) =>
     '${_date(t)}T${_two(t.hour)}${_two(t.minute)}${_two(t.second)}Z';
 
-/// A class key as a UID: only characters every calendar app accepts.
-String _uid(String key) => key.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '-');
+final _safeUidKey = RegExp(r'^[A-Za-z0-9._|+ /-]+$');
+final _c0Controls = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]');
 
-/// TEXT values: backslash, semicolon, comma and line breaks are escaped.
+/// A class key as a UID: only characters every calendar app accepts.
+/// Standard ASCII keys keep their exact existing UID (avoiding duplicate events
+/// when re-exporting); keys with non-ASCII or unusual characters get a
+/// deterministic FNV-1a suffix so distinct keys never collide.
+String _uid(String key) {
+  final base = key.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '-');
+  if (_safeUidKey.hasMatch(key)) return base;
+  return '$base-${_fnv1aHex(key)}';
+}
+
+String _fnv1aHex(String value) {
+  var hash = 0x811c9dc5;
+  for (final byte in utf8.encode(value)) {
+    hash ^= byte;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash.toRadixString(16).padLeft(8, '0');
+}
+
+/// TEXT values: backslash, semicolon, comma and line breaks (including bare
+/// `\r`) are escaped, and disallowed C0 control characters are stripped.
 String _escape(String value) => value
     .replaceAll(r'\', r'\\')
     .replaceAll(';', r'\;')
     .replaceAll(',', r'\,')
     .replaceAll('\r\n', '\n')
+    .replaceAll('\r', '\n')
+    .replaceAll(_c0Controls, '')
     .replaceAll('\n', r'\n');
 
 /// Lines are limited to 75 octets; a longer one continues on the next line

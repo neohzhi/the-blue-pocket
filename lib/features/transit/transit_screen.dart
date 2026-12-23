@@ -179,7 +179,10 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
                 ],
                 swapLabel: t('transit_swap_direction'),
                 pin: activeRoute.id != 'none'
-                    ? PinToHomeScreenButton(route: activeRoute)
+                    ? PinToHomeScreenButton(
+                        key: ValueKey(activeRoute.id),
+                        route: activeRoute,
+                      )
                     : null,
                 swap: activeRoute.returnRouteId != null
                     ? SwapDirectionButton(

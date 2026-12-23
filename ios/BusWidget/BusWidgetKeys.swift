@@ -36,6 +36,7 @@ enum BusWidgetKeys {
     // Every route is rendered the same way: today's departures plus the
     // ordered stop list. There is no loop/shuttle distinction.
     static let departuresRaw = "widget_departures_raw"
+    static let weeklyScheduleJson = "widget_weekly_schedule_json"
     static let stopsRaw = "widget_stops_raw"
     static let nextBusBadgeLabel = "widget_next_bus_badge_label"
     static let currentBusBadgeLabel = "widget_current_bus_badge_label"
@@ -52,8 +53,11 @@ enum BusWidgetKeys {
     static let fridayBreakStartEpoch = "widget_friday_break_start_epoch_ms"
     static let fridayBreakEndEpoch = "widget_friday_break_end_epoch_ms"
     static let fridayBreakMessage = "widget_friday_break_message"
+    static let noServiceMessage = "widget_no_service_message"
     static let serviceStartsMessage = "widget_service_starts_message"
     static let serviceEndedMessage = "widget_service_ended_message"
+    static let serviceStartsTemplate = "widget_service_starts_template"
+    static let serviceEndedTemplate = "widget_service_ended_template"
     static let badgePaused = "widget_badge_paused"
     static let badgeEnded = "widget_badge_ended"
     static let badgeNoService = "widget_badge_no_service"
@@ -68,7 +72,7 @@ enum BusWidgetKeys {
     /// (AppDelegate/SceneDelegate `onOpenURL`) is the one thing that has
     /// to stay wired to these on both platforms.
     static let openTransitURL = "thebluepocket://openTransit"
-    static let refreshWidgetURL = "thebluepocket://refreshWidget"
+    static let refreshWidgetURL = "thebluepocket://refreshWidget?homeWidget=1"
 
     /// Guard window matching Kotlin's WRITE_IN_PROGRESS_STALE_MS -- a
     /// stale left-over flag (e.g. the app was killed mid-write) is ignored

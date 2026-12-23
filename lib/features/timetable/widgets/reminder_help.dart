@@ -58,7 +58,7 @@ class ReminderHelp extends ConsumerWidget {
 
     final nextText = next == null
         ? _none
-        : '${relativeDayLabel(t, next.day, today)} · '
+        : '${relativeDayLabel(t, DateTime.utc(next.fireAt.year, next.fireAt.month, next.fireAt.day), today)} · '
               '${formatTimeLocalized(context, minutesToTimeOfDay(next.fireAt.hour * 60 + next.fireAt.minute))}';
     final dataText = semester?.label ?? _none;
 

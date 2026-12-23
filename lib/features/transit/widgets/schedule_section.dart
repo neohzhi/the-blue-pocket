@@ -19,17 +19,19 @@ class ScheduleSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
     final scheme = Theme.of(context).colorScheme;
-    final now = ref.watch(campusTimeProvider);
-    final timeOfDayNow = TimeOfDay.fromDateTime(now);
+    final now = TickerMode.valuesOf(context).enabled
+        ? ref.watch(campusTimeProvider)
+        : ref.read(campusTimeProvider);
     String fmt(TimeOfDay tod) => formatTimeLocalized(context, tod);
 
-    final schedule = route.getSchedule(now);
-    final (lastBus, nextBus) = bracketingDepartures(schedule, timeOfDayNow);
+    final state = resolveScheduleState(route, now);
+    final lastBus = state.lastBus;
+    final nextBus = state.nextBus;
 
     final cards = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (schedule.isEmpty)
+        if (!state.hasTodayService && lastBus == null)
           GlassCard(
             borderRadius: 16,
             enableBlur: false,
@@ -44,21 +46,25 @@ class ScheduleSection extends ConsumerWidget {
               ),
             ),
           ),
-        if (nextBus == null && lastBus != null)
+        if (nextBus == null && lastBus != null && state.lastBusCompleted)
           StatusBanner(
-            text: t('transit_service_ended', {'time': fmt(lastBus)}),
+            text: t('transit_service_ended', {
+              'time': fmt(TimeOfDay.fromDateTime(lastBus)),
+            }),
           ),
         if (lastBus == null && nextBus != null)
           StatusBanner(
-            text: t('transit_service_starts', {'time': fmt(nextBus)}),
+            text: t('transit_service_starts', {
+              'time': fmt(TimeOfDay.fromDateTime(nextBus)),
+            }),
           ),
         if (lastBus != null)
           BusSequenceCard(
             badgeLabel: t('transit_current_bus'),
             badgeColor: scheme.secondary,
-            departureTime: lastBus,
+            departure: lastBus,
             stops: route.stops,
-            now: timeOfDayNow,
+            now: now,
             formatTime: fmt,
           ),
         if (lastBus != null && nextBus != null) const SizedBox(height: 16),
@@ -66,9 +72,9 @@ class ScheduleSection extends ConsumerWidget {
           BusSequenceCard(
             badgeLabel: t('transit_next_bus'),
             badgeColor: scheme.primary,
-            departureTime: nextBus,
+            departure: nextBus,
             stops: route.stops,
-            now: timeOfDayNow,
+            now: now,
             formatTime: fmt,
             showCountdown: true,
           ),
@@ -92,7 +98,10 @@ class ScheduleSection extends ConsumerWidget {
                 t('transit_next_bus'),
                 t('transit_route_completed'),
               ],
-              departures: [?lastBus, ?nextBus],
+              departures: [
+                if (lastBus != null) TimeOfDay.fromDateTime(lastBus),
+                if (nextBus != null) TimeOfDay.fromDateTime(nextBus),
+              ],
               stops: route.stops,
               translate: t,
               formatTime: fmt,
