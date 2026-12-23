@@ -276,7 +276,7 @@ class _AppHeader extends StatelessWidget {
             // Decorative app icon; the app name is provided as text below.
             child: ExcludeSemantics(
               child: Image.asset(
-                'assets/icons/pin_rounded_1024.png',
+                'assets/icons/pin_rounded_256.png',
                 cacheWidth: iconCachePx,
                 cacheHeight: iconCachePx,
                 errorBuilder: (context, error, stackTrace) => Icon(
