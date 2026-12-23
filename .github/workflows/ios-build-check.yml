@@ -28,3 +28,4 @@ jobs:
       widget-extension: BusWidgetExtension.appex
     secrets:
       ENV_FILE: ${{ secrets.ENV_FILE }}
+      MAPBOX_DOWNLOADS_TOKEN: ${{ secrets.MAPBOX_DOWNLOADS_TOKEN }}
