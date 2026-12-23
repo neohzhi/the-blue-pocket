@@ -256,10 +256,32 @@ void main() {
       expect(find.textContaining('Based on the official'), findsNothing);
     });
 
+    testWidgets('opens on the campus clock\'s day', (tester) async {
+      await pumpApp(
+        tester,
+        const TimetableScreen(),
+        at: kFridayNoon,
+        overrides: [
+          timetableSelectionProvider.overrideWith(
+            () => _Selected(kBlankSelection),
+          ),
+          timetableOverridesProvider.overrideWith(
+            () => _Seeded(_blankWith(const [])),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Friday · Today'), findsOneWidget);
+    });
+
     testWidgets('does not call the person\'s own classes changes', (
       tester,
     ) async {
       await openScreen(tester, added: [_class('+1')]);
+      // The screen opens on today, which can leave Monday scrolled off the row.
+      await tester.ensureVisible(find.text('Mon'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mon'));
       await tester.pumpAndSettle();
 

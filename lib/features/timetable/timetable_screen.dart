@@ -37,7 +37,8 @@ class TimetableScreen extends ConsumerStatefulWidget {
 }
 
 class _TimetableScreenState extends ConsumerState<TimetableScreen> {
-  int _day = toCampusTime(DateTime.now()).weekday;
+  /// Null until the person picks a day, so the screen follows the campus clock.
+  int? _day;
 
   /// Stops a quick double tap on a button from stacking two sheets, and a
   /// second sheet from opening while an action from the first still runs.
@@ -234,7 +235,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   editedKeys: {for (final e in summary.edited) e.mine.key},
                   onOpenChanges: () => _push(const MyChangesScreen()),
                   now: now,
-                  selectedDay: _day,
+                  selectedDay: _day ?? now.weekday,
                   onDay: (day) => setState(() => _day = day),
                   bottomPadding: bottom,
                   t: t,
