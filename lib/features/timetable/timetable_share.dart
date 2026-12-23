@@ -238,10 +238,7 @@ bool isSaneClass(ClassEntry c) =>
 /// Whether [changes] leave [official] with only classes the app can show,
 /// including hidden classes that have edits (so restoring them later cannot
 /// produce an invalid time range).
-bool changesApplySanely(
-  List<ClassEntry> official,
-  TimetableOverrides changes,
-) {
+bool changesApplySanely(List<ClassEntry> official, TimetableOverrides changes) {
   if (!applyOverrides(official, changes).every(isSaneClass)) return false;
   for (final c in official) {
     final patch = changes.edits[c.key];

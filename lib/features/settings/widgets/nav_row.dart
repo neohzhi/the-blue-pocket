@@ -64,7 +64,9 @@ class NavRow extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 15,
-                            color: destructive ? scheme.error : scheme.onSurface,
+                            color: destructive
+                                ? scheme.error
+                                : scheme.onSurface,
                           ),
                         ),
                         if (subtitle != null) ...[

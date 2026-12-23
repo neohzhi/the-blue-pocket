@@ -175,10 +175,7 @@ class _GlassCardState extends State<GlassCard>
     final Widget surface = !doBlur
         ? filledChild
         : BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: widget.blur,
-              sigmaY: widget.blur,
-            ),
+            filter: ImageFilter.blur(sigmaX: widget.blur, sigmaY: widget.blur),
             child: filledChild,
           );
 

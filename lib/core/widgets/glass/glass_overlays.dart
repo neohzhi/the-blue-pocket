@@ -34,55 +34,55 @@ Future<T?> showGlassModalBottomSheet<T>({
       final card = ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
-        margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(28),
-            bottom: Radius.circular(28),
+          margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(28),
+              bottom: Radius.circular(28),
+            ),
+            boxShadow: glassDiffuseShadows(ctx, opacityMultiplier: 1.5),
           ),
-          boxShadow: glassDiffuseShadows(ctx, opacityMultiplier: 1.5),
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(28),
-            bottom: Radius.circular(28),
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? UniMapColors.surfaceDarkCard.withValues(alpha: 0.94)
-                  : Colors.white.withValues(alpha: 0.94),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-                bottom: Radius.circular(28),
-              ),
-              border: Border.all(
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(28),
+              bottom: Radius.circular(28),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withValues(alpha: 0.15)
-                    : Colors.white.withValues(alpha: 0.60),
-                width: 1.2,
+                    ? UniMapColors.surfaceDarkCard.withValues(alpha: 0.94)
+                    : Colors.white.withValues(alpha: 0.94),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                  bottom: Radius.circular(28),
+                ),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.15)
+                      : Colors.white.withValues(alpha: 0.60),
+                  width: 1.2,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.25)
+                          : Colors.black.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Flexible(child: SafeArea(top: false, child: builder(ctx))),
+                ],
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.25)
-                        : Colors.black.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Flexible(child: SafeArea(top: false, child: builder(ctx))),
-              ],
-            ),
           ),
-        ),
         ),
       );
 

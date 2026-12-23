@@ -183,7 +183,10 @@ void main() {
 
     test('23:00 -> 00:20 stays active on Saturday early morning then ends', () {
       // 2026-12-12 is Saturday (follows Friday 23:00 departure).
-      final active = resolveScheduleState(uniciti, DateTime(2026, 12, 12, 0, 5));
+      final active = resolveScheduleState(
+        uniciti,
+        DateTime(2026, 12, 12, 0, 5),
+      );
       expect(active.hasTodayService, isFalse);
       expect(active.isCarryover, isTrue);
       expect(active.lastBus, DateTime(2026, 12, 11, 23, 0));
@@ -198,35 +201,50 @@ void main() {
       expect(done.nextBus, isNull);
     });
 
-    test('Tuesday 00:20 completes Monday carryover and exposes Tuesday first bus', () {
-      // 2026-12-08 is Tuesday.
-      final state = resolveScheduleState(uniciti, DateTime(2026, 12, 8, 0, 20));
-      expect(state.hasTodayService, isTrue);
-      expect(state.isCarryover, isFalse);
-      expect(state.lastBus, isNull);
-      expect(state.nextBus, DateTime(2026, 12, 8, 12, 30));
-    });
+    test(
+      'Tuesday 00:20 completes Monday carryover and exposes Tuesday first bus',
+      () {
+        // 2026-12-08 is Tuesday.
+        final state = resolveScheduleState(
+          uniciti,
+          DateTime(2026, 12, 8, 0, 20),
+        );
+        expect(state.hasTodayService, isTrue);
+        expect(state.isCarryover, isFalse);
+        expect(state.lastBus, isNull);
+        expect(state.nextBus, DateTime(2026, 12, 8, 12, 30));
+      },
+    );
 
-    test('exact 00:00 arrival is included in carryover and completes at 00:00', () {
-      final beforeMidnight = resolveScheduleState(
-        wangUlu,
-        DateTime(2026, 12, 11, 23, 59),
-      );
-      expect(beforeMidnight.lastBusCompleted, isFalse);
+    test(
+      'exact 00:00 arrival is included in carryover and completes at 00:00',
+      () {
+        final beforeMidnight = resolveScheduleState(
+          wangUlu,
+          DateTime(2026, 12, 11, 23, 59),
+        );
+        expect(beforeMidnight.lastBusCompleted, isFalse);
 
-      final atMidnight = resolveScheduleState(
-        wangUlu,
-        DateTime(2026, 12, 12, 0, 0),
-      );
-      expect(atMidnight.carryoverDepartures, [DateTime(2026, 12, 11, 23, 0)]);
-      expect(atMidnight.lastBus, isNull);
-      expect(atMidnight.lastBusCompleted, isFalse);
-    });
+        final atMidnight = resolveScheduleState(
+          wangUlu,
+          DateTime(2026, 12, 12, 0, 0),
+        );
+        expect(atMidnight.carryoverDepartures, [DateTime(2026, 12, 11, 23, 0)]);
+        expect(atMidnight.lastBus, isNull);
+        expect(atMidnight.lastBusCompleted, isFalse);
+      },
+    );
 
     test('hasDepartureStopPassed handles midnight wraparound', () {
       final dep = DateTime(2026, 12, 11, 23, 0);
-      expect(hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 19)), isFalse);
-      expect(hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 20)), isTrue);
+      expect(
+        hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 19)),
+        isFalse,
+      );
+      expect(
+        hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 20)),
+        isTrue,
+      );
     });
   });
 }

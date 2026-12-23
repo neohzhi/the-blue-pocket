@@ -133,21 +133,22 @@ void main() {
       expect(find.textContaining('service has ended'), findsNothing);
     });
 
-    testWidgets('shows no services at Saturday 00:20 MYT after carryover finishes', (
-      tester,
-    ) async {
-      final route = allRoutes.firstWhere((r) => r.id == 'pauh_putra_uniciti');
-      // 2026-12-11 16:20 UTC == 2026-12-12 (Sat) 00:20 MYT.
-      final satDone = DateTime.utc(2026, 12, 11, 16, 20);
-      await pumpApp(
-        tester,
-        SingleChildScrollView(child: ScheduleSection(route: route)),
-        at: satDone,
-      );
+    testWidgets(
+      'shows no services at Saturday 00:20 MYT after carryover finishes',
+      (tester) async {
+        final route = allRoutes.firstWhere((r) => r.id == 'pauh_putra_uniciti');
+        // 2026-12-11 16:20 UTC == 2026-12-12 (Sat) 00:20 MYT.
+        final satDone = DateTime.utc(2026, 12, 11, 16, 20);
+        await pumpApp(
+          tester,
+          SingleChildScrollView(child: ScheduleSection(route: route)),
+          at: satDone,
+        );
 
-      expect(find.textContaining('No buses are running'), findsOneWidget);
-      expect(find.textContaining('service has ended'), findsNothing);
-    });
+        expect(find.textContaining('No buses are running'), findsOneWidget);
+        expect(find.textContaining('service has ended'), findsNothing);
+      },
+    );
 
     testWidgets('shows Tuesday first bus after Monday carryover finishes', (
       tester,

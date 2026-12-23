@@ -526,7 +526,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
         _hidePinTimer?.cancel();
         _hidePinTimer = Timer(const Duration(milliseconds: 300), () {
           final map = _mapboxMap;
-          if (!mounted || _activeSearchPoi != null || map == null || !_styleLoaded) {
+          if (!mounted ||
+              _activeSearchPoi != null ||
+              map == null ||
+              !_styleLoaded) {
             return;
           }
           _fireAndForget(
@@ -1005,102 +1008,107 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_isPoiSheetOpen) return;
     _isPoiSheetOpen = true;
     try {
-    FocusManager.instance.primaryFocus?.unfocus();
-
-    final reducedMotion = prefersReducedMotion(context);
-
-    // Decode the photo while the camera is already moving.
-    unawaited(precachePoiImage(context, poi));
-
-    // Start the camera now, using the last measured sheet height as a guess,
-    // instead of waiting for the sheet to be built and laid out. Camera, pin
-    // and sheet then start together and finish within a beat of each other.
-    final double estimate =
-        _lastSheetHeight ??
-        MediaQuery.sizeOf(context).height * kSheetHeightGuess;
-    var appliedHeight = estimate;
-
-    // True until the sheet starts leaving. Camera moves that were started for
-    // this sheet but finish later (the zoom lookup, a height correction) must
-    // not land after the camera has been put back.
-    var sheetOpen = true;
-
-    _centerPoiAboveSheet(
-      poi,
-      estimate,
-      zoom: zoom,
-      durationMs: flyDurationMs,
-      ease: nearby,
-      isCurrent: () => sheetOpen,
-    );
-
-    var cameraRestored = false;
-    void restoreCamera(int durationMs) {
-      sheetOpen = false;
-      if (cameraRestored || !mounted) return;
-      cameraRestored = true;
-
-      _hideActiveSearchPin();
-      _resetLocateMode();
-
-      _mapboxMap?.easeTo(
-        CameraOptions(
-          center: Point(
-            coordinates: Position(poi.position.lng, poi.position.lat),
-          ),
-          padding: MbxEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0),
-        ),
-        MapAnimationOptions(duration: _motionMs(durationMs)),
-      );
-    }
-
-    await showGlassModalBottomSheet(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: kPoiSheetScrimAlpha),
-      sheetAnimationStyle: reducedMotion
-          ? AnimationStyle.noAnimation
-          : const AnimationStyle(
-              duration: Duration(milliseconds: kSheetOpenMs),
-              reverseDuration: Duration(milliseconds: kSheetCloseMs),
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
-            ),
-      // Put the map back while the sheet is still sliding away, not after it
-      // has gone, so the pin and the sheet leave together.
-      onDismissStart: () => restoreCamera(kSheetCloseMs),
-      onHeightChanged: (height) {
-        _lastSheetHeight = height;
-
-        // A report during the exit animation must not pull the camera back up.
-        if (!sheetOpen) return;
-
-        // Only correct the camera if the guess was visibly off.
-        if ((height - appliedHeight).abs() < kSheetHeightTolerance) return;
-        appliedHeight = height;
-
-        _centerPoiAboveSheet(
-          poi,
-          height,
-          durationMs: 300,
-          ease: true,
-          isCurrent: () => sheetOpen,
-        );
-      },
-      builder: (context) => PoiDetailSheet(
-        poi: poi,
-        onOpenInMaps: () {
-          Navigator.pop(context);
-          _openInMapsApp(poi);
-        },
-      ),
-    );
-
-    if (mounted) {
       FocusManager.instance.primaryFocus?.unfocus();
-      // Normally already done when the sheet started leaving; this is the
-      // safety net for a sheet that closed without animating.
-      restoreCamera(350);
-    }
+
+      final reducedMotion = prefersReducedMotion(context);
+
+      // Decode the photo while the camera is already moving.
+      unawaited(precachePoiImage(context, poi));
+
+      // Start the camera now, using the last measured sheet height as a guess,
+      // instead of waiting for the sheet to be built and laid out. Camera, pin
+      // and sheet then start together and finish within a beat of each other.
+      final double estimate =
+          _lastSheetHeight ??
+          MediaQuery.sizeOf(context).height * kSheetHeightGuess;
+      var appliedHeight = estimate;
+
+      // True until the sheet starts leaving. Camera moves that were started for
+      // this sheet but finish later (the zoom lookup, a height correction) must
+      // not land after the camera has been put back.
+      var sheetOpen = true;
+
+      _centerPoiAboveSheet(
+        poi,
+        estimate,
+        zoom: zoom,
+        durationMs: flyDurationMs,
+        ease: nearby,
+        isCurrent: () => sheetOpen,
+      );
+
+      var cameraRestored = false;
+      void restoreCamera(int durationMs) {
+        sheetOpen = false;
+        if (cameraRestored || !mounted) return;
+        cameraRestored = true;
+
+        _hideActiveSearchPin();
+        _resetLocateMode();
+
+        _mapboxMap?.easeTo(
+          CameraOptions(
+            center: Point(
+              coordinates: Position(poi.position.lng, poi.position.lat),
+            ),
+            padding: MbxEdgeInsets(
+              top: 0.0,
+              left: 0.0,
+              bottom: 0.0,
+              right: 0.0,
+            ),
+          ),
+          MapAnimationOptions(duration: _motionMs(durationMs)),
+        );
+      }
+
+      await showGlassModalBottomSheet(
+        context: context,
+        barrierColor: Colors.black.withValues(alpha: kPoiSheetScrimAlpha),
+        sheetAnimationStyle: reducedMotion
+            ? AnimationStyle.noAnimation
+            : const AnimationStyle(
+                duration: Duration(milliseconds: kSheetOpenMs),
+                reverseDuration: Duration(milliseconds: kSheetCloseMs),
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              ),
+        // Put the map back while the sheet is still sliding away, not after it
+        // has gone, so the pin and the sheet leave together.
+        onDismissStart: () => restoreCamera(kSheetCloseMs),
+        onHeightChanged: (height) {
+          _lastSheetHeight = height;
+
+          // A report during the exit animation must not pull the camera back up.
+          if (!sheetOpen) return;
+
+          // Only correct the camera if the guess was visibly off.
+          if ((height - appliedHeight).abs() < kSheetHeightTolerance) return;
+          appliedHeight = height;
+
+          _centerPoiAboveSheet(
+            poi,
+            height,
+            durationMs: 300,
+            ease: true,
+            isCurrent: () => sheetOpen,
+          );
+        },
+        builder: (context) => PoiDetailSheet(
+          poi: poi,
+          onOpenInMaps: () {
+            Navigator.pop(context);
+            _openInMapsApp(poi);
+          },
+        ),
+      );
+
+      if (mounted) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        // Normally already done when the sheet started leaving; this is the
+        // safety net for a sheet that closed without animating.
+        restoreCamera(350);
+      }
     } finally {
       _isPoiSheetOpen = false;
     }
