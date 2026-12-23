@@ -230,7 +230,13 @@ bool hasDepartureStopPassed(
   int offsetMinutes,
   DateTime now,
 ) {
-  final nowMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+  final nowMinute = DateTime(
+    now.year,
+    now.month,
+    now.day,
+    now.hour,
+    now.minute,
+  );
   final stopAt = departure.add(Duration(minutes: offsetMinutes));
   return !nowMinute.isBefore(stopAt);
 }
@@ -309,7 +315,8 @@ ResolvedScheduleState resolveScheduleState(
 
   final lastBus = todayLast ?? activeCarryover;
   final lastBusCompleted =
-      lastBus != null && hasDepartureStopPassed(lastBus, tripMinutes, campusNow);
+      lastBus != null &&
+      hasDepartureStopPassed(lastBus, tripMinutes, campusNow);
 
   return ResolvedScheduleState(
     lastBus: lastBus,

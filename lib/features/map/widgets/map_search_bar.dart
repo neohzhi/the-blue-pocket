@@ -286,8 +286,9 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     // Leave room for the search field and chip row above the dropdown.
     final availableHeight =
         mediaSize.height - viewInsetsBottom - viewPaddingTop - 150.0;
-    final resultsMaxHeight =
-        availableHeight.isFinite ? availableHeight.clamp(0.0, 260.0) : 260.0;
+    final resultsMaxHeight = availableHeight.isFinite
+        ? availableHeight.clamp(0.0, 260.0)
+        : 260.0;
 
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;

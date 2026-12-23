@@ -107,7 +107,8 @@ Future<void> bootstrap() async {
   // this observer calling a disposed instance.
   WidgetsBinding.instance.addObserver(
     SystemLocaleObserver(
-      (locales) => container.read(localeProvider.notifier).followSystem(locales),
+      (locales) =>
+          container.read(localeProvider.notifier).followSystem(locales),
     ),
   );
 

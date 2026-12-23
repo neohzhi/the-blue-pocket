@@ -358,20 +358,19 @@ class BusWidgetService {
     // Drives the native tick cadence: per-minute while a bus is running or
     // upcoming, backed off otherwise.
     final serviceActive =
-        lastBusRunning || (state.hasTodayService && !isPaused && nextBus != null);
+        lastBusRunning ||
+        (state.hasTodayService && !isPaused && nextBus != null);
 
-    final departuresRaw = [
-      ...state.carryoverDepartures,
-      ...state.todayDepartures,
-    ]
-        .map(
-          (dep) => campusWallClockToInstant(
-            dep,
-            dep.hour,
-            dep.minute,
-          ).millisecondsSinceEpoch.toString(),
-        )
-        .join(',');
+    final departuresRaw =
+        [...state.carryoverDepartures, ...state.todayDepartures]
+            .map(
+              (dep) => campusWallClockToInstant(
+                dep,
+                dep.hour,
+                dep.minute,
+              ).millisecondsSinceEpoch.toString(),
+            )
+            .join(',');
 
     // 2026-01-05 is a Monday; index 1..7 matches ISO weekday numbers.
     final weeklyScheduleJson = jsonEncode({

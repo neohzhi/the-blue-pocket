@@ -86,11 +86,8 @@ class ReminderScheduler {
   Future<void> _tail = Future.value();
   int _syncTickets = 0;
 
-  ReminderScheduler(
-    this._gateway,
-    this._store, {
-    DateTime Function()? now,
-  }) : _now = now; // ignore: prefer_initializing_formals
+  ReminderScheduler(this._gateway, this._store, {DateTime Function()? now})
+    : _now = now; // ignore: prefer_initializing_formals
 
   Future<void> cancelAll() {
     ++_syncTickets;
@@ -172,7 +169,8 @@ class ReminderScheduler {
 
       final persisted = <String, String>{};
       final useCancelAll =
-          isLegacy || (pending.isNotEmpty && obsolete.length > pending.length ~/ 2);
+          isLegacy ||
+          (pending.isNotEmpty && obsolete.length > pending.length ~/ 2);
 
       if (useCancelAll) {
         await _gateway.cancelAll();
@@ -183,7 +181,8 @@ class ReminderScheduler {
         }
       } else {
         for (final item in desired.values) {
-          if (pending.contains(item.id) && previous[item.id] == item.fingerprint) {
+          if (pending.contains(item.id) &&
+              previous[item.id] == item.fingerprint) {
             persisted['${item.id}'] = item.fingerprint;
           }
         }

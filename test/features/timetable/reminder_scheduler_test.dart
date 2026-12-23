@@ -195,7 +195,10 @@ void main() {
     await sync([_class(1, 600, room: 'DK 5')]);
 
     expect(gateway.scheduleCalls, 1);
-    expect(gateway.scheduled.values.any((n) => n.body.contains('DK 5')), isTrue);
+    expect(
+      gateway.scheduled.values.any((n) => n.body.contains('DK 5')),
+      isTrue,
+    );
   });
 
   test('a new language replaces the texts', () async {
@@ -208,7 +211,12 @@ void main() {
   });
 
   test('daily roll-forward diffs instead of cancelling all', () async {
-    final classes = [_class(1, 600), _class(2, 600), _class(3, 600), _class(4, 600)];
+    final classes = [
+      _class(1, 600),
+      _class(2, 600),
+      _class(3, 600),
+      _class(4, 600),
+    ];
     await sync(classes, now: DateTime(2026, 12, 7, 8));
     gateway.calls.clear();
 
@@ -257,7 +265,10 @@ void main() {
     );
 
     expect(gateway.scheduled.values.any((n) => n.body.contains('600')), isTrue);
-    expect(gateway.scheduled.values.any((n) => n.body.contains('540')), isFalse);
+    expect(
+      gateway.scheduled.values.any((n) => n.body.contains('540')),
+      isFalse,
+    );
   });
 
   test('notifications the system dropped are scheduled again', () async {

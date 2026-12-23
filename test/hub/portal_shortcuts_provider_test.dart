@@ -265,22 +265,25 @@ void main() {
       expect(unsupportedPlatform.syncCalls, 0);
     });
 
-    test('rejects a second pin request while another portal is awaiting', () async {
-      await notifier().load();
-      final first = notifier().requestPin(
-        kPinnablePortalLinks[0],
-        container.read(localeProvider.notifier).t,
-      );
-      final second = await notifier().requestPin(
-        kPinnablePortalLinks[1],
-        container.read(localeProvider.notifier).t,
-      );
-      expect(second, PortalPinOutcome.busy);
+    test(
+      'rejects a second pin request while another portal is awaiting',
+      () async {
+        await notifier().load();
+        final first = notifier().requestPin(
+          kPinnablePortalLinks[0],
+          container.read(localeProvider.notifier).t,
+        );
+        final second = await notifier().requestPin(
+          kPinnablePortalLinks[1],
+          container.read(localeProvider.notifier).t,
+        );
+        expect(second, PortalPinOutcome.busy);
 
-      platform.pinned.add(kPinnablePortalLinks[0].id);
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await expectLater(first, completion(PortalPinOutcome.added));
-    });
+        platform.pinned.add(kPinnablePortalLinks[0].id);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await expectLater(first, completion(PortalPinOutcome.added));
+      },
+    );
   });
 }
