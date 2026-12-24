@@ -15,5 +15,6 @@ concurrency:
 
 jobs:
   android:
-    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-build-check.yml@v1    secrets:
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-android-build-check.yml@v1
+    secrets:
       ENV_FILE: ${{ secrets.ENV_FILE }}
