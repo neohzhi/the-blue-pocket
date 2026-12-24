@@ -111,13 +111,13 @@ dependencies {
     // Chrome Custom Tabs for the Home Screen portal shortcuts (PortalShortcutActivity).
     // flutter_custom_tabs already pulls this in transitively, but only as an
     // implementation dependency of the plugin, so the app module declares its own.
-    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.browser:browser:1.10.0")
 
     // WorkManager cancellation when the last Bus Widget is removed (BusWidgetProvider.onDisabled).
     // Matches workmanager_android's resolved version.
-    implementation("androidx.work:work-runtime:2.11.2")
+    implementation("androidx.work:work-runtime:2.12.0")
 
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // JVM unit tests under src/test/kotlin (BusWidget*Test, PortalUrlPolicyTest).
     testImplementation("junit:junit:4.13.2")
