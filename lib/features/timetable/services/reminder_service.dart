@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -6,7 +8,7 @@ import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_planner.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_scheduler.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -71,7 +73,7 @@ class ReminderService {
     required List<ClassEntry> classes,
     required Duration lead,
     required DateTime campusNow,
-    required Translate t,
+    required Locale locale,
     DateTime? pausedThrough,
   }) => _run(
     'Scheduling reminders',
@@ -84,33 +86,37 @@ class ReminderService {
       maxReminders: defaultTargetPlatform == TargetPlatform.iOS
           ? _iosBudget
           : _androidBudget,
-      texts: _texts(t),
+      texts: _texts(locale),
     ),
   );
 
-  static ReminderTexts _texts(Translate t) => ReminderTexts(
-    channelName: t('reminder_channel_name'),
-    channelDescription: t('reminder_channel_desc'),
-    refreshTitle: t('reminder_refresh_title'),
-    refreshBody: t('reminder_refresh_body'),
-    body: (c) {
-      final time = formatTimeOfDay12h(minutesToTimeOfDay(c.start));
-      final room = c.room;
-      return room == null
-          ? t('reminder_body_no_room', {'time': time})
-          : t('reminder_body', {'time': time, 'room': room});
-    },
-    fingerprint: [
-      t('reminder_body'),
-      t('reminder_body_no_room'),
-      t('reminder_refresh_title'),
-      t('reminder_refresh_body'),
-      t('reminder_channel_name'),
-      t('reminder_channel_desc'),
-      // Reminders scheduled before they carried a payload are rebuilt once.
-      'payload:$kReminderPayload',
-    ].join('|'),
-  );
+  /// Context-free localized copy resolved via `lookupAppLocalizations`.
+  static ReminderTexts _texts(Locale locale) {
+    final l10n = lookupSafeAppLocalizations(locale);
+    return ReminderTexts(
+      channelName: l10n.reminder_channel_name,
+      channelDescription: l10n.reminder_channel_desc,
+      refreshTitle: l10n.reminder_refresh_title,
+      refreshBody: l10n.reminder_refresh_body,
+      body: (c) {
+        final time = formatTimeOfDay12h(minutesToTimeOfDay(c.start));
+        final room = c.room;
+        return room == null
+            ? l10n.reminder_body_no_room(time)
+            : l10n.reminder_body(room, time);
+      },
+      fingerprint: [
+        l10n.reminder_body('{room}', '{time}'),
+        l10n.reminder_body_no_room('{time}'),
+        l10n.reminder_refresh_title,
+        l10n.reminder_refresh_body,
+        l10n.reminder_channel_name,
+        l10n.reminder_channel_desc,
+        // Reminders scheduled before they carried a payload are rebuilt once.
+        'payload:$kReminderPayload',
+      ].join('|'),
+    );
+  }
 
   static Future<void> _run(String what, Future<void> Function() action) async {
     if (!_gateway.ready) return;

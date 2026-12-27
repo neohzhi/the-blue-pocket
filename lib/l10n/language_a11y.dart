@@ -51,6 +51,20 @@ AttributedString languageSemanticLabel(
   ]);
 }
 
+/// Screen-reader label for the System Default language option, pairing the
+/// localized label ("System default") with the currently resolved native name.
+AttributedString systemDefaultLanguageSemanticLabel({
+  required String systemLabel,
+  required AppLanguage resolvedLanguage,
+  required Locale uiLocale,
+}) {
+  return _localized([
+    (systemLabel, uiLocale),
+    (', ', null),
+    (resolvedLanguage.label, resolvedLanguage.locale),
+  ]);
+}
+
 /// Screen-reader label for the closed picker row: the field label, then the native
 /// name and its UI-language name, e.g. `Language: தமிழ், Tamil`.
 AttributedString languageFieldSemanticLabel(
@@ -65,6 +79,22 @@ AttributedString languageFieldSemanticLabel(
     (language.label, language.locale),
     if (subtitle != null) (', ', null),
     if (subtitle != null) (subtitle, uiLocale),
+  ]);
+}
+
+/// Screen-reader label for the closed picker row when System Default is active.
+AttributedString systemDefaultFieldSemanticLabel({
+  required String fieldLabel,
+  required String systemLabel,
+  required AppLanguage resolvedLanguage,
+  required Locale uiLocale,
+}) {
+  return _localized([
+    (fieldLabel, uiLocale),
+    (': ', null),
+    (systemLabel, uiLocale),
+    (', ', null),
+    (resolvedLanguage.label, resolvedLanguage.locale),
   ]);
 }
 
@@ -87,13 +117,34 @@ AttributedString languageHeadingSemanticLabel() {
 /// and announces it to screen readers in the new language (the whole screen
 /// re-translates, so a silent change can leave TalkBack users unsure it worked).
 void selectLanguage(WidgetRef ref, AppLanguage language) {
-  if (ref.read(localeProvider) == language) return;
+  if (ref.read(localeOverrideProvider) == language &&
+      ref.read(localeProvider) == language) {
+    return;
+  }
 
   HapticFeedback.selectionClick();
   ref.read(localeProvider.notifier).setLanguage(language);
 
   final message = translateKey(language, 'language_changed_announcement', {
     'language': language.label,
+  });
+  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+  if (view != null) {
+    SemanticsService.sendAnnouncement(view, message, TextDirection.ltr);
+  }
+}
+
+/// Switches the app language to follow the device's OS locale dynamically.
+void selectSystemDefaultLanguage(WidgetRef ref) {
+  if (ref.read(localeOverrideProvider) == null) return;
+
+  HapticFeedback.selectionClick();
+  ref.read(localeProvider.notifier).setSystemDefault();
+
+  final resolved = ref.read(localeProvider);
+  final systemLabel = translateKey(resolved, 'settings_language_system');
+  final message = translateKey(resolved, 'language_changed_announcement', {
+    'language': '$systemLabel (${resolved.label})',
   });
   final view = WidgetsBinding.instance.platformDispatcher.implicitView;
   if (view != null) {

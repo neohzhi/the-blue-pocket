@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,12 @@ void main() {
     expect(manifest, contains('android:localeConfig="@xml/locales_config"'));
   });
 
+  test('Android build.gradle.kts does not enable generateLocaleConfig alongside manual XML', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+
+    expect(gradle, isNot(contains('generateLocaleConfig = true')));
+  });
+
   test('iOS Info.plist CFBundleLocalizations lists every AppLanguage', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     final block = RegExp(
@@ -42,5 +49,12 @@ void main() {
         .toSet();
 
     expect(listed, expected);
+  });
+
+  test('l10n_untranslated.json has no missing translation keys', () {
+    final file = File('l10n_untranslated.json');
+    if (!file.existsSync()) return;
+    final decoded = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    expect(decoded, isEmpty);
   });
 }

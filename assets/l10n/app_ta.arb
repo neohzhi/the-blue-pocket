@@ -8,7 +8,9 @@
   "consent_body": "{appName} என்பது UniMAP மாணவர்களுக்கான சுயாதீனமான, அதிகாரப்பூர்வமற்ற துணைச் செயலி. பல்கலைக்கழகத்துடன் எங்களுக்குத் தொடர்பு இல்லை; அவர்களின் அங்கீகாரமும் இல்லை.",
   "@consent_body": {
     "placeholders": {
-      "appName": {}
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "consent_tos": "சேவை விதிமுறைகள்",
@@ -96,7 +98,9 @@
   "map_nearby_announcement": "வரைபடம் உங்கள் இருப்பிடத்தில் மையப்படுத்தப்பட்டது. அருகில்: {list}.",
   "@map_nearby_announcement": {
     "placeholders": {
-      "list": {}
+      "list": {
+        "type": "String"
+      }
     }
   },
   "map_nearby_announcement_empty": "வரைபடம் உங்கள் இருப்பிடத்தில் மையப்படுத்தப்பட்டது. அருகில் குறிப்பிடத்தக்க இடங்கள் இல்லை.",
@@ -112,7 +116,9 @@
   "map_search_results_count": "{count} முடிவுகள்",
   "@map_search_results_count": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "String"
+      }
     }
   },
   "transit_title": "பேருந்து கண்காணிப்பு",
@@ -120,7 +126,9 @@
   "transit_notice_friday_on": "வெள்ளிக்கிழமைத் தொழுகைக்காக {break_time} முதல் சேவை இடைநிறுத்தப்படும்.",
   "@transit_notice_friday_on": {
     "placeholders": {
-      "break_time": {}
+      "break_time": {
+        "type": "String"
+      }
     }
   },
   "transit_route_a": "வழித்தடம் A",
@@ -155,13 +163,17 @@
   "transit_service_starts": "இன்று பேருந்துகள் {time} மணிக்கு இயங்கத் தொடங்கும்.",
   "@transit_service_starts": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_service_ended": "இன்றைய பேருந்துச் சேவை முடிந்துவிட்டது. கடைசிப் பேருந்து {time} மணிக்குப் புறப்பட்டது.",
   "@transit_service_ended": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_current_bus": "தற்போதைய பேருந்து",
@@ -172,7 +184,9 @@
   "transit_departs_in": "{min} நிமிடத்தில் புறப்படும்",
   "@transit_departs_in": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "transit_route_completed": "சேவை முடிந்தது",
@@ -184,21 +198,27 @@
   "transit_stop_map_confirm_body": "வளாக வரைபடத்தில் {stop} இடத்திற்குச் செல்லவா?",
   "@transit_stop_map_confirm_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_map_confirm_action": "வரைபடத்தில் பார்",
   "transit_stop_no_pin": "{stop} இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை, எனவே இப்போது அதைக் காட்ட முடியாது.",
   "@transit_stop_no_pin": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_pick_destination_title": "சேருமிடத்தைத் தேர்ந்தெடுக்கவும்",
   "transit_stop_pick_destination_body": "{stop} பல இடங்களை உள்ளடக்கியது. எங்கு செல்ல விரும்புகிறீர்கள்?",
   "@transit_stop_pick_destination_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "action_cancel": "ரத்துசெய்",
@@ -212,20 +232,26 @@
   "widget_pin_confirm_snackbar": "{route} உங்கள் முகப்புத் திரையில் இணைக்கப்பட்டது",
   "@widget_pin_confirm_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_pin_manual_snackbar": "உங்கள் முகப்புத் திரையின் விட்ஜெட் தேர்வியிலிருந்து விட்ஜெட்டைச் சேர்த்ததும் {route} காட்டப்படும்",
   "@widget_pin_manual_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_unpin_confirm_snackbar": "முகப்புத் திரையிலிருந்து நீக்கப்பட்டது",
   "widget_updated_at_label": "புதுப்பிக்கப்பட்டது: {time}",
   "@widget_updated_at_label": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_empty_title": "எந்த வழித்தடமும் இணைக்கப்படவில்லை",
@@ -240,46 +266,66 @@
   "widget_duration_minutes": "{min} நிமி",
   "@widget_duration_minutes": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours": "{hr} மணி",
   "@widget_duration_hours": {
     "placeholders": {
-      "hr": {}
+      "hr": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours_minutes": "{hr} மணி {min} நிமி",
   "@widget_duration_hours_minutes": {
     "placeholders": {
-      "hr": {},
-      "min": {}
+      "hr": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_now": "{time} · இப்போது வருகிறது",
   "@widget_arrive_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_in": "{time} · {duration} கழித்து வரும்",
   "@widget_arrive_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_now": "{time} · இப்போது புறப்படுகிறது",
   "@widget_depart_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_in": "{time} · {duration} கழித்துப் புறப்படும்",
   "@widget_depart_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "hub_title": "மாணவர் மையம்",
@@ -318,32 +364,42 @@
   "hub_err_open": "{title}-ஐத் திறக்க முடியவில்லை.",
   "@hub_err_open": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_add": "{title}-ஐ முகப்புத் திரையில் சேர்",
   "@hub_shortcut_add": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_added_state": "{title} உங்கள் முகப்புத் திரையில் உள்ளது",
   "@hub_shortcut_added_state": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_awaiting": "உங்கள் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது…",
   "hub_shortcut_added_snackbar": "{title} உங்கள் முகப்புத் திரையில் சேர்க்கப்பட்டது",
   "@hub_shortcut_added_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_already_snackbar": "{title} ஏற்கனவே உங்கள் முகப்புத் திரையில் உள்ளது. நீக்க, அங்குள்ள அதன் ஐகானை அழுத்திப் பிடிக்கவும்.",
   "@hub_shortcut_already_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_failed_snackbar": "குறுக்குவழியைச் சேர்க்க முடியவில்லை. உங்கள் லாஞ்சர் இதை ஆதரிக்காமல் இருக்கலாம்.",
@@ -374,21 +430,31 @@
   "hubcustom_move_up": "{title}-ஐ மேலே நகர்த்து",
   "@hubcustom_move_up": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_move_down": "{title}-ஐ கீழே நகர்த்து",
   "@hubcustom_move_down": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_moved_announcement": "{title} {total}-இல் {position}-ஆம் இடத்திற்கு நகர்த்தப்பட்டது",
   "@hubcustom_moved_announcement": {
     "placeholders": {
-      "title": {},
-      "position": {},
-      "total": {}
+      "title": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "settings_title": "அமைப்புகள்",
@@ -405,7 +471,9 @@
   "about_version_label": "பதிப்பு {version}",
   "@about_version_label": {
     "placeholders": {
-      "version": {}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "about_tagline": "உங்கள் வளாகத் துணை",
@@ -425,7 +493,9 @@
   "about_email_launch_failed": "உங்கள் மின்னஞ்சல் செயலியைத் திறக்க முடியவில்லை. {email} முகவரிக்கு நேரடியாகத் தொடர்புகொள்ளவும்.",
   "@about_email_launch_failed": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "about_feature_widgets_title": "விட்ஜெட்டுகளும் குறுக்குவழிகளும்",
@@ -460,18 +530,25 @@
   "lang_name_ta": "தமிழ்",
   "lang_name_zh": "சீனம் (எளிமையாக்கப்பட்டது)",
   "lang_name_zhHant": "சீனம் (மரபுவழி)",
+  "settings_language_system": "சாதன இயல்பு",
   "language_changed_announcement": "மொழி {language} ஆக மாற்றப்பட்டது",
   "@language_changed_announcement": {
     "placeholders": {
-      "language": {}
+      "language": {
+        "type": "String"
+      }
     }
   },
   "onboarding_continue": "தொடரவும்",
   "onboarding_step_of": "படி {current} / {total}",
   "@onboarding_step_of": {
     "placeholders": {
-      "current": {},
-      "total": {}
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "intro_skip": "தவிர்",
@@ -482,7 +559,9 @@
   "intro_sample_stop": "நிறுத்தம் {n}",
   "@intro_sample_stop": {
     "placeholders": {
-      "n": {}
+      "n": {
+        "type": "String"
+      }
     }
   },
   "intro1_title": "உங்கள் வளாகம், உங்கள் பாக்கெட்டில்",
@@ -509,7 +588,9 @@
   "legal_email_copied": "மின்னஞ்சல் செயலி இல்லை. முகவரி நகலெடுக்கப்பட்டது: {email}",
   "@legal_email_copied": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "settings_replay_intro": "அறிமுகத்தை மீண்டும் காண்க",

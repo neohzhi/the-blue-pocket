@@ -1,5 +1,7 @@
 import 'dart:ui' show Locale;
 
+import 'package:the_blue_pocket/l10n/app_localizations.dart';
+
 /// Languages the app can be shown in.
 ///
 /// Adding a language: add a value here, add `assets/l10n/app_<arbCode>.arb`
@@ -47,6 +49,33 @@ enum AppLanguage {
   /// Translation key for this language's name in the current UI language.
   String get nameKey => 'lang_name_$name';
 
+  /// Parses a persisted storage value into an [AppLanguage], or returns `null`
+  /// (falling back to System Default) for `null`, non-String, empty, legacy, or
+  /// removed values. Never throws.
+  ///
+  /// Accepts both canonical enum names (`en`, `ms`, `ta`, `zh`, `zhHant`) and
+  /// canonical BCP-47 / underscore tags (`zh-Hans`, `zh_Hans`, `zh-Hant`,
+  /// `zh_Hant`).
+  static AppLanguage? tryParseStorageTag(Object? raw) {
+    if (raw is! String) return null;
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+
+    // Exact enum name match first (preserves legacy persisted values).
+    for (final language in values) {
+      if (language.name == trimmed) return language;
+    }
+
+    // Normalized BCP-47 / underscore tag match (e.g. 'zh-Hans', 'zh_Hant').
+    final normalized = trimmed.replaceAll('_', '-').toLowerCase();
+    for (final language in values) {
+      if (language.locale.toLanguageTag().toLowerCase() == normalized) {
+        return language;
+      }
+    }
+    return null;
+  }
+
   /// The first of [locales] (the device's preference order) that the app supports,
   /// or English. Chinese maps to Traditional for the Hant script and for the
   /// Taiwan, Hong Kong and Macau regions, otherwise Simplified.
@@ -65,17 +94,54 @@ enum AppLanguage {
   }
 
   static AppLanguage? _match(Locale locale) {
-    if (locale.languageCode == 'zh') {
+    final lang = locale.languageCode.toLowerCase();
+    final script = locale.scriptCode?.toLowerCase();
+    final country = locale.countryCode?.toUpperCase();
+
+    if (lang == 'zh') {
       const traditionalRegions = {'TW', 'HK', 'MO'};
       final traditional =
-          locale.scriptCode == 'Hant' ||
-          (locale.scriptCode == null &&
-              traditionalRegions.contains(locale.countryCode));
+          script == 'hant' ||
+          (script == null && traditionalRegions.contains(country));
       return traditional ? AppLanguage.zhHant : AppLanguage.zh;
     }
     for (final language in values) {
-      if (language.locale.languageCode == locale.languageCode) return language;
+      if (language.locale.languageCode == lang) return language;
     }
     return null;
   }
+}
+
+/// Canonical list of supported Flutter [Locale]s, including explicit Chinese
+/// script subtags (`zh_Hans`, `zh_Hant`).
+const List<Locale> kSupportedLocales = <Locale>[
+  Locale('en'),
+  Locale('ms'),
+  Locale('ta'),
+  Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+  Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+];
+
+/// Script-aware `MaterialApp.localeListResolutionCallback`.
+///
+/// Resolves regional OS locales accurately instead of dropping to English
+/// (e.g., `zh_MY` / `zh_SG` -> `zh_Hans`, `zh_TW` / `zh_HK` / `zh_MO` ->
+/// `zh_Hant`, `ms_SG` -> `ms`, `en_MY` / `en_GB` -> `en`, `ta_SG` -> `ta`).
+Locale resolveAppLocaleList(
+  List<Locale>? locales,
+  Iterable<Locale> supportedLocales,
+) {
+  final matched = AppLanguage.fromLocales(locales ?? const <Locale>[]);
+  return matched.locale;
+}
+
+/// Context-free [AppLocalizations] lookup for background services, notifications,
+/// and headless isolates. Always resolves safely via [resolveAppLocaleList] so
+/// unsupported or regional locales never throw.
+AppLocalizations lookupSafeAppLocalizations(Locale? locale) {
+  final resolved = resolveAppLocaleList(
+    locale == null ? null : <Locale>[locale],
+    kSupportedLocales,
+  );
+  return lookupAppLocalizations(resolved);
 }

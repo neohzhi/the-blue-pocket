@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_localizations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -44,9 +45,14 @@ class _FixedLocale extends LocaleNotifier {
   AppLanguage build() => _language;
 }
 
-Locale _flutterLocale(AppLanguage language) => language == AppLanguage.zh
-    ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans')
-    : Locale(language.name);
+class _FixedLocaleOverride extends LocaleOverrideNotifier {
+  final AppLanguage? _override;
+
+  _FixedLocaleOverride(this._override);
+
+  @override
+  AppLanguage? build() => _override;
+}
 
 /// Pumps [home] in an app configured like the real one (language, Material
 /// localizations) at the given text scale and window size.
@@ -56,6 +62,7 @@ Future<void> pumpApp(
   WidgetTester tester,
   Widget home, {
   AppLanguage language = AppLanguage.en,
+  bool systemDefault = false,
   double textScale = 1.0,
   bool reduceMotion = false,
   Size size = kSmallPhone,
@@ -75,22 +82,23 @@ Future<void> pumpApp(
       retry: (_, _) => null,
       overrides: [
         localeProvider.overrideWith(() => _FixedLocale(language)),
+        localeOverrideProvider.overrideWith(
+          () => _FixedLocaleOverride(systemDefault ? null : language),
+        ),
         currentTimeProvider.overrideWith((ref) => Stream.value(instant)),
         ...overrides,
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        locale: _flutterLocale(language),
+        locale: language.locale,
         localizationsDelegates: const [
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: [
-          const Locale('en'),
-          const Locale('ms'),
-          _flutterLocale(AppLanguage.zh),
-        ],
+        supportedLocales: kSupportedLocales,
+        localeListResolutionCallback: resolveAppLocaleList,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),

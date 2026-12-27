@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -581,11 +582,9 @@ class BusWidgetService {
     // disk so the pin written by the app isolate is what gets rendered.
     await prefs.reload();
 
-    final languageName = prefs.getString(prefsLanguageKey);
-
-    final savedLanguage = languageName == null
-        ? null
-        : AppLanguage.values.where((l) => l.name == languageName).firstOrNull;
+    final savedLanguage = AppLanguage.tryParseStorageTag(
+      prefs.get(prefsLanguageKey),
+    );
 
     Translate? savedTranslator;
     if (savedLanguage != null) {
@@ -604,7 +603,9 @@ class BusWidgetService {
       return;
     }
 
-    final language = savedLanguage ?? AppLanguage.en;
+    final language =
+        savedLanguage ??
+        AppLanguage.fromLocales(PlatformDispatcher.instance.locales);
 
     String t(String key, [Map<String, String>? params]) =>
         translateKey(language, key, params);

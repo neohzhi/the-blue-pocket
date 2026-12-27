@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/core/theme/app_theme.dart';
 import 'package:the_blue_pocket/core/theme/theme_provider.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/app_localizations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class TheBluePocketApp extends ConsumerWidget {
@@ -17,20 +18,22 @@ class TheBluePocketApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
-    final language = ref.watch(localeProvider);
+    final localeOverride = ref.watch(localeOverrideProvider);
 
     return MaterialApp(
       title: 'The Blue Pocket',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
 
-      locale: language.locale,
+      locale: localeOverride?.locale,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: [for (final l in AppLanguage.values) l.locale],
+      supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
 
       theme: buildAppTheme(
         brightness: Brightness.light,

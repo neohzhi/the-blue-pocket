@@ -6,6 +6,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 
+/// Holds the user's explicit language override (`null` = System Default).
+///
+/// Watched alongside [localeProvider] by [TheBluePocketApp] and the language
+/// picker so toggling between System Default and the same resolved language
+/// (e.g., System Default [English] -> explicit English) triggers a rebuild.
+class LocaleOverrideNotifier extends Notifier<AppLanguage?> {
+  @override
+  AppLanguage? build() => null;
+
+  void setOverride(AppLanguage? language) {
+    state = language;
+  }
+}
+
+final localeOverrideProvider =
+    NotifierProvider<LocaleOverrideNotifier, AppLanguage?>(
+      LocaleOverrideNotifier.new,
+    );
+
 class LocaleNotifier extends Notifier<AppLanguage> {
   static const _prefsKey = 'unimap_app_language';
 
@@ -18,42 +37,62 @@ class LocaleNotifier extends Notifier<AppLanguage> {
   /// Stored in [_systemKey] while the phone uses a language the app lacks.
   static const _unsupported = 'none';
 
+  /// The explicit language choice, or `null` when following System Default.
+  AppLanguage? get overrideLanguage => ref.read(localeOverrideProvider);
+
   @override
   AppLanguage build() => AppLanguage.en;
 
-  /// Call before runApp. [systemLocales] is the phone's language list; leave it
-  /// out except in tests.
+  /// Call before runApp for zero-flicker cold boot. [systemLocales] is the
+  /// phone's language list; leave it out except in tests.
+  ///
+  /// Missing, corrupt, legacy, or removed stored tags fall back silently to
+  /// System Default (`null`) and resolve from [systemLocales] without throwing.
   Future<void> load({List<Locale>? systemLocales}) async {
+    final locales = systemLocales ?? PlatformDispatcher.instance.locales;
+    AppLanguage? parsed;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(_prefsKey);
-      if (saved != null) {
-        state = AppLanguage.values.firstWhere(
-          (l) => l.name == saved,
-          orElse: () => AppLanguage.en,
-        );
-      }
+      final raw = prefs.get(_prefsKey);
+      parsed = AppLanguage.tryParseStorageTag(raw);
     } catch (_) {
-      // Falls back to the default language if storage is unavailable.
+      // Falls back silently to System Default if storage is unavailable.
+      parsed = null;
     }
+
+    ref.read(localeOverrideProvider.notifier).setOverride(parsed);
+    state = parsed ?? AppLanguage.fromLocales(locales);
+
     // The person may have picked this app's language in the phone's Settings
     // while it was closed (iOS restarts the app for that). While it is running,
     // SystemLocaleObserver reports the change instead.
-    await followSystem(systemLocales ?? PlatformDispatcher.instance.locales);
+    await followSystem(locales);
   }
 
-  /// Switches to the phone's language when the phone's language has changed
-  /// since the last time this ran, from the phone's language list or from the
-  /// per-app language the person picked in the phone's Settings.
+  /// Responds to OS locale changes (via `SystemLocaleObserver.didChangeLocales`
+  /// or during cold boot).
   ///
-  /// The language picked inside the app is not overridden otherwise: it stays
-  /// until the phone's language changes again. A phone language the app does not
-  /// support changes nothing. The first time this runs there is nothing to
-  /// compare with, so it only records the phone's language (this also keeps an
-  /// upgrade from an older version from overriding a saved choice).
+  /// - When set to System Default (`overrideLanguage == null`), always resolves
+  ///   dynamically to `AppLanguage.fromLocales(locales)`.
+  /// - When an explicit language was picked in-app, keeps it while the phone's
+  ///   language is unchanged or unsupported, and switches when the phone's
+  ///   language changes to another supported language (e.g., per-app language
+  ///   in Android 13+ / iOS Settings).
   Future<void> followSystem(List<Locale> locales) async {
     final system = AppLanguage.tryFromLocales(locales);
     final current = system?.name ?? _unsupported;
+
+    if (ref.read(localeOverrideProvider) == null) {
+      state = system ?? AppLanguage.en;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_systemKey, current);
+      } catch (_) {
+        // Non-fatal: System Default still tracks OS locale in memory.
+      }
+      return;
+    }
+
     AppLanguage? target;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -69,14 +108,34 @@ class LocaleNotifier extends Notifier<AppLanguage> {
     if (target != null) await setLanguage(target);
   }
 
+  /// Sets an explicit language override and persists it.
   Future<void> setLanguage(AppLanguage language) async {
-    if (state == language) return;
+    if (ref.read(localeOverrideProvider) == language && state == language) {
+      return;
+    }
+    ref.read(localeOverrideProvider.notifier).setOverride(language);
     state = language;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefsKey, language.name);
     } catch (_) {
       // Non-fatal: the choice still applies for this session.
+    }
+  }
+
+  /// Clears any explicit language override and follows the OS locale dynamically.
+  Future<void> setSystemDefault({List<Locale>? systemLocales}) async {
+    final locales = systemLocales ?? PlatformDispatcher.instance.locales;
+    final resolved = AppLanguage.fromLocales(locales);
+    ref.read(localeOverrideProvider.notifier).setOverride(null);
+    state = resolved;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_prefsKey);
+      final system = AppLanguage.tryFromLocales(locales);
+      await prefs.setString(_systemKey, system?.name ?? _unsupported);
+    } catch (_) {
+      // Non-fatal: System Default still applies for this session.
     }
   }
 

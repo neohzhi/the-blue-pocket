@@ -75,6 +75,7 @@ Future<bool> resetAppData(ProviderContainer container) async {
   // something).
   container
     ..invalidate(themeProvider)
+    ..invalidate(localeOverrideProvider)
     ..invalidate(localeProvider)
     ..invalidate(campusProvider)
     ..invalidate(mapViewModeProvider)

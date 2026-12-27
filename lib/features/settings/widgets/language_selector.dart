@@ -9,13 +9,36 @@ import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/language_a11y.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
+/// A selectable option in [showLanguagePickerSheet].
+///
+/// Wraps a nullable [AppLanguage] (`null` = System Default) so selecting System
+/// Default is distinct from dismissing the sheet (`null` return value).
+@immutable
+class LanguageChoice {
+  /// The explicit language, or `null` for System Default.
+  final AppLanguage? language;
+
+  const LanguageChoice.systemDefault() : language = null;
+  const LanguageChoice.explicit(AppLanguage this.language);
+
+  bool get isSystemDefault => language == null;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LanguageChoice && other.language == language;
+
+  @override
+  int get hashCode => language.hashCode;
+}
+
 /// Language picker for Settings. Follows the app's one selector pattern, the same
 /// as the bus-route picker: a [SelectorRow] in a [GroupedCard] that opens a glass
-/// bottom sheet listing every option.
+/// bottom sheet listing System Default plus every supported language.
 ///
-/// Each language appears in its own script with its name in the current UI language
-/// underneath, so someone who cannot read the current language can still find theirs.
-/// One row plus a sheet scales to any number of languages.
+/// Each language appears in its own script (native endonym, no country flags)
+/// with its name in the current UI language underneath, so someone who cannot
+/// read the current language can still find theirs.
 class LanguageSelector extends ConsumerWidget {
   const LanguageSelector({super.key});
 
@@ -23,19 +46,47 @@ class LanguageSelector extends ConsumerWidget {
     final picked = await showLanguagePickerSheet(
       context,
       t: ref.read(localeProvider.notifier).t,
-      selected: ref.read(localeProvider),
+      selectedOverride: ref.read(localeOverrideProvider),
+      resolvedLanguage: ref.read(localeProvider),
     );
-    if (picked != null && context.mounted) selectLanguage(ref, picked);
+    if (picked == null || !context.mounted) return;
+    final explicit = picked.language;
+    if (explicit == null) {
+      selectSystemDefaultLanguage(ref);
+    } else {
+      selectLanguage(ref, explicit);
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
-    final selected = ref.watch(localeProvider);
-    final uiLocale = selected.locale;
-    final subtitle = languageSubtitle(selected, t);
+    final resolved = ref.watch(localeProvider);
+    final override = ref.watch(localeOverrideProvider);
+    final uiLocale = resolved.locale;
     final fieldLabel = t('settings_language_header');
 
+    if (override == null) {
+      final systemLabel = t('settings_language_system');
+      return GroupedCard(
+        child: SelectorRow(
+          icon: Icons.translate_rounded,
+          color: UniMapAccents.teal,
+          label: resolved.label,
+          value: systemLabel,
+          valueLocale: uiLocale,
+          semanticLabel: systemDefaultFieldSemanticLabel(
+            fieldLabel: fieldLabel,
+            systemLabel: systemLabel,
+            resolvedLanguage: resolved,
+            uiLocale: uiLocale,
+          ),
+          onTap: () => _open(context, ref),
+        ),
+      );
+    }
+
+    final subtitle = languageSubtitle(override, t);
     return GroupedCard(
       child: SelectorRow(
         icon: Icons.translate_rounded,
@@ -43,10 +94,10 @@ class LanguageSelector extends ConsumerWidget {
         // The section header already says "Language"; the caption is the language's
         // name in the UI language (hidden when it would repeat the value).
         label: subtitle,
-        value: selected.label,
-        valueLocale: selected.locale,
+        value: override.label,
+        valueLocale: override.locale,
         semanticLabel: languageFieldSemanticLabel(
-          selected,
+          override,
           fieldLabel: fieldLabel,
           subtitle: subtitle,
           uiLocale: uiLocale,
@@ -57,29 +108,47 @@ class LanguageSelector extends ConsumerWidget {
   }
 }
 
-/// Glass bottom sheet listing every language. Resolves to the chosen language,
-/// or null if dismissed.
-Future<AppLanguage?> showLanguagePickerSheet(
+/// Glass bottom sheet listing System Default plus every supported language.
+/// Resolves to the chosen [LanguageChoice], or `null` if dismissed.
+Future<LanguageChoice?> showLanguagePickerSheet(
   BuildContext context, {
   required Translate t,
-  required AppLanguage selected,
+  required AppLanguage? selectedOverride,
+  required AppLanguage resolvedLanguage,
 }) {
-  return showOptionSheet<AppLanguage>(
+  final systemLabel = t('settings_language_system');
+  final selectedChoice = selectedOverride == null
+      ? const LanguageChoice.systemDefault()
+      : LanguageChoice.explicit(selectedOverride);
+
+  return showOptionSheet<LanguageChoice>(
     context,
     title: t('settings_language_header'),
-    selected: selected,
+    selected: selectedChoice,
     options: [
+      SheetOption(
+        value: const LanguageChoice.systemDefault(),
+        label: systemLabel,
+        labelLocale: resolvedLanguage.locale,
+        subtitle: resolvedLanguage.label,
+        subtitleLocale: resolvedLanguage.locale,
+        semanticLabel: systemDefaultLanguageSemanticLabel(
+          systemLabel: systemLabel,
+          resolvedLanguage: resolvedLanguage,
+          uiLocale: resolvedLanguage.locale,
+        ),
+      ),
       for (final language in AppLanguage.values)
         SheetOption(
-          value: language,
+          value: LanguageChoice.explicit(language),
           label: language.label,
           labelLocale: language.locale,
           subtitle: languageSubtitle(language, t),
-          subtitleLocale: selected.locale,
+          subtitleLocale: resolvedLanguage.locale,
           semanticLabel: languageSemanticLabel(
             language,
             subtitle: languageSubtitle(language, t),
-            subtitleLocale: selected.locale,
+            subtitleLocale: resolvedLanguage.locale,
           ),
         ),
     ],

@@ -8,7 +8,9 @@
   "consent_body": "{appName} ialah aplikasi bebas dan tidak rasmi untuk pelajar UniMAP. Kami tidak berafiliasi dengan atau mendapat sokongan rasmi daripada pihak universiti.",
   "@consent_body": {
     "placeholders": {
-      "appName": {}
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "consent_tos": "Terma Perkhidmatan",
@@ -96,7 +98,9 @@
   "map_nearby_announcement": "Peta dipusatkan pada lokasi anda. Berdekatan: {list}.",
   "@map_nearby_announcement": {
     "placeholders": {
-      "list": {}
+      "list": {
+        "type": "String"
+      }
     }
   },
   "map_nearby_announcement_empty": "Peta dipusatkan pada lokasi anda. Tiada tempat menarik berdekatan.",
@@ -112,7 +116,9 @@
   "map_search_results_count": "{count} keputusan",
   "@map_search_results_count": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "String"
+      }
     }
   },
   "transit_title": "Penjejak Transit",
@@ -120,7 +126,9 @@
   "transit_notice_friday_on": "Perkhidmatan dihentikan sementara bermula {break_time} bagi memberi laluan kepada solat Jumaat.",
   "@transit_notice_friday_on": {
     "placeholders": {
-      "break_time": {}
+      "break_time": {
+        "type": "String"
+      }
     }
   },
   "transit_route_a": "Laluan A",
@@ -155,13 +163,17 @@
   "transit_service_starts": "Bas mula beroperasi pada {time} hari ini.",
   "@transit_service_starts": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_service_ended": "Perkhidmatan bas telah tamat untuk hari ini. Bas terakhir bertolak pada {time}.",
   "@transit_service_ended": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_current_bus": "Bas Sekarang",
@@ -172,7 +184,9 @@
   "transit_departs_in": "Bertolak dalam {min} minit",
   "@transit_departs_in": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "transit_route_completed": "Perkhidmatan Tamat",
@@ -184,21 +198,27 @@
   "transit_stop_map_confirm_body": "Pergi ke {stop} pada peta kampus?",
   "@transit_stop_map_confirm_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_map_confirm_action": "Lihat di Peta",
   "transit_stop_no_pin": "{stop} belum ditanda pada peta, jadi lokasinya tidak dapat dipaparkan buat masa ini.",
   "@transit_stop_no_pin": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_pick_destination_title": "Pilih destinasi",
   "transit_stop_pick_destination_body": "{stop} merangkumi beberapa lokasi. Anda ingin ke mana?",
   "@transit_stop_pick_destination_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "action_cancel": "Batal",
@@ -212,20 +232,26 @@
   "widget_pin_confirm_snackbar": "{route} disematkan pada Skrin Utama anda",
   "@widget_pin_confirm_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_pin_manual_snackbar": "{route} akan dipaparkan selepas anda menambah widget melalui pemilih widget pada Skrin Utama",
   "@widget_pin_manual_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_unpin_confirm_snackbar": "Dialih keluar daripada Skrin Utama anda",
   "widget_updated_at_label": "Dikemas kini {time}",
   "@widget_updated_at_label": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_empty_title": "Tiada laluan disematkan",
@@ -240,46 +266,66 @@
   "widget_duration_minutes": "{min} min",
   "@widget_duration_minutes": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours": "{hr} jam",
   "@widget_duration_hours": {
     "placeholders": {
-      "hr": {}
+      "hr": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours_minutes": "{hr} jam {min} min",
   "@widget_duration_hours_minutes": {
     "placeholders": {
-      "hr": {},
-      "min": {}
+      "hr": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_now": "{time} · Tiba sekarang",
   "@widget_arrive_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_in": "{time} · Tiba dalam {duration}",
   "@widget_arrive_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_now": "{time} · Bertolak sekarang",
   "@widget_depart_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_in": "{time} · Bertolak dalam {duration}",
   "@widget_depart_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "hub_title": "Hab Pelajar",
@@ -318,32 +364,42 @@
   "hub_err_open": "Tidak dapat membuka {title}.",
   "@hub_err_open": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_add": "Tambah {title} ke Skrin Utama",
   "@hub_shortcut_add": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_added_state": "{title} ada pada Skrin Utama anda",
   "@hub_shortcut_added_state": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_awaiting": "Menunggu pengesahan anda…",
   "hub_shortcut_added_snackbar": "{title} telah ditambah ke Skrin Utama anda",
   "@hub_shortcut_added_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_already_snackbar": "{title} sudah ada pada Skrin Utama anda. Tekan dan tahan ikonnya di sana untuk membuangnya.",
   "@hub_shortcut_already_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_failed_snackbar": "Tidak dapat menambah pintasan. Pelancar anda mungkin tidak menyokongnya.",
@@ -374,21 +430,31 @@
   "hubcustom_move_up": "Alihkan {title} ke atas",
   "@hubcustom_move_up": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_move_down": "Alihkan {title} ke bawah",
   "@hubcustom_move_down": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_moved_announcement": "{title} dialihkan ke kedudukan {position} daripada {total}",
   "@hubcustom_moved_announcement": {
     "placeholders": {
-      "title": {},
-      "position": {},
-      "total": {}
+      "title": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "settings_title": "Tetapan",
@@ -405,7 +471,9 @@
   "about_version_label": "Versi {version}",
   "@about_version_label": {
     "placeholders": {
-      "version": {}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "about_tagline": "Rakan Kampus Anda",
@@ -425,7 +493,9 @@
   "about_email_launch_failed": "Kami tidak dapat membuka aplikasi e-mel anda. Sila hubungi kami terus di {email}.",
   "@about_email_launch_failed": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "about_feature_widgets_title": "Widget & Pintasan",
@@ -460,18 +530,25 @@
   "lang_name_ta": "Tamil",
   "lang_name_zh": "Cina (Ringkas)",
   "lang_name_zhHant": "Cina (Tradisional)",
+  "settings_language_system": "Lalai sistem",
   "language_changed_announcement": "Bahasa ditukar kepada {language}",
   "@language_changed_announcement": {
     "placeholders": {
-      "language": {}
+      "language": {
+        "type": "String"
+      }
     }
   },
   "onboarding_continue": "Teruskan",
   "onboarding_step_of": "Langkah {current} daripada {total}",
   "@onboarding_step_of": {
     "placeholders": {
-      "current": {},
-      "total": {}
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "intro_skip": "Langkau",
@@ -482,7 +559,9 @@
   "intro_sample_stop": "Perhentian {n}",
   "@intro_sample_stop": {
     "placeholders": {
-      "n": {}
+      "n": {
+        "type": "String"
+      }
     }
   },
   "intro1_title": "Kampus anda dalam poket",
@@ -509,7 +588,9 @@
   "legal_email_copied": "Tiada aplikasi e-mel ditemui. Alamat disalin: {email}",
   "@legal_email_copied": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "settings_replay_intro": "Main semula pengenalan",

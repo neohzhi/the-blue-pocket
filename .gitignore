@@ -48,3 +48,4 @@ lib/env/env.g.dart
 # Widget Preview & local archives
 .widget_preview/
 *.zip
+l10n_untranslated.json

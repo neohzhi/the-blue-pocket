@@ -8,7 +8,9 @@
   "consent_body": "{appName} 是一款專為 UniMAP 學生打造的獨立、非官方校園輔助應用程式。我們與校方沒有任何關聯，也未獲得校方的官方認可。",
   "@consent_body": {
     "placeholders": {
-      "appName": {}
+      "appName": {
+        "type": "String"
+      }
     }
   },
   "consent_tos": "服務條款",
@@ -96,7 +98,9 @@
   "map_nearby_announcement": "地圖已定位到您的位置。附近：{list}。",
   "@map_nearby_announcement": {
     "placeholders": {
-      "list": {}
+      "list": {
+        "type": "String"
+      }
     }
   },
   "map_nearby_announcement_empty": "地圖已定位到您的位置。附近沒有相關地點。",
@@ -112,7 +116,9 @@
   "map_search_results_count": "{count} 個結果",
   "@map_search_results_count": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "String"
+      }
     }
   },
   "transit_title": "巴士追蹤",
@@ -120,7 +126,9 @@
   "transit_notice_friday_on": "因週五祈禱，{break_time} 期間將暫停服務。",
   "@transit_notice_friday_on": {
     "placeholders": {
-      "break_time": {}
+      "break_time": {
+        "type": "String"
+      }
     }
   },
   "transit_route_a": "A 路線",
@@ -155,13 +163,17 @@
   "transit_service_starts": "今日巴士將於 {time} 開始運行。",
   "@transit_service_starts": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_service_ended": "今日巴士服務已結束。末班車已在 {time} 發車。",
   "@transit_service_ended": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "transit_current_bus": "目前班車",
@@ -172,7 +184,9 @@
   "transit_departs_in": "{min} 分鐘後發車",
   "@transit_departs_in": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "transit_route_completed": "行程已結束",
@@ -184,21 +198,27 @@
   "transit_stop_map_confirm_body": "前往校園地圖上的 {stop}？",
   "@transit_stop_map_confirm_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_map_confirm_action": "在地圖上查看",
   "transit_stop_no_pin": "{stop} 尚未在地圖上標註，暫時無法顯示位置。",
   "@transit_stop_no_pin": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "transit_stop_pick_destination_title": "選擇目的地",
   "transit_stop_pick_destination_body": "{stop} 涵蓋多個地點，您想前往哪一個？",
   "@transit_stop_pick_destination_body": {
     "placeholders": {
-      "stop": {}
+      "stop": {
+        "type": "String"
+      }
     }
   },
   "action_cancel": "取消",
@@ -212,20 +232,26 @@
   "widget_pin_confirm_snackbar": "已將 {route} 固定到主畫面",
   "@widget_pin_confirm_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_pin_manual_snackbar": "從主畫面的小工具選擇器中新增小工具後，{route} 即會顯示",
   "@widget_pin_manual_snackbar": {
     "placeholders": {
-      "route": {}
+      "route": {
+        "type": "String"
+      }
     }
   },
   "widget_unpin_confirm_snackbar": "已從主畫面移除",
   "widget_updated_at_label": "更新於 {time}",
   "@widget_updated_at_label": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_empty_title": "尚未固定路線",
@@ -240,46 +266,66 @@
   "widget_duration_minutes": "{min} 分鐘",
   "@widget_duration_minutes": {
     "placeholders": {
-      "min": {}
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours": "{hr} 小時",
   "@widget_duration_hours": {
     "placeholders": {
-      "hr": {}
+      "hr": {
+        "type": "String"
+      }
     }
   },
   "widget_duration_hours_minutes": "{hr} 小時 {min} 分鐘",
   "@widget_duration_hours_minutes": {
     "placeholders": {
-      "hr": {},
-      "min": {}
+      "hr": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_now": "{time} · 即將到站",
   "@widget_arrive_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_arrive_eta_in": "{time} · {duration} 後到站",
   "@widget_arrive_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_now": "{time} · 正在發車",
   "@widget_depart_eta_now": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "widget_depart_eta_in": "{time} · {duration} 後發車",
   "@widget_depart_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
     }
   },
   "hub_title": "學生中心",
@@ -318,32 +364,42 @@
   "hub_err_open": "無法開啟 {title}。",
   "@hub_err_open": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_add": "將 {title} 新增到主畫面",
   "@hub_shortcut_add": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_added_state": "{title} 已在您的主畫面上",
   "@hub_shortcut_added_state": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_awaiting": "正在等待您的確認…",
   "hub_shortcut_added_snackbar": "已將 {title} 新增到主畫面",
   "@hub_shortcut_added_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_already_snackbar": "{title} 已在您的主畫面上。長按其圖示即可移除。",
   "@hub_shortcut_already_snackbar": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hub_shortcut_failed_snackbar": "無法新增捷徑。您的桌面啟動器可能不支援。",
@@ -374,21 +430,31 @@
   "hubcustom_move_up": "將 {title} 上移",
   "@hubcustom_move_up": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_move_down": "將 {title} 下移",
   "@hubcustom_move_down": {
     "placeholders": {
-      "title": {}
+      "title": {
+        "type": "String"
+      }
     }
   },
   "hubcustom_moved_announcement": "{title} 已移至第 {position} 位，共 {total} 項",
   "@hubcustom_moved_announcement": {
     "placeholders": {
-      "title": {},
-      "position": {},
-      "total": {}
+      "title": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "settings_title": "設定",
@@ -405,7 +471,9 @@
   "about_version_label": "版本 {version}",
   "@about_version_label": {
     "placeholders": {
-      "version": {}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "about_tagline": "您的校園生活助手",
@@ -425,7 +493,9 @@
   "about_email_launch_failed": "我們無法開啟您的郵件應用程式，請直接傳送郵件至 {email} 與我們聯絡。",
   "@about_email_launch_failed": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "about_feature_widgets_title": "小工具與捷徑",
@@ -460,18 +530,25 @@
   "lang_name_ta": "泰米爾語",
   "lang_name_zh": "簡體中文",
   "lang_name_zhHant": "繁體中文",
+  "settings_language_system": "跟隨系統",
   "language_changed_announcement": "語言已切換為{language}",
   "@language_changed_announcement": {
     "placeholders": {
-      "language": {}
+      "language": {
+        "type": "String"
+      }
     }
   },
   "onboarding_continue": "繼續",
   "onboarding_step_of": "第 {current} 步，共 {total} 步",
   "@onboarding_step_of": {
     "placeholders": {
-      "current": {},
-      "total": {}
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "intro_skip": "跳過",
@@ -482,7 +559,9 @@
   "intro_sample_stop": "站點 {n}",
   "@intro_sample_stop": {
     "placeholders": {
-      "n": {}
+      "n": {
+        "type": "String"
+      }
     }
   },
   "intro1_title": "校園，盡在口袋",
@@ -509,7 +588,9 @@
   "legal_email_copied": "找不到郵件應用程式。已複製地址：{email}",
   "@legal_email_copied": {
     "placeholders": {
-      "email": {}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "settings_replay_intro": "重播介紹",

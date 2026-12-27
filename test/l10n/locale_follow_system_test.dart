@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/system_locale_observer.dart';
 
 const _appKey = 'unimap_app_language';
 const _systemKey = 'unimap_system_language';
@@ -24,6 +25,7 @@ void main() {
       (await SharedPreferences.getInstance()).getString(key);
 
   AppLanguage current() => container.read(localeProvider);
+  AppLanguage? currentOverride() => container.read(localeOverrideProvider);
 
   test('the first look only records the phone language', () async {
     // Also what an upgrade from a version that never recorded it looks like:
@@ -33,6 +35,7 @@ void main() {
     await locale.followSystem(const [Locale('ms')]);
 
     expect(current(), AppLanguage.ta);
+    expect(currentOverride(), AppLanguage.ta);
     expect(await read(_systemKey), 'ms');
     expect(await read(_appKey), 'ta');
   });
@@ -102,5 +105,68 @@ void main() {
     await locale.load(systemLocales: const [Locale('en', 'US')]);
 
     expect(current(), AppLanguage.ta);
+    expect(currentOverride(), AppLanguage.ta);
+  });
+
+  group('corrupt storage guard', () {
+    for (final entry in <String, Object>{
+      'invalid tag': 'xx_INVALID',
+      'empty string': '',
+      'removed language': 'ja',
+      'wrong stored type (int)': 999,
+      'wrong stored type (bool)': true,
+    }.entries) {
+      test(
+        'load() falls back silently to System Default for ${entry.key}',
+        () async {
+          final locale = notifier({_appKey: entry.value});
+          await locale.load(systemLocales: const [Locale('zh', 'MY')]);
+
+          expect(currentOverride(), isNull);
+          expect(current(), AppLanguage.zh);
+        },
+      );
+    }
+  });
+
+  group('System Default & live OS locale tracking', () {
+    test('setSystemDefault clears override and tracks didChangeLocales dynamically', () async {
+      final locale = notifier({_appKey: 'ta', _systemKey: 'en'});
+      await locale.load(systemLocales: const [Locale('en', 'MY')]);
+      expect(current(), AppLanguage.ta);
+      expect(currentOverride(), AppLanguage.ta);
+
+      await locale.setSystemDefault(systemLocales: const [Locale('ms', 'SG')]);
+      expect(currentOverride(), isNull);
+      expect(current(), AppLanguage.ms);
+      expect(await read(_appKey), isNull);
+
+      // Simulate live OS locale changes via WidgetsBindingObserver.
+      final observer = SystemLocaleObserver(locale.followSystem);
+      observer.didChangeLocales(const [Locale('zh', 'SG')]);
+      await Future<void>.delayed(Duration.zero);
+      expect(current(), AppLanguage.zh);
+      expect(currentOverride(), isNull);
+
+      observer.didChangeLocales(const [Locale('zh', 'HK')]);
+      await Future<void>.delayed(Duration.zero);
+      expect(current(), AppLanguage.zhHant);
+
+      observer.didChangeLocales(const [Locale('fr', 'FR')]);
+      await Future<void>.delayed(Duration.zero);
+      expect(current(), AppLanguage.en);
+    });
+
+    test('switching from System Default (en) to explicit English persists override', () async {
+      final locale = notifier({});
+      await locale.load(systemLocales: const [Locale('en', 'GB')]);
+      expect(currentOverride(), isNull);
+      expect(current(), AppLanguage.en);
+
+      await locale.setLanguage(AppLanguage.en);
+      expect(currentOverride(), AppLanguage.en);
+      expect(current(), AppLanguage.en);
+      expect(await read(_appKey), 'en');
+    });
   });
 }

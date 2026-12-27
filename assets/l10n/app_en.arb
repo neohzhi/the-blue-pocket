@@ -1,679 +1,2195 @@
 {
   "@@locale": "en",
   "nav_map": "Campus Map",
+  "@nav_map": {
+    "description": "Localized label for nav map."
+  },
   "nav_transit": "Transit",
+  "@nav_transit": {
+    "description": "Localized label for nav transit."
+  },
   "nav_hub": "Student Hub",
+  "@nav_hub": {
+    "description": "Localized label for nav hub."
+  },
   "nav_settings": "Settings",
+  "@nav_settings": {
+    "description": "Localized label for nav settings."
+  },
   "consent_title": "Before you get started",
+  "@consent_title": {
+    "description": "Localized label for consent title."
+  },
   "consent_body": "{appName} is an independent, unofficial companion app for UniMAP students. We are not affiliated with or endorsed by the university.",
   "@consent_body": {
     "placeholders": {
-      "appName": {}
-    }
+      "appName": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for consent body."
   },
   "consent_tos": "Terms of Service",
+  "@consent_tos": {
+    "description": "Localized label for consent tos."
+  },
   "consent_privacy": "Privacy Policy",
+  "@consent_privacy": {
+    "description": "Localized label for consent privacy."
+  },
   "consent_checkbox": "I have read and agree to the Terms of Service and Privacy Policy.",
+  "@consent_checkbox": {
+    "description": "Localized label for consent checkbox."
+  },
   "consent_agree": "Agree & Continue",
+  "@consent_agree": {
+    "description": "Localized label for consent agree."
+  },
   "consent_docs_english_note": "Please note: The official legal documents are provided in English.",
+  "@consent_docs_english_note": {
+    "description": "Localized label for consent docs english note."
+  },
   "consent_err_save": "We couldn't save your choice. Please try again.",
+  "@consent_err_save": {
+    "description": "Localized label for consent err save."
+  },
   "campus_pauh_putra": "Pauh Putra",
+  "@campus_pauh_putra": {
+    "description": "Localized label for campus pauh putra."
+  },
   "campus_unicity": "Uniciti Alam",
+  "@campus_unicity": {
+    "description": "Localized label for campus unicity."
+  },
   "campus_kangar": "Kangar City",
+  "@campus_kangar": {
+    "description": "Localized label for campus kangar."
+  },
   "campus_simpang_empat": "Simpang Empat",
+  "@campus_simpang_empat": {
+    "description": "Localized label for campus simpang empat."
+  },
   "campus_others": "Others",
+  "@campus_others": {
+    "description": "Localized label for campus others."
+  },
   "place_bus_terminal_pauh": "Central Bus Station (PFI)",
+  "@place_bus_terminal_pauh": {
+    "description": "Localized label for place bus terminal pauh."
+  },
   "place_pfi_1": "Tunku Abdul Rahman Residential College (PFI 1 / KKTAR)",
+  "@place_pfi_1": {
+    "description": "Localized label for place pfi 1."
+  },
   "place_pfi_2": "Tuanku Tengku Fauziah Residential College (PFI 2 / KKTTF)",
+  "@place_pfi_2": {
+    "description": "Localized label for place pfi 2."
+  },
   "place_irc": "International Residential College (IRC)",
+  "@place_irc": {
+    "description": "Localized label for place irc."
+  },
   "place_dk": "Lecture Hall (DK)",
+  "@place_dk": {
+    "description": "Localized label for place dk."
+  },
   "place_dewan_ilmu": "Dewan Ilmu",
+  "@place_dewan_ilmu": {
+    "description": "Localized label for place dewan ilmu."
+  },
   "place_ptsfp": "Tuanku Syed Faizuddin Putra Library (PTSFP)",
+  "@place_ptsfp": {
+    "description": "Localized label for place ptsfp."
+  },
   "place_canselori": "Canselori",
+  "@place_canselori": {
+    "description": "Localized label for place canselori."
+  },
   "place_dewan_tuanku_canselor": "Dewan Tuanku Canselor",
+  "@place_dewan_tuanku_canselor": {
+    "description": "Localized label for place dewan tuanku canselor."
+  },
   "place_student_affairs": "Student Affairs & Alumni Department (HEPA)",
+  "@place_student_affairs": {
+    "description": "Localized label for place student affairs."
+  },
   "place_bumita": "Pauh Putra Residential College (Bumita)",
+  "@place_bumita": {
+    "description": "Localized label for place bumita."
+  },
   "place_cafeteria_pfi_2": "Cafeteria PFI 2",
+  "@place_cafeteria_pfi_2": {
+    "description": "Localized label for place cafeteria pfi 2."
+  },
   "place_fkc": "Faculty of Intelligent Computing (FKC)",
+  "@place_fkc": {
+    "description": "Localized label for place fkc."
+  },
   "place_imk": "Institute of Engineering Mathematics (IMK)",
+  "@place_imk": {
+    "description": "Localized label for place imk."
+  },
   "place_fkten": "Faculty of Electronic Engineering & Technology (FKTEN)",
+  "@place_fkten": {
+    "description": "Localized label for place fkten."
+  },
   "place_fkte": "Faculty of Electrical Engineering & Technology (FKTE)",
+  "@place_fkte": {
+    "description": "Localized label for place fkte."
+  },
   "place_fktm": "Faculty of Mechanical Engineering & Technology (FKTM)",
+  "@place_fktm": {
+    "description": "Localized label for place fktm."
+  },
   "place_pku": "University Health Centre (PKU)",
+  "@place_pku": {
+    "description": "Localized label for place pku."
+  },
   "place_tasik_alumni": "Alumni Lake",
+  "@place_tasik_alumni": {
+    "description": "Localized label for place tasik alumni."
+  },
   "place_pasar_pauh": "Pauh Putra Market",
+  "@place_pasar_pauh": {
+    "description": "Localized label for place pasar pauh."
+  },
   "place_human_dev_center": "Islamic and Human Development Centre",
+  "@place_human_dev_center": {
+    "description": "Localized label for place human dev center."
+  },
   "place_fktm_fkte": "FKTM / FKTE",
+  "@place_fktm_fkte": {
+    "description": "Localized label for place fktm fkte."
+  },
   "place_kwsp_admin": "KWSP Administration",
+  "@place_kwsp_admin": {
+    "description": "Localized label for place kwsp admin."
+  },
   "place_pusat_koko": "Co-curricular Centre",
+  "@place_pusat_koko": {
+    "description": "Localized label for place pusat koko."
+  },
   "place_dewan_kg": "Kubang Gajah Multipurpose Hall",
+  "@place_dewan_kg": {
+    "description": "Localized label for place dewan kg."
+  },
   "place_paintball_park": "Paintball Park",
+  "@place_paintball_park": {
+    "description": "Localized label for place paintball park."
+  },
   "place_markas_palapes": "Palapes Headquarters (ROTU)",
+  "@place_markas_palapes": {
+    "description": "Localized label for place markas palapes."
+  },
   "place_seriab_admin": "Seriab Administration",
+  "@place_seriab_admin": {
+    "description": "Localized label for place seriab admin."
+  },
   "place_kptag": "Tan Sri Aishah Ghani Residential College (KKG / KPTAG)",
+  "@place_kptag": {
+    "description": "Localized label for place kptag."
+  },
   "place_fktk": "Faculty of Chemical Engineering and Technology (FKTK)",
+  "@place_fktk": {
+    "description": "Localized label for place fktk."
+  },
   "place_fkta": "Faculty of Civil Engineering and Technology (FKTA)",
+  "@place_fkta": {
+    "description": "Localized label for place fkta."
+  },
   "place_kppj_1": "Jejawi Learning Complex 1 (KPPJ 1 / IKOM)",
+  "@place_kppj_1": {
+    "description": "Localized label for place kppj 1."
+  },
   "place_kppj_2": "Jejawi Learning Complex 2 (KPPJ 2 / Muhibbah)",
+  "@place_kppj_2": {
+    "description": "Localized label for place kppj 2."
+  },
   "place_kppj_3": "Jejawi Learning Complex 3 (KPPJ 3 / Dragon)",
+  "@place_kppj_3": {
+    "description": "Localized label for place kppj 3."
+  },
   "place_pssk": "Social Sciences and Humanities Library (PSSK)",
+  "@place_pssk": {
+    "description": "Localized label for place pssk."
+  },
   "place_ikdm": "IKOM / Kubang Gajah / Dragon / Muhibbah",
+  "@place_ikdm": {
+    "description": "Localized label for place ikdm."
+  },
   "place_dragon_muhibbah": "Dragon / Muhibbah (KPPJ 3 / KPPJ 2)",
+  "@place_dragon_muhibbah": {
+    "description": "Localized label for place dragon muhibbah."
+  },
   "place_unicity_fitness": "Unicity Fitness",
+  "@place_unicity_fitness": {
+    "description": "Localized label for place unicity fitness."
+  },
   "place_kpua": "Uniciti Alam Residential College (KPUA)",
+  "@place_kpua": {
+    "description": "Localized label for place kpua."
+  },
   "place_INSAT": "Institute of Sustainable Agrotechnology (INSAT)",
+  "@place_INSAT": {
+    "description": "Localized label for place INSAT."
+  },
   "place_fpk": "Faculty of Business and Communication (FPK)",
+  "@place_fpk": {
+    "description": "Localized label for place fpk."
+  },
   "place_kptaab": "Tun Abdullah Ahmad Badawi Residential College (KKI / KPTAAB)",
+  "@place_kptaab": {
+    "description": "Localized label for place kptaab."
+  },
   "place_bus_terminal_simpang4": "Simpang Empat Bus Station",
+  "@place_bus_terminal_simpang4": {
+    "description": "Localized label for place bus terminal simpang4."
+  },
   "place_cmart": "C-Mart (Arau)",
+  "@place_cmart": {
+    "description": "Localized label for place cmart."
+  },
   "place_kangar_jaya": "Kangar Jaya",
+  "@place_kangar_jaya": {
+    "description": "Localized label for place kangar jaya."
+  },
   "place_pusat_sukan": "Sports Centre (Pusat Sukan)",
+  "@place_pusat_sukan": {
+    "description": "Localized label for place pusat sukan."
+  },
   "map_switch_campus": "Switch campus",
+  "@map_switch_campus": {
+    "description": "Localized label for map switch campus."
+  },
   "map_center_on_me": "Center on my location",
+  "@map_center_on_me": {
+    "description": "Localized label for map center on me."
+  },
   "map_follow_heading": "Follow my heading",
+  "@map_follow_heading": {
+    "description": "Localized label for map follow heading."
+  },
   "map_follow_location": "Follow my location",
+  "@map_follow_location": {
+    "description": "Localized label for map follow location."
+  },
   "map_stop_following": "Stop following",
+  "@map_stop_following": {
+    "description": "Localized label for map stop following."
+  },
   "map_announce_centered": "Centered on your location.",
+  "@map_announce_centered": {
+    "description": "Localized label for map announce centered."
+  },
   "map_announce_following_heading": "Following your heading. The map turns as you turn.",
+  "@map_announce_following_heading": {
+    "description": "Localized label for map announce following heading."
+  },
   "map_announce_following_location": "Following your location.",
+  "@map_announce_following_location": {
+    "description": "Localized label for map announce following location."
+  },
   "map_announce_follow_stopped": "Stopped following.",
+  "@map_announce_follow_stopped": {
+    "description": "Localized label for map announce follow stopped."
+  },
   "map_err_follow_failed": "Couldn't follow your location. Check that location is on, then try again.",
+  "@map_err_follow_failed": {
+    "description": "Localized label for map err follow failed."
+  },
   "map_err_follow_service_off": "Location was turned off, so following stopped.",
+  "@map_err_follow_service_off": {
+    "description": "Localized label for map err follow service off."
+  },
   "settings_map_view_header": "Map view",
+  "@settings_map_view_header": {
+    "description": "Localized label for settings map view header."
+  },
   "settings_map_view_2d": "2D",
+  "@settings_map_view_2d": {
+    "description": "Localized label for settings map view 2d."
+  },
   "settings_map_view_3d": "3D",
+  "@settings_map_view_3d": {
+    "description": "Localized label for settings map view 3d."
+  },
   "settings_map_view_2d_desc": "Flat map, no tilt",
+  "@settings_map_view_2d_desc": {
+    "description": "Localized label for settings map view 2d desc."
+  },
   "settings_map_view_3d_desc": "Tilted map with 3D buildings",
+  "@settings_map_view_3d_desc": {
+    "description": "Localized label for settings map view 3d desc."
+  },
   "map_search_hint": "Search places...",
+  "@map_search_hint": {
+    "description": "Localized label for map search hint."
+  },
   "map_dialog_open_in_maps": "Open in Maps",
+  "@map_dialog_open_in_maps": {
+    "description": "Localized label for map dialog open in maps."
+  },
   "map_err_enable_location": "Please enable location services to use this feature.",
+  "@map_err_enable_location": {
+    "description": "Localized label for map err enable location."
+  },
   "map_err_permission_denied": "Location permission denied.",
+  "@map_err_permission_denied": {
+    "description": "Localized label for map err permission denied."
+  },
   "map_err_permission_denied_forever": "Location access is turned off for this app. You can enable it in your device Settings.",
+  "@map_err_permission_denied_forever": {
+    "description": "Localized label for map err permission denied forever."
+  },
   "map_action_open_settings": "Open Settings",
+  "@map_action_open_settings": {
+    "description": "Localized label for map action open settings."
+  },
   "map_err_location_timeout": "We couldn't pinpoint your location in time. Please try again.",
+  "@map_err_location_timeout": {
+    "description": "Localized label for map err location timeout."
+  },
   "map_err_get_location": "Unable to find your current location. Please try again.",
+  "@map_err_get_location": {
+    "description": "Localized label for map err get location."
+  },
   "map_err_outside_bounds": "Looks like you're outside the campus map area, so we've centered the map on your selected campus instead.",
+  "@map_err_outside_bounds": {
+    "description": "Localized label for map err outside bounds."
+  },
   "map_nearby_announcement": "Centered on your location. Nearby: {list}.",
   "@map_nearby_announcement": {
     "placeholders": {
-      "list": {}
-    }
+      "list": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for map nearby announcement."
   },
   "map_nearby_announcement_empty": "Centered on your location. No points of interest nearby.",
+  "@map_nearby_announcement_empty": {
+    "description": "Localized label for map nearby announcement empty."
+  },
   "map_err_open_maps": "Could not open the maps app.",
+  "@map_err_open_maps": {
+    "description": "Localized label for map err open maps."
+  },
   "map_err_open_maps_detail": "Could not open the maps app.",
+  "@map_err_open_maps_detail": {
+    "description": "Localized label for map err open maps detail."
+  },
   "map_err_load_failed": "Couldn't load the map. Check your connection and try again.",
+  "@map_err_load_failed": {
+    "description": "Localized label for map err load failed."
+  },
   "map_action_retry": "Retry",
+  "@map_action_retry": {
+    "description": "Localized label for map action retry."
+  },
   "map_search_no_results": "No matching locations found",
+  "@map_search_no_results": {
+    "description": "Localized label for map search no results."
+  },
   "map_search_clear": "Clear search",
+  "@map_search_clear": {
+    "description": "Localized label for map search clear."
+  },
   "common_dismiss": "Dismiss",
+  "@common_dismiss": {
+    "description": "Localized label for common dismiss."
+  },
   "map_search_current_suffix": "(Current)",
+  "@map_search_current_suffix": {
+    "description": "Localized label for map search current suffix."
+  },
   "map_search_result_one": "1 result",
+  "@map_search_result_one": {
+    "description": "Localized label for map search result one."
+  },
   "map_search_results_count": "{count} results",
   "@map_search_results_count": {
     "placeholders": {
-      "count": {}
-    }
+      "count": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for map search results count."
   },
   "transit_title": "Transit Tracker",
+  "@transit_title": {
+    "description": "Localized label for transit title."
+  },
   "transit_notice_main": "Bus times follow the operators' schedule and are not live bus tracking, so they may change. Try to arrive at your bus stop about 15 minutes early.",
+  "@transit_notice_main": {
+    "description": "Localized label for transit notice main."
+  },
   "transit_notice_friday_on": "Service is paused from {break_time} for Friday prayers.",
   "@transit_notice_friday_on": {
     "placeholders": {
-      "break_time": {}
-    }
+      "break_time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit notice friday on."
   },
   "transit_route_a": "Route A",
+  "@transit_route_a": {
+    "description": "Localized label for transit route a."
+  },
   "transit_route_b": "Route B",
+  "@transit_route_b": {
+    "description": "Localized label for transit route b."
+  },
   "transit_route_c": "Route IRC: IRC → Campus Alam Zone",
+  "@transit_route_c": {
+    "description": "Localized label for transit route c."
+  },
   "transit_route_c_return": "Route IRC: Campus Alam Zone → IRC",
+  "@transit_route_c_return": {
+    "description": "Localized label for transit route c return."
+  },
   "transit_route_pauh_putra_wangulu": "Pauh Putra → Wang Ulu",
+  "@transit_route_pauh_putra_wangulu": {
+    "description": "Localized label for transit route pauh putra wangulu."
+  },
   "transit_route_pauh_putra_simpang_4": "Pauh Putra → Simpang Empat",
+  "@transit_route_pauh_putra_simpang_4": {
+    "description": "Localized label for transit route pauh putra simpang 4."
+  },
   "transit_route_pauh_putra_uniciti": "Pauh Putra → Uniciti Alam",
+  "@transit_route_pauh_putra_uniciti": {
+    "description": "Localized label for transit route pauh putra uniciti."
+  },
   "transit_route_pauh_putra_cmart": "Pauh Putra → C-Mart Arau",
+  "@transit_route_pauh_putra_cmart": {
+    "description": "Localized label for transit route pauh putra cmart."
+  },
   "transit_route_irc_pusat_sukan": "IRC / Bumita → Pusat Sukan",
+  "@transit_route_irc_pusat_sukan": {
+    "description": "Localized label for transit route irc pusat sukan."
+  },
   "transit_route_pusat_sukan_irc": "Pusat Sukan → IRC / Bumita",
+  "@transit_route_pusat_sukan_irc": {
+    "description": "Localized label for transit route pusat sukan irc."
+  },
   "transit_route_pfi_pusat_sukan": "PFI 1 / PFI 2 → Pusat Sukan",
+  "@transit_route_pfi_pusat_sukan": {
+    "description": "Localized label for transit route pfi pusat sukan."
+  },
   "transit_route_pusat_sukan_pfi": "Pusat Sukan → PFI 1 / PFI 2",
+  "@transit_route_pusat_sukan_pfi": {
+    "description": "Localized label for transit route pusat sukan pfi."
+  },
   "transit_route_wangulu_pauh_putra": "Wang Ulu → Pauh Putra",
+  "@transit_route_wangulu_pauh_putra": {
+    "description": "Localized label for transit route wangulu pauh putra."
+  },
   "transit_route_wangulu_kubang_gajah": "Wang Ulu → Kubang Gajah",
+  "@transit_route_wangulu_kubang_gajah": {
+    "description": "Localized label for transit route wangulu kubang gajah."
+  },
   "transit_route_kubang_gajah_wangulu": "Kubang Gajah → Wang Ulu",
+  "@transit_route_kubang_gajah_wangulu": {
+    "description": "Localized label for transit route kubang gajah wangulu."
+  },
   "transit_route_wangulu_kangar_jaya": "Wang Ulu → Kangar Jaya",
+  "@transit_route_wangulu_kangar_jaya": {
+    "description": "Localized label for transit route wangulu kangar jaya."
+  },
   "transit_route_ikom_uniciti": "IKOM Jejawi → Uniciti Alam",
+  "@transit_route_ikom_uniciti": {
+    "description": "Localized label for transit route ikom uniciti."
+  },
   "transit_route_kubang_gajah_simpang_4": "Kubang Gajah → Simpang Empat",
+  "@transit_route_kubang_gajah_simpang_4": {
+    "description": "Localized label for transit route kubang gajah simpang 4."
+  },
   "transit_route_uniciti_pauh_putra": "Uniciti Alam → Pauh Putra",
+  "@transit_route_uniciti_pauh_putra": {
+    "description": "Localized label for transit route uniciti pauh putra."
+  },
   "transit_route_uniciti_ikom": "Uniciti Alam → IKOM Jejawi",
+  "@transit_route_uniciti_ikom": {
+    "description": "Localized label for transit route uniciti ikom."
+  },
   "transit_route_uniciti_kangar_jaya": "Uniciti Alam → Kangar Jaya",
+  "@transit_route_uniciti_kangar_jaya": {
+    "description": "Localized label for transit route uniciti kangar jaya."
+  },
   "transit_route_simpang_4_pauh_putra": "Simpang Empat → Pauh Putra",
+  "@transit_route_simpang_4_pauh_putra": {
+    "description": "Localized label for transit route simpang 4 pauh putra."
+  },
   "transit_route_simpang_4_kubang_gajah": "Simpang Empat → Kubang Gajah",
+  "@transit_route_simpang_4_kubang_gajah": {
+    "description": "Localized label for transit route simpang 4 kubang gajah."
+  },
   "transit_route_simpang_4_kangar_jaya": "Simpang Empat → Kangar Jaya",
+  "@transit_route_simpang_4_kangar_jaya": {
+    "description": "Localized label for transit route simpang 4 kangar jaya."
+  },
   "transit_route_kangar_jaya_wangulu": "Kangar Jaya → Wang Ulu",
+  "@transit_route_kangar_jaya_wangulu": {
+    "description": "Localized label for transit route kangar jaya wangulu."
+  },
   "transit_route_kangar_jaya_uniciti": "Kangar Jaya → Uniciti Alam",
+  "@transit_route_kangar_jaya_uniciti": {
+    "description": "Localized label for transit route kangar jaya uniciti."
+  },
   "transit_route_kangar_jaya_simpang_4": "Kangar Jaya → Simpang Empat",
+  "@transit_route_kangar_jaya_simpang_4": {
+    "description": "Localized label for transit route kangar jaya simpang 4."
+  },
   "transit_route_cmart_pauh_putra": "C-Mart Arau → Pauh Putra",
+  "@transit_route_cmart_pauh_putra": {
+    "description": "Localized label for transit route cmart pauh putra."
+  },
   "transit_no_services": "No buses are running on this route today.",
+  "@transit_no_services": {
+    "description": "Localized label for transit no services."
+  },
   "transit_service_starts": "Buses start running at {time} today.",
   "@transit_service_starts": {
     "placeholders": {
-      "time": {}
-    }
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit service starts."
   },
   "transit_service_ended": "Bus service has ended for today. The last bus departed at {time}.",
   "@transit_service_ended": {
     "placeholders": {
-      "time": {}
-    }
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit service ended."
   },
   "transit_current_bus": "Current Bus",
+  "@transit_current_bus": {
+    "description": "Localized label for transit current bus."
+  },
   "transit_next_bus": "Next Bus",
+  "@transit_next_bus": {
+    "description": "Localized label for transit next bus."
+  },
   "widget_following_bus": "Following Bus",
+  "@widget_following_bus": {
+    "description": "Localized label for widget following bus."
+  },
   "widget_next_stop": "Next Stop",
+  "@widget_next_stop": {
+    "description": "Localized label for widget next stop."
+  },
   "widget_departing_from": "Departing",
+  "@widget_departing_from": {
+    "description": "Localized label for widget departing from."
+  },
   "transit_departs_in": "Departs in {min} min",
   "@transit_departs_in": {
     "placeholders": {
-      "min": {}
-    }
+      "min": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit departs in."
   },
   "transit_route_completed": "Service Ended",
+  "@transit_route_completed": {
+    "description": "Localized label for transit route completed."
+  },
   "transit_route_sequence": "Route Sequence",
+  "@transit_route_sequence": {
+    "description": "Localized label for transit route sequence."
+  },
   "transit_departure_point": "Departure Point",
+  "@transit_departure_point": {
+    "description": "Localized label for transit departure point."
+  },
   "transit_final_stop": "Final Stop",
+  "@transit_final_stop": {
+    "description": "Localized label for transit final stop."
+  },
   "transit_stop": "Stop",
+  "@transit_stop": {
+    "description": "Localized label for transit stop."
+  },
   "transit_stop_map_confirm_title": "View on map?",
+  "@transit_stop_map_confirm_title": {
+    "description": "Localized label for transit stop map confirm title."
+  },
   "transit_stop_map_confirm_body": "Jump to {stop} on the campus map?",
   "@transit_stop_map_confirm_body": {
     "placeholders": {
-      "stop": {}
-    }
+      "stop": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit stop map confirm body."
   },
   "transit_stop_map_confirm_action": "View on Map",
+  "@transit_stop_map_confirm_action": {
+    "description": "Localized label for transit stop map confirm action."
+  },
   "transit_stop_no_pin": "{stop} hasn't been pinned yet, so we can't show it on the map right now.",
   "@transit_stop_no_pin": {
     "placeholders": {
-      "stop": {}
-    }
+      "stop": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit stop no pin."
   },
   "transit_stop_pick_destination_title": "Choose a destination",
+  "@transit_stop_pick_destination_title": {
+    "description": "Localized label for transit stop pick destination title."
+  },
   "transit_stop_pick_destination_body": "{stop} covers a few different spots. Where would you like to go?",
   "@transit_stop_pick_destination_body": {
     "placeholders": {
-      "stop": {}
-    }
+      "stop": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for transit stop pick destination body."
   },
   "action_cancel": "Cancel",
+  "@action_cancel": {
+    "description": "Localized label for action cancel."
+  },
   "transit_swap_direction": "Swap",
+  "@transit_swap_direction": {
+    "description": "Localized label for transit swap direction."
+  },
   "widget_pin_button": "Pin to Home Screen",
+  "@widget_pin_button": {
+    "description": "Localized label for widget pin button."
+  },
   "widget_unpin_button": "Unpin route",
+  "@widget_unpin_button": {
+    "description": "Localized label for widget unpin button."
+  },
   "widget_pin_button_short": "Widget",
+  "@widget_pin_button_short": {
+    "description": "Localized label for widget pin button short."
+  },
   "widget_unpin_button_short": "Unpin",
+  "@widget_unpin_button_short": {
+    "description": "Localized label for widget unpin button short."
+  },
   "widget_pin_awaiting_button_short": "Confirming…",
+  "@widget_pin_awaiting_button_short": {
+    "description": "Localized label for widget pin awaiting button short."
+  },
   "widget_pin_awaiting_semantic_label": "Confirming whether the widget was added to your Home Screen",
+  "@widget_pin_awaiting_semantic_label": {
+    "description": "Localized label for widget pin awaiting semantic label."
+  },
   "widget_pin_confirm_snackbar": "{route} pinned to your Home Screen",
   "@widget_pin_confirm_snackbar": {
     "placeholders": {
-      "route": {}
-    }
+      "route": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget pin confirm snackbar."
   },
   "widget_pin_manual_snackbar": "{route} will show once you add the widget from your Home Screen's widget picker",
   "@widget_pin_manual_snackbar": {
     "placeholders": {
-      "route": {}
-    }
+      "route": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget pin manual snackbar."
   },
   "widget_unpin_confirm_snackbar": "Removed from your Home Screen",
+  "@widget_unpin_confirm_snackbar": {
+    "description": "Localized label for widget unpin confirm snackbar."
+  },
   "widget_updated_at_label": "Updated {time}",
   "@widget_updated_at_label": {
     "placeholders": {
-      "time": {}
-    }
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget updated at label."
   },
   "widget_empty_title": "No route pinned",
+  "@widget_empty_title": {
+    "description": "Localized label for widget empty title."
+  },
   "widget_empty_body": "Open The Blue Pocket and pin a bus route to see it here.",
+  "@widget_empty_body": {
+    "description": "Localized label for widget empty body."
+  },
   "widget_open_action": "Open",
+  "@widget_open_action": {
+    "description": "Localized label for widget open action."
+  },
   "widget_refresh_action": "Refresh",
+  "@widget_refresh_action": {
+    "description": "Localized label for widget refresh action."
+  },
   "widget_badge_paused": "Paused",
+  "@widget_badge_paused": {
+    "description": "Localized label for widget badge paused."
+  },
   "widget_badge_ended": "Ended",
+  "@widget_badge_ended": {
+    "description": "Localized label for widget badge ended."
+  },
   "widget_badge_no_service": "No service",
+  "@widget_badge_no_service": {
+    "description": "Localized label for widget badge no service."
+  },
   "widget_now_short": "Now",
+  "@widget_now_short": {
+    "description": "Localized label for widget now short."
+  },
   "widget_stale_suffix": " · May be outdated",
+  "@widget_stale_suffix": {
+    "description": "Localized label for widget stale suffix."
+  },
   "widget_duration_minutes": "{min} min",
   "@widget_duration_minutes": {
     "placeholders": {
-      "min": {}
-    }
+      "min": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget duration minutes."
   },
   "widget_duration_hours": "{hr} hr",
   "@widget_duration_hours": {
     "placeholders": {
-      "hr": {}
-    }
+      "hr": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget duration hours."
   },
   "widget_duration_hours_minutes": "{hr} hr {min} min",
   "@widget_duration_hours_minutes": {
     "placeholders": {
-      "hr": {},
-      "min": {}
-    }
+      "hr": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget duration hours minutes."
   },
   "widget_arrive_eta_now": "{time} · Arriving now",
   "@widget_arrive_eta_now": {
     "placeholders": {
-      "time": {}
-    }
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget arrive eta now."
   },
   "widget_arrive_eta_in": "{time} · Arriving in {duration}",
   "@widget_arrive_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
-    }
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget arrive eta in."
   },
   "widget_depart_eta_now": "{time} · Departing now",
   "@widget_depart_eta_now": {
     "placeholders": {
-      "time": {}
-    }
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget depart eta now."
   },
   "widget_depart_eta_in": "{time} · Departing in {duration}",
   "@widget_depart_eta_in": {
     "placeholders": {
-      "time": {},
-      "duration": {}
-    }
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for widget depart eta in."
   },
   "hub_title": "Student Hub",
+  "@hub_title": {
+    "description": "Localized label for hub title."
+  },
   "hub_secure_note": "Opens securely within the app. Your login details are handled between you and UniMAP.",
+  "@hub_secure_note": {
+    "description": "Localized label for hub secure note."
+  },
   "hub_section_academic": "Academic & Utilities",
+  "@hub_section_academic": {
+    "description": "Localized label for hub section academic."
+  },
   "hub_section_social": "Official Social Media",
+  "@hub_section_social": {
+    "description": "Localized label for hub section social."
+  },
   "hub_section_emergency": "Emergency Contacts",
+  "@hub_section_emergency": {
+    "description": "Localized label for hub section emergency."
+  },
   "hub_link_urlearn_title": "URLearn",
+  "@hub_link_urlearn_title": {
+    "description": "Localized label for hub link urlearn title."
+  },
   "hub_link_urlearn_subtitle": "UniMAP URLearn / LMS Portal",
+  "@hub_link_urlearn_subtitle": {
+    "description": "Localized label for hub link urlearn subtitle."
+  },
   "hub_link_osi_title": "OSI Portal",
+  "@hub_link_osi_title": {
+    "description": "Localized label for hub link osi title."
+  },
   "hub_link_osi_subtitle": "Online Student Information System",
+  "@hub_link_osi_subtitle": {
+    "description": "Localized label for hub link osi subtitle."
+  },
   "hub_link_course_reg_title": "Course Registration",
+  "@hub_link_course_reg_title": {
+    "description": "Localized label for hub link course reg title."
+  },
   "hub_link_course_reg_subtitle": "Course registration for students",
+  "@hub_link_course_reg_subtitle": {
+    "description": "Localized label for hub link course reg subtitle."
+  },
   "hub_link_course_prereg_title": "Course Pre-Registration",
+  "@hub_link_course_prereg_title": {
+    "description": "Localized label for hub link course prereg title."
+  },
   "hub_link_course_prereg_subtitle": "Course pre-registration for students",
+  "@hub_link_course_prereg_subtitle": {
+    "description": "Localized label for hub link course prereg subtitle."
+  },
   "hub_link_website_title": "Official Website",
+  "@hub_link_website_title": {
+    "description": "Localized label for hub link website title."
+  },
   "hub_link_website_subtitle": "News, events, and campus info",
+  "@hub_link_website_subtitle": {
+    "description": "Localized label for hub link website subtitle."
+  },
   "hub_link_calendar_title": "Academic Calendar",
+  "@hub_link_calendar_title": {
+    "description": "Localized label for hub link calendar title."
+  },
   "hub_link_calendar_subtitle": "Important Academic Dates and Schedules",
+  "@hub_link_calendar_subtitle": {
+    "description": "Localized label for hub link calendar subtitle."
+  },
   "hub_link_complaint_title": "Complaints",
+  "@hub_link_complaint_title": {
+    "description": "Localized label for hub link complaint title."
+  },
   "hub_link_complaint_subtitle": "Submit your complaints and suggestions",
+  "@hub_link_complaint_subtitle": {
+    "description": "Localized label for hub link complaint subtitle."
+  },
   "hub_link_library_title": "Library Catalog",
+  "@hub_link_library_title": {
+    "description": "Localized label for hub link library title."
+  },
   "hub_link_library_subtitle": "Check and manage your library account",
+  "@hub_link_library_subtitle": {
+    "description": "Localized label for hub link library subtitle."
+  },
   "hub_link_eaduan_title": "e-Aduan (Hostel)",
+  "@hub_link_eaduan_title": {
+    "description": "Localized label for hub link eaduan title."
+  },
   "hub_link_eaduan_subtitle": "Report damage in your residential college",
+  "@hub_link_eaduan_subtitle": {
+    "description": "Localized label for hub link eaduan subtitle."
+  },
   "hub_link_urpay_title": "URPay",
+  "@hub_link_urpay_title": {
+    "description": "Localized label for hub link urpay title."
+  },
   "hub_link_urpay_subtitle": "UniMAP's cashless payment portal",
+  "@hub_link_urpay_subtitle": {
+    "description": "Localized label for hub link urpay subtitle."
+  },
   "hub_link_national_title": "National Emergency (999)",
+  "@hub_link_national_title": {
+    "description": "Localized label for hub link national title."
+  },
   "hub_link_national_subtitle": "Ambulance, Police, and Fire & Rescue",
+  "@hub_link_national_subtitle": {
+    "description": "Localized label for hub link national subtitle."
+  },
   "hub_link_security_title": "UniMAP Security (Bilik Gerakan)",
+  "@hub_link_security_title": {
+    "description": "Localized label for hub link security title."
+  },
   "hub_link_security_subtitle": "Primary 24/7 campus security line",
+  "@hub_link_security_subtitle": {
+    "description": "Localized label for hub link security subtitle."
+  },
   "hub_link_health_title": "UniMAP Health Centre (PKU)",
+  "@hub_link_health_title": {
+    "description": "Localized label for hub link health title."
+  },
   "hub_link_health_subtitle": "Campus emergency medical response",
+  "@hub_link_health_subtitle": {
+    "description": "Localized label for hub link health subtitle."
+  },
   "hub_link_htf_title": "Hospital Tuanku Fauziah (HTF)",
+  "@hub_link_htf_title": {
+    "description": "Localized label for hub link htf title."
+  },
   "hub_link_htf_subtitle": "Main public hospital in Perlis",
+  "@hub_link_htf_subtitle": {
+    "description": "Localized label for hub link htf subtitle."
+  },
   "hub_err_open": "Could not open {title}.",
   "@hub_err_open": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hub err open."
   },
   "hub_shortcut_add": "Add {title} to Home Screen",
   "@hub_shortcut_add": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hub shortcut add."
   },
   "hub_shortcut_added_state": "{title} is on your Home Screen",
   "@hub_shortcut_added_state": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hub shortcut added state."
   },
   "hub_shortcut_awaiting": "Waiting for your confirmation…",
+  "@hub_shortcut_awaiting": {
+    "description": "Localized label for hub shortcut awaiting."
+  },
   "hub_shortcut_added_snackbar": "{title} added to your Home Screen",
   "@hub_shortcut_added_snackbar": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hub shortcut added snackbar."
   },
   "hub_shortcut_already_snackbar": "{title} is already on your Home Screen. Press and hold its icon there to remove it.",
   "@hub_shortcut_already_snackbar": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hub shortcut already snackbar."
   },
   "hub_shortcut_failed_snackbar": "Couldn't add the shortcut. Your launcher may not support it.",
+  "@hub_shortcut_failed_snackbar": {
+    "description": "Localized label for hub shortcut failed snackbar."
+  },
   "hub_shortcut_disabled_message": "This shortcut is no longer available. Update The Blue Pocket to get it back.",
+  "@hub_shortcut_disabled_message": {
+    "description": "Localized label for hub shortcut disabled message."
+  },
   "settings_widgets_header": "Home Screen",
+  "@settings_widgets_header": {
+    "description": "Localized label for settings widgets header."
+  },
   "settings_widgets_row": "Widgets & Shortcuts",
+  "@settings_widgets_row": {
+    "description": "Localized label for settings widgets row."
+  },
   "ws_title": "Widgets & Shortcuts",
+  "@ws_title": {
+    "description": "Localized label for ws title."
+  },
   "ws_bus_header": "Bus Timetable Widget",
+  "@ws_bus_header": {
+    "description": "Localized label for ws bus header."
+  },
   "ws_bus_route_label": "Route",
+  "@ws_bus_route_label": {
+    "description": "Localized label for ws bus route label."
+  },
   "ws_portals_header": "Portal Shortcuts",
+  "@ws_portals_header": {
+    "description": "Localized label for ws portals header."
+  },
   "ws_portals_unsupported": "Your launcher doesn't let apps add shortcuts. Press and hold The Blue Pocket icon and drag a portal from the menu onto your Home Screen instead.",
+  "@ws_portals_unsupported": {
+    "description": "Localized label for ws portals unsupported."
+  },
   "ws_portal_add": "Add",
+  "@ws_portal_add": {
+    "description": "Localized label for ws portal add."
+  },
   "ws_portal_added": "Added",
+  "@ws_portal_added": {
+    "description": "Localized label for ws portal added."
+  },
   "ws_quick_header": "Quick Links Widget",
+  "@ws_quick_header": {
+    "description": "Localized label for ws quick header."
+  },
   "ws_quick_links_widget_name": "Quick Links",
+  "@ws_quick_links_widget_name": {
+    "description": "Localized label for ws quick links widget name."
+  },
   "ws_howto_header": "How to add a widget",
+  "@ws_howto_header": {
+    "description": "Localized label for ws howto header."
+  },
   "ws_howto_1": "Press and hold an empty spot on your Home Screen.",
+  "@ws_howto_1": {
+    "description": "Localized label for ws howto 1."
+  },
   "ws_howto_2": "Tap the + button in the top corner.",
+  "@ws_howto_2": {
+    "description": "Localized label for ws howto 2."
+  },
   "ws_howto_3": "Search for \"The Blue Pocket\" and pick a widget.",
+  "@ws_howto_3": {
+    "description": "Localized label for ws howto 3."
+  },
   "ws_howto_4": "Tap Add Widget, then Done.",
+  "@ws_howto_4": {
+    "description": "Localized label for ws howto 4."
+  },
   "settings_hub_links_row": "Customize Hub Links",
+  "@settings_hub_links_row": {
+    "description": "Localized label for settings hub links row."
+  },
   "hubcustom_title": "Customize Hub Links",
+  "@hubcustom_title": {
+    "description": "Localized label for hubcustom title."
+  },
   "hubcustom_intro": "Choose which portals appear in the Student Hub, and in what order.",
+  "@hubcustom_intro": {
+    "description": "Localized label for hubcustom intro."
+  },
   "hubcustom_tip": "Press and hold a row to drag it, or use the arrow buttons.",
+  "@hubcustom_tip": {
+    "description": "Localized label for hubcustom tip."
+  },
   "hubcustom_min_one": "At least one portal must stay visible.",
+  "@hubcustom_min_one": {
+    "description": "Localized label for hubcustom min one."
+  },
   "hubcustom_reset": "Reset to default",
+  "@hubcustom_reset": {
+    "description": "Localized label for hubcustom reset."
+  },
   "hubcustom_reset_snackbar": "Hub links reset to default",
+  "@hubcustom_reset_snackbar": {
+    "description": "Localized label for hubcustom reset snackbar."
+  },
   "hubcustom_move_up": "Move {title} up",
   "@hubcustom_move_up": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hubcustom move up."
   },
   "hubcustom_move_down": "Move {title} down",
   "@hubcustom_move_down": {
     "placeholders": {
-      "title": {}
-    }
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hubcustom move down."
   },
   "hubcustom_moved_announcement": "{title} moved to position {position} of {total}",
   "@hubcustom_moved_announcement": {
     "placeholders": {
-      "title": {},
-      "position": {},
-      "total": {}
-    }
+      "title": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for hubcustom moved announcement."
   },
   "settings_title": "Settings",
+  "@settings_title": {
+    "description": "Localized label for settings title."
+  },
   "settings_language_header": "Language",
+  "@settings_language_header": {
+    "description": "Localized label for settings language header."
+  },
   "settings_map_filters_header": "Map Filters",
+  "@settings_map_filters_header": {
+    "description": "Localized label for settings map filters header."
+  },
   "settings_theme_header": "Appearance",
+  "@settings_theme_header": {
+    "description": "Localized label for settings theme header."
+  },
   "theme_system": "System",
+  "@theme_system": {
+    "description": "Localized label for theme system."
+  },
   "theme_light": "Light",
+  "@theme_light": {
+    "description": "Localized label for theme light."
+  },
   "theme_dark": "Dark",
+  "@theme_dark": {
+    "description": "Localized label for theme dark."
+  },
   "settings_about_header": "About",
+  "@settings_about_header": {
+    "description": "Localized label for settings about header."
+  },
   "settings_about_app": "About This App",
+  "@settings_about_app": {
+    "description": "Localized label for settings about app."
+  },
   "settings_legal": "Legal & Privacy",
+  "@settings_legal": {
+    "description": "Localized label for settings legal."
+  },
   "about_title": "About",
+  "@about_title": {
+    "description": "Localized label for about title."
+  },
   "about_version_label": "Version {version}",
   "@about_version_label": {
     "placeholders": {
-      "version": {}
-    }
+      "version": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for about version label."
   },
   "about_tagline": "Your Campus Companion",
+  "@about_tagline": {
+    "description": "Localized label for about tagline."
+  },
   "about_description": "The Blue Pocket brings campus maps, bus schedules, class timetables, and essential student services together in one place, making it easier for Universiti Malaysia Perlis (UniMAP) students to navigate campus life. No account or sign-up is needed, and there are no ads.",
+  "@about_description": {
+    "description": "Localized label for about description."
+  },
   "about_features_header": "Features",
+  "@about_features_header": {
+    "description": "Localized label for about features header."
+  },
   "about_feature_maps_title": "Campus Maps",
+  "@about_feature_maps_title": {
+    "description": "Localized label for about feature maps title."
+  },
   "about_feature_maps_desc": "Explore interactive maps of UniMAP campuses to get a better sense of where buildings and facilities are located.",
+  "@about_feature_maps_desc": {
+    "description": "Localized label for about feature maps desc."
+  },
   "about_feature_transit_title": "Transit Schedules",
+  "@about_feature_transit_title": {
+    "description": "Localized label for about feature transit title."
+  },
   "about_feature_transit_desc": "Check campus and hostel bus routes and departure times at a glance. Times follow the operators' timetable and are not live tracking.",
+  "@about_feature_transit_desc": {
+    "description": "Localized label for about feature transit desc."
+  },
   "about_feature_timetable_title": "Timetable & Reminders",
+  "@about_feature_timetable_title": {
+    "description": "Localized label for about feature timetable title."
+  },
   "about_feature_timetable_desc": "View your group's class schedule, customise classes, get on-device reminders before class, and export or share your timetable.",
+  "@about_feature_timetable_desc": {
+    "description": "Localized label for about feature timetable desc."
+  },
   "about_feature_hub_title": "Student Hub",
+  "@about_feature_hub_title": {
+    "description": "Localized label for about feature hub title."
+  },
   "about_feature_hub_desc": "Access official UniMAP portals, the academic calendar, and support services without leaving the app.",
+  "@about_feature_hub_desc": {
+    "description": "Localized label for about feature hub desc."
+  },
   "about_feature_emergency_title": "Emergency Contacts",
+  "@about_feature_emergency_title": {
+    "description": "Localized label for about feature emergency title."
+  },
   "about_feature_emergency_desc": "Quickly reach campus security, health services, and national emergency lines when you need them.",
+  "@about_feature_emergency_desc": {
+    "description": "Localized label for about feature emergency desc."
+  },
   "about_feedback_label": "Send Feedback",
+  "@about_feedback_label": {
+    "description": "Localized label for about feedback label."
+  },
   "about_email_launch_failed": "We couldn't open your email app. Please reach out to us directly at {email}.",
   "@about_email_launch_failed": {
     "placeholders": {
-      "email": {}
-    }
+      "email": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for about email launch failed."
   },
   "about_feature_widgets_title": "Widgets & Shortcuts",
+  "@about_feature_widgets_title": {
+    "description": "Localized label for about feature widgets title."
+  },
   "about_feature_widgets_desc": "Pin your regular bus route to a home screen widget and, on Android, add one-tap shortcuts to the portals you use most.",
+  "@about_feature_widgets_desc": {
+    "description": "Localized label for about feature widgets desc."
+  },
   "about_independent_note": "The Blue Pocket is an independent, student-developed app. It is not affiliated with, endorsed by, or an official application of UniMAP.",
+  "@about_independent_note": {
+    "description": "Localized label for about independent note."
+  },
   "legal_licenses": "Open-Source Licenses",
+  "@legal_licenses": {
+    "description": "Localized label for legal licenses."
+  },
   "legal_licenses_other": "Other notices",
+  "@legal_licenses_other": {
+    "description": "Localized label for legal licenses other."
+  },
   "about_email_copy": "Copy",
+  "@about_email_copy": {
+    "description": "Localized label for about email copy."
+  },
   "about_email_copied": "Email address copied",
+  "@about_email_copied": {
+    "description": "Localized label for about email copied."
+  },
   "about_version_copied": "Version copied",
+  "@about_version_copied": {
+    "description": "Localized label for about version copied."
+  },
   "legal_title": "Legal & Terms",
+  "@legal_title": {
+    "description": "Localized label for legal title."
+  },
   "legal_hub_intro": "Review our Privacy Policy and Terms of Service to understand how we protect your data and the terms that apply to your use of the app.",
+  "@legal_hub_intro": {
+    "description": "Localized label for legal hub intro."
+  },
   "legal_privacy_policy": "Privacy Policy",
+  "@legal_privacy_policy": {
+    "description": "Localized label for legal privacy policy."
+  },
   "legal_terms": "Terms of Service",
+  "@legal_terms": {
+    "description": "Localized label for legal terms."
+  },
   "poi_category_academic": "Academic",
+  "@poi_category_academic": {
+    "description": "Localized label for poi category academic."
+  },
   "poi_category_services": "Services",
+  "@poi_category_services": {
+    "description": "Localized label for poi category services."
+  },
   "poi_category_food": "Food",
+  "@poi_category_food": {
+    "description": "Localized label for poi category food."
+  },
   "poi_category_residential": "Residential",
+  "@poi_category_residential": {
+    "description": "Localized label for poi category residential."
+  },
   "poi_mon": "Monday",
+  "@poi_mon": {
+    "description": "Localized label for poi mon."
+  },
   "poi_tue": "Tuesday",
+  "@poi_tue": {
+    "description": "Localized label for poi tue."
+  },
   "poi_wed": "Wednesday",
+  "@poi_wed": {
+    "description": "Localized label for poi wed."
+  },
   "poi_thu": "Thursday",
+  "@poi_thu": {
+    "description": "Localized label for poi thu."
+  },
   "poi_fri": "Friday",
+  "@poi_fri": {
+    "description": "Localized label for poi fri."
+  },
   "poi_sat": "Saturday",
+  "@poi_sat": {
+    "description": "Localized label for poi sat."
+  },
   "poi_sun": "Sunday",
+  "@poi_sun": {
+    "description": "Localized label for poi sun."
+  },
   "poi_desc_dine_in": "Dine-in",
+  "@poi_desc_dine_in": {
+    "description": "Localized label for poi desc dine in."
+  },
   "poi_desc_takeaway": "Takeaway",
+  "@poi_desc_takeaway": {
+    "description": "Localized label for poi desc takeaway."
+  },
   "poi_desc_halal": "Halal",
+  "@poi_desc_halal": {
+    "description": "Localized label for poi desc halal."
+  },
   "poi_desc_aircon": "Air Conditioned",
+  "@poi_desc_aircon": {
+    "description": "Localized label for poi desc aircon."
+  },
   "lang_name_en": "English",
+  "@lang_name_en": {
+    "description": "Localized label for lang name en."
+  },
   "lang_name_ms": "Malay",
+  "@lang_name_ms": {
+    "description": "Localized label for lang name ms."
+  },
   "lang_name_ta": "Tamil",
+  "@lang_name_ta": {
+    "description": "Localized label for lang name ta."
+  },
   "lang_name_zh": "Chinese (Simplified)",
+  "@lang_name_zh": {
+    "description": "Localized label for lang name zh."
+  },
   "lang_name_zhHant": "Chinese (Traditional)",
+  "@lang_name_zhHant": {
+    "description": "Localized label for lang name zhHant."
+  },
+  "settings_language_system": "System default",
+  "@settings_language_system": {
+    "description": "Localized label for settings language system."
+  },
   "language_changed_announcement": "Language changed to {language}",
   "@language_changed_announcement": {
     "placeholders": {
-      "language": {}
-    }
+      "language": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for language changed announcement."
   },
   "onboarding_continue": "Continue",
+  "@onboarding_continue": {
+    "description": "Localized label for onboarding continue."
+  },
   "onboarding_step_of": "Step {current} of {total}",
   "@onboarding_step_of": {
     "placeholders": {
-      "current": {},
-      "total": {}
-    }
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for onboarding step of."
   },
   "intro_skip": "Skip",
+  "@intro_skip": {
+    "description": "Localized label for intro skip."
+  },
   "intro_next": "Next",
+  "@intro_next": {
+    "description": "Localized label for intro next."
+  },
   "intro_get_started": "Get started",
+  "@intro_get_started": {
+    "description": "Localized label for intro get started."
+  },
   "intro_done": "Done",
+  "@intro_done": {
+    "description": "Localized label for intro done."
+  },
   "intro_sample_tag": "SAMPLE",
+  "@intro_sample_tag": {
+    "description": "Localized label for intro sample tag."
+  },
   "intro_sample_stop": "Stop {n}",
   "@intro_sample_stop": {
     "placeholders": {
-      "n": {}
-    }
+      "n": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for intro sample stop."
   },
   "intro1_title": "Your campus, in your pocket",
+  "@intro1_title": {
+    "description": "Localized label for intro1 title."
+  },
   "intro1_body": "Find places on the campus map and keep your UniMAP links one tap away.",
+  "@intro1_body": {
+    "description": "Localized label for intro1 body."
+  },
   "intro1_preview_label": "Sample of the campus map and Student Hub links",
+  "@intro1_preview_label": {
+    "description": "Localized label for intro1 preview label."
+  },
   "intro2_title": "Bus times at a glance",
+  "@intro2_title": {
+    "description": "Localized label for intro2 title."
+  },
   "intro2_body": "See upcoming buses for your route, and pin a route to a home-screen widget.",
+  "@intro2_body": {
+    "description": "Localized label for intro2 body."
+  },
   "intro2_preview_label": "Sample of a bus route with stops",
+  "@intro2_preview_label": {
+    "description": "Localized label for intro2 preview label."
+  },
   "intro_timetable_title": "Your classes, on your terms",
+  "@intro_timetable_title": {
+    "description": "Localized label for intro timetable title."
+  },
   "intro_timetable_body": "Pick your group's timetable, edit or add classes, set class reminders, and export or share your schedule.",
+  "@intro_timetable_body": {
+    "description": "Localized label for intro timetable body."
+  },
   "intro_timetable_preview_label": "Sample of My Timetable with classes and reminders",
+  "@intro_timetable_preview_label": {
+    "description": "Localized label for intro timetable preview label."
+  },
   "intro3_title": "Your data, your choice",
+  "@intro3_title": {
+    "description": "Localized label for intro3 title."
+  },
   "intro3_point1": "No account is needed. Your settings, timetable edits, and reminders stay on this device.",
+  "@intro3_point1": {
+    "description": "Localized label for intro3 point1."
+  },
   "intro3_point2": "The app asks for location permission only when you tap the button that centers the map on you. Once you allow it, the map shows your position while the app is open.",
+  "@intro3_point2": {
+    "description": "Localized label for intro3 point2."
+  },
   "intro3_point3": "The map is loaded from Mapbox, which may receive device and network details such as your IP address.",
+  "@intro3_point3": {
+    "description": "Localized label for intro3 point3."
+  },
   "intro3_point4": "Links and places open outside the app only when you choose to open them.",
+  "@intro3_point4": {
+    "description": "Localized label for intro3 point4."
+  },
   "intro3_consent_given": "You have accepted the current Terms of Service and Privacy Policy.",
+  "@intro3_consent_given": {
+    "description": "Localized label for intro3 consent given."
+  },
   "intro3_consent_pending": "You have not accepted the current Terms of Service and Privacy Policy yet.",
+  "@intro3_consent_pending": {
+    "description": "Localized label for intro3 consent pending."
+  },
   "consent_updated_notice": "We updated the Terms of Service and Privacy Policy. Please review and accept them to keep using the app.",
+  "@consent_updated_notice": {
+    "description": "Localized label for consent updated notice."
+  },
   "consent_decline_hint": "If you don't agree, you can't use the app. You can close it at any time.",
+  "@consent_decline_hint": {
+    "description": "Localized label for consent decline hint."
+  },
   "legal_copy": "Copy text",
+  "@legal_copy": {
+    "description": "Localized label for legal copy."
+  },
   "legal_copied": "Copied to clipboard",
+  "@legal_copied": {
+    "description": "Localized label for legal copied."
+  },
   "legal_email_support": "Email support",
+  "@legal_email_support": {
+    "description": "Localized label for legal email support."
+  },
   "legal_email_copied": "No mail app found. Address copied: {email}",
   "@legal_email_copied": {
     "placeholders": {
-      "email": {}
-    }
+      "email": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for legal email copied."
   },
   "settings_replay_intro": "Replay intro",
+  "@settings_replay_intro": {
+    "description": "Localized label for settings replay intro."
+  },
   "settings_data_header": "Your data",
+  "@settings_data_header": {
+    "description": "Localized label for settings data header."
+  },
   "settings_reset_data": "Reset app data",
+  "@settings_reset_data": {
+    "description": "Localized label for settings reset data."
+  },
   "reset_title": "Reset app data?",
+  "@reset_title": {
+    "description": "Localized label for reset title."
+  },
   "reset_body": "This erases the settings and choices saved on this device, including your language, theme, map filters, pinned bus route, timetable group and edits, class reminders and your acceptance of the Terms and Privacy Policy. You'll see the welcome and consent screens again. This can't be undone.",
+  "@reset_body": {
+    "description": "Localized label for reset body."
+  },
   "reset_confirm": "Reset",
+  "@reset_confirm": {
+    "description": "Localized label for reset confirm."
+  },
   "reset_error": "Couldn't reset the app data. Please try again.",
+  "@reset_error": {
+    "description": "Localized label for reset error."
+  },
   "timetable_title": "My Timetable",
+  "@timetable_title": {
+    "description": "Localized label for timetable title."
+  },
   "timetable_setup_title": "Set up your timetable",
+  "@timetable_setup_title": {
+    "description": "Localized label for timetable setup title."
+  },
   "timetable_card_next": "Next class",
+  "@timetable_card_next": {
+    "description": "Localized label for timetable card next."
+  },
   "timetable_card_now": "In progress",
+  "@timetable_card_now": {
+    "description": "Localized label for timetable card now."
+  },
   "timetable_card_none": "No classes coming up",
+  "@timetable_card_none": {
+    "description": "Localized label for timetable card none."
+  },
   "timetable_today": "Today",
+  "@timetable_today": {
+    "description": "Localized label for timetable today."
+  },
   "timetable_tomorrow": "Tomorrow",
+  "@timetable_tomorrow": {
+    "description": "Localized label for timetable tomorrow."
+  },
   "timetable_room": "Room {room}",
+  "@timetable_room": {
+    "description": "Localized label for timetable room."
+  },
   "timetable_no_classes_day": "No classes on this day.",
+  "@timetable_no_classes_day": {
+    "description": "Localized label for timetable no classes day."
+  },
   "timetable_blank_empty_title": "Your timetable is empty",
+  "@timetable_blank_empty_title": {
+    "description": "Localized label for timetable blank empty title."
+  },
   "timetable_blank_empty_body": "Add your classes one at a time.",
+  "@timetable_blank_empty_body": {
+    "description": "Localized label for timetable blank empty body."
+  },
   "timetable_choose_group": "Choose group",
+  "@timetable_choose_group": {
+    "description": "Localized label for timetable choose group."
+  },
   "timetable_change_group": "Change group",
+  "@timetable_change_group": {
+    "description": "Localized label for timetable change group."
+  },
   "timetable_stale_title": "Your timetable was updated",
+  "@timetable_stale_title": {
+    "description": "Localized label for timetable stale title."
+  },
   "timetable_stale_body": "Your saved group is not in the latest timetable. Please choose it again.",
+  "@timetable_stale_body": {
+    "description": "Localized label for timetable stale body."
+  },
   "timetable_load_error": "Couldn't load the timetable.",
+  "@timetable_load_error": {
+    "description": "Localized label for timetable load error."
+  },
   "timetable_picker_semester": "Choose semester",
+  "@timetable_picker_semester": {
+    "description": "Localized label for timetable picker semester."
+  },
   "timetable_picker_programme": "Choose programme",
+  "@timetable_picker_programme": {
+    "description": "Localized label for timetable picker programme."
+  },
   "timetable_picker_group": "Choose group",
+  "@timetable_picker_group": {
+    "description": "Localized label for timetable picker group."
+  },
   "timetable_picker_search": "Search programme code",
+  "@timetable_picker_search": {
+    "description": "Localized label for timetable picker search."
+  },
   "timetable_picker_groups_count": "Groups: {count}",
+  "@timetable_picker_groups_count": {
+    "description": "Localized label for timetable picker groups count."
+  },
   "timetable_picker_group_summary": "{count} classes · {subjects}",
+  "@timetable_picker_group_summary": {
+    "description": "Localized label for timetable picker group summary."
+  },
   "timetable_picker_preview": "Are these your classes?",
+  "@timetable_picker_preview": {
+    "description": "Localized label for timetable picker preview."
+  },
   "timetable_picker_confirm": "Use this timetable",
+  "@timetable_picker_confirm": {
+    "description": "Localized label for timetable picker confirm."
+  },
   "timetable_picker_no_results": "No programme matches your search.",
+  "@timetable_picker_no_results": {
+    "description": "Localized label for timetable picker no results."
+  },
   "timetable_blank_title": "Start blank",
+  "@timetable_blank_title": {
+    "description": "Localized label for timetable blank title."
+  },
   "timetable_blank_desc": "Not listed? Add your own classes without an official group.",
+  "@timetable_blank_desc": {
+    "description": "Localized label for timetable blank desc."
+  },
   "timetable_kind_lecture": "Lecture",
+  "@timetable_kind_lecture": {
+    "description": "Localized label for timetable kind lecture."
+  },
   "timetable_kind_lab": "Lab",
+  "@timetable_kind_lab": {
+    "description": "Localized label for timetable kind lab."
+  },
   "timetable_kind_tutorial": "Tutorial",
+  "@timetable_kind_tutorial": {
+    "description": "Localized label for timetable kind tutorial."
+  },
   "timetable_kind_online": "Online",
+  "@timetable_kind_online": {
+    "description": "Localized label for timetable kind online."
+  },
   "reminders_title": "Class reminders",
+  "@reminders_title": {
+    "description": "Localized label for reminders title."
+  },
   "reminders_switch": "Remind me before class",
+  "@reminders_switch": {
+    "description": "Localized label for reminders switch."
+  },
   "reminders_lead_label": "Minutes before class",
+  "@reminders_lead_label": {
+    "description": "Localized label for reminders lead label."
+  },
   "reminders_lead_a11y": "{minutes} minutes before class",
+  "@reminders_lead_a11y": {
+    "description": "Localized label for reminders lead a11y."
+  },
   "reminders_blocked": "Notifications are blocked for this app. Allow them in your phone's settings to get reminders.",
+  "@reminders_blocked": {
+    "description": "Localized label for reminders blocked."
+  },
   "reminders_need_group": "Choose your timetable group first.",
+  "@reminders_need_group": {
+    "description": "Localized label for reminders need group."
+  },
   "settings_timetable_header": "Timetable",
+  "@settings_timetable_header": {
+    "description": "Localized label for settings timetable header."
+  },
   "reminder_channel_name": "Class reminders",
+  "@reminder_channel_name": {
+    "description": "Localized label for reminder channel name."
+  },
   "reminder_channel_desc": "Reminders shortly before your classes start.",
+  "@reminder_channel_desc": {
+    "description": "Localized label for reminder channel desc."
+  },
   "reminder_body": "Starts at {time} · {room}",
+  "@reminder_body": {
+    "description": "Localized label for reminder body."
+  },
   "reminder_body_no_room": "Starts at {time}",
+  "@reminder_body_no_room": {
+    "description": "Localized label for reminder body no room."
+  },
   "reminder_refresh_title": "Keep your class reminders on",
+  "@reminder_refresh_title": {
+    "description": "Localized label for reminder refresh title."
+  },
   "reminder_refresh_body": "Open the app to refresh your reminders.",
+  "@reminder_refresh_body": {
+    "description": "Localized label for reminder refresh body."
+  },
   "timetable_day_1": "Monday",
+  "@timetable_day_1": {
+    "description": "Localized label for timetable day 1."
+  },
   "timetable_day_short_1": "Mon",
+  "@timetable_day_short_1": {
+    "description": "Localized label for timetable day short 1."
+  },
   "timetable_day_2": "Tuesday",
+  "@timetable_day_2": {
+    "description": "Localized label for timetable day 2."
+  },
   "timetable_day_short_2": "Tue",
+  "@timetable_day_short_2": {
+    "description": "Localized label for timetable day short 2."
+  },
   "timetable_day_3": "Wednesday",
+  "@timetable_day_3": {
+    "description": "Localized label for timetable day 3."
+  },
   "timetable_day_short_3": "Wed",
+  "@timetable_day_short_3": {
+    "description": "Localized label for timetable day short 3."
+  },
   "timetable_day_4": "Thursday",
+  "@timetable_day_4": {
+    "description": "Localized label for timetable day 4."
+  },
   "timetable_day_short_4": "Thu",
+  "@timetable_day_short_4": {
+    "description": "Localized label for timetable day short 4."
+  },
   "timetable_day_5": "Friday",
+  "@timetable_day_5": {
+    "description": "Localized label for timetable day 5."
+  },
   "timetable_day_short_5": "Fri",
+  "@timetable_day_short_5": {
+    "description": "Localized label for timetable day short 5."
+  },
   "timetable_day_6": "Saturday",
+  "@timetable_day_6": {
+    "description": "Localized label for timetable day 6."
+  },
   "timetable_day_short_6": "Sat",
+  "@timetable_day_short_6": {
+    "description": "Localized label for timetable day short 6."
+  },
   "timetable_day_7": "Sunday",
+  "@timetable_day_7": {
+    "description": "Localized label for timetable day 7."
+  },
   "timetable_day_short_7": "Sun",
+  "@timetable_day_short_7": {
+    "description": "Localized label for timetable day short 7."
+  },
   "common_retry": "Retry",
+  "@common_retry": {
+    "description": "Localized label for common retry."
+  },
   "timetable_edit_title": "Edit class",
+  "@timetable_edit_title": {
+    "description": "Localized label for timetable edit title."
+  },
   "timetable_add_title": "Add class",
+  "@timetable_add_title": {
+    "description": "Localized label for timetable add title."
+  },
   "timetable_field_name": "Subject",
+  "@timetable_field_name": {
+    "description": "Localized label for timetable field name."
+  },
   "timetable_field_room": "Room (optional)",
+  "@timetable_field_room": {
+    "description": "Localized label for timetable field room."
+  },
   "timetable_field_day": "Day",
+  "@timetable_field_day": {
+    "description": "Localized label for timetable field day."
+  },
   "timetable_field_type": "Type",
+  "@timetable_field_type": {
+    "description": "Localized label for timetable field type."
+  },
   "timetable_field_start": "Starts",
+  "@timetable_field_start": {
+    "description": "Localized label for timetable field start."
+  },
   "timetable_field_end": "Ends",
+  "@timetable_field_end": {
+    "description": "Localized label for timetable field end."
+  },
   "timetable_kind_other": "Other",
+  "@timetable_kind_other": {
+    "description": "Localized label for timetable kind other."
+  },
   "timetable_save": "Save",
+  "@timetable_save": {
+    "description": "Localized label for timetable save."
+  },
   "timetable_delete": "Remove class",
+  "@timetable_delete": {
+    "description": "Localized label for timetable delete."
+  },
   "timetable_reset_class": "Reset to official",
+  "@timetable_reset_class": {
+    "description": "Localized label for timetable reset class."
+  },
   "timetable_reset_all": "Reset all changes",
+  "@timetable_reset_all": {
+    "description": "Localized label for timetable reset all."
+  },
   "timetable_reset_all_title": "Reset all changes?",
+  "@timetable_reset_all_title": {
+    "description": "Localized label for timetable reset all title."
+  },
   "timetable_reset_all_body": "Your edits, added classes and removed classes will go back to the official timetable.",
+  "@timetable_reset_all_body": {
+    "description": "Localized label for timetable reset all body."
+  },
   "timetable_error_name": "Enter a subject name.",
+  "@timetable_error_name": {
+    "description": "Localized label for timetable error name."
+  },
   "timetable_error_time": "The end time must be after the start time.",
+  "@timetable_error_time": {
+    "description": "Localized label for timetable error time."
+  },
   "timetable_conflict": "Overlaps with {subject}, {time}.",
+  "@timetable_conflict": {
+    "description": "Localized label for timetable conflict."
+  },
   "timetable_removed": "Class removed",
+  "@timetable_removed": {
+    "description": "Localized label for timetable removed."
+  },
   "timetable_undo": "Undo",
+  "@timetable_undo": {
+    "description": "Localized label for timetable undo."
+  },
   "timetable_edit_hint": "Tap a class to edit it.",
+  "@timetable_edit_hint": {
+    "description": "Localized label for timetable edit hint."
+  },
   "reminders_pause": "Pause reminders",
+  "@reminders_pause": {
+    "description": "Localized label for reminders pause."
+  },
   "reminders_paused_until": "Paused through {date}",
+  "@reminders_paused_until": {
+    "description": "Localized label for reminders paused until."
+  },
   "reminders_resume": "Resume reminders",
+  "@reminders_resume": {
+    "description": "Localized label for reminders resume."
+  },
   "reminders_help_title": "Reminders not arriving?",
+  "@reminders_help_title": {
+    "description": "Localized label for reminders help title."
+  },
   "reminders_help_body": "Some phones delay or block notifications to save battery. Allow this app to run in the background and turn off battery optimisation for it in your phone's settings. Reminders are set for the next three weeks, so open the app now and then to keep them going.",
+  "@reminders_help_body": {
+    "description": "Localized label for reminders help body."
+  },
   "reminders_diag_allowed": "Notifications allowed",
+  "@reminders_diag_allowed": {
+    "description": "Localized label for reminders diag allowed."
+  },
   "reminders_diag_scheduled": "Reminders scheduled",
+  "@reminders_diag_scheduled": {
+    "description": "Localized label for reminders diag scheduled."
+  },
   "reminders_diag_next": "Next reminder",
+  "@reminders_diag_next": {
+    "description": "Localized label for reminders diag next."
+  },
   "reminders_diag_data": "Timetable data",
+  "@reminders_diag_data": {
+    "description": "Localized label for reminders diag data."
+  },
   "common_yes": "Yes",
+  "@common_yes": {
+    "description": "Localized label for common yes."
+  },
   "common_no": "No",
+  "@common_no": {
+    "description": "Localized label for common no."
+  },
   "timetable_orphans": "{count} of your changes no longer match the updated timetable and are not shown.",
+  "@timetable_orphans": {
+    "description": "Localized label for timetable orphans."
+  },
   "timetable_orphans_discard": "Discard",
+  "@timetable_orphans_discard": {
+    "description": "Localized label for timetable orphans discard."
+  },
   "timetable_drifted": "The official timetable has changed for {count} of the classes you edited. Your version is still shown.",
+  "@timetable_drifted": {
+    "description": "Localized label for timetable drifted."
+  },
   "timetable_drifted_keep": "Keep mine",
+  "@timetable_drifted_keep": {
+    "description": "Localized label for timetable drifted keep."
+  },
   "timetable_drifted_official": "Use official",
+  "@timetable_drifted_official": {
+    "description": "Localized label for timetable drifted official."
+  },
   "timetable_switch_title": "Switch timetable?",
+  "@timetable_switch_title": {
+    "description": "Localized label for timetable switch title."
+  },
   "timetable_switch_body": "Your edits and removed classes for this timetable will be deleted ({count}). This can't be undone.",
+  "@timetable_switch_body": {
+    "description": "Localized label for timetable switch body."
+  },
   "timetable_switch_confirm": "Switch and delete",
+  "@timetable_switch_confirm": {
+    "description": "Localized label for timetable switch confirm."
+  },
   "timetable_changes_title": "My changes",
+  "@timetable_changes_title": {
+    "description": "Localized label for timetable changes title."
+  },
   "timetable_changes_entry": "My changes ({count})",
+  "@timetable_changes_entry": {
+    "description": "Localized label for timetable changes entry."
+  },
   "timetable_changes_empty": "You haven't changed anything yet. Tap a class on your timetable to edit it.",
+  "@timetable_changes_empty": {
+    "description": "Localized label for timetable changes empty."
+  },
   "timetable_changes_edited": "Edited classes ({count})",
+  "@timetable_changes_edited": {
+    "description": "Localized label for timetable changes edited."
+  },
   "timetable_changes_removed": "Removed classes ({count})",
+  "@timetable_changes_removed": {
+    "description": "Localized label for timetable changes removed."
+  },
   "timetable_changes_added": "Classes you added ({count})",
+  "@timetable_changes_added": {
+    "description": "Localized label for timetable changes added."
+  },
   "timetable_changes_official_value": "Official: {value}",
+  "@timetable_changes_official_value": {
+    "description": "Localized label for timetable changes official value."
+  },
   "timetable_changes_yours_value": "Yours: {value}",
+  "@timetable_changes_yours_value": {
+    "description": "Localized label for timetable changes yours value."
+  },
   "timetable_changes_compare": "{field}: official {official}, yours {mine}",
+  "@timetable_changes_compare": {
+    "description": "Localized label for timetable changes compare."
+  },
   "timetable_changes_official_changed": "The official class has changed since you edited it.",
+  "@timetable_changes_official_changed": {
+    "description": "Localized label for timetable changes official changed."
+  },
   "timetable_changes_restore": "Restore",
+  "@timetable_changes_restore": {
+    "description": "Localized label for timetable changes restore."
+  },
   "timetable_changes_room": "Room",
+  "@timetable_changes_room": {
+    "description": "Localized label for timetable changes room."
+  },
   "timetable_changes_time": "Time",
+  "@timetable_changes_time": {
+    "description": "Localized label for timetable changes time."
+  },
   "timetable_changes_no_room": "No room",
+  "@timetable_changes_no_room": {
+    "description": "Localized label for timetable changes no room."
+  },
   "timetable_changes_action_for": "{action}: {name}",
+  "@timetable_changes_action_for": {
+    "description": "Localized label for timetable changes action for."
+  },
   "timetable_note_edited": "Edited",
+  "@timetable_note_edited": {
+    "description": "Localized label for timetable note edited."
+  },
   "timetable_note_added": "Added by you",
+  "@timetable_note_added": {
+    "description": "Localized label for timetable note added."
+  },
   "timetable_disclaimer": "Based on the official timetable and subject to change. Check with your faculty or school for the latest.",
+  "@timetable_disclaimer": {
+    "description": "Localized label for timetable disclaimer."
+  },
   "reminders_exact_off": "Reminders may arrive several minutes late. Allow \"Alarms & reminders\" for this app so they arrive on time.",
+  "@reminders_exact_off": {
+    "description": "Localized label for reminders exact off."
+  },
   "reminders_exact_allow": "Allow on-time reminders",
+  "@reminders_exact_allow": {
+    "description": "Localized label for reminders exact allow."
+  },
   "reminders_diag_exact": "Delivered on time",
+  "@reminders_diag_exact": {
+    "description": "Localized label for reminders diag exact."
+  },
   "reminders_help_battery": "On Samsung, Xiaomi, Oppo and similar phones, set this app's battery use to Unrestricted and remove it from any \"sleeping apps\" list. Names vary by phone.",
+  "@reminders_help_battery": {
+    "description": "Localized label for reminders help battery."
+  },
   "ws_exact_note": "The widget's countdown and next stop can lag by several minutes. Allow \"Alarms & reminders\" for this app to keep them on time.",
+  "@ws_exact_note": {
+    "description": "Localized label for ws exact note."
+  },
   "ws_exact_allow": "Allow on-time updates",
+  "@ws_exact_allow": {
+    "description": "Localized label for ws exact allow."
+  },
   "timetable_keep_toggle": "Keep my added classes ({count})",
+  "@timetable_keep_toggle": {
+    "description": "Localized label for timetable keep toggle."
+  },
   "timetable_keep_confirm": "Switch",
+  "@timetable_keep_confirm": {
+    "description": "Localized label for timetable keep confirm."
+  },
   "calendar_export_title": "Add to calendar",
+  "@calendar_export_title": {
+    "description": "Localized label for calendar export title."
+  },
   "calendar_export_failed": "Couldn't add the timetable to your calendar.",
+  "@calendar_export_failed": {
+    "description": "Localized label for calendar export failed."
+  },
   "timetable_more_options": "More options",
+  "@timetable_more_options": {
+    "description": "Localized label for timetable more options."
+  },
   "timetable_share_title": "Share timetable",
+  "@timetable_share_title": {
+    "description": "Localized label for timetable share title."
+  },
   "timetable_share_subject": "My timetable",
+  "@timetable_share_subject": {
+    "description": "Localized label for timetable share subject."
+  },
   "timetable_share_failed": "Couldn't share the timetable.",
+  "@timetable_share_failed": {
+    "description": "Localized label for timetable share failed."
+  },
   "timetable_import_title": "Import timetable",
+  "@timetable_import_title": {
+    "description": "Localized label for timetable import title."
+  },
   "timetable_import_confirm_title": "Import this timetable?",
+  "@timetable_import_confirm_title": {
+    "description": "Localized label for timetable import confirm title."
+  },
   "timetable_import_confirm_body": "{group} · {semester}\nChanges: {changes}. Added classes: {added}.",
+  "@timetable_import_confirm_body": {
+    "description": "Localized label for timetable import confirm body."
+  },
   "timetable_import_confirm_blank": "Your own timetable, no official group\nAdded classes: {added}.",
+  "@timetable_import_confirm_blank": {
+    "description": "Localized label for timetable import confirm blank."
+  },
   "timetable_import_replaces": "This replaces your current timetable and any changes you made to it.",
+  "@timetable_import_replaces": {
+    "description": "Localized label for timetable import replaces."
+  },
   "timetable_import_confirm": "Import",
+  "@timetable_import_confirm": {
+    "description": "Localized label for timetable import confirm."
+  },
   "timetable_import_done": "Timetable imported.",
+  "@timetable_import_done": {
+    "description": "Localized label for timetable import done."
+  },
   "timetable_import_not_a_timetable": "That file isn't a Blue Pocket timetable.",
+  "@timetable_import_not_a_timetable": {
+    "description": "Localized label for timetable import not a timetable."
+  },
   "timetable_import_newer": "That timetable was made with a newer version of the app. Update the app and try again.",
+  "@timetable_import_newer": {
+    "description": "Localized label for timetable import newer."
+  },
   "timetable_import_unknown_group": "This app doesn't have that group's timetable. Update the app and try again.",
+  "@timetable_import_unknown_group": {
+    "description": "Localized label for timetable import unknown group."
+  },
   "timetable_import_too_big": "That file is too large to be a timetable.",
+  "@timetable_import_too_big": {
+    "description": "Localized label for timetable import too big."
+  },
   "timetable_import_invalid": "That timetable file is damaged or has values the app can't use.",
+  "@timetable_import_invalid": {
+    "description": "Localized label for timetable import invalid."
+  },
   "timetable_import_read_failed": "Couldn't import that file.",
+  "@timetable_import_read_failed": {
+    "description": "Localized label for timetable import read failed."
+  },
   "timetable_save_title": "Save a copy",
+  "@timetable_save_title": {
+    "description": "Localized label for timetable save title."
+  },
   "timetable_save_done": "Timetable saved.",
+  "@timetable_save_done": {
+    "description": "Localized label for timetable save done."
+  },
   "timetable_save_failed": "Couldn't save the timetable.",
+  "@timetable_save_failed": {
+    "description": "Localized label for timetable save failed."
+  },
   "timetable_share_send": "Send to a friend",
+  "@timetable_share_send": {
+    "description": "Localized label for timetable share send."
+  },
   "timetable_share_send_desc": "Share the file in WhatsApp, Telegram or any app",
+  "@timetable_share_send_desc": {
+    "description": "Localized label for timetable share send desc."
+  },
   "calendar_export_desc": "Add your classes to Google or Apple Calendar",
+  "@calendar_export_desc": {
+    "description": "Localized label for calendar export desc."
+  },
   "timetable_save_desc": "Keep the timetable file on this phone",
+  "@timetable_save_desc": {
+    "description": "Localized label for timetable save desc."
+  },
   "timetable_import_desc": "Use a file a friend sent you",
+  "@timetable_import_desc": {
+    "description": "Localized label for timetable import desc."
+  },
   "reminders_menu_desc": "Get a notification before each class",
+  "@reminders_menu_desc": {
+    "description": "Localized label for reminders menu desc."
+  },
   "timetable_change_desc": "Switch to another group's timetable",
+  "@timetable_change_desc": {
+    "description": "Localized label for timetable change desc."
+  },
   "place_richiamo_coffee": "Richiamo Coffee UniMAP",
+  "@place_richiamo_coffee": {
+    "description": "Localized label for place richiamo coffee."
+  },
   "place_summer_cafe": "Summer Cafe",
-  "place_he_and_she_coffee": "He & She Coffee"
+  "@place_summer_cafe": {
+    "description": "Localized label for place summer cafe."
+  },
+  "place_he_and_she_coffee": "He & She Coffee",
+  "@place_he_and_she_coffee": {
+    "description": "Localized label for place he and she coffee."
+  }
 }

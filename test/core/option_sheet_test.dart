@@ -148,7 +148,7 @@ void main() {
   testWidgets('the language picker is built on the shared sheet', (
     tester,
   ) async {
-    AppLanguage? result;
+    LanguageChoice? result;
     await pumpApp(
       tester,
       Builder(
@@ -158,7 +158,8 @@ void main() {
               onPressed: () async => result = await showLanguagePickerSheet(
                 context,
                 t: (key, [params]) => key,
-                selected: AppLanguage.en,
+                selectedOverride: AppLanguage.en,
+                resolvedLanguage: AppLanguage.en,
               ),
               child: const Text('open'),
             ),
@@ -168,14 +169,35 @@ void main() {
     );
     await _open(tester);
 
+    expect(find.text('settings_language_system'), findsOneWidget);
+    final sheetScrollable = find.byType(Scrollable).last;
+    Finder tileFor(String label) =>
+        find.byWidgetPredicate((w) => w is OptionTile && w.label == label);
+
     for (final language in AppLanguage.values) {
-      expect(find.text(language.label), findsOneWidget);
+      await tester.scrollUntilVisible(
+        tileFor(language.label),
+        100,
+        scrollable: sheetScrollable,
+      );
+      expect(tileFor(language.label), findsOneWidget);
     }
 
-    await tester.tap(find.text(AppLanguage.ms.label));
+    await tester.scrollUntilVisible(
+      tileFor(AppLanguage.ms.label),
+      -100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(tileFor(AppLanguage.ms.label));
     await tester.pumpAndSettle();
 
-    expect(result, AppLanguage.ms);
+    expect(result, const LanguageChoice.explicit(AppLanguage.ms));
+
+    await _open(tester);
+    await tester.tap(tileFor('settings_language_system'));
+    await tester.pumpAndSettle();
+
+    expect(result, const LanguageChoice.systemDefault());
   });
 
   // Text colours of the sheet, against what they sit on, in both themes.

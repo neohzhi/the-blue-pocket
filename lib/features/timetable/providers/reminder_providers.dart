@@ -145,7 +145,7 @@ final reminderSyncProvider = Provider<void>((ref) {
         lead: Duration(minutes: prefs.leadMinutes),
         campusNow: toCampusTime(DateTime.now()),
         pausedThrough: prefs.pausedThrough,
-        t: ref.read(translationProvider),
+        locale: ref.read(localeProvider).locale,
       ),
     );
   }
@@ -153,7 +153,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   ref.listen(reminderPrefsProvider, (_, _) => sync());
   ref.listen(selectedGroupProvider, (_, _) => sync());
   ref.listen(effectiveClassesProvider, (_, _) => sync());
-  ref.listen(translationProvider, (_, _) => sync());
+  ref.listen(localeProvider, (_, _) => sync());
   ref.listen(reminderResyncProvider, (_, _) => sync());
 
   sync();
