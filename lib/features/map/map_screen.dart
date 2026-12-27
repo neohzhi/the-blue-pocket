@@ -91,9 +91,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
   double? _appliedBottomInset;
   bool _ornamentsBusy = false;
   bool _ornamentsDirty = false;
+  bool _annotationsBusy = false;
+  bool _annotationsDirty = false;
+  int _activePinGeneration = 0;
   bool _initialStyleSet = false;
 
   bool _pendingLocationSettingsReturn = false;
+  bool _requestingLocationPermission = false;
 
   bool _locationPuckEnabled = false;
 
@@ -139,7 +143,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_currentStyleUri != targetStyle) {
       _currentStyleUri = targetStyle;
       _styleLoaded = false;
-      _mapboxMap?.loadStyleURI(targetStyle);
+      final map = _mapboxMap;
+      if (map != null) {
+        _fireAndForget(map.loadStyleURI(targetStyle), 'load style URI');
+      }
     }
   }
 
@@ -150,31 +157,44 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final isMapTabVisible = ref.read(activeTabProvider) == kMapTabIndex;
 
     // The puck is switched off in the background, so there is nothing to follow.
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+    // Ignore the brief `inactive` transition caused by the OS permission dialog.
+    final isPermissionDialogInactive =
+        state == AppLifecycleState.inactive && _requestingLocationPermission;
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.inactive) &&
+        !isPermissionDialogInactive) {
       _resetLocateMode();
     }
 
-    if (state == AppLifecycleState.resumed &&
-        _pendingLocationSettingsReturn &&
-        isMapTabVisible) {
+    if (state == AppLifecycleState.resumed && _pendingLocationSettingsReturn) {
       _pendingLocationSettingsReturn = false;
 
-      Future.microtask(() {
-        if (mounted) _centerOnUserLocation();
-      });
-      return;
+      if (isMapTabVisible) {
+        Future.microtask(() {
+          if (mounted) {
+            _fireAndForget(_centerOnUserLocation(), 'center on user');
+          }
+        });
+        return;
+      }
     }
 
     if (!_locationPuckEnabled) return;
 
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      _mapboxMap?.location.updateSettings(
-        LocationComponentSettings(enabled: false),
-      );
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.inactive) &&
+        !isPermissionDialogInactive) {
+      final map = _mapboxMap;
+      if (map != null) {
+        _fireAndForget(
+          map.location.updateSettings(
+            LocationComponentSettings(enabled: false),
+          ),
+          'disable location puck',
+        );
+      }
     } else if (state == AppLifecycleState.resumed && isMapTabVisible) {
-      _enableLocationPuck();
+      _fireAndForget(_enableLocationPuck(), 'enable location puck');
     }
   }
 
@@ -371,6 +391,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _activeSearchPoi = poi;
     _popAnimationTimer?.cancel();
     _hidePinTimer?.cancel();
+    final pinGen = ++_activePinGeneration;
+
+    if (!_styleLoaded) return;
 
     final t = ref.read(localeProvider.notifier).t;
     final reducedMotion = prefersReducedMotion(context);
@@ -395,7 +418,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     try {
       // Normally created at style load; this is only a safety net.
       if (!await map.styleSourceExists(kSourceActivePin)) {
+        if (!mounted || pinGen != _activePinGeneration || !_styleLoaded) {
+          return;
+        }
         await _ensureActivePinLayer();
+      }
+      if (!mounted || pinGen != _activePinGeneration || !_styleLoaded) {
+        return;
       }
 
       // One batch, so everything lands in the same frame. The pin then grows
@@ -411,15 +440,30 @@ class _MapScreenState extends ConsumerState<MapScreen>
         ),
       ]);
 
-      if (reducedMotion) return;
+      if (reducedMotion ||
+          !mounted ||
+          pinGen != _activePinGeneration ||
+          !_styleLoaded) {
+        return;
+      }
 
       // The only Dart-side step: settle from the peak to the resting size.
       _popAnimationTimer = Timer(const Duration(milliseconds: kPinPopMs), () {
-        if (!mounted || _activeSearchPoi == null) return;
-        _mapboxMap?.setStyleLayerProperty(
-          kLayerActivePin,
-          'icon-size',
-          kActiveRestSize,
+        final map = _mapboxMap;
+        if (!mounted ||
+            pinGen != _activePinGeneration ||
+            _activeSearchPoi == null ||
+            map == null ||
+            !_styleLoaded) {
+          return;
+        }
+        _fireAndForget(
+          map.setStyleLayerProperty(
+            kLayerActivePin,
+            'icon-size',
+            kActiveRestSize,
+          ),
+          'settle active pin size',
         );
       });
     } catch (e) {
@@ -464,12 +508,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_activeSearchPoi == null) return;
 
     _popAnimationTimer?.cancel();
+    _hidePinTimer?.cancel();
+    final pinGen = ++_activePinGeneration;
 
     final targetPoi = _activeSearchPoi!;
     _activeSearchPoi = null;
 
+    if (_mapboxMap == null || !_styleLoaded) return;
+
     final isCategoryVisible =
         ref.read(poiFilterProvider)[targetPoi.category] ?? true;
+
+    bool isCurrent() =>
+        mounted &&
+        pinGen == _activePinGeneration &&
+        _mapboxMap != null &&
+        _styleLoaded;
 
     try {
       if (isCategoryVisible) {
@@ -477,6 +531,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           _setActivePinTransition(0),
           _setIconSizeTransition(0),
         ]);
+        if (!isCurrent()) return;
 
         await Future.wait([
           _mapboxMap!.setStyleLayerProperty(
@@ -490,12 +545,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
             0.0,
           ),
         ]);
+        if (!isCurrent()) return;
 
         await _mapboxMap!.setStyleSourceProperty(
           kSourceActivePin,
           'data',
           kEmptyFeatureCollection,
         );
+        if (!isCurrent()) return;
 
         // Back to the base size while invisible, so the next pop grows from
         // the size of an ordinary pin.
@@ -504,6 +561,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           'icon-size',
           kBaseIconSize,
         );
+        if (!isCurrent()) return;
 
         await Future.wait([
           _setActivePinTransition(kPinFadeMs),
@@ -522,11 +580,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
             0.0,
           ),
         ]);
+        if (!isCurrent()) return;
 
         _hidePinTimer?.cancel();
         _hidePinTimer = Timer(const Duration(milliseconds: 300), () {
           final map = _mapboxMap;
           if (!mounted ||
+              pinGen != _activePinGeneration ||
               _activeSearchPoi != null ||
               map == null ||
               !_styleLoaded) {
@@ -563,38 +623,47 @@ class _MapScreenState extends ConsumerState<MapScreen>
       _suppressCampusCenterFlyTo = false;
     } else {
       _resetLocateMode();
-      _mapboxMap?.flyTo(
-        CameraOptions(
-          center: Point(coordinates: newCampus.center),
-          zoom: newCampus.zoom,
-          bearing: 0.0,
-          pitch: _pitch,
-        ),
-        MapAnimationOptions(duration: 650),
-      );
+      final map = _mapboxMap;
+      if (map != null) {
+        _fireAndForget(
+          map.flyTo(
+            CameraOptions(
+              center: Point(coordinates: newCampus.center),
+              zoom: newCampus.zoom,
+              bearing: 0.0,
+              pitch: _pitch,
+            ),
+            MapAnimationOptions(duration: _motionMs(650)),
+          ),
+          'fly to campus',
+        );
+      }
     }
 
-    _syncAnnotations();
+    _fireAndForget(_syncAnnotations(), 'sync annotations');
   }
 
   void _onFilterChanged() {
     _filterDebounceTimer?.cancel();
 
     _filterDebounceTimer = Timer(const Duration(milliseconds: 200), () {
-      if (mounted) _syncAnnotations();
+      if (mounted) _fireAndForget(_syncAnnotations(), 'sync annotations');
     });
   }
 
   void _onLocaleChanged() {
-    _syncAnnotations();
+    _fireAndForget(_syncAnnotations(), 'sync annotations');
 
     if (_activeSearchPoi != null) {
-      _refreshActivePinLabel(_activeSearchPoi!);
+      _fireAndForget(
+        _refreshActivePinLabel(_activeSearchPoi!),
+        'refresh active pin label',
+      );
     }
   }
 
   Future<void> _refreshActivePinLabel(PoiMarker poi) async {
-    if (_mapboxMap == null) return;
+    if (_mapboxMap == null || !_styleLoaded) return;
 
     final t = ref.read(localeProvider.notifier).t;
 
@@ -789,16 +858,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (poi == null || coordinates is! List || coordinates.length < 2) {
         continue;
       }
+      final lng = coordinates[0];
+      final lat = coordinates[1];
+      if (lng is! num || lat is! num) continue;
       if (candidates.contains(poi)) continue;
 
       candidates.add(poi);
       points.add(
-        Point(
-          coordinates: Position(
-            (coordinates[0] as num).toDouble(),
-            (coordinates[1] as num).toDouble(),
-          ),
-        ),
+        Point(coordinates: Position(lng.toDouble(), lat.toDouble())),
       );
     }
 
@@ -846,8 +913,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
-  Future<void> _syncAnnotations() async {
-    if (_mapboxMap == null) return;
+  Future<void> _syncAnnotations({bool force = false}) async {
+    if (_mapboxMap == null || (!force && !_styleLoaded)) return;
+    if (_annotationsBusy) {
+      _annotationsDirty = true;
+      return;
+    }
+    _annotationsBusy = true;
+    try {
+      do {
+        _annotationsDirty = false;
+        await _syncAnnotationsOnce();
+      } while (_annotationsDirty && mounted && _mapboxMap != null);
+    } finally {
+      _annotationsBusy = false;
+    }
+  }
+
+  Future<void> _syncAnnotationsOnce() async {
+    final map = _mapboxMap;
+    if (map == null || !mounted) return;
 
     final geoJsonString = _generateGeoJson();
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -856,28 +941,27 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final textHaloColor = (isDark ? Colors.black : Colors.white).toARGB32();
 
     try {
-      final sourceExists = await _mapboxMap!.styleSourceExists(
-        kSourceCampusPois,
-      );
+      final sourceExists = await map.styleSourceExists(kSourceCampusPois);
+      if (!mounted || _mapboxMap != map) return;
 
       if (sourceExists) {
-        await _mapboxMap!.setStyleSourceProperty(
+        await map.setStyleSourceProperty(
           kSourceCampusPois,
           'data',
           geoJsonString,
         );
       } else {
-        await _mapboxMap!.addSource(
+        await map.addSource(
           GeoJsonSource(id: kSourceCampusPois, data: geoJsonString),
         );
       }
+      if (!mounted || _mapboxMap != map) return;
 
-      final poiLayerExists = await _mapboxMap!.styleLayerExists(
-        kLayerCampusPoi,
-      );
+      final poiLayerExists = await map.styleLayerExists(kLayerCampusPoi);
+      if (!mounted || _mapboxMap != map) return;
 
       if (!poiLayerExists) {
-        await _mapboxMap!.addLayer(
+        await map.addLayer(
           SymbolLayer(
             id: kLayerCampusPoi,
             sourceId: kSourceCampusPois,
@@ -908,13 +992,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
         );
         await _keepSymbolsAboveBuildings(kLayerCampusPoi);
       } else {
-        await _mapboxMap!.setStyleLayerProperty(
+        await map.setStyleLayerProperty(
           kLayerCampusPoi,
           'text-color',
           textColor,
         );
 
-        await _mapboxMap!.setStyleLayerProperty(
+        await map.setStyleLayerProperty(
           kLayerCampusPoi,
           'text-halo-color',
           textHaloColor,
@@ -986,7 +1070,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     await _applyMapBounds(_mapboxMap!);
     // A style load resets import settings, so re-apply 3D on/off every time.
     await _applyViewModeToStyle(ref.read(mapViewModeProvider));
-    await _syncAnnotations();
+    await _syncAnnotations(force: true);
     // After the POI layer, so the selected pin draws on top of it.
     await _ensureActivePinLayer();
     _styleLoaded = true;
@@ -1025,16 +1109,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       // True until the sheet starts leaving. Camera moves that were started for
       // this sheet but finish later (the zoom lookup, a height correction) must
-      // not land after the camera has been put back.
+      // not land after the camera has been put back or overwrite a newer frame.
       var sheetOpen = true;
+      var framingGen = 0;
+      var hasMeasuredHeight = false;
 
-      _centerPoiAboveSheet(
-        poi,
-        estimate,
-        zoom: zoom,
-        durationMs: flyDurationMs,
-        ease: nearby,
-        isCurrent: () => sheetOpen,
+      final initialGen = ++framingGen;
+      _fireAndForget(
+        _centerPoiAboveSheet(
+          poi,
+          estimate,
+          zoom: zoom,
+          durationMs: flyDurationMs,
+          ease: nearby,
+          isCurrent: () => sheetOpen && framingGen == initialGen,
+        ),
+        'center POI above sheet',
       );
 
       var cameraRestored = false;
@@ -1043,23 +1133,29 @@ class _MapScreenState extends ConsumerState<MapScreen>
         if (cameraRestored || !mounted) return;
         cameraRestored = true;
 
-        _hideActiveSearchPin();
+        _fireAndForget(_hideActiveSearchPin(), 'hide active pin');
         _resetLocateMode();
 
-        _mapboxMap?.easeTo(
-          CameraOptions(
-            center: Point(
-              coordinates: Position(poi.position.lng, poi.position.lat),
+        final map = _mapboxMap;
+        if (map != null) {
+          _fireAndForget(
+            map.easeTo(
+              CameraOptions(
+                center: Point(
+                  coordinates: Position(poi.position.lng, poi.position.lat),
+                ),
+                padding: MbxEdgeInsets(
+                  top: 0.0,
+                  left: 0.0,
+                  bottom: 0.0,
+                  right: 0.0,
+                ),
+              ),
+              MapAnimationOptions(duration: _motionMs(durationMs)),
             ),
-            padding: MbxEdgeInsets(
-              top: 0.0,
-              left: 0.0,
-              bottom: 0.0,
-              right: 0.0,
-            ),
-          ),
-          MapAnimationOptions(duration: _motionMs(durationMs)),
-        );
+            'restore camera',
+          );
+        }
       }
 
       await showGlassModalBottomSheet(
@@ -1086,12 +1182,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
           if ((height - appliedHeight).abs() < kSheetHeightTolerance) return;
           appliedHeight = height;
 
-          _centerPoiAboveSheet(
-            poi,
-            height,
-            durationMs: 300,
-            ease: true,
-            isCurrent: () => sheetOpen,
+          final myGen = ++framingGen;
+          final isFirstCorrection = !hasMeasuredHeight;
+          hasMeasuredHeight = true;
+
+          _fireAndForget(
+            _centerPoiAboveSheet(
+              poi,
+              height,
+              zoom: zoom,
+              durationMs: isFirstCorrection ? flyDurationMs : 300,
+              ease: isFirstCorrection ? nearby : true,
+              isCurrent: () => sheetOpen && framingGen == myGen,
+            ),
+            're-center POI above sheet',
           );
         },
         builder: (context) => PoiDetailSheet(
@@ -1147,12 +1251,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
     const double minVisibleBand = 96.0;
 
     final double topPadding =
-        kSearchBarTopOffset + kSearchBarCollapsedHeight + breathingRoom;
+        kSearchBarTopOffset +
+        kSearchBarCollapsedHeight +
+        kQuickChipsHeight +
+        breathingRoom;
 
-    final double screenHeight = MediaQuery.sizeOf(context).height;
+    final double mapHeight =
+        MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).top;
 
-    final double maxBottomPadding = (screenHeight - topPadding - minVisibleBand)
-        .clamp(0.0, screenHeight);
+    final double maxBottomPadding = (mapHeight - topPadding - minVisibleBand)
+        .clamp(0.0, mapHeight);
 
     final double bottomPadding = (sheetHeight + breathingRoom).clamp(
       0.0,
@@ -1179,9 +1287,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final animation = MapAnimationOptions(duration: ms);
 
     if (ease) {
-      _mapboxMap!.easeTo(camera, animation);
+      await _mapboxMap!.easeTo(camera, animation);
     } else {
-      _mapboxMap!.flyTo(camera, animation);
+      await _mapboxMap!.flyTo(camera, animation);
     }
   }
 
@@ -1198,7 +1306,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _onPoiSearched(PoiMarker poi, int campusIndex) {
-    _showActiveSearchPin(poi);
+    if (_isPoiSheetOpen) return;
+
+    _fireAndForget(_showActiveSearchPin(poi), 'show search pin');
 
     if (ref.read(campusProvider) != campusIndex) {
       // The POI fly-to below already handles the camera transition.
@@ -1206,7 +1316,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
       ref.read(campusProvider.notifier).setCampus(campusIndex);
     }
 
-    _showPoiDetailSheet(poi, zoom: 17.5, flyDurationMs: 800);
+    _fireAndForget(
+      _showPoiDetailSheet(poi, zoom: 17.5, flyDurationMs: 800),
+      'show POI sheet',
+    );
   }
 
   /// Animation length that respects the system "reduce motion" setting.
@@ -1322,6 +1435,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   /// Safe to call at any time, including when already idle.
   void _resetLocateMode() {
     ++_locateGeneration;
+    _isLocating.value = false;
     final wasFollowing = _locateMode.value == LocateMode.following;
 
     _serviceStatusSub?.cancel();
@@ -1506,7 +1620,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
           actionLabel: t('map_action_open_settings'),
           onAction: () {
             _pendingLocationSettingsReturn = true;
-            geo.Geolocator.openLocationSettings();
+            _fireAndForget(
+              geo.Geolocator.openLocationSettings(),
+              'open location settings',
+            );
           },
         );
         return;
@@ -1519,7 +1636,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
 
       if (permission == geo.LocationPermission.denied) {
-        permission = await geo.Geolocator.requestPermission();
+        _requestingLocationPermission = true;
+        try {
+          permission = await geo.Geolocator.requestPermission();
+        } finally {
+          _requestingLocationPermission = false;
+        }
         if (!mounted ||
             gen != _locateGeneration ||
             !_isMapVisibleAndForeground) {
@@ -1533,7 +1655,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           actionLabel: t('map_action_open_settings'),
           onAction: () {
             _pendingLocationSettingsReturn = true;
-            openAppSystemSettings();
+            _fireAndForget(openAppSystemSettings(), 'open app settings');
           },
         );
         return;
@@ -1574,15 +1696,21 @@ class _MapScreenState extends ConsumerState<MapScreen>
         _announce(t('map_err_outside_bounds'));
 
         _resetLocateMode();
-        _mapboxMap?.flyTo(
-          CameraOptions(
-            center: Point(coordinates: _selectedCampus.center),
-            zoom: _selectedCampus.zoom,
-            bearing: 0.0,
-            pitch: _pitch,
-          ),
-          MapAnimationOptions(duration: _motionMs(1000)),
-        );
+        final map = _mapboxMap;
+        if (map != null) {
+          _fireAndForget(
+            map.flyTo(
+              CameraOptions(
+                center: Point(coordinates: _selectedCampus.center),
+                zoom: _selectedCampus.zoom,
+                bearing: 0.0,
+                pitch: _pitch,
+              ),
+              MapAnimationOptions(duration: _motionMs(1000)),
+            ),
+            'fly back to campus',
+          );
+        }
       } else {
         final zoom = await _zoomForLocate();
         if (!mounted ||
@@ -1591,20 +1719,25 @@ class _MapScreenState extends ConsumerState<MapScreen>
           return;
         }
 
-        _mapboxMap?.flyTo(
-          CameraOptions(
-            center: Point(
-              coordinates: Position(position.longitude, position.latitude),
+        final map = _mapboxMap;
+        if (map != null) {
+          _fireAndForget(
+            map.flyTo(
+              CameraOptions(
+                center: Point(
+                  coordinates: Position(position.longitude, position.latitude),
+                ),
+                zoom: zoom,
+                bearing: 0.0,
+                pitch: _pitch,
+              ),
+              MapAnimationOptions(duration: _motionMs(1000)),
             ),
-            zoom: zoom,
-            bearing: 0.0,
-            pitch: _pitch,
-          ),
-          MapAnimationOptions(duration: _motionMs(1000)),
-        );
+            'fly to user location',
+          );
+        }
 
         _locateMode.value = LocateMode.centered;
-        _announce(t('map_announce_centered'));
         _announceNearbyPois(position);
       }
     } on TimeoutException {
@@ -1733,7 +1866,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     ref.listen(mapViewModeProvider, (previous, next) {
       if (previous == next) return;
-      _applyViewMode(next);
+      _fireAndForget(_applyViewMode(next), 'apply view mode');
     });
 
     ref.listen(activeTabProvider, (previous, next) {
@@ -1744,11 +1877,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       if (!isNowVisible) {
         _resetLocateMode();
-        _mapboxMap?.location.updateSettings(
-          LocationComponentSettings(enabled: false),
-        );
+        final map = _mapboxMap;
+        if (map != null) {
+          _fireAndForget(
+            map.location.updateSettings(
+              LocationComponentSettings(enabled: false),
+            ),
+            'disable location puck',
+          );
+        }
       } else if (_locationPuckEnabled) {
-        _enableLocationPuck();
+        _fireAndForget(_enableLocationPuck(), 'enable location puck');
       }
     });
 
@@ -1802,6 +1941,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 styleUri: _currentStyleUri ?? kCustomStyleLight,
               ),
             ),
+            // Kept in the Stack so the keyboard and search UI don't move it,
+            // unlike Scaffold.floatingActionButton. Placed before MapSearchBar
+            // so open search results paint and hit-test on top of it.
+            Positioned(
+              right: 16,
+              bottom: kLocateButtonBottomOffset + bottomInset,
+              child: CenterOnMeButton(
+                isLocating: _isLocating,
+                mode: _locateMode,
+                onPressed: _onLocatePressed,
+              ),
+            ),
             Positioned(
               top: kSearchBarTopOffset,
               left: 16,
@@ -1811,17 +1962,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 onCampusSelected: _onCampusSelected,
                 allCampusPois: campusPois,
                 onPoiSelected: _onPoiSearched,
-              ),
-            ),
-            // Kept in the Stack so the keyboard and search UI don't move it,
-            // unlike Scaffold.floatingActionButton.
-            Positioned(
-              right: 16,
-              bottom: kLocateButtonBottomOffset + bottomInset,
-              child: CenterOnMeButton(
-                isLocating: _isLocating,
-                mode: _locateMode,
-                onPressed: _onLocatePressed,
               ),
             ),
           ],

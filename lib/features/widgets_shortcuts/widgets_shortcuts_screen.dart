@@ -15,6 +15,7 @@ import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart'
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
+import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/transit/widgets/pin_to_home_button.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/how_to_steps.dart';
@@ -38,6 +39,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
     with WidgetsBindingObserver {
   String? _selectedRouteId;
   bool _quickLinksPlaced = false;
+  bool _busWidgetPlaced = false;
 
   bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   bool get _isAndroid =>
@@ -67,9 +69,17 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
 
   Future<void> _refreshPlacement() async {
     if (!_isIOS) return;
-    final placed = await QuickLinksWidgetService.isPlacedOnIOS();
-    if (mounted && placed != _quickLinksPlaced) {
-      setState(() => _quickLinksPlaced = placed);
+    final quickLinksPlaced = await QuickLinksWidgetService.isPlacedOnIOS();
+    final busWidgetPlaced = await BusWidgetService.hasPlacedWidget(
+      fallbackOnError: false,
+    );
+    if (!mounted) return;
+    if (quickLinksPlaced != _quickLinksPlaced ||
+        busWidgetPlaced != _busWidgetPlaced) {
+      setState(() {
+        _quickLinksPlaced = quickLinksPlaced;
+        _busWidgetPlaced = busWidgetPlaced;
+      });
     }
   }
 
@@ -153,7 +163,18 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
               SettingsSection(
                 title: t('ws_portals_header'),
                 child: GroupedCard(
-                  child: shortcuts.supported
+                  child: !shortcuts.loaded
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        )
+                      : shortcuts.supported
                       ? _portalList(t, shortcuts, portals)
                       : _Description(text: t('ws_portals_unsupported')),
                 ),
@@ -201,7 +222,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
 
             // iOS cannot place widgets for the user. One set of steps covers
             // both widgets and goes away once both are on the Home Screen.
-            if (_isIOS && !(_quickLinksPlaced && pinnedRouteId != null)) ...[
+            if (_isIOS && !(_quickLinksPlaced && _busWidgetPlaced)) ...[
               const SizedBox(height: 28),
               GroupedCard(
                 child: HowToSteps(
@@ -240,11 +261,15 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
   Widget _row(Translate t, PortalShortcutsState shortcuts, PortalLink link) {
     final state = portalShortcutButtonState(shortcuts, link);
     final title = t(link.titleKey);
+    final disabledByOther =
+        shortcuts.awaiting.isNotEmpty &&
+        state != PortalShortcutButtonState.awaiting;
 
     return PortalShortcutRow(
       icon: link.icon,
       title: title,
       state: state,
+      enabled: !disabledByOther,
       addLabel: t('ws_portal_add'),
       addedLabel: t('ws_portal_added'),
       semanticLabel: switch (state) {

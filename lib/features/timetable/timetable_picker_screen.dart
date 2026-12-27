@@ -170,9 +170,11 @@ class _SemesterList extends ConsumerWidget {
           error: (_, _) => Column(
             children: [
               Expanded(
-                child: _LoadError(
-                  t: t,
-                  onRetry: () => ref.invalidate(timetableIndexProvider),
+                child: SingleChildScrollView(
+                  child: _LoadError(
+                    t: t,
+                    onRetry: () => ref.invalidate(timetableIndexProvider),
+                  ),
                 ),
               ),
               Padding(
@@ -239,7 +241,7 @@ class _ProgrammeList extends StatelessWidget {
         ),
         Expanded(
           child: programmes.isEmpty
-              ? Padding(
+              ? SingleChildScrollView(
                   padding: const EdgeInsets.all(32),
                   child: Column(
                     children: [

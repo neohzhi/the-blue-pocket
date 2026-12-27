@@ -235,6 +235,8 @@
   "widget_badge_paused": "Dijeda",
   "widget_badge_ended": "Tamat",
   "widget_badge_no_service": "Tiada servis",
+  "widget_now_short": "Sekarang",
+  "widget_stale_suffix": " · Mungkin lapuk",
   "widget_duration_minutes": "{min} min",
   "@widget_duration_minutes": {
     "placeholders": {

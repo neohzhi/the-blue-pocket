@@ -1,6 +1,7 @@
 package com.thebluepocket.app.shortcuts
 
 import java.net.URI
+import java.util.Locale
 
 /**
  * The only URLs a portal shortcut may open.
@@ -36,7 +37,7 @@ internal object PortalUrlPolicy {
         if (uri.rawUserInfo != null) return null
         if (uri.port != -1 && uri.port != 443) return null
 
-        val host = uri.host?.lowercase() ?: return null
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return null
         return if (host == ALLOWED_ROOT || host.endsWith(".$ALLOWED_ROOT")) trimmed else null
     }
 }

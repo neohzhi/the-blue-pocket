@@ -69,4 +69,16 @@ internal object BusWidgetFormat {
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
+    /** ISO weekday (Monday = 1 .. Sunday = 7) in campus time (UTC+8). */
+    fun isoWeekday(epochMillis: Long): Int {
+        val dow = Calendar.getInstance(CAMPUS_TIME_ZONE).apply {
+            timeInMillis = epochMillis
+        }.get(Calendar.DAY_OF_WEEK)
+        return if (dow == Calendar.SUNDAY) 7 else dow - 1
+    }
+
+    /** Epoch ms of the next 00:00:00.000 UTC+8 midnight after [epochMillis]. */
+    fun nextCampusMidnightMs(epochMillis: Long): Long =
+        campusDayStartMs(epochMillis) + 86_400_000L
+
 }

@@ -30,10 +30,13 @@ internal object BusWidgetPresenter {
         val diffMs = targetEpochMs - nowMs
         val time = formatTime12h(targetEpochMs)
         val etaMinutes = ((diffMs + 59_999L) / 60_000L).toInt()
+        val nowShort = (data.getString(BusWidgetKeys.NOW_SHORT, "") ?: "")
+            .takeUnless { it.isEmpty() || looksLikeRawKey(it) }
+            ?: context.getString(R.string.bus_widget_now_short)
         if (diffMs <= 0 || (etaMinutes <= 1 && nowTemplate.isNotEmpty())) {
             return Countdown(
                 fillTemplate(nowTemplate, mapOf("time" to time)),
-                context.getString(R.string.bus_widget_now_short),
+                nowShort,
             )
         }
         val duration = formatDuration(etaMinutes, data)
@@ -67,13 +70,21 @@ internal object BusWidgetPresenter {
         val snapshotTone = s("widget_badge_tone").ifEmpty { "primary" }
         val refreshLabel = s("widget_refresh_label").ifEmpty { "Refresh" }
 
-        // Timetable data is deterministic within a day, so a same-day snapshot is
-        // accurate. Only flag it as outdated once the date has rolled over
-        // without a successful refresh.
+        // Timetable data is deterministic within a day, and weekly schedule rules
+        // let Android roll over at UTC+8 midnight natively without waking Dart.
+        val stops = parseStops(s(BusWidgetKeys.STOPS_RAW))
+        val weeklySchedule = BusWidgetWeeklySchedule.parse(s(BusWidgetKeys.WEEKLY_SCHEDULE_JSON))
         val lastRefresh = s(BusWidgetKeys.LAST_REFRESH_EPOCH_MS).toLongOrNull() ?: 0L
-        val isStale = lastRefresh > 0L && !isSameLocalDay(lastRefresh, now)
+        val isStale = if (weeklySchedule == null) {
+            lastRefresh > 0L && (now < lastRefresh || !isSameLocalDay(lastRefresh, now))
+        } else {
+            false
+        }
+        val staleSuffix = s(BusWidgetKeys.STALE_SUFFIX)
+            .takeUnless { it.isEmpty() || looksLikeRawKey(it) }
+            ?: context.getString(R.string.bus_widget_stale_suffix)
         val updatedAt = s("widget_updated_at")
-        val updatedText = if (isStale) updatedAt + context.getString(R.string.bus_widget_stale_suffix) else updatedAt
+        val updatedText = if (isStale) updatedAt + staleSuffix else updatedAt
 
         fun presentation(
             body: Body,
@@ -82,12 +93,40 @@ internal object BusWidgetPresenter {
             target: Long? = null,
         ) = Presentation(routeName, badge.uppercase(), tone, updatedText, isStale, refreshLabel, body, target)
 
-        val departures = parseDepartures(s(BusWidgetKeys.DEPARTURES_RAW))
-        val stops = parseStops(s(BusWidgetKeys.STOPS_RAW))
-        if (departures.isEmpty() || stops.isEmpty()) {
-            // No service today, or a snapshot written before departures/stops were
-            // stored: show Dart's sentence, or ask for a fresh snapshot.
+        val todayStart = BusWidgetFormat.campusDayStartMs(now)
+        val nextMidnightMs = if (weeklySchedule != null) BusWidgetFormat.nextCampusMidnightMs(now) else null
+        val synthesized = if (weeklySchedule != null && stops.isNotEmpty()) {
+            weeklySchedule.synthesize(now, stops)
+        } else {
+            null
+        }
+        val departures = synthesized?.departures ?: parseDepartures(s(BusWidgetKeys.DEPARTURES_RAW))
+        val lastTodayDepartureMs = synthesized?.lastTodayDepartureMs
+            ?: departures.lastOrNull { it >= todayStart }
+            ?: departures.lastOrNull()
+        val fridayBreakStartMs = synthesized?.fridayBreakStartMs
+            ?: s(BusWidgetKeys.FRIDAY_BREAK_START_EPOCH_MS).toLongOrNull()
+        val fridayBreakEndMs = synthesized?.fridayBreakEndMs
+            ?: s(BusWidgetKeys.FRIDAY_BREAK_END_EPOCH_MS).toLongOrNull()
+
+        if (stops.isEmpty()) {
             setTicking(data, false)
+            if (statusMessage.isEmpty()) {
+                BusWidgetRefresh.requestImmediateSelfHeal(context, data)
+                return presentation(Body.Blank)
+            }
+            return presentation(Body.Status(statusMessage))
+        }
+        if (departures.isEmpty()) {
+            setTicking(data, false)
+            if (weeklySchedule != null) {
+                return presentation(
+                    Body.Status(s(BusWidgetKeys.NO_SERVICE_MESSAGE).ifEmpty { statusMessage }),
+                    badge = noServiceLabel,
+                    tone = "muted",
+                    target = nextMidnightMs,
+                )
+            }
             if (statusMessage.isEmpty()) {
                 BusWidgetRefresh.requestImmediateSelfHeal(context, data)
                 return presentation(Body.Blank)
@@ -102,8 +141,9 @@ internal object BusWidgetPresenter {
             nowMs = now,
             departures = departures,
             stops = stops,
-            fridayBreakStartMs = s(BusWidgetKeys.FRIDAY_BREAK_START_EPOCH_MS).toLongOrNull(),
-            fridayBreakEndMs = s(BusWidgetKeys.FRIDAY_BREAK_END_EPOCH_MS).toLongOrNull(),
+            fridayBreakStartMs = fridayBreakStartMs,
+            fridayBreakEndMs = fridayBreakEndMs,
+            campusDayStartMs = todayStart,
         )
         return when (card) {
             is BusWidgetCard.Paused -> {
@@ -121,14 +161,22 @@ internal object BusWidgetPresenter {
                     Body.Status(s(BusWidgetKeys.NO_SERVICE_MESSAGE).ifEmpty { statusMessage }),
                     badge = noServiceLabel,
                     tone = "muted",
+                    target = nextMidnightMs,
                 )
             }
             is BusWidgetCard.Ended -> {
                 setTicking(data, false)
+                val endedTemplate = s(BusWidgetKeys.SERVICE_ENDED_TEMPLATE)
+                val endedMsg = if (lastTodayDepartureMs != null && endedTemplate.isNotEmpty()) {
+                    fillTemplate(endedTemplate, mapOf("time" to formatTime12h(lastTodayDepartureMs)))
+                } else {
+                    s(BusWidgetKeys.SERVICE_ENDED_MESSAGE)
+                }
                 presentation(
-                    Body.Status(s(BusWidgetKeys.SERVICE_ENDED_MESSAGE)),
+                    Body.Status(endedMsg),
                     badge = usableLabel(s("widget_badge_ended")).ifEmpty { "ENDED" },
                     tone = "muted",
+                    target = nextMidnightMs,
                 )
             }
             is BusWidgetCard.StartsLater -> {
@@ -136,8 +184,15 @@ internal object BusWidgetPresenter {
                 // countdown. Nothing changes until the countdown window opens, so
                 // sleep until then instead of waking every minute.
                 setTicking(data, false)
+                val startsTemplate = s(BusWidgetKeys.SERVICE_STARTS_TEMPLATE)
+                val firstTime = formatTime12h(card.firstDepartureMs)
+                val startsMsg = when {
+                    startsTemplate.isNotEmpty() -> fillTemplate(startsTemplate, mapOf("time" to firstTime))
+                    s(BusWidgetKeys.SERVICE_STARTS_MESSAGE).isNotEmpty() -> s(BusWidgetKeys.SERVICE_STARTS_MESSAGE)
+                    else -> firstTime
+                }
                 presentation(
-                    Body.Status(s(BusWidgetKeys.SERVICE_STARTS_MESSAGE).ifEmpty { formatTime12h(card.firstDepartureMs) }),
+                    Body.Status(startsMsg),
                     badge = nextBusBadge,
                     tone = "primary",
                     target = card.countdownOpensAtMs,

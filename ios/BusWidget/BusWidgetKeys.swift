@@ -65,6 +65,8 @@ enum BusWidgetKeys {
     static let durationMinutesTemplate = "widget_duration_minutes_template"
     static let durationHoursTemplate = "widget_duration_hours_template"
     static let durationHoursMinutesTemplate = "widget_duration_hours_minutes_template"
+    static let nowShort = "widget_now_short"
+    static let staleSuffix = "widget_stale_suffix"
 
     /// Matches HomeWidgetLaunchIntent's Android scheme, and the same
     /// `thebluepocket://openTransit` / `thebluepocket://refreshWidget`

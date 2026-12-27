@@ -28,6 +28,7 @@ class PortalShortcutRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final PortalShortcutButtonState state;
+  final bool enabled;
   final String addLabel;
   final String addedLabel;
 
@@ -40,6 +41,7 @@ class PortalShortcutRow extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.state,
+    this.enabled = true,
     required this.addLabel,
     required this.addedLabel,
     required this.semanticLabel,
@@ -48,6 +50,7 @@ class PortalShortcutRow extends StatelessWidget {
 
   bool get _awaiting => state == PortalShortcutButtonState.awaiting;
   bool get _added => state == PortalShortcutButtonState.added;
+  bool get _interactive => enabled && !_awaiting;
 
   /// Width the control needs, measured with the user's text scale.
   double _trailingWidth(BuildContext context) {
@@ -114,13 +117,15 @@ class PortalShortcutRow extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        enabled: !_awaiting,
+        enabled: _interactive,
         label: semanticLabel,
-        onTap: _awaiting ? null : onTap,
+        onTap: _interactive ? onTap : null,
         child: InkWell(
-          onTap: _awaiting ? null : onTap,
+          onTap: _interactive ? onTap : null,
           excludeFromSemantics: true,
-          child: Container(
+          child: Opacity(
+            opacity: _interactive || _awaiting ? 1.0 : 0.55,
+            child: Container(
             constraints: const BoxConstraints(minHeight: kSettingsRowHeight),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: LayoutBuilder(
@@ -180,6 +185,7 @@ class PortalShortcutRow extends StatelessWidget {
                   ],
                 );
               },
+            ),
             ),
           ),
         ),

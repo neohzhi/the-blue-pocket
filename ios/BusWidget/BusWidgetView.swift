@@ -91,18 +91,47 @@ struct BusWidgetView: View {
                 plan(rows: 1, chip: false)
                 plan(rows: 0, chip: false)
                 plan(rows: 0, chip: false, compactStop: true)
+                plan(rows: 0, chip: false, compactStop: true, showUpdatedAt: false)
+                plan(rows: 0, chip: false, compactStop: true, showUpdatedAt: false, showCaption: false)
+                plan(rows: 0, chip: false, compactStop: true, showUpdatedAt: false, showBadge: false, showCaption: false)
             }
-        case .status, .empty:
+        case .status:
+            ViewThatFits(in: .vertical) {
+                plan(rows: 0, chip: false)
+                plan(rows: 0, chip: false, compactStop: true)
+                plan(rows: 0, chip: false, compactStop: true, showUpdatedAt: false)
+                plan(rows: 0, chip: false, compactStop: true, showUpdatedAt: false, showBadge: false)
+            }
+        case .empty:
             plan(rows: 0, chip: false)
         }
     }
 
-    private func plan(rows: Int, chip: Bool, compactStop: Bool = false) -> some View {
+    private func plan(
+        rows: Int,
+        chip: Bool,
+        compactStop: Bool = false,
+        showUpdatedAt: Bool = true,
+        showBadge: Bool = true,
+        showCaption: Bool = true
+    ) -> some View {
         let data = entry.content
         return VStack(alignment: .leading, spacing: 0) {
-            HeaderView(content: data, compact: compact, compactStop: compactStop)
+            HeaderView(
+                content: data,
+                compact: compact,
+                compactStop: compactStop,
+                showUpdatedAt: showUpdatedAt,
+                showBadge: showBadge
+            )
             Spacer(minLength: 0)
-            BodyView(content: data.body, maxRows: rows, showChip: chip, compactStop: compactStop)
+            BodyView(
+                content: data.body,
+                maxRows: rows,
+                showChip: chip,
+                compactStop: compactStop,
+                showCaption: showCaption
+            )
             Spacer(minLength: 0)
         }
     }
@@ -116,25 +145,39 @@ private struct HeaderView: View {
     let content: BusWidgetContent
     let compact: Bool
     var compactStop: Bool = false
+    var showUpdatedAt: Bool = true
+    var showBadge: Bool = true
 
     var body: some View {
         if compact {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: compactStop ? 4 : 6) {
                 HStack(spacing: 8) {
                     IconChip()
-                    TitleBlock(content: content, compactStop: compactStop)
+                    TitleBlock(
+                        content: content,
+                        compactStop: compactStop,
+                        showUpdatedAt: showUpdatedAt
+                    )
                 }
-                StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
+                if showBadge {
+                    StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
+                }
             }
         } else {
             HStack(spacing: 0) {
                 IconChip()
-                TitleBlock(content: content, compactStop: compactStop)
+                TitleBlock(
+                    content: content,
+                    compactStop: compactStop,
+                    showUpdatedAt: showUpdatedAt
+                )
                     .padding(.leading, 8)
                     .layoutPriority(0)
-                StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
-                    .padding(.leading, 6)
-                    .layoutPriority(1)
+                if showBadge {
+                    StatusBadge(label: content.badgeLabel, tone: content.badgeTone)
+                        .padding(.leading, 6)
+                        .layoutPriority(1)
+                }
                 RefreshButton(label: content.refreshLabel)
                     .padding(.leading, 2)
             }
@@ -156,6 +199,7 @@ private struct IconChip: View {
 private struct TitleBlock: View {
     let content: BusWidgetContent
     var compactStop: Bool = false
+    var showUpdatedAt: Bool = true
     @ScaledMetric(relativeTo: .caption) private var routeSize: CGFloat = 12
     @ScaledMetric(relativeTo: .caption2) private var updatedSize: CGFloat = 10
 
@@ -167,7 +211,7 @@ private struct TitleBlock: View {
                 .foregroundStyle(BusWidgetColors.textSecondary)
                 .lineLimit(compactStop ? 1 : 2)
                 .minimumScaleFactor(0.8)
-            if !content.updatedAtText.isEmpty {
+            if showUpdatedAt && !content.updatedAtText.isEmpty {
                 Text(content.updatedAtText)
                     .font(.system(size: min(updatedSize, 14)))
                     .foregroundStyle(BusWidgetColors.textMuted)
@@ -230,6 +274,7 @@ private struct BodyView: View {
     let maxRows: Int
     let showChip: Bool
     var compactStop: Bool = false
+    var showCaption: Bool = true
     @ScaledMetric(relativeTo: .caption) private var statusSize: CGFloat = 12
 
     var body: some View {
@@ -251,7 +296,8 @@ private struct BodyView: View {
                 caption: caption, stopName: stopName, headline: headline, shortETA: shortETA,
                 rows: Array(rows.prefix(maxRows)),
                 busRow: showChip ? busRow : nil,
-                compactStop: compactStop
+                compactStop: compactStop,
+                showCaption: showCaption
             )
         }
     }
@@ -270,6 +316,7 @@ private struct StopsSection: View {
     let rows: [StopRow]
     let busRow: BusRow?
     var compactStop: Bool = false
+    var showCaption: Bool = true
 
     /// systemSmall is ~130pt of text width: the full "10:45 AM · Arriving in
     /// 4 min" sentence cannot fit one line there (it used to be truncated
@@ -285,7 +332,7 @@ private struct StopsSection: View {
             VStack(alignment: .leading, spacing: 3) {
                 if family == .systemSmall {
                     VStack(alignment: .leading, spacing: 1) {
-                        if !caption.isEmpty {
+                        if showCaption && !caption.isEmpty {
                             Text(caption)
                                 .font(.system(size: min(captionSize, 14), weight: .bold))
                                 .tracking(0.57)
@@ -302,7 +349,7 @@ private struct StopsSection: View {
                     }
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        if !caption.isEmpty {
+                        if showCaption && !caption.isEmpty {
                             Text(caption)
                                 .font(.system(size: min(captionSize, 14), weight: .bold))
                                 .tracking(0.57)
@@ -319,7 +366,12 @@ private struct StopsSection: View {
                     }
                 }
                 Text(heroText)
-                    .font(.system(size: family == .systemSmall ? min(heroSmallSize, 36) : min(heroRegularSize, 28), weight: .bold))
+                    .font(.system(
+                        size: family == .systemSmall
+                            ? min(heroSmallSize, compactStop && !showCaption ? 28 : 36)
+                            : min(heroRegularSize, 28),
+                        weight: .bold
+                    ))
                     .foregroundStyle(BusWidgetColors.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(family == .systemSmall ? 0.55 : 0.65)
@@ -327,7 +379,7 @@ private struct StopsSection: View {
                     .layoutPriority(1)
                     .widgetAccentable()
             }
-            .padding(.top, 8)
+            .padding(.top, compactStop && !showCaption ? 4 : 8)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "\(caption) \(stopName). \(headline)"))
 

@@ -55,14 +55,21 @@ class BusSequenceCard extends ConsumerWidget {
         stops.isNotEmpty &&
         hasDepartureStopPassed(departure, finalStopOffset(stops), now);
 
-    final nowMinute = DateTime(
+    final nowMinute = DateTime.utc(
       now.year,
       now.month,
       now.day,
       now.hour,
       now.minute,
     );
-    final minutesUntil = departure.difference(nowMinute).inMinutes;
+    final departureUtc = DateTime.utc(
+      departure.year,
+      departure.month,
+      departure.day,
+      departure.hour,
+      departure.minute,
+    );
+    final minutesUntil = departureUtc.difference(nowMinute).inMinutes;
     final countdownText = showCountdown && minutesUntil > 0 && minutesUntil < 60
         ? t('transit_departs_in', {'min': '$minutesUntil'})
         : null;

@@ -1,5 +1,3 @@
-import 'dart:async' show unawaited;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,16 +97,8 @@ Future<bool> resetAppData(ProviderContainer container) async {
     // Last: this is what brings the first-run screens back.
     ..invalidate(consentProvider);
 
-  // Re-reads platform state the shortcuts provider normally loads at start-up
-  // and republishes the app-icon shortcuts, whose saved signature was erased.
-  try {
-    final shortcuts = container.read(portalShortcutsProvider.notifier);
-    await shortcuts.load();
-    unawaited(shortcuts.syncDefinitions());
-  } catch (e, st) {
-    debugPrint('Shortcut refresh after reset failed: $e\n$st');
-  }
-
+  // Dynamic portal shortcuts are re-synced by _ConsentedServicesHost once the
+  // user accepts terms again, preserving the pre-consent side-effect boundary.
   return true;
 }
 

@@ -62,6 +62,8 @@ void main() {
       'https://.unimap.edu.my/',
       'https://a..unimap.edu.my/',
       'https://urlearn.unimap.edu.my:8443/',
+      'https://urlearn.unimap.edu.my/has space',
+      'https://urlearn.unimap.edu.my/?q=[bad]',
       'https://${'a' * 2048}.unimap.edu.my/',
     ]) {
       expect(isPinnablePortalUrl(url), isFalse, reason: url);

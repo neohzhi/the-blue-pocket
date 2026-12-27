@@ -18,11 +18,14 @@ const int kShareMaxBytes = 256 * 1024;
 /// rooms reach 98 characters.
 const int kMaxRoomLength = 120;
 
+/// Longest class name accepted in edits and shared files.
+const int kMaxNameLength = 120;
+
 const int _maxEdits = 500;
 const int _maxHidden = 500;
 const int _maxAdded = 200;
 const int _maxKey = 100;
-const int _maxName = 120;
+const int _maxName = kMaxNameLength;
 const int _maxTag = 120;
 const int _maxShort = 60;
 

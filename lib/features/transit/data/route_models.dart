@@ -84,7 +84,7 @@ class DepartureRule {
 }
 
 /// Builds a `getSchedule` callback from weekly [rules]. The result is sorted
-/// by time (what [bracketingDepartures] expects) and, if [pauseOnFriday] is
+/// by time (what [resolveScheduleState] expects) and, if [pauseOnFriday] is
 /// set, drops Friday departures that fall inside the Jumaat break.
 List<TimeOfDay> Function(DateTime now) timetable(
   List<DepartureRule> rules, {
@@ -170,52 +170,9 @@ int finalStopOffset(List<RouteStop> stops) {
   return stops.map((s) => s.offsetMinutes).reduce((a, b) => a > b ? a : b);
 }
 
-bool hasRouteStopPassed(
-  TimeOfDay departureTime,
-  int offsetMinutes,
-  TimeOfDay now,
-) {
-  final depMin = timeOfDayToMinutes(departureTime);
-  final nowMin = timeOfDayToMinutes(now);
-  // Same-day only: before departure nothing has been reached yet.
-  if (nowMin < depMin) return false;
-  return offsetMinutes <= nowMin - depMin;
-}
-
-/// Given a sorted [schedule], returns the latest departure at or before
-/// [nowTime] (`last`) and the next one after it (`next`). Either is null before
-/// the first or after the last bus.
-(TimeOfDay?, TimeOfDay?) bracketingDepartures(
-  List<TimeOfDay> schedule,
-  TimeOfDay nowTime,
-) {
-  assert(() {
-    for (var i = 1; i < schedule.length; i++) {
-      if (timeOfDayToMinutes(schedule[i]) <
-          timeOfDayToMinutes(schedule[i - 1])) {
-        return false;
-      }
-    }
-    return true;
-  }(), 'bracketingDepartures requires a schedule sorted by time');
-
-  final nowMin = timeOfDayToMinutes(nowTime);
-  TimeOfDay? last;
-  TimeOfDay? next;
-
-  for (final dep in schedule) {
-    final depMin = timeOfDayToMinutes(dep);
-    if (depMin <= nowMin) {
-      last = dep;
-    } else {
-      next ??= dep;
-    }
-  }
-  return (last, next);
-}
-
-/// A campus wall-clock [DateTime] for [tod] on [campusDay]'s calendar date.
-DateTime campusDateAt(DateTime campusDay, TimeOfDay tod) => DateTime(
+/// A campus wall-clock [DateTime] (UTC-typed) for [tod] on [campusDay]'s
+/// calendar date.
+DateTime campusDateAt(DateTime campusDay, TimeOfDay tod) => DateTime.utc(
   campusDay.year,
   campusDay.month,
   campusDay.day,
@@ -224,20 +181,28 @@ DateTime campusDateAt(DateTime campusDay, TimeOfDay tod) => DateTime(
 );
 
 /// Whether the stop at [offsetMinutes] after [departure] has been reached at
-/// [now] (comparing at whole-minute precision across midnight).
+/// [now] (comparing at whole-minute precision across midnight in UTC wall-clock
+/// space so device DST transitions cannot shift the result).
 bool hasDepartureStopPassed(
   DateTime departure,
   int offsetMinutes,
   DateTime now,
 ) {
-  final nowMinute = DateTime(
+  final depMinute = DateTime.utc(
+    departure.year,
+    departure.month,
+    departure.day,
+    departure.hour,
+    departure.minute,
+  );
+  final nowMinute = DateTime.utc(
     now.year,
     now.month,
     now.day,
     now.hour,
     now.minute,
   );
-  final stopAt = departure.add(Duration(minutes: offsetMinutes));
+  final stopAt = depMinute.add(Duration(minutes: offsetMinutes));
   return !nowMinute.isBefore(stopAt);
 }
 
@@ -271,7 +236,7 @@ ResolvedScheduleState resolveScheduleState(
   DateTime campusNow,
 ) {
   final tripMinutes = finalStopOffset(route.stops);
-  final yesterday = DateTime(
+  final yesterday = DateTime.utc(
     campusNow.year,
     campusNow.month,
     campusNow.day - 1,
@@ -288,7 +253,7 @@ ResolvedScheduleState resolveScheduleState(
     for (final dep in todaySchedule) campusDateAt(campusNow, dep),
   ];
 
-  final nowMinute = DateTime(
+  final nowMinute = DateTime.utc(
     campusNow.year,
     campusNow.month,
     campusNow.day,

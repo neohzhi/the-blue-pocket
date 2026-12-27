@@ -110,9 +110,16 @@ class ClassPatch {
   );
 
   /// True when [official] now differs, in a field this patch overrides, from
-  /// what it was when the patch was made.
-  bool isStale(ClassEntry official) =>
-      base.entries.any((e) => _officialField(official, e.key) != e.value);
+  /// both what it was when the patch was made and what this patch sets.
+  bool isStale(ClassEntry official) {
+    if (base.isEmpty) return false;
+    final applied = apply(official);
+    return base.entries.any(
+      (e) =>
+          _officialField(official, e.key) != e.value &&
+          _officialField(official, e.key) != _officialField(applied, e.key),
+    );
+  }
 
   ClassEntry apply(ClassEntry c) => c.withDetails(
     name: name ?? c.name,

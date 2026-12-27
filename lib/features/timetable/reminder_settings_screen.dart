@@ -460,7 +460,7 @@ class _PauseRow extends StatelessWidget {
 
     return Container(
       constraints: const BoxConstraints(minHeight: kSettingsRowHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
         children: [
           Expanded(
@@ -473,44 +473,48 @@ class _PauseRow extends StatelessWidget {
                 onTap: enabled ? onTap : null,
                 excludeFromSemantics: true,
                 borderRadius: BorderRadius.circular(12),
-                child: Row(
-                  children: [
-                    Opacity(
-                      opacity: enabled ? 1.0 : 0.38,
-                      child: const RowIconBadge(
-                        icon: Icons.pause_circle_outline,
-                        color: UniMapAccents.gold,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ExcludeSemantics(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 15.5,
-                                color: titleColor,
-                              ),
-                            ),
-                            if (subtitle != null) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                subtitle!,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: subtitleColor,
-                                ),
-                              ),
-                            ],
-                          ],
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      Opacity(
+                        opacity: enabled ? 1.0 : 0.38,
+                        child: const RowIconBadge(
+                          icon: Icons.pause_circle_outline,
+                          color: UniMapAccents.gold,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: ExcludeSemantics(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 15.5,
+                                  color: titleColor,
+                                ),
+                              ),
+                              if (subtitle != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitle!,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: subtitleColor,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

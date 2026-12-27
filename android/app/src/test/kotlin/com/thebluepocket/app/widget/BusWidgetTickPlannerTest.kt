@@ -52,4 +52,9 @@ class BusWidgetTickPlannerTest {
     @Test fun notTickingWithAPastTargetMeansNoAlarm() {
         assertEquals(BusWidgetTickPlanner.Plan.Stop, plan(ticking = false, target = now - min))
     }
+
+    @Test fun notTickingWithRetryTargetSchedulesWakeInsteadOfStopping() {
+        assertEquals(BusWidgetTickPlanner.Plan.Wake(5_000L), plan(ticking = false, target = now + 5_000L))
+        assertEquals(BusWidgetTickPlanner.Plan.Wake(60_000L), plan(ticking = false, target = now + 60_000L))
+    }
 }

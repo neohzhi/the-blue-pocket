@@ -2,7 +2,6 @@ package com.thebluepocket.app.widget
 
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
@@ -21,12 +20,8 @@ internal object BusWidgetIntents {
         } else {
             Uri.parse("thebluepocket://openTransit")
         }
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
-            this.data = launchUri
-        }
-        // Keep PendingIntent request codes distinct for different routes.
-        return PendingIntent.getActivity(context, routeId.hashCode(), launchIntent, immutableUpdateFlags())
+        // Delegate to HomeWidgetLaunchIntent so Android 14/15 BAL opt-in flags are applied.
+        return HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, launchUri)
     }
 
     fun immutableUpdateFlags(): Int =

@@ -151,6 +151,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   }
 
   ref.listen(reminderPrefsProvider, (_, _) => sync());
+  ref.listen(selectedGroupProvider, (_, _) => sync());
   ref.listen(effectiveClassesProvider, (_, _) => sync());
   ref.listen(translationProvider, (_, _) => sync());
   ref.listen(reminderResyncProvider, (_, _) => sync());

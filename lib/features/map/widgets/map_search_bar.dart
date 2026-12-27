@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/accent_text.dart';
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
@@ -56,6 +57,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
   bool _hasText = false;
 
   bool _isSearching = false;
+  bool _suppressSearchListener = false;
 
   /// Screen-reader result summaries are spoken once typing settles, not on
   /// every keystroke.
@@ -93,6 +95,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
   }
 
   void _onSearchChanged() {
+    if (_suppressSearchListener) return;
     final query = _searchController.text;
 
     final hasText = query.isNotEmpty;
@@ -251,20 +254,23 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
           SheetOption(value: i, label: t(widget.campuses[i].nameKey)),
       ],
     );
+    if (!mounted) return;
     if (picked != null) widget.onCampusSelected(picked);
 
-    if (mounted) {
-      _focusNode.unfocus();
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
+    _focusNode.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   void _onChipSelected(String key) {
     final localizedLabel = ref.read(localeProvider.notifier).t(key);
-
-    _searchController.text = localizedLabel;
-
     _searchDebounceTimer?.cancel();
+    _suppressSearchListener = true;
+    try {
+      _searchController.text = localizedLabel;
+    } finally {
+      _suppressSearchListener = false;
+    }
+    _hasText = localizedLabel.isNotEmpty;
     _runSearch(localizedLabel);
     _focusNode.requestFocus();
   }
@@ -280,21 +286,16 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     final t = ref.watch(translationProvider);
     final selectedCampusIndex = ref.watch(campusProvider);
 
-    final mediaSize = MediaQuery.sizeOf(context);
-    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
-    final viewPaddingTop = MediaQuery.viewPaddingOf(context).top;
-    // Leave room for the search field and chip row above the dropdown.
-    final availableHeight =
-        mediaSize.height - viewInsetsBottom - viewPaddingTop - 150.0;
-    final resultsMaxHeight = availableHeight.isFinite
-        ? availableHeight.clamp(0.0, 260.0)
-        : 260.0;
-
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reducedMotion = prefersReducedMotion(context);
+    final pillMaxWidth = MediaQuery.textScalerOf(context)
+        .scale(90)
+        .clamp(90.0, 150.0);
 
     // Results are shown for the query that produced them, not the live text.
-    final showResults = _isSearching && _resultsQuery.isNotEmpty;
+    final showResults =
+        _isSearching && normalizeSearchText(_resultsQuery).isNotEmpty;
 
     // Brand blue is only 3.6:1 on the dark card (below the 4.5:1 needed for
     // small text); lift it toward the text colour in dark mode (~6.7:1).
@@ -350,8 +351,8 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                   ),
                                   const SizedBox(width: 4),
                                   ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 90,
+                                    constraints: BoxConstraints(
+                                      maxWidth: pillMaxWidth,
                                     ),
                                     child: Text(
                                       t(
@@ -426,7 +427,9 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
           ),
         ),
         AnimatedCrossFade(
-          duration: const Duration(milliseconds: 200),
+          duration: reducedMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
           crossFadeState: _isSearching
               ? CrossFadeState.showSecond
               : CrossFadeState.showFirst,
@@ -452,72 +455,89 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
           ),
           secondChild: const SizedBox(width: double.infinity, height: 0),
         ),
-        if (showResults) ...[
-          const SizedBox(height: 8),
-          GlassCard(
-            borderRadius: 20,
-            enableBlur: false,
-            padding: EdgeInsets.zero,
-            child: Container(
-              constraints: BoxConstraints(maxHeight: resultsMaxHeight),
-              child: _filteredPois.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 28,
-                        horizontal: 16,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: 28,
-                            color: scheme.onSurfaceVariant.withValues(
-                              alpha: 0.5,
+        if (showResults)
+          Builder(
+            builder: (context) {
+              final mediaSize = MediaQuery.sizeOf(context);
+              final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+              final viewPaddingTop = MediaQuery.viewPaddingOf(context).top;
+              // Leave room for the search field and chip row above the dropdown.
+              final availableHeight =
+                  mediaSize.height - viewInsetsBottom - viewPaddingTop - 150.0;
+              final resultsMaxHeight = availableHeight.isFinite
+                  ? availableHeight.clamp(0.0, 260.0)
+                  : 260.0;
+              if (resultsMaxHeight < 48.0) return const SizedBox.shrink();
+
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: GlassCard(
+                  borderRadius: 20,
+                  enableBlur: false,
+                  padding: EdgeInsets.zero,
+                  child: Container(
+                    constraints: BoxConstraints(maxHeight: resultsMaxHeight),
+                    child: _filteredPois.isEmpty
+                        ? SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 28,
+                              horizontal: 16,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            t('map_search_no_results'),
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: scheme.onSurfaceVariant,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 28,
+                                  color: scheme.onSurfaceVariant.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  t('map_search_no_results'),
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      itemCount: _filteredPois.length,
-                      separatorBuilder: (_, _) => Divider(
-                        height: 1,
-                        color: scheme.outlineVariant.withValues(alpha: 0.2),
-                      ),
-                      itemBuilder: (context, index) {
-                        final result = _filteredPois[index];
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            itemCount: _filteredPois.length,
+                            separatorBuilder: (_, _) => Divider(
+                              height: 1,
+                              color: scheme.outlineVariant.withValues(
+                                alpha: 0.2,
+                              ),
+                            ),
+                            itemBuilder: (context, index) {
+                              final result = _filteredPois[index];
 
-                        final label = t(result.poi.labelKey);
-                        final campusName = t(result.campus.nameKey);
-                        final categoryName = t(result.poi.category.labelKey)
-                            .toUpperCase();
+                              final label = t(result.poi.labelKey);
+                              final campusName = t(result.campus.nameKey);
+                              final categoryName = t(
+                                result.poi.category.labelKey,
+                              ).toUpperCase();
 
-                        final isCurrentCampus =
-                            result.campusIndex == selectedCampusIndex;
+                              final isCurrentCampus =
+                                  result.campusIndex == selectedCampusIndex;
 
-                        return ListTile(
-                          // Two-line rows at the default density, with an
-                          // explicit floor so they can never drop under the
-                          // 48dp minimum touch target.
-                          dense: true,
-                          minTileHeight: 56,
-                          leading: Icon(
-                            result.poi.category.icon,
-                            color: scheme.primary,
-                            size: 22,
-                          ),
+                              return ListTile(
+                                // Two-line rows at the default density, with an
+                                // explicit floor so they can never drop under the
+                                // 48dp minimum touch target.
+                                dense: true,
+                                minTileHeight: 56,
+                                leading: Icon(
+                                  result.poi.category.icon,
+                                  color: scheme.primary,
+                                  size: 22,
+                                ),
                           title: _buildHighlightedText(
                             label,
                             _resultsQuery,
@@ -554,9 +574,11 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                         );
                       },
                     ),
-            ),
+                  ),
+                ),
+              );
+            },
           ),
-        ],
       ],
     );
   }

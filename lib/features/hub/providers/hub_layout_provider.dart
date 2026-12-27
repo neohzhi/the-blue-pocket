@@ -15,15 +15,10 @@ const String _prefsKey = 'hub_layout';
 /// Loaded before the first frame (see bootstrap) so the Hub never flashes the default
 /// order. It stays on the device and is part of no account or backup.
 class HubLayoutNotifier extends Notifier<HubLayout> {
+  Future<void> _writeTail = Future<void>.value();
+
   @override
-  HubLayout build() {
-    // The iOS widget shows portal titles in the app's language, so a language
-    // change (including the one load() finds at startup) must reach it too.
-    ref.listen(localeProvider, (previous, next) {
-      if (previous != next) _publishToWidgets();
-    });
-    return const HubLayout();
-  }
+  HubLayout build() => const HubLayout();
 
   Future<void> load() async {
     try {
@@ -47,22 +42,26 @@ class HubLayoutNotifier extends Notifier<HubLayout> {
 
   Future<void> reset() => _commit(const HubLayout());
 
-  Future<void> _commit(HubLayout next) async {
-    if (next == state) return;
+  Future<void> _commit(HubLayout next) {
+    if (next == state) return Future<void>.value();
     state = next;
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (next.isDefault) {
-        await prefs.remove(_prefsKey);
-      } else {
-        await prefs.setString(_prefsKey, next.toJson());
+    final run = _writeTail.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        if (next.isDefault) {
+          await prefs.remove(_prefsKey);
+        } else {
+          await prefs.setString(_prefsKey, next.toJson());
+        }
+      } catch (e) {
+        // Still applied for this session; it just won't survive a restart.
+        debugPrint('HubLayoutNotifier save failed: $e');
       }
-    } catch (e) {
-      // Still applied for this session; it just won't survive a restart.
-      debugPrint('HubLayoutNotifier save failed: $e');
-    }
-    await _publishToWidgets();
+      await _publishToWidgets();
+    });
+    _writeTail = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
   }
 
   /// Lets the iOS Quick Links widget follow the same order and the app's language

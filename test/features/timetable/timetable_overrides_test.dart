@@ -351,6 +351,8 @@ void main() {
       final patch = ClassPatch.diff(a, _edit(a, room: 'LAB 1'))!;
       expect(patch.isStale(a), isFalse);
       expect(patch.isStale(_edit(a, room: 'DK 9')), isTrue);
+      // An official update that matches the person's edit is not drift.
+      expect(patch.isStale(_edit(a, room: 'LAB 1')), isFalse);
       // A field the person left alone already follows the official update.
       expect(patch.isStale(_edit(a, name: 'Renamed')), isFalse);
     });

@@ -108,6 +108,13 @@ class ConverterTest(unittest.TestCase):
         result, _, _ = parse(group("UR1 - Y1G1 Automatic Subgroup", day))
         self.assertNotIn("Dr X", str(result))
 
+    def test_empty_subject_name_is_reported(self):
+        day = [hour(HOURS[0], 1, subject="   ")]
+        result, errors, _ = parse(group("UR1 - Y1G1 Automatic Subgroup", [("MONDAY", day)]))
+        self.assertEqual(result, {})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("empty subject name", errors[0])
+
 
 class BuildAndCheckTest(unittest.TestCase):
     SCRIPT = Path(fet.__file__)

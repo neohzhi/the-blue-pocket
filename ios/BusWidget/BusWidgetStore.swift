@@ -37,6 +37,7 @@ struct BusWidgetStore {
     /// `writeInProgressStaleSeconds` is ignored (app killed mid-write).
     func isWriteInProgress(now: Date) -> Bool {
         guard let started = date(BusWidgetKeys.writeInProgress) else { return false }
-        return now.timeIntervalSince(started) < BusWidgetKeys.writeInProgressStaleSeconds
+        let elapsed = now.timeIntervalSince(started)
+        return elapsed >= 0 && elapsed < BusWidgetKeys.writeInProgressStaleSeconds
     }
 }

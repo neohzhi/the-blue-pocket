@@ -99,6 +99,9 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <!-- Re-arm the exact tick when "Alarms & reminders" is granted or revoked. -->
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <!-- Re-render and re-arm alarms after clock changes or app updates. -->
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -126,11 +129,6 @@
                 <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
             </intent-filter>
         </receiver>
-
-        <service
-            android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:exported="true" />
     </application>
     <!-- Required to query activities that can process text, see:
         https://developer.android.com/training/package-visibility and

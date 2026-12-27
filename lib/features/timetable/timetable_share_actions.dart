@@ -109,9 +109,19 @@ Future<void> importTimetableBytes(BuildContext context, Uint8List bytes) =>
           : XFile.fromData(bytes),
     );
 
-/// Tracks an in-flight import per [ProviderContainer] so manual and incoming
-/// import dialogs cannot stack (while isolating separate test containers).
-final Expando<bool> _activeImports = Expando<bool>('timetable_import');
+/// Tracks whether a manual or incoming timetable import is active so dialogs
+/// cannot stack and incoming "Open with" files wait instead of being dropped.
+class TimetableImportBusyNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setBusy(bool value) => state = value;
+}
+
+final timetableImportBusyProvider =
+    NotifierProvider<TimetableImportBusyNotifier, bool>(
+      TimetableImportBusyNotifier.new,
+    );
 
 /// Picks one file using `file_picker`, or null if the person backs out.
 Future<XFile?> _pickWithFilePicker() async {
@@ -138,12 +148,12 @@ Future<void> importTimetable(
   PickTimetableFile pick = _pickWithFilePicker,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  if (_activeImports[container] == true) return;
-  _activeImports[container] = true;
+  if (container.read(timetableImportBusyProvider)) return;
+  container.read(timetableImportBusyProvider.notifier).setBusy(true);
   try {
     await _importTimetableImpl(context, container: container, pick: pick);
   } finally {
-    _activeImports[container] = false;
+    container.read(timetableImportBusyProvider.notifier).setBusy(false);
   }
 }
 

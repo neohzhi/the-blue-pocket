@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_shadows.dart';
 
 /// Translucent card with backdrop blur, soft shadow and an inner glow border.
@@ -129,6 +130,7 @@ class _GlassCardState extends State<GlassCard>
     final controller = _controller;
     if (onTap == null || !widget.enabled || controller == null) return;
     onTap();
+    if (prefersReducedMotion(context)) return;
     await controller.forward();
     if (mounted) await controller.reverse();
   }
@@ -215,6 +217,7 @@ class _GlassCardState extends State<GlassCard>
       final controller = _controller!;
       final scaleAnimation = _scaleAnimation!;
       final focusedNotifier = _focused!;
+      final reducedMotion = prefersReducedMotion(context);
       // Adds a focus stop, Enter / Space (ActivateIntent) and a click cursor
       // so keyboards, D-pads and desktop / web pointers can use the card.
       // Touch and screen readers are unchanged.
@@ -229,18 +232,24 @@ class _GlassCardState extends State<GlassCard>
           // Handled by the Semantics wrapper below to avoid a duplicate tap
           // target.
           excludeFromSemantics: true,
-          onTapDown: widget.enabled ? (_) => controller.forward() : null,
+          onTapDown: widget.enabled && !reducedMotion
+              ? (_) => controller.forward()
+              : null,
           onTapUp: widget.enabled
               ? (_) {
-                  controller.reverse();
+                  if (!reducedMotion) controller.reverse();
                   _handleTap();
                 }
               : null,
-          onTapCancel: widget.enabled ? () => controller.reverse() : null,
+          onTapCancel: widget.enabled && !reducedMotion
+              ? () => controller.reverse()
+              : null,
           child: AnimatedBuilder(
             animation: scaleAnimation,
-            builder: (context, child) =>
-                Transform.scale(scale: scaleAnimation.value, child: child),
+            builder: (context, child) => Transform.scale(
+              scale: reducedMotion ? 1.0 : scaleAnimation.value,
+              child: child,
+            ),
             child: content,
           ),
         ),

@@ -235,6 +235,8 @@
   "widget_badge_paused": "暂停服务",
   "widget_badge_ended": "已结束",
   "widget_badge_no_service": "无服务",
+  "widget_now_short": "现在",
+  "widget_stale_suffix": " · 可能已过时",
   "widget_duration_minutes": "{min} 分钟",
   "@widget_duration_minutes": {
     "placeholders": {

@@ -109,6 +109,10 @@ def parse_classes(subgroup, errors):
                 current["end"] = end  # a multi-hour class repeats its activity id
                 continue
             title = (subject.get("name") or "").strip()
+            if not title:
+                errors.append(f"{raw!r}: empty subject name at hour {hour.get('name')!r}")
+                current = None
+                continue
             code_match = SUBJECT.match(title)
             tag = child_name(hour, "Activity_Tag")
             room = child_name(hour, "Room")

@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 /** JVM tests: `./gradlew testDebugUnitTest`. */
 class PortalUrlPolicyTest {
@@ -66,5 +67,17 @@ class PortalUrlPolicyTest {
         assertNull(PortalShortcutSpec.fromMap(good + ("label" to "  ")))
         assertNull(PortalShortcutSpec.fromMap(good + ("url" to "https://evil.example/")))
         assertNull(PortalShortcutSpec.fromMap(good - "iconPng"))
+    }
+
+    @Test
+    fun hostMatchingIsLocaleIndependentUnderTurkishLocale() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+            assertTrue(PortalUrlPolicy.isAllowed("https://UNIMAP.edu.my"))
+            assertTrue(PortalUrlPolicy.isAllowed("https://OSI.UNIMAP.EDU.MY/"))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }

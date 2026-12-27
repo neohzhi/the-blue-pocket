@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/animated_state_switcher.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/stop_actions.dart';
@@ -107,9 +108,12 @@ class StopRow extends ConsumerWidget {
         : scheme.onSurfaceVariant.withAlpha(170);
 
     final layout = TimeLayoutScope.of(context);
+    final animDuration = prefersReducedMotion(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 320);
 
     final timeText = AnimatedDefaultTextStyle(
-      duration: const Duration(milliseconds: 320),
+      duration: animDuration,
       curve: Curves.easeOutCubic,
       style: timeStyle.copyWith(color: textColor),
       child: Text(formatTime(stopTime)),
@@ -134,7 +138,9 @@ class StopRow extends ConsumerWidget {
 
               final stacked = layout.stacked;
 
-              return Stack(
+              return ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Stack(
                 children: [
                   // Timeline gutter: a slot exactly one name-line tall holding the
                   // dot, then the connector filling the rest of the row.
@@ -200,9 +206,7 @@ class StopRow extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     AnimatedDefaultTextStyle(
-                                      duration: const Duration(
-                                        milliseconds: 320,
-                                      ),
+                                      duration: animDuration,
                                       curve: Curves.easeOutCubic,
                                       style: nameStyle.copyWith(
                                         color: textColor,
@@ -253,6 +257,7 @@ class StopRow extends ConsumerWidget {
                     ],
                   ),
                 ],
+                ),
               );
             },
           ),

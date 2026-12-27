@@ -49,4 +49,18 @@ void main() {
     expect(prefs.containsKey(BusWidgetService.prefsPlacedSeenKey), isFalse);
     expect(prefs.containsKey(BusWidgetService.prefsPinnedAtKey), isFalse);
   });
+
+  test('re-pinning resets a prior placed-seen flag', () async {
+    await BusWidgetService.markPinned(pinnedAt);
+    await BusWidgetService.markPlaced();
+    expect(await BusWidgetService.shouldDropPin(now: pinnedAt), isTrue);
+
+    await BusWidgetService.markPinned(pinnedAt.add(const Duration(seconds: 5)));
+    expect(
+      await BusWidgetService.shouldDropPin(
+        now: pinnedAt.add(const Duration(minutes: 1)),
+      ),
+      isFalse,
+    );
+  });
 }

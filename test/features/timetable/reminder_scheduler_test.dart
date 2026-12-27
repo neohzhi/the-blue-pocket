@@ -237,28 +237,30 @@ void main() {
   });
 
   test('minute-boundary expiration skips past-due item without wiping others', () async {
-    var clock = DateTime(2026, 12, 7, 8, 44, 59);
+    var clock = DateTime.utc(2026, 12, 7, 8, 44, 59);
     final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
 
-    // Trigger clock crossing past 08:45:00 right when scheduling runs.
+    // Non-expiration ArgumentError must still surface rather than silently dropping.
     gateway.failOnSchedule = ArgumentError('Must be a date in the future');
-    final future = liveScheduler.sync(
-      classes: [_class(1, 540), _class(2, 600)],
-      lead: const Duration(minutes: 15),
-      campusNow: clock,
-      horizonDays: 7,
-      maxReminders: 50,
-      texts: _texts(),
+    await expectLater(
+      liveScheduler.sync(
+        classes: [_class(1, 540), _class(2, 600)],
+        lead: const Duration(minutes: 15),
+        campusNow: clock,
+        horizonDays: 7,
+        maxReminders: 50,
+        texts: _texts(),
+      ),
+      throwsA(isA<ArgumentError>()),
     );
-    clock = DateTime(2026, 12, 7, 8, 45, 1);
-    await expectLater(future, throwsA(isA<ArgumentError>()));
 
-    // Now simulate clock already past first item before schedule() is invoked.
+    // Clock already past first item before schedule() is invoked skips it cleanly.
     gateway.failOnSchedule = null;
+    clock = DateTime.utc(2026, 12, 7, 8, 45, 1);
     await liveScheduler.sync(
       classes: [_class(1, 540), _class(2, 600)],
       lead: const Duration(minutes: 15),
-      campusNow: DateTime(2026, 12, 7, 8, 44, 59),
+      campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
       horizonDays: 7,
       maxReminders: 50,
       texts: _texts(),
@@ -365,4 +367,51 @@ void main() {
     expect(gateway.scheduled, isEmpty);
     expect(store.value, isNull);
   });
+
+  test('local-typed now clock is compared as UTC wall-clock time', () async {
+    // Even if `now` is a non-UTC DateTime representing 08:44:59 on campus,
+    // a class starting at 09:00 (fireAt 08:45:00 UTC) must still be scheduled.
+    final localClock = DateTime(2026, 12, 7, 8, 44, 59);
+    final liveScheduler = ReminderScheduler(
+      gateway,
+      store,
+      now: () => localClock,
+    );
+
+    await liveScheduler.sync(
+      classes: [_class(1, 540)],
+      lead: const Duration(minutes: 15),
+      campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
+      horizonDays: 7,
+      maxReminders: 50,
+      texts: _texts(),
+    );
+
+    expect(
+      gateway.scheduled.values.any((n) => n.body.contains('540')),
+      isTrue,
+    );
+  });
+
+  test(
+    'crossing fire time mid-sync with local-typed clock skips instead of throwing',
+    () async {
+      var clock = DateTime(2026, 12, 7, 8, 44, 59);
+      final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
+
+      gateway.failOnSchedule = ArgumentError('Must be a date in the future');
+      final future = liveScheduler.sync(
+        classes: [_class(1, 540)],
+        lead: const Duration(minutes: 15),
+        campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
+        horizonDays: 7,
+        maxReminders: 50,
+        texts: _texts(),
+      );
+      clock = DateTime(2026, 12, 7, 8, 45, 1);
+
+      await future;
+      expect(gateway.scheduled, isEmpty);
+    },
+  );
 }

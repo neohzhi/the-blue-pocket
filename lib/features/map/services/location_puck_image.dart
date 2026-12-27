@@ -34,27 +34,51 @@ class LocationPuckImages {
   /// Goes in `LocationPuck2D.shadowImage`. Transparent in the flat variant.
   final Uint8List shadow;
 
-  static final Map<String, LocationPuckImages> _cache = {};
+  static final Map<String, Future<LocationPuckImages>> _cache = {};
+  static Future<Uint8List>? _transparentPixelFuture;
 
   /// Builds (and caches) the puck images for a device pixel ratio and view.
   static Future<LocationPuckImages> build({
     required double devicePixelRatio,
     bool tilted = false,
     ui.Color color = const ui.Color(0xFF1A73E8),
-  }) async {
+  }) {
     final key =
         '${devicePixelRatio.toStringAsFixed(2)}_${tilted}_${color.toARGB32()}';
-    final cached = _cache[key];
-    if (cached != null) return cached;
+    final existing = _cache[key];
+    if (existing != null) return existing;
 
+    final future = _buildUncached(
+      devicePixelRatio: devicePixelRatio,
+      tilted: tilted,
+      color: color,
+    );
+    _cache[key] = future;
+    future.catchError((Object _) {
+      _cache.remove(key);
+      return LocationPuckImages(
+        arrow: Uint8List(0),
+        transparent: Uint8List(0),
+        shadow: Uint8List(0),
+      );
+    });
+    return future;
+  }
+
+  static Future<LocationPuckImages> _buildUncached({
+    required double devicePixelRatio,
+    required bool tilted,
+    required ui.Color color,
+  }) async {
     final logicalSize = tilted ? 92.0 : 76.0;
     final size = (logicalSize * devicePixelRatio).round();
 
     final arrow = await _drawArrow(size: size, color: color, tilted: tilted);
-    final transparent = await _drawTransparentPixel();
+    final transparent =
+        await (_transparentPixelFuture ??= _drawTransparentPixel());
     final shadow = tilted ? await _drawShadow(size: size) : transparent;
 
-    return _cache[key] = LocationPuckImages(
+    return LocationPuckImages(
       arrow: arrow,
       transparent: transparent,
       shadow: shadow,
@@ -165,7 +189,10 @@ class LocationPuckImages {
     try {
       image = await picture.toImage(size, size);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      return bytes!.buffer.asUint8List();
+      if (bytes == null) {
+        throw StateError('Failed to encode location puck arrow PNG');
+      }
+      return bytes.buffer.asUint8List();
     } finally {
       image?.dispose();
       picture.dispose();
@@ -191,7 +218,10 @@ class LocationPuckImages {
     try {
       image = await picture.toImage(size, size);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      return bytes!.buffer.asUint8List();
+      if (bytes == null) {
+        throw StateError('Failed to encode location puck shadow PNG');
+      }
+      return bytes.buffer.asUint8List();
     } finally {
       image?.dispose();
       picture.dispose();
@@ -206,7 +236,10 @@ class LocationPuckImages {
     try {
       image = await picture.toImage(1, 1);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      return bytes!.buffer.asUint8List();
+      if (bytes == null) {
+        throw StateError('Failed to encode location puck transparent PNG');
+      }
+      return bytes.buffer.asUint8List();
     } finally {
       image?.dispose();
       picture.dispose();

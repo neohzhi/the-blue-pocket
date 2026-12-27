@@ -64,6 +64,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          primary: false,
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(0, 12, 0, dynamicBottomPadding),
           children: [

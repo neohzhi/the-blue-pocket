@@ -83,6 +83,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     PortalShortcutsNotifier.pollInterval = const Duration(milliseconds: 20);
     PortalShortcutsNotifier.lateReportDelay = const Duration(milliseconds: 10);
+    PortalShortcutsNotifier.layoutSyncDebounce = const Duration(milliseconds: 20);
 
     platform = FakePortalShortcutPlatform();
     container = ProviderContainer(
@@ -97,6 +98,7 @@ void main() {
     container.dispose();
     PortalShortcutsNotifier.pollInterval = const Duration(seconds: 1);
     PortalShortcutsNotifier.lateReportDelay = const Duration(seconds: 1);
+    PortalShortcutsNotifier.layoutSyncDebounce = const Duration(milliseconds: 500);
   });
 
   test('load() reads support and what is already pinned', () async {

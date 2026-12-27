@@ -75,7 +75,16 @@ class HubLayout {
     ids
       ..removeAt(from)
       ..insert(to, id);
-    return HubLayout(order: ids, hidden: hidden, shown: shown);
+    final defaultIds = [for (final l in all) l.id];
+    final isDefaultOrder =
+        ids.length == defaultIds.length &&
+        [for (var i = 0; i < ids.length; i++) ids[i] == defaultIds[i]]
+            .every((match) => match);
+    return HubLayout(
+      order: isDefaultOrder ? const [] : ids,
+      hidden: hidden,
+      shown: shown,
+    );
   }
 
   /// Shows or hides [id]. Hiding the last visible link is refused (returns this).

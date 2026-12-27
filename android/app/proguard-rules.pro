@@ -16,7 +16,7 @@
 # No extra -keep needed unless a specific Mapbox-related class shows up
 # missing in a release-only crash.
 
-# home_widget — HomeWidgetBackgroundReceiver / HomeWidgetBackgroundService
+# home_widget — HomeWidgetBackgroundReceiver / HomeWidgetBackgroundWorker
 # and this app's own BusWidgetProvider (AppWidgetProvider, which itself
 # extends BroadcastReceiver) are referenced by fully-qualified string from
 # AndroidManifest.xml, which R8 can't see into.

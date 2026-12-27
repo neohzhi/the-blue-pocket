@@ -204,12 +204,25 @@ class ReminderScheduler {
     });
   }
 
+DateTime _asUtcWallClock(DateTime d) => d.isUtc
+    ? d
+    : DateTime.utc(
+        d.year,
+        d.month,
+        d.day,
+        d.hour,
+        d.minute,
+        d.second,
+        d.millisecond,
+        d.microsecond,
+      );
+
   Future<bool> _scheduleIfFuture(
     _DesiredNotification item,
     bool exact,
     ReminderTexts texts,
   ) async {
-    final before = _now?.call();
+    final before = _now == null ? null : _asUtcWallClock(_now());
     if (before != null && !item.at.isAfter(before)) return false;
     try {
       await _gateway.schedule(
@@ -224,7 +237,7 @@ class ReminderScheduler {
       return true;
     } on ArgumentError {
       // Only skip if the clock crossed this item's fire time mid-sync.
-      final after = _now?.call();
+      final after = _now == null ? null : _asUtcWallClock(_now());
       if (after != null && !item.at.isAfter(after)) return false;
       rethrow;
     }

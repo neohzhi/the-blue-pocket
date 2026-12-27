@@ -98,10 +98,13 @@ class TransitSelectionNotifier extends Notifier<TransitSelection> {
     _set(TransitSelection(zone: state.zone, routeId: routeId));
   }
 
+  Future<void> _writeTail = Future<void>.value();
+
   void _set(TransitSelection next) {
     if (state == next) return;
     state = next;
-    _persist(next);
+    final run = _writeTail.then((_) => _persist(next));
+    _writeTail = run.then<void>((_) {}, onError: (Object _) {});
   }
 
   Future<void> _persist(TransitSelection value) async {
