@@ -538,42 +538,42 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                   color: scheme.primary,
                                   size: 22,
                                 ),
-                          title: _buildHighlightedText(
-                            label,
-                            _resultsQuery,
-                            (textTheme.bodyMedium ??
-                                    const TextStyle(fontSize: 14))
-                                .copyWith(
-                                  fontWeight: FontWeight.w400,
-                                  color: scheme.onSurface,
+                                title: _buildHighlightedText(
+                                  label,
+                                  _resultsQuery,
+                                  (textTheme.bodyMedium ??
+                                          const TextStyle(fontSize: 14))
+                                      .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        color: scheme.onSurface,
+                                      ),
                                 ),
+                                subtitle: Text(
+                                  isCurrentCampus
+                                      ? '$categoryName • '
+                                            '$campusName '
+                                            '${t('map_search_current_suffix')}'
+                                      : '$categoryName • '
+                                            '$campusName',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      (textTheme.bodySmall ??
+                                              const TextStyle(fontSize: 12))
+                                          .copyWith(
+                                            color: isCurrentCampus
+                                                ? currentCampusColor
+                                                : scheme.onSurfaceVariant,
+                                            fontWeight: isCurrentCampus
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            letterSpacing: 0.4,
+                                          ),
+                                ),
+                                onTap: () => _selectResult(result),
+                              );
+                            },
                           ),
-                          subtitle: Text(
-                            isCurrentCampus
-                                ? '$categoryName • '
-                                      '$campusName '
-                                      '${t('map_search_current_suffix')}'
-                                : '$categoryName • '
-                                      '$campusName',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                (textTheme.bodySmall ??
-                                        const TextStyle(fontSize: 12))
-                                    .copyWith(
-                                      color: isCurrentCampus
-                                          ? currentCampusColor
-                                          : scheme.onSurfaceVariant,
-                                      fontWeight: isCurrentCampus
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      letterSpacing: 0.4,
-                                    ),
-                          ),
-                          onTap: () => _selectResult(result),
-                        );
-                      },
-                    ),
                   ),
                 ),
               );

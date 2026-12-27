@@ -45,7 +45,7 @@ class LegalScreen extends ConsumerWidget {
                     iconColor: UniMapAccents.teal,
                     label: t('legal_privacy_policy'),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => const PrivacyPolicyScreen(),
                       ),
                     ),
@@ -56,7 +56,7 @@ class LegalScreen extends ConsumerWidget {
                     iconColor: UniMapAccents.blue,
                     label: t('legal_terms'),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => const TermsOfServiceScreen(),
                       ),
                     ),
@@ -67,7 +67,9 @@ class LegalScreen extends ConsumerWidget {
                     iconColor: UniMapAccents.gold,
                     label: t('legal_licenses'),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const LicensesScreen()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LicensesScreen(),
+                      ),
                     ),
                   ),
                 ],

@@ -799,7 +799,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       final tappedPoi = await _poiNearTap(localPosition);
       if (tappedPoi == null || !mounted || _isPoiSheetOpen) return;
 
-      HapticFeedback.selectionClick();
+      unawaited(HapticFeedback.selectionClick());
 
       _fireAndForget(_showActiveSearchPin(tappedPoi), 'show search pin');
       _fireAndForget(
@@ -864,9 +864,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (candidates.contains(poi)) continue;
 
       candidates.add(poi);
-      points.add(
-        Point(coordinates: Position(lng.toDouble(), lat.toDouble())),
-      );
+      points.add(Point(coordinates: Position(lng.toDouble(), lat.toDouble())));
     }
 
     if (candidates.isEmpty) return null;
@@ -1158,7 +1156,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         }
       }
 
-      await showGlassModalBottomSheet(
+      await showGlassModalBottomSheet<void>(
         context: context,
         barrierColor: Colors.black.withValues(alpha: kPoiSheetScrimAlpha),
         sheetAnimationStyle: reducedMotion
@@ -1250,7 +1248,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     const double breathingRoom = 16.0;
     const double minVisibleBand = 96.0;
 
-    final double topPadding =
+    const double topPadding =
         kSearchBarTopOffset +
         kSearchBarCollapsedHeight +
         kQuickChipsHeight +
@@ -1554,7 +1552,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final t = ref.read(localeProvider.notifier).t;
 
     try {
-      _serviceStatusSub?.cancel();
+      unawaited(_serviceStatusSub?.cancel());
       _serviceStatusSub = null;
 
       _viewportController.moveTo(

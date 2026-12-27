@@ -32,12 +32,12 @@ ClassEntry _class(String key) => ClassEntry(
   room: 'DK 3',
 );
 
-final _index = TimetableIndex([
+const _index = TimetableIndex([
   SemesterEntry(
     id: 'S2',
     label: 'Semester 2',
     programmes: [
-      const ProgrammeEntry(
+      ProgrammeEntry(
         code: 'EE',
         file: 'ee.json',
         groups: [GroupSummary(id: 'G2', label: 'Group 2')],
@@ -344,7 +344,7 @@ void main() {
         semesterId: 'S9',
         programme: 'EE',
         groupId: 'G2',
-      ), TimetableOverrides(selectionId: 'S9|EE|G2'));
+      ), const TimetableOverrides(selectionId: 'S9|EE|G2'));
       await expectRefused(
         tester,
         () async => _file(unknown),
@@ -360,7 +360,7 @@ void main() {
         semesterId: 'S2',
         programme: 'EE',
         groupId: 'G7',
-      ), TimetableOverrides(selectionId: 'S2|EE|G7'));
+      ), const TimetableOverrides(selectionId: 'S2|EE|G7'));
       await expectRefused(
         tester,
         () async => _file(missing),

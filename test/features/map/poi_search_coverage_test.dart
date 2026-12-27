@@ -56,9 +56,12 @@ void main() {
     expect(baseRanges.single.textInside(word), 'நூ');
   });
 
-  test('searchHighlightRanges falls back to compact match for partial tokens', () {
-    final ranges = searchHighlightRanges('PFI1', 'pfi 1');
-    expect(ranges, hasLength(1));
-    expect(ranges.single.textInside('PFI1'), 'PFI1');
-  });
+  test(
+    'searchHighlightRanges falls back to compact match for partial tokens',
+    () {
+      final ranges = searchHighlightRanges('PFI1', 'pfi 1');
+      expect(ranges, hasLength(1));
+      expect(ranges.single.textInside('PFI1'), 'PFI1');
+    },
+  );
 }

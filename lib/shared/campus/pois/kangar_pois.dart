@@ -11,7 +11,7 @@ final List<PoiMarker> kangarCityPois = [
     PoiCategory.services,
     flutterIcon: Icons.business_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:30 AM - 4:30 PM',
@@ -24,7 +24,7 @@ final List<PoiMarker> kangarCityPois = [
     PoiCategory.services,
     flutterIcon: Icons.house_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:00 AM - 5:00 PM',

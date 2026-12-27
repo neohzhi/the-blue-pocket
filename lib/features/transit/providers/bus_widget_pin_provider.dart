@@ -109,7 +109,10 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
   /// Starts pinning [route]. Pre-writes the snapshot before opening the OS pin
   /// dialog so launchers that jump directly to the Home Screen render the live
   /// route immediately on placement, and rolls back if the prompt is cancelled.
-  Future<BusWidgetPinOutcome> startPin(RouteDefinition route, Translate t) async {
+  Future<BusWidgetPinOutcome> startPin(
+    RouteDefinition route,
+    Translate t,
+  ) async {
     if (state.isAwaiting) return BusWidgetPinOutcome.busy;
 
     final alreadyPlaced = await _platform.hasPlacedWidget();

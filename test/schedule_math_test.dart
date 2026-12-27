@@ -184,10 +184,9 @@ void main() {
           wangUlu,
           DateTime.utc(2026, 12, 12, 0, 0),
         );
-        expect(
-          atMidnight.carryoverDepartures,
-          [DateTime.utc(2026, 12, 11, 23, 0)],
-        );
+        expect(atMidnight.carryoverDepartures, [
+          DateTime.utc(2026, 12, 11, 23, 0),
+        ]);
         expect(atMidnight.lastBus, isNull);
         expect(atMidnight.lastBusCompleted, isFalse);
       },

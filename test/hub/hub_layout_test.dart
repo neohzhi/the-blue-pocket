@@ -6,7 +6,7 @@ import 'package:the_blue_pocket/features/hub/layout/hub_layout.dart';
 List<String> ids(List<PortalLink> links) => [for (final l in links) l.id];
 
 void main() {
-  final all = kAcademicLinks;
+  const all = kAcademicLinks;
   final defaultOrder = ids(all);
   // What a fresh install shows: everything except links hidden by default.
   final defaultVisible = ids([
@@ -61,7 +61,7 @@ void main() {
     'links added or removed by an app update merge in without migration',
     () {
       // "ghost" no longer exists; everything not listed keeps its default place after.
-      final stored = HubLayout(order: ['library', 'ghost', 'osi']);
+      const stored = HubLayout(order: ['library', 'ghost', 'osi']);
       final result = ids(stored.ordered(all));
 
       expect(result.take(2), ['library', 'osi']);
@@ -71,7 +71,7 @@ void main() {
   );
 
   test('a repeated id in storage is only used once', () {
-    final result = ids(HubLayout(order: ['osi', 'osi']).ordered(all));
+    final result = ids(const HubLayout(order: ['osi', 'osi']).ordered(all));
     expect(result.where((id) => id == 'osi').length, 1);
   });
 

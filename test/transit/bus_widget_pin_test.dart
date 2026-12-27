@@ -102,18 +102,21 @@ void main() {
     },
   );
 
-  test('rolls back staged snapshot when pin prompt times out cancelled', () async {
-    final container = makeContainer();
-    final route = allRoutes.first;
+  test(
+    'rolls back staged snapshot when pin prompt times out cancelled',
+    () async {
+      final container = makeContainer();
+      final route = allRoutes.first;
 
-    await container.read(busWidgetPinProvider.notifier).startPin(route, tr);
-    expect(platform.pushCount, 1);
+      await container.read(busWidgetPinProvider.notifier).startPin(route, tr);
+      expect(platform.pushCount, 1);
 
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+      await Future<void>.delayed(const Duration(milliseconds: 220));
 
-    expect(container.read(busWidgetPinProvider).isAwaiting, isFalse);
-    expect(container.read(pinnedRouteProvider).routeId, isNull);
-    expect(platform.clearCount, 1);
-    expect(container.read(busWidgetPinProvider).lastEvent?.placed, isFalse);
-  });
+      expect(container.read(busWidgetPinProvider).isAwaiting, isFalse);
+      expect(container.read(pinnedRouteProvider).routeId, isNull);
+      expect(platform.clearCount, 1);
+      expect(container.read(busWidgetPinProvider).lastEvent?.placed, isFalse);
+    },
+  );
 }

@@ -52,12 +52,12 @@ class _Selected extends TimetableSelectionNotifier {
   TimetableSelection? build() => seed;
 }
 
-final _index = TimetableIndex([
+const _index = TimetableIndex([
   SemesterEntry(
     id: 'S1',
     label: 'Semester 1',
     programmes: [
-      const ProgrammeEntry(
+      ProgrammeEntry(
         code: 'CE',
         file: 'ce.json',
         groups: [GroupSummary(id: 'G1', label: 'Group 1')],

@@ -141,122 +141,129 @@ class StopRow extends ConsumerWidget {
               return ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Stack(
-                children: [
-                  // Timeline gutter: a slot exactly one name-line tall holding the
-                  // dot, then the connector filling the rest of the row.
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: dotSize,
-                    child: Column(
-                      children: [
-                        _FirstLineSlot(
-                          style: nameStyle,
-                          strut: _nameStrut,
-                          children: [
-                            // Lower half of the slot: dot centre to slot bottom.
-                            if (!isLast)
-                              Positioned.fill(
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: FractionallySizedBox(
-                                    heightFactor: 0.5,
-                                    child: connector,
-                                  ),
-                                ),
-                              ),
-                            AnimatedStateSwitcher(
-                              stateKey: hasPassed,
-                              child: Container(
-                                key: ValueKey(hasPassed),
-                                width: dotSize,
-                                height: dotSize,
-                                decoration: BoxDecoration(
-                                  color: dotFill,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: dotColor, width: 2),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (!isLast)
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              child: connector,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(width: dotSize + gutterGap),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 18),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Timeline gutter: a slot exactly one name-line tall holding the
+                    // dot, then the connector filling the rest of the row.
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: dotSize,
+                      child: Column(
+                        children: [
+                          _FirstLineSlot(
+                            style: nameStyle,
+                            strut: _nameStrut,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    AnimatedDefaultTextStyle(
-                                      duration: animDuration,
-                                      curve: Curves.easeOutCubic,
-                                      style: nameStyle.copyWith(
-                                        color: textColor,
-                                      ),
-                                      child: Text(name, strutStyle: _nameStrut),
-                                    ),
-                                    if (stacked) ...[
-                                      const SizedBox(height: 2),
-                                      timeText,
-                                    ],
-                                    if (isFirst || isLast)
-                                      Text(
-                                        isFirst
-                                            ? t('transit_departure_point')
-                                            : t('transit_final_stop'),
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: scheme.outline,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              if (!stacked) ...[
-                                const SizedBox(width: timeGap),
-                                timeText,
-                              ],
-                              const SizedBox(width: chevronGap),
-                              _FirstLineSlot(
-                                style: nameStyle,
-                                strut: _nameStrut,
-                                children: [
-                                  AnimatedStateSwitcher(
-                                    stateKey: hasPassed,
-                                    child: Icon(
-                                      key: ValueKey(hasPassed),
-                                      Icons.chevron_right_rounded,
-                                      size: chevronSize,
-                                      color: chevronColor,
+                              // Lower half of the slot: dot centre to slot bottom.
+                              if (!isLast)
+                                Positioned.fill(
+                                  child: Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: FractionallySizedBox(
+                                      heightFactor: 0.5,
+                                      child: connector,
                                     ),
                                   ),
-                                ],
+                                ),
+                              AnimatedStateSwitcher(
+                                stateKey: hasPassed,
+                                child: Container(
+                                  key: ValueKey(hasPassed),
+                                  width: dotSize,
+                                  height: dotSize,
+                                  decoration: BoxDecoration(
+                                    color: dotFill,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: dotColor,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                        ),
+                          if (!isLast)
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: connector,
+                              ),
+                            ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(width: dotSize + gutterGap),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 18),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      AnimatedDefaultTextStyle(
+                                        duration: animDuration,
+                                        curve: Curves.easeOutCubic,
+                                        style: nameStyle.copyWith(
+                                          color: textColor,
+                                        ),
+                                        child: Text(
+                                          name,
+                                          strutStyle: _nameStrut,
+                                        ),
+                                      ),
+                                      if (stacked) ...[
+                                        const SizedBox(height: 2),
+                                        timeText,
+                                      ],
+                                      if (isFirst || isLast)
+                                        Text(
+                                          isFirst
+                                              ? t('transit_departure_point')
+                                              : t('transit_final_stop'),
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: scheme.outline,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                if (!stacked) ...[
+                                  const SizedBox(width: timeGap),
+                                  timeText,
+                                ],
+                                const SizedBox(width: chevronGap),
+                                _FirstLineSlot(
+                                  style: nameStyle,
+                                  strut: _nameStrut,
+                                  children: [
+                                    AnimatedStateSwitcher(
+                                      stateKey: hasPassed,
+                                      child: Icon(
+                                        key: ValueKey(hasPassed),
+                                        Icons.chevron_right_rounded,
+                                        size: chevronSize,
+                                        color: chevronColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               );
             },

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter/services.dart';
@@ -53,7 +55,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
   ) async {
     final t = ref.read(localeProvider.notifier).t;
     final link = ordered[from];
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     await ref.read(hubLayoutProvider.notifier).move(link.id, to);
     if (!context.mounted) return;
     _announce(

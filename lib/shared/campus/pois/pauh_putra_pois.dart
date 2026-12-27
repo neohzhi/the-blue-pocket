@@ -36,12 +36,12 @@ final List<PoiMarker> pauhPutraPois = [
     PoiCategory.services,
     flutterIcon: Icons.local_library_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:30 AM - 7:00 PM',
       ),
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_sat',
         endDayKey: 'poi_sun',
         timeString: '8:30 AM - 5:00 PM',
@@ -60,7 +60,7 @@ final List<PoiMarker> pauhPutraPois = [
     PoiCategory.services,
     flutterIcon: Icons.groups_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:00 AM - 5:00 PM',
@@ -128,7 +128,7 @@ final List<PoiMarker> pauhPutraPois = [
     flutterIcon: Icons.local_hospital_rounded,
     mapboxIcon: 'hospital',
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:00 AM - 5:00 PM',
@@ -142,7 +142,7 @@ final List<PoiMarker> pauhPutraPois = [
     flutterIcon: Icons.coffee_rounded,
     mapboxIcon: 'coffee',
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '9:00 AM - 6:00 PM',
@@ -161,7 +161,7 @@ final List<PoiMarker> pauhPutraPois = [
     PoiCategory.food,
     flutterIcon: Icons.flatware_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
         timeString: '8:00 AM - 5:00 PM',
@@ -175,7 +175,7 @@ final List<PoiMarker> pauhPutraPois = [
     PoiCategory.food,
     flutterIcon: Icons.restaurant_rounded,
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sun',
         timeString: '~ 8:00 AM - 8:00 PM ~',
@@ -190,7 +190,7 @@ final List<PoiMarker> pauhPutraPois = [
     flutterIcon: Icons.coffee_rounded,
     mapboxIcon: 'coffee',
     operatingHours: [
-      PoiHours(
+      const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sat',
         timeString: '9:00 AM - 6:00 PM',
@@ -221,7 +221,7 @@ final List<PoiMarker> pauhPutraPois = [
     Position(100.360692, 6.461256),
     PoiCategory.food,
     operatingHours: [
-      PoiHours(startDayKey: 'poi_mon', timeString: '4:00 PM - 9:00 PM'),
+      const PoiHours(startDayKey: 'poi_mon', timeString: '4:00 PM - 9:00 PM'),
     ],
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
   ),

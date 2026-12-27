@@ -59,3 +59,9 @@
 # path. Safe to silence rather than keep, since nothing calls it at
 # runtime. See https://github.com/flutter/flutter/issues/165646.
 -dontwarn com.google.android.play.core.**
+-dontwarn io.flutter.embedding.engine.deferredcomponents.**
+
+# Keep line numbers so crash stack traces from Play Console stay readable.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+

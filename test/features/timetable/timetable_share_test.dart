@@ -316,7 +316,7 @@ void main() {
     });
 
     test('accepts a 98-character official room name and trims blank rooms', () {
-      final longRoom =
+      const longRoom =
           'FKTM - A3 (C) - MAKMAL ERGONOMIK & METROLOGI - MAKMAL PENGUKURAN (CMM, SEM, HARDNESS, S.ROUGHNESS)';
       final decoded = decodeSharedTimetable(
         jsonEncode(
@@ -336,7 +336,7 @@ void main() {
 
     test('changesApplySanely rejects insane edits even when hidden', () {
       final official = [
-        ClassEntry(
+        const ClassEntry(
           key: 'A|1|600',
           day: 1,
           start: 600,
@@ -346,9 +346,9 @@ void main() {
           kind: ClassKind.lecture,
         ),
       ];
-      final changes = TimetableOverrides(
+      const changes = TimetableOverrides(
         selectionId: 's|p|g',
-        edits: {'A|1|600': const ClassPatch(end: 300)},
+        edits: {'A|1|600': ClassPatch(end: 300)},
         hidden: {'A|1|600'},
       );
       expect(changesApplySanely(official, changes), isFalse);

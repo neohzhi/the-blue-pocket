@@ -28,7 +28,8 @@ Future<PortalShortcutSpec> _fakeSpec(PortalLink link, Translate t) async =>
 
 class _PinnedRouteStub extends PinnedRouteNotifier {
   @override
-  PinnedRouteState build() => const PinnedRouteState(routeId: 'pauh_putra_uniciti');
+  PinnedRouteState build() =>
+      const PinnedRouteState(routeId: 'pauh_putra_uniciti');
 }
 
 Future<FakePortalShortcutPlatform> _pump(

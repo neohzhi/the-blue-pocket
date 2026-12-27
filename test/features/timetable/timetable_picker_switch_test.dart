@@ -36,12 +36,12 @@ ClassEntry _class(String key, {String room = 'DK 3'}) => ClassEntry(
 const _newSelection = (semesterId: 'S2', programme: 'EE', groupId: 'G2');
 const _oldSelection = (semesterId: 'S1', programme: 'CE', groupId: 'G1');
 
-final _index = TimetableIndex([
+const _index = TimetableIndex([
   SemesterEntry(
     id: 'S2',
     label: 'Semester 2',
     programmes: [
-      const ProgrammeEntry(
+      ProgrammeEntry(
         code: 'EE',
         file: 'ee.json',
         groups: [GroupSummary(id: 'G2', label: 'Group 2')],

@@ -92,9 +92,9 @@ void main() {
     });
 
     test('changes for a class that is gone are ignored, not lost', () {
-      final overrides = TimetableOverrides(
+      const overrides = TimetableOverrides(
         selectionId: _id,
-        edits: {'GONE|1|480': const ClassPatch(name: 'x')},
+        edits: {'GONE|1|480': ClassPatch(name: 'x')},
         hidden: {'ALSO-GONE|1|480'},
       );
       expect(applyOverrides([a], overrides), hasLength(1));
@@ -162,7 +162,7 @@ void main() {
 
     test('a cleared room differs, an unset one does not', () {
       expect(changedFields(a, _edit(a, room: null)), [ClassField.room]);
-      final noRoom = ClassEntry(
+      const noRoom = ClassEntry(
         key: 'N|1|480',
         day: 1,
         start: 480,
