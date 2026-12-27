@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,9 +80,23 @@ void main() {
   String tr(String key, [Map<String, String>? params]) =>
       translateKey(AppLanguage.en, key, params);
 
+  Future<void> waitUntilSettled(ProviderContainer container) async {
+    if (!container.read(busWidgetPinProvider).isAwaiting) return;
+    final done = Completer<void>();
+    final sub = container.listen(busWidgetPinProvider, (_, next) {
+      if (!next.isAwaiting && !done.isCompleted) done.complete();
+    });
+    try {
+      await done.future.timeout(const Duration(seconds: 5));
+    } finally {
+      sub.close();
+    }
+  }
+
   test(
     'stages snapshot before requestPin and confirms via polling without resume',
     () async {
+      BusWidgetPinNotifier.giveUpAfter = const Duration(seconds: 5);
       final container = makeContainer();
       final route = allRoutes.first;
 
@@ -92,7 +108,7 @@ void main() {
       expect(container.read(busWidgetPinProvider).awaitingRouteId, route.id);
 
       platform.placed = true;
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await waitUntilSettled(container);
 
       expect(container.read(busWidgetPinProvider).isAwaiting, isFalse);
       expect(container.read(pinnedRouteProvider).routeId, route.id);
@@ -111,7 +127,7 @@ void main() {
       await container.read(busWidgetPinProvider.notifier).startPin(route, tr);
       expect(platform.pushCount, 1);
 
-      await Future<void>.delayed(const Duration(milliseconds: 220));
+      await waitUntilSettled(container);
 
       expect(container.read(busWidgetPinProvider).isAwaiting, isFalse);
       expect(container.read(pinnedRouteProvider).routeId, isNull);

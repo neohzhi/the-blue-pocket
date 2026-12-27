@@ -120,6 +120,7 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
 
     if (alreadyPlaced) {
       await ref.read(pinnedRouteProvider.notifier).pin(route.id);
+      if (!ref.mounted) return BusWidgetPinOutcome.busy;
       await _platform.markPlaced();
       return BusWidgetPinOutcome.pinnedExisting;
     }
@@ -187,6 +188,7 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
 
       if (placed) {
         await ref.read(pinnedRouteProvider.notifier).pin(routeId);
+        if (!ref.mounted) return;
         await _platform.markPlaced();
       } else if (ref.read(pinnedRouteProvider).routeId == null) {
         // User cancelled or timed out with nothing pinned: roll back staged snapshot.
