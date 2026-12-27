@@ -43,6 +43,7 @@ class HubScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          primary: false,
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, 4, 16, dynamicBottomPadding),
           children: [

@@ -9,55 +9,6 @@ import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 TimeOfDay _t(int h, int m) => TimeOfDay(hour: h, minute: m);
 
 void main() {
-  group('bracketingDepartures', () {
-    final schedule = [_t(7, 30), _t(8, 0), _t(8, 30), _t(17, 0)];
-
-    test('before the first bus: no last, next is the first', () {
-      final (last, next) = bracketingDepartures(schedule, _t(6, 0));
-      expect(last, isNull);
-      expect(next, _t(7, 30));
-    });
-
-    test('exactly at a departure counts as that bus having left', () {
-      final (last, next) = bracketingDepartures(schedule, _t(8, 0));
-      expect(last, _t(8, 0));
-      expect(next, _t(8, 30));
-    });
-
-    test('between buses', () {
-      final (last, next) = bracketingDepartures(schedule, _t(12, 10));
-      expect(last, _t(8, 30));
-      expect(next, _t(17, 0));
-    });
-
-    test('after the last bus: no next', () {
-      final (last, next) = bracketingDepartures(schedule, _t(23, 59));
-      expect(last, _t(17, 0));
-      expect(next, isNull);
-    });
-
-    test('empty schedule', () {
-      final (last, next) = bracketingDepartures(const [], _t(10, 0));
-      expect(last, isNull);
-      expect(next, isNull);
-    });
-  });
-
-  group('hasRouteStopPassed', () {
-    test('not passed before the bus departs', () {
-      expect(hasRouteStopPassed(_t(8, 0), 0, _t(7, 59)), isFalse);
-    });
-
-    test('first stop (offset 0) passes at departure', () {
-      expect(hasRouteStopPassed(_t(8, 0), 0, _t(8, 0)), isTrue);
-    });
-
-    test('stop is reached exactly at its offset', () {
-      expect(hasRouteStopPassed(_t(8, 0), 5, _t(8, 4)), isFalse);
-      expect(hasRouteStopPassed(_t(8, 0), 5, _t(8, 5)), isTrue);
-    });
-  });
-
   group('time helpers', () {
     test('addMinutesToTimeOfDay wraps past midnight', () {
       expect(addMinutesToTimeOfDay(_t(23, 50), 20), _t(0, 10));
@@ -89,6 +40,7 @@ void main() {
       expect(campus.hour, 4);
       expect(campus.minute, 30);
       expect(campus.weekday, DateTime.thursday);
+      expect(campus.isUtc, isTrue);
     });
   });
 
@@ -147,7 +99,7 @@ void main() {
       expect(ids.toSet().length, ids.length);
     });
 
-    test('schedules are sorted (required by bracketingDepartures)', () {
+    test('schedules are sorted', () {
       for (final route in allRoutes) {
         for (final day in [wednesday, friday]) {
           final schedule = route.getSchedule(day);
@@ -185,15 +137,18 @@ void main() {
       // 2026-12-12 is Saturday (follows Friday 23:00 departure).
       final active = resolveScheduleState(
         uniciti,
-        DateTime(2026, 12, 12, 0, 5),
+        DateTime.utc(2026, 12, 12, 0, 5),
       );
       expect(active.hasTodayService, isFalse);
       expect(active.isCarryover, isTrue);
-      expect(active.lastBus, DateTime(2026, 12, 11, 23, 0));
+      expect(active.lastBus, DateTime.utc(2026, 12, 11, 23, 0));
       expect(active.lastBusCompleted, isFalse);
       expect(active.nextBus, isNull);
 
-      final done = resolveScheduleState(uniciti, DateTime(2026, 12, 12, 0, 20));
+      final done = resolveScheduleState(
+        uniciti,
+        DateTime.utc(2026, 12, 12, 0, 20),
+      );
       expect(done.hasTodayService, isFalse);
       expect(done.isCarryover, isFalse);
       expect(done.lastBus, isNull);
@@ -207,12 +162,12 @@ void main() {
         // 2026-12-08 is Tuesday.
         final state = resolveScheduleState(
           uniciti,
-          DateTime(2026, 12, 8, 0, 20),
+          DateTime.utc(2026, 12, 8, 0, 20),
         );
         expect(state.hasTodayService, isTrue);
         expect(state.isCarryover, isFalse);
         expect(state.lastBus, isNull);
-        expect(state.nextBus, DateTime(2026, 12, 8, 12, 30));
+        expect(state.nextBus, DateTime.utc(2026, 12, 8, 12, 30));
       },
     );
 
@@ -221,28 +176,31 @@ void main() {
       () {
         final beforeMidnight = resolveScheduleState(
           wangUlu,
-          DateTime(2026, 12, 11, 23, 59),
+          DateTime.utc(2026, 12, 11, 23, 59),
         );
         expect(beforeMidnight.lastBusCompleted, isFalse);
 
         final atMidnight = resolveScheduleState(
           wangUlu,
-          DateTime(2026, 12, 12, 0, 0),
+          DateTime.utc(2026, 12, 12, 0, 0),
         );
-        expect(atMidnight.carryoverDepartures, [DateTime(2026, 12, 11, 23, 0)]);
+        expect(
+          atMidnight.carryoverDepartures,
+          [DateTime.utc(2026, 12, 11, 23, 0)],
+        );
         expect(atMidnight.lastBus, isNull);
         expect(atMidnight.lastBusCompleted, isFalse);
       },
     );
 
     test('hasDepartureStopPassed handles midnight wraparound', () {
-      final dep = DateTime(2026, 12, 11, 23, 0);
+      final dep = DateTime.utc(2026, 12, 11, 23, 0);
       expect(
-        hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 19)),
+        hasDepartureStopPassed(dep, 80, DateTime.utc(2026, 12, 12, 0, 19)),
         isFalse,
       );
       expect(
-        hasDepartureStopPassed(dep, 80, DateTime(2026, 12, 12, 0, 20)),
+        hasDepartureStopPassed(dep, 80, DateTime.utc(2026, 12, 12, 0, 20)),
         isTrue,
       );
     });

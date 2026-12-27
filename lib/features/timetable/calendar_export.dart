@@ -46,6 +46,15 @@ String buildTimetableCalendar({
   final ordered = [...classes]
     ..sort((a, b) => a.day != b.day ? a.day - b.day : a.start - b.start);
 
+  // Detect any collisions among ASCII keys whose separators fold to `-`, and
+  // append a deterministic hash only when colliding so normal keys keep
+  // stable UIDs across re-exports.
+  final baseCounts = <String, int>{};
+  for (final c in ordered) {
+    final id = _uid(c.key);
+    baseCounts[id] = (baseCounts[id] ?? 0) + 1;
+  }
+
   final lines = <String>[
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -56,10 +65,22 @@ String buildTimetableCalendar({
     'X-WR-TIMEZONE:$_tzid',
     ..._timezone,
     for (final c in ordered)
-      ..._event(c, firstDay, stamp.toUtc(), weeks, describe?.call(c)),
+      ..._event(
+        c,
+        firstDay,
+        stamp.toUtc(),
+        weeks,
+        describe?.call(c),
+        _resolvedUid(c.key, baseCounts),
+      ),
     'END:VCALENDAR',
   ];
   return '${lines.map(_fold).join(_crlf)}$_crlf';
+}
+
+String _resolvedUid(String key, Map<String, int> baseCounts) {
+  final id = _uid(key);
+  return (baseCounts[id] ?? 0) > 1 ? '$id-${_fnv1aHex(key)}' : id;
 }
 
 List<String> _event(
@@ -68,12 +89,13 @@ List<String> _event(
   DateTime stamp,
   int? weeks,
   String? description,
+  String uid,
 ) {
   final day = firstDay.add(Duration(days: (c.day - firstDay.weekday) % 7));
   final room = c.room;
   return [
     'BEGIN:VEVENT',
-    'UID:${_uid(c.key)}@thebluepocket.app',
+    'UID:$uid@thebluepocket.app',
     'DTSTAMP:${_utc(stamp)}',
     'DTSTART;TZID=$_tzid:${_local(day, c.start)}',
     'DTEND;TZID=$_tzid:${_local(day, c.end)}',

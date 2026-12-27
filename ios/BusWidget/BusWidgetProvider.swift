@@ -110,6 +110,12 @@ struct BusWidgetProvider: TimelineProvider {
                         ))
                     }
                 }
+                // Missing/unreadable App Group storage (e.g. Before First Unlock after
+                // reboot) must retry instead of locking on `.never`; only an explicit
+                // `"false"` written on unpin should stop reloading.
+                if store.string(BusWidgetKeys.hasPin).isEmpty {
+                    return Timeline(entries: entries, policy: .after(now.addingTimeInterval(Self.idleBackoff)))
+                }
                 return Timeline(entries: entries, policy: .never)
             }
             if next >= horizonEnd || entries.count >= maxEntries {

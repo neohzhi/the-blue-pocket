@@ -11,6 +11,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.concurrent.Executors
 
 /**
  * Hands Dart a timetable file that another app opened with Blue Pocket ("Open with"), as bytes.
@@ -22,6 +23,10 @@ internal class SharedTimetableChannel(private val activity: Activity) {
     private var dartReady = false
     private var pending: ByteArray? = null
     private var initialStarted = false
+    private var readSequence = 0L
+    private val readExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread(runnable, "shared-timetable-read").apply { isDaemon = true }
+    }
 
     fun register(flutterEngine: FlutterEngine) {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
@@ -69,19 +74,20 @@ internal class SharedTimetableChannel(private val activity: Activity) {
             deliver(null)
             return
         }
-        Thread {
+        val seq = ++readSequence
+        val appContext = activity.applicationContext
+        readExecutor.execute {
             val data = try {
-                activity.contentResolver.openInputStream(uri)?.use { it.readUpTo(MAX_BYTES) }
+                appContext.contentResolver.openInputStream(uri)?.use { it.readUpTo(MAX_BYTES) }
             } catch (e: Exception) {
                 null
             }
             activity.runOnUiThread {
-                if (!activity.isFinishing && !activity.isDestroyed) deliver(data ?: ByteArray(0))
+                if (seq == readSequence && !activity.isFinishing && !activity.isDestroyed) {
+                    deliver(data ?: ByteArray(0))
+                }
             }
-        }.apply {
-            isDaemon = true
-            name = "shared-timetable-read"
-        }.start()
+        }
     }
 
     private fun InputStream.readUpTo(limit: Int): ByteArray {

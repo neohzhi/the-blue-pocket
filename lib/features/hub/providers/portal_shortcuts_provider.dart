@@ -50,6 +50,9 @@ enum PortalPinOutcome {
 
 @immutable
 class PortalShortcutsState {
+  /// Whether [load] has completed at least once.
+  final bool loaded;
+
   /// Whether this device can pin shortcuts at all. Gates every pin affordance.
   final bool supported;
 
@@ -60,16 +63,19 @@ class PortalShortcutsState {
   final Set<String> awaiting;
 
   const PortalShortcutsState({
+    this.loaded = false,
     this.supported = false,
     this.pinned = const {},
     this.awaiting = const {},
   });
 
   PortalShortcutsState copyWith({
+    bool? loaded,
     bool? supported,
     Set<String>? pinned,
     Set<String>? awaiting,
   }) => PortalShortcutsState(
+    loaded: loaded ?? this.loaded,
     supported: supported ?? this.supported,
     pinned: pinned ?? this.pinned,
     awaiting: awaiting ?? this.awaiting,
@@ -95,9 +101,18 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
   @visibleForTesting
   static Duration giveUpAfter = const Duration(seconds: 30);
 
+  /// Debounce before pushing Hub layout edits to Android ShortcutManager.
+  @visibleForTesting
+  static Duration layoutSyncDebounce = const Duration(milliseconds: 500);
+
   final Map<String, Completer<PortalPinOutcome>> _pending = {};
   Timer? _poll;
   Timer? _giveUp;
+  Timer? _layoutSyncTimer;
+  Future<void>? _loadInFlight;
+  bool _loadAgain = false;
+  int _pinMutationVersion = 0;
+  int _requestToken = 0;
   bool _leftForeground = false;
   bool _disposed = false;
 
@@ -109,11 +124,12 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
     WidgetsBinding.instance.addObserver(this);
     // The app icon's long-press shortcuts mirror the user's Hub order and choices.
     ref.listen(hubLayoutProvider, (previous, next) {
-      if (previous != next) unawaited(syncDefinitions());
+      if (previous != next) _scheduleLayoutSync();
     });
     ref.onDispose(() {
       _disposed = true;
       WidgetsBinding.instance.removeObserver(this);
+      _layoutSyncTimer?.cancel();
       _stopTimers();
       for (final c in _pending.values) {
         if (!c.isCompleted) c.complete(PortalPinOutcome.dismissed);
@@ -123,12 +139,45 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
     return const PortalShortcutsState();
   }
 
+  void _scheduleLayoutSync() {
+    _layoutSyncTimer?.cancel();
+    _layoutSyncTimer = Timer(layoutSyncDebounce, () {
+      if (!_disposed) unawaited(syncDefinitions());
+    });
+  }
+
   /// Reads platform support and what is already pinned. Safe to call repeatedly.
-  Future<void> load() async {
-    final supported = await _platform.isPinSupported();
-    final pinned = supported ? await _platform.pinnedIds() : <String>{};
-    if (_disposed) return;
-    state = state.copyWith(supported: supported, pinned: pinned);
+  Future<void> load() {
+    if (_loadInFlight != null) {
+      _loadAgain = true;
+      return _loadInFlight!;
+    }
+    final run = () async {
+      try {
+        do {
+          _loadAgain = false;
+          final mutationBefore = _pinMutationVersion;
+          final supported = await _platform.isPinSupported();
+          final pinned = supported ? await _platform.pinnedIds() : <String>{};
+          if (_disposed) return;
+          // If a pin completed while load() was in flight, keep the newer pinned set
+          // and loop once more to reconcile with the platform.
+          if (mutationBefore != _pinMutationVersion) {
+            _loadAgain = true;
+            continue;
+          }
+          state = state.copyWith(
+            loaded: true,
+            supported: supported,
+            pinned: pinned,
+          );
+        } while (_loadAgain && !_disposed);
+      } finally {
+        _loadInFlight = null;
+      }
+    }();
+    _loadInFlight = run;
+    return run;
   }
 
   /// Asks the launcher to pin [link]. Completes once the outcome is known.
@@ -136,7 +185,12 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
     if (!state.supported) return PortalPinOutcome.unsupported;
     if (state.awaiting.isNotEmpty) return PortalPinOutcome.busy;
 
-    // Marked before any await so a double tap can't start two requests.
+    final token = ++_requestToken;
+    final completer = Completer<PortalPinOutcome>();
+    _pending[link.id] = completer;
+
+    // Marked before any await so a double tap can't start two requests and an
+    // early inactive->resumed transition still sees _pending.
     state = state.copyWith(awaiting: {...state.awaiting, link.id});
     _leftForeground = false;
 
@@ -144,22 +198,29 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
       final spec = await ref.read(portalSpecBuilderProvider)(link, t);
       final started = await _platform.requestPin(spec);
       if (!started) {
+        _pending.remove(link.id);
         _clearAwaiting(link.id);
         return PortalPinOutcome.failed;
       }
     } catch (e, st) {
       debugPrint('requestPin(${link.id}) failed: $e\n$st');
+      _pending.remove(link.id);
       _clearAwaiting(link.id);
       return PortalPinOutcome.failed;
     }
 
-    if (_disposed) return PortalPinOutcome.dismissed;
+    if (_disposed) {
+      _pending.remove(link.id);
+      return PortalPinOutcome.dismissed;
+    }
 
-    final completer = Completer<PortalPinOutcome>();
-    _pending[link.id] = completer;
+    if (completer.isCompleted) return completer.future;
+
     _poll ??= Timer.periodic(pollInterval, (_) => unawaited(_checkPinned()));
     _giveUp?.cancel();
-    _giveUp = Timer(giveUpAfter, () => _finishAll(PortalPinOutcome.dismissed));
+    _giveUp = Timer(giveUpAfter, () {
+      if (token == _requestToken) _finishAll(PortalPinOutcome.dismissed);
+    });
     return completer.future;
   }
 
@@ -183,20 +244,21 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
         // Only a return *after* the prompt took over counts as "the user is done".
         if (_leftForeground) {
           _leftForeground = false;
-          unawaited(_settleAfterReturn());
+          unawaited(_settleAfterReturn(_requestToken));
         }
       case AppLifecycleState.detached:
         break;
     }
   }
 
-  Future<void> _settleAfterReturn() async {
+  Future<void> _settleAfterReturn(int token) async {
     await _checkPinned();
-    if (_pending.isEmpty || _disposed) return;
+    if (_pending.isEmpty || _disposed || token != _requestToken) return;
 
     await Future<void>.delayed(lateReportDelay);
-    if (_disposed) return;
+    if (_disposed || token != _requestToken) return;
     await _checkPinned();
+    if (_disposed || token != _requestToken) return;
 
     // Back in the app and still not pinned: the user declined.
     _finishAll(PortalPinOutcome.dismissed);
@@ -220,6 +282,7 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
 
   void _finish(String id, PortalPinOutcome outcome) {
     final completer = _pending.remove(id);
+    if (outcome == PortalPinOutcome.added) ++_pinMutationVersion;
     if (!_disposed) {
       state = state.copyWith(
         awaiting: {...state.awaiting}..remove(id),

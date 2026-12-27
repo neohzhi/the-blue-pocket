@@ -66,7 +66,8 @@ const double kLocateButtonBottomOffset = 16.0;
 const double kCompassGapAboveLocateButton = 12.0;
 
 const double kSearchBarTopOffset = 12.0;
-const double kSearchBarCollapsedHeight = 52.0;
+const double kSearchBarCollapsedHeight = 54.0;
+const double kQuickChipsHeight = 58.0;
 
 const ({double swLng, double swLat, double neLng, double neLat}) kCampusBounds =
     (swLng: 100.10, swLat: 6.30, neLng: 100.45, neLat: 6.72);

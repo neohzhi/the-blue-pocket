@@ -91,9 +91,14 @@ internal object PortalShortcuts {
     ): Boolean {
         val sm = manager(ctx) ?: return false
         val byId = specs.associateBy { ID_PREFIX + it.id }
+        // Decode each PNG once per sync so dynamic shortcuts reuse the same Icon.
+        val icons = specs.associate { spec ->
+            spec.id to BitmapFactory.decodeByteArray(spec.iconPng, 0, spec.iconPng.size)
+                ?.let(Icon::createWithAdaptiveBitmap)
+        }
 
         // 1. Refresh pinned / dynamic shortcuts that already exist (unknown ids are ignored).
-        var ok = specs.isEmpty() || sm.updateShortcuts(specs.map { build(ctx, it, rank = null) })
+        var ok = specs.isEmpty() || sm.updateShortcuts(specs.map { build(ctx, it, icons[it.id], rank = null) })
 
         // 2. Pinned shortcuts for links this version no longer offers stop working visibly
         //    (greyed out, with an explanation) instead of silently opening nothing.
@@ -109,13 +114,19 @@ internal object PortalShortcuts {
         val dynamic = dynamicIds
             .mapNotNull { byId[ID_PREFIX + it] }
             .take(limit)
-            .mapIndexed { index, spec -> build(ctx, spec, rank = index) }
+            .mapIndexed { index, spec -> build(ctx, spec, icons[spec.id], rank = index) }
         ok = sm.setDynamicShortcuts(dynamic) && ok
 
         return ok
     }
 
-    private fun build(ctx: Context, spec: PortalShortcutSpec, rank: Int?): ShortcutInfo {
+    private fun build(
+        ctx: Context,
+        spec: PortalShortcutSpec,
+        icon: Icon? = BitmapFactory.decodeByteArray(spec.iconPng, 0, spec.iconPng.size)
+            ?.let(Icon::createWithAdaptiveBitmap),
+        rank: Int?,
+    ): ShortcutInfo {
         val intent = Intent(ctx, PortalShortcutActivity::class.java)
             .setAction(ACTION_OPEN)
             .setData(Uri.parse(spec.url))
@@ -127,9 +138,7 @@ internal object PortalShortcuts {
 
         // Full-bleed bitmap: the launcher applies its own mask, so the icon matches the user's
         // icon shape. If decoding fails the launcher falls back to the app icon.
-        BitmapFactory.decodeByteArray(spec.iconPng, 0, spec.iconPng.size)?.let {
-            builder.setIcon(Icon.createWithAdaptiveBitmap(it))
-        }
+        icon?.let(builder::setIcon)
         if (rank != null) builder.setRank(rank)
         return builder.build()
     }

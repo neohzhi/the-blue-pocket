@@ -118,4 +118,12 @@ void main() {
       expect(HubLayout.fromJson(bad).isDefault, isTrue, reason: '$bad');
     }
   });
+
+  test('moving a link away and back normalizes order to default', () {
+    final moved = const HubLayout().moved(all, all.first.id, 1);
+    expect(moved.isDefault, isFalse);
+    final back = moved.moved(all, all.first.id, 0);
+    expect(back.order, isEmpty);
+    expect(back.isDefault, isTrue);
+  });
 }

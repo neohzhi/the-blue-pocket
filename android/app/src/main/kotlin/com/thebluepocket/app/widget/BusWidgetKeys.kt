@@ -30,6 +30,7 @@ internal object BusWidgetKeys {
 
     /** Today's departures as comma-separated epoch ms, and the encoded stop list. Same for every route. */
     const val DEPARTURES_RAW = "widget_departures_raw"
+    const val WEEKLY_SCHEDULE_JSON = "widget_weekly_schedule_json"
     const val STOPS_RAW = "widget_stops_raw"
 
     const val FRIDAY_BREAK_START_EPOCH_MS = "widget_friday_break_start_epoch_ms"
@@ -46,4 +47,8 @@ internal object BusWidgetKeys {
     const val NO_SERVICE_MESSAGE = "widget_no_service_message"
     const val SERVICE_STARTS_MESSAGE = "widget_service_starts_message"
     const val SERVICE_ENDED_MESSAGE = "widget_service_ended_message"
+    const val SERVICE_STARTS_TEMPLATE = "widget_service_starts_template"
+    const val SERVICE_ENDED_TEMPLATE = "widget_service_ended_template"
+    const val NOW_SHORT = "widget_now_short"
+    const val STALE_SUFFIX = "widget_stale_suffix"
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 
 /// White or black, whichever reads better on [background].
@@ -40,6 +41,9 @@ ThemeData buildAppTheme({
         fontWeight: FontWeight.w700,
         color: scheme.onSurface,
       ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: scheme.primaryText),
     ),
     textTheme: TextTheme(
       headlineSmall: TextStyle(

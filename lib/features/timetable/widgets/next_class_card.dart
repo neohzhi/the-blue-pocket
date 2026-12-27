@@ -21,24 +21,35 @@ class NextClassCard extends ConsumerWidget {
     final t = ref.watch(translationProvider);
     final selection = ref.watch(timetableSelectionProvider);
     final group = ref.watch(selectedGroupProvider);
-    if (selection != null && (group.isLoading || group.hasError)) {
+    if (selection != null && group.isLoading) {
       return const SizedBox.shrink();
     }
 
-    final classes = ref.watch(effectiveClassesProvider);
+    final classes = group.hasError ? null : ref.watch(effectiveClassesProvider);
     final String overline;
     final String title;
     final String? subtitle;
     final String? room;
-    if (classes == null) {
+    final bool openTimetableOnTap;
+    if (selection != null && group.hasError) {
+      overline = t('timetable_title');
+      title = t('timetable_load_error');
+      subtitle = t('common_retry');
+      room = null;
+      openTimetableOnTap = true;
+    } else if (classes == null) {
       overline = t('timetable_title');
       title = selection == null
           ? t('timetable_setup_title')
           : t('timetable_stale_title');
       subtitle = selection == null ? null : t('timetable_stale_body');
       room = null;
+      openTimetableOnTap = false;
     } else {
-      final now = campusClock(ref.watch(campusTimeProvider));
+      final campusNow = TickerMode.valuesOf(context).enabled
+          ? ref.watch(campusTimeProvider)
+          : ref.read(campusTimeProvider);
+      final now = campusClock(campusNow);
       final next = nextClass(classes, now);
       overline = next?.inProgress == true
           ? t('timetable_card_now')
@@ -49,6 +60,7 @@ class NextClassCard extends ConsumerWidget {
           : '${relativeDayLabel(t, next.day, DateTime.utc(now.year, now.month, now.day))}'
                 ' · ${timeRange(context, next.entry)}';
       room = next?.entry.room;
+      openTimetableOnTap = true;
     }
 
     final theme = Theme.of(context);
@@ -66,11 +78,11 @@ class NextClassCard extends ConsumerWidget {
           if (room != null) t('timetable_room', {'room': room}),
         ].join('. '),
         onTap: () => Navigator.of(context).push(
-          classes == null
-              ? MaterialPageRoute<void>(
+          openTimetableOnTap
+              ? timetableRoute()
+              : MaterialPageRoute<void>(
                   builder: (_) => const TimetablePickerScreen(),
-                )
-              : timetableRoute(),
+                ),
         ),
         // The label above already says everything the card shows.
         child: ExcludeSemantics(

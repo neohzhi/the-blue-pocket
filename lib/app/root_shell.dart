@@ -136,12 +136,14 @@ class _RootShellState extends ConsumerState<RootShell>
       ref.read(pendingWidgetRouteProvider.notifier).set(routeId);
     }
 
+    Navigator.of(context).popUntil((route) => route.isFirst);
     ref.read(activeTabProvider.notifier).setActiveTab(kTransitTabIndex);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (_currentLaunchStage() != LaunchStage.app) return;
       _reconcilePinnedWidget();
       _rearmPeriodicRefresh();
       ref.read(reminderResyncProvider.notifier).request();
@@ -305,6 +307,7 @@ class _ConsentedServicesHostState
       ..listenManual(reminderSyncProvider, (_, _) {})
       ..listenManual<AppLanguage>(localeProvider, (previous, next) {
         if (previous != next) {
+          unawaited(ref.read(hubLayoutProvider.notifier).publishToWidgets());
           unawaited(
             ref.read(portalShortcutsProvider.notifier).syncDefinitions(),
           );

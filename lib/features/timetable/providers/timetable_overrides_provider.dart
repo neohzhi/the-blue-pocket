@@ -88,19 +88,26 @@ class TimetableOverridesNotifier extends Notifier<TimetableOverrides> {
       _set(withoutOrphans(official, _current));
 
   /// Keeps the person's version of the edited classes whose official version
-  /// changed, and stops reporting those changes.
+  /// changed, rebases them against [official], and prunes patches that now
+  /// match the official timetable (avoiding permanent no-op ghost overrides).
   Future<void> keepDrifted(List<ClassEntry> official) {
     final byKey = {for (final c in official) c.key: c};
-    return _set(
-      _current.copyWith(
-        edits: {
-          for (final e in _current.edits.entries)
-            e.key: byKey[e.key] != null && e.value.isStale(byKey[e.key]!)
-                ? e.value.withBase(byKey[e.key]!)
-                : e.value,
-        },
-      ),
-    );
+    final nextEdits = <String, ClassPatch>{};
+    for (final e in _current.edits.entries) {
+      final officialClass = byKey[e.key];
+      if (officialClass == null) {
+        nextEdits[e.key] = e.value;
+        continue;
+      }
+      final applied = e.value.apply(officialClass);
+      final rebased = ClassPatch.diff(officialClass, applied);
+      if (e.value.isStale(officialClass) || rebased == null) {
+        if (rebased != null) nextEdits[e.key] = rebased;
+      } else {
+        nextEdits[e.key] = e.value;
+      }
+    }
+    return _set(_current.copyWith(edits: nextEdits));
   }
 
   /// Drops the edits to classes whose official version changed, so the new

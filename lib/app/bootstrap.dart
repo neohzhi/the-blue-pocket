@@ -124,7 +124,8 @@ Future<void> bootstrap() async {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(
       SharedTimetableChannel.init(
-        onFile: container.read(incomingTimetableFileProvider.notifier).offer,
+        onFile: (bytes) =>
+            container.read(incomingTimetableFileProvider.notifier).offer(bytes),
       ),
     );
   });

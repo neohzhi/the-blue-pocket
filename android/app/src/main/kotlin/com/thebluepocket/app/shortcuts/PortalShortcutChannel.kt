@@ -2,12 +2,20 @@ package com.thebluepocket.app.shortcuts
 
 import android.app.Activity
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
 /** Dart's way to pin and sync Home Screen shortcuts for Student Hub portals (see [PortalShortcuts]). */
 internal class PortalShortcutChannel(private val activity: Activity) {
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val syncExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "portal-shortcut-sync").apply { isDaemon = true }
+    }
 
     fun register(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PortalShortcuts.CHANNEL)
@@ -48,7 +56,15 @@ internal class PortalShortcutChannel(private val activity: Activity) {
                         ?.filterIsInstance<String>()
                         .orEmpty()
                     val message = args?.get("disabledMessage") as? String ?: ""
-                    result.success(PortalShortcuts.sync(activity, specs, dynamicIds, message))
+                    val appContext = activity.applicationContext
+                    syncExecutor.execute {
+                        try {
+                            val ok = PortalShortcuts.sync(appContext, specs, dynamicIds, message)
+                            mainHandler.post { result.success(ok) }
+                        } catch (e: Exception) {
+                            mainHandler.post { result.error("portal_shortcut_error", e.message, null) }
+                        }
+                    }
                 }
 
                 else -> result.notImplemented()

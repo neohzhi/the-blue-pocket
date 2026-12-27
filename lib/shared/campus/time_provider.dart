@@ -35,7 +35,11 @@ final currentTimeProvider = StreamProvider.autoDispose<DateTime>((ref) {
 
   // Guard for pure-Dart ProviderContainer tests where WidgetsBinding may not be initialized.
   try {
-    lifecycleListener = AppLifecycleListener(onResume: emitAndSchedule);
+    lifecycleListener = AppLifecycleListener(
+      onPause: () => timer?.cancel(),
+      onHide: () => timer?.cancel(),
+      onResume: emitAndSchedule,
+    );
   } catch (_) {}
 
   ref.onDispose(() {
@@ -50,11 +54,12 @@ final currentTimeProvider = StreamProvider.autoDispose<DateTime>((ref) {
 /// Malaysia has no daylight saving time and is fixed at UTC+8.
 const Duration kCampusUtcOffset = Duration(hours: 8);
 
-/// Converts any instant to Malaysia wall-clock time, as a plain [DateTime]
-/// carrying campus weekday, hour and minute for schedule functions.
+/// Converts any instant to Malaysia wall-clock time, held in a UTC-typed
+/// [DateTime] carrying campus weekday, hour and minute so arithmetic never
+/// inherits the device timezone's DST transitions.
 DateTime toCampusTime(DateTime instant) {
   final c = instant.toUtc().add(kCampusUtcOffset);
-  return DateTime(c.year, c.month, c.day, c.hour, c.minute, c.second);
+  return DateTime.utc(c.year, c.month, c.day, c.hour, c.minute, c.second);
 }
 
 /// The real instant at which the campus wall clock reads [hour]:[minute] on

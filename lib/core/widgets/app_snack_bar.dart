@@ -40,9 +40,9 @@ void showAppSnackBar(
               TextButton(
                 style: TextButton.styleFrom(
                   foregroundColor: scheme.inversePrimary,
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(48, 48),
+                  tapTargetSize: MaterialTapTargetSize.padded,
                 ),
                 onPressed: () {
                   messenger.hideCurrentSnackBar();

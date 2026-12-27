@@ -16,6 +16,7 @@ final class SharedTimetablePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycl
   /// Dart asks for the file the app was opened with once it is ready to receive more.
   private var dartReady = false
   private var pending: Data?
+  private var readSequence: UInt64 = 0
 
   private init(channel: FlutterMethodChannel) {
     self.channel = channel
@@ -64,12 +65,17 @@ final class SharedTimetablePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycl
     let fileURLs = contexts.map(\.url).filter(\.isFileURL)
     guard let url = fileURLs.first else { return false }
     let extras = Array(fileURLs.dropFirst())
+    readSequence &+= 1
+    let seq = readSequence
     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
       for extra in extras {
         Self.discardCopy(extra)
       }
       let data = Self.read(url)
-      DispatchQueue.main.async { self?.deliver(data) }
+      DispatchQueue.main.async {
+        guard let self, self.readSequence == seq else { return }
+        self.deliver(data)
+      }
     }
     return true
   }
@@ -82,9 +88,8 @@ final class SharedTimetablePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycl
     }
   }
 
-  /// Streams at most `maxBytes` via `InputStream` (iOS 2.0+, compatible with Runner's iOS 13.0
-  /// deployment target; avoids full-file RAM loads and mmap SIGBUS). A file that cannot be read
-  /// arrives empty, and Dart reports it.
+  /// Streams at most `maxBytes` via `InputStream` (avoids full-file RAM loads and mmap SIGBUS).
+  /// A file that cannot be read arrives empty, and Dart reports it.
   private static func read(_ url: URL) -> Data {
     let scoped = url.startAccessingSecurityScopedResource()
     defer {

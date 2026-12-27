@@ -6,7 +6,16 @@ import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
 
 typedef PoiSearchHit = ({PoiMarker poi, int campusIndex});
 
-final RegExp _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+final RegExp _nonWord = RegExp(r'[^\p{L}\p{N}\p{M}]+', unicode: true);
+final RegExp _combiningMark = RegExp(r'\p{M}', unicode: true);
+
+int _extendPastCombiningMarks(String text, int index) {
+  var end = index;
+  while (end < text.length && _combiningMark.hasMatch(text[end])) {
+    end++;
+  }
+  return end;
+}
 
 /// Lower-cases [input] and turns every run of punctuation or whitespace into a
 /// single space, so "PFI-1 / KKTAR" and "pfi 1 kktar" compare equal.
@@ -174,15 +183,19 @@ List<TextRange> searchHighlightRanges(String text, String query) {
   final lower = text.toLowerCase();
   if (lower.length != text.length) return const [];
 
+  final tokens = normalized.split(' ');
   final ranges = <TextRange>[];
-  for (final token in normalized.split(' ')) {
+  var matchedTokens = 0;
+  for (final token in tokens) {
     final start = _findWordStart(lower, token);
     if (start != -1) {
-      ranges.add(TextRange(start: start, end: start + token.length));
+      matchedTokens++;
+      final end = _extendPastCombiningMarks(lower, start + token.length);
+      ranges.add(TextRange(start: start, end: end));
     }
   }
 
-  if (ranges.isEmpty) {
+  if (matchedTokens < tokens.length) {
     final compactQuery = normalized.replaceAll(' ', '');
     final indices = <int>[];
     final compact = StringBuffer();
@@ -194,12 +207,13 @@ List<TextRange> searchHighlightRanges(String text, String query) {
     }
     final at = compact.toString().indexOf(compactQuery);
     if (at != -1) {
-      ranges.add(
-        TextRange(
-          start: indices[at],
-          end: indices[at + compactQuery.length - 1] + 1,
-        ),
+      final end = _extendPastCombiningMarks(
+        lower,
+        indices[at + compactQuery.length - 1] + 1,
       );
+      ranges
+        ..clear()
+        ..add(TextRange(start: indices[at], end: end));
     }
   }
 

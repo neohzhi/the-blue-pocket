@@ -29,6 +29,7 @@ class _MarqueeTextState extends State<MarqueeText>
 
   Timer? _startTimer;
   double? _activeScrollDistance;
+  int _startGeneration = 0;
   bool _reduceMotion = false;
 
   @override
@@ -65,6 +66,7 @@ class _MarqueeTextState extends State<MarqueeText>
   }
 
   void _rest() {
+    ++_startGeneration;
     _startTimer?.cancel();
     _startTimer = null;
     _activeScrollDistance = null;
@@ -75,14 +77,16 @@ class _MarqueeTextState extends State<MarqueeText>
   /// [_rest] for use from build, where the controller must not be touched
   /// synchronously.
   void _restAfterFrame() {
+    ++_startGeneration;
     final hadTimer = _startTimer != null;
     _startTimer?.cancel();
     _startTimer = null;
     _activeScrollDistance = null;
     if (!hadTimer && !_controller.isAnimating) return;
 
+    final gen = _startGeneration;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _rest();
+      if (mounted && gen == _startGeneration) _rest();
     });
   }
 
@@ -94,11 +98,12 @@ class _MarqueeTextState extends State<MarqueeText>
         (scrollDistance - _activeScrollDistance!).abs() > 1.0;
 
     if (distanceChanged) {
+      final gen = ++_startGeneration;
       _startTimer?.cancel();
       _startTimer = null;
       _activeScrollDistance = scrollDistance;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _reduceMotion) return;
+        if (!mounted || _reduceMotion || gen != _startGeneration) return;
         _controller.stop();
         _controller.value = 0;
         _scheduleStart(scrollDistance);
@@ -115,6 +120,7 @@ class _MarqueeTextState extends State<MarqueeText>
   }
 
   void _scheduleStart(double scrollDistance) {
+    _startTimer?.cancel();
     final ms = (scrollDistance / _pixelsPerSecond * 1000).round();
     _controller.duration = Duration(milliseconds: ms);
 
@@ -162,12 +168,20 @@ class _MarqueeTextState extends State<MarqueeText>
         final scrollDistance = textWidth + _gap;
         _startIfNeeded(scrollDistance);
 
-        Widget line() => Text(
+        final line = Text(
           widget.text,
           style: widget.style,
           maxLines: 1,
           softWrap: false,
           textScaler: scaler,
+        );
+        final strip = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            line,
+            const SizedBox(width: _gap),
+            line,
+          ],
         );
 
         return Semantics(
@@ -176,23 +190,21 @@ class _MarqueeTextState extends State<MarqueeText>
             child: ClipRect(
               child: SizedBox(
                 height: lineHeight,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) {
-                    final dx = -(_controller.value * scrollDistance);
-
-                    return Stack(
-                      clipBehavior: Clip.hardEdge,
-                      children: [
-                        Positioned(left: dx, top: 0, child: line()),
-                        Positioned(
-                          left: dx + scrollDistance,
-                          top: 0,
-                          child: line(),
-                        ),
-                      ],
-                    );
-                  },
+                child: OverflowBox(
+                  alignment: Alignment.centerLeft,
+                  minWidth: 0,
+                  maxWidth: double.infinity,
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    child: strip,
+                    builder: (context, child) {
+                      final dx = -(_controller.value * scrollDistance);
+                      return Transform.translate(
+                        offset: Offset(dx, 0),
+                        child: child,
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

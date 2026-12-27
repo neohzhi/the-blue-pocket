@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart' show MethodChannel, MissingPluginException;
 import 'package:material_ui/material_ui.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,6 +42,7 @@ class BusWidgetService {
   static Future<void> markPinned(DateTime now) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(prefsPlacedSeenKey);
       await prefs.setInt(prefsPinnedAtKey, now.millisecondsSinceEpoch);
     } catch (_) {}
   }
@@ -67,6 +69,8 @@ class BusWidgetService {
   static Future<bool> shouldDropPin({DateTime? now}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      // Headless WorkManager isolates can be reused across pin changes.
+      await prefs.reload();
       if (prefs.getBool(prefsPlacedSeenKey) ?? false) return true;
       final at = prefs.getInt(prefsPinnedAtKey);
       if (at == null) return true;
@@ -228,7 +232,7 @@ class BusWidgetService {
   /// comma-separated epoch milliseconds.
   static const kDeparturesRaw = 'widget_departures_raw';
 
-  /// Static weekly departure table JSON for native iOS midnight rollover.
+  /// Static weekly departure table JSON for native Android and iOS midnight rollover.
   static const kWeeklyScheduleJson = 'widget_weekly_schedule_json';
 
   /// Encoded stops (`offsetMinutes<US>name` records joined by `<RS>`).
@@ -268,6 +272,40 @@ class BusWidgetService {
   static const kDurationHoursTemplate = 'widget_duration_hours_template';
   static const kDurationHoursMinutesTemplate =
       'widget_duration_hours_minutes_template';
+  static const kNowShort = 'widget_now_short';
+  static const kStaleSuffix = 'widget_stale_suffix';
+
+  static const MethodChannel _batchChannel = MethodChannel(
+    'com.thebluepocket.app/bus_widget_batch',
+  );
+
+  /// Writes all [values] in a single background `SharedPreferences.commit()`
+  /// on Android when the host Activity channel is registered; falls back to
+  /// `HomeWidget.saveWidgetData` on iOS, headless isolates, and tests.
+  static Future<void> _saveBatch(Map<String, String> values) async {
+    if (_isAndroid) {
+      try {
+        await _batchChannel.invokeMethod<bool>('saveBatch', values);
+        return;
+      } on MissingPluginException {
+        // Headless WorkManager/background isolate or test harness: fall back.
+      }
+    }
+
+    await HomeWidget.saveWidgetData<String>(
+      kWriteInProgress,
+      DateTime.now().millisecondsSinceEpoch.toString(),
+    );
+
+    try {
+      await Future.wait([
+        for (final entry in values.entries)
+          HomeWidget.saveWidgetData<String>(entry.key, entry.value),
+      ]);
+    } finally {
+      await HomeWidget.saveWidgetData<String>(kWriteInProgress, '');
+    }
+  }
 
   static Future<void> _pending = Future<void>.value();
 
@@ -468,22 +506,11 @@ class BusWidgetService {
       kDurationMinutesTemplate: t('widget_duration_minutes'),
       kDurationHoursTemplate: t('widget_duration_hours'),
       kDurationHoursMinutesTemplate: t('widget_duration_hours_minutes'),
+      kNowShort: t('widget_now_short'),
+      kStaleSuffix: t('widget_stale_suffix'),
     };
 
-    // Prevent native rendering while the snapshot is being written.
-    await HomeWidget.saveWidgetData<String>(
-      kWriteInProgress,
-      now.millisecondsSinceEpoch.toString(),
-    );
-
-    try {
-      await Future.wait([
-        for (final entry in values.entries)
-          HomeWidget.saveWidgetData<String>(entry.key, entry.value),
-      ]);
-    } finally {
-      await HomeWidget.saveWidgetData<String>(kWriteInProgress, '');
-    }
+    await _saveBatch(values);
 
     await _requestNativeUpdate();
   }
@@ -497,9 +524,10 @@ class BusWidgetService {
   }
 
   static Future<void> _clear({Translate? t}) async {
-    String tr(String key) => t?.call(key) ?? translateKey(AppLanguage.en, key);
-    final emptyTitle = tr('widget_empty_title');
-    final emptyBody = tr('widget_empty_body');
+    // When no translator is supplied (e.g. resetAppData), write empty strings
+    // so Android and iOS fall back to OS-localized empty-state copy.
+    final emptyTitle = t?.call('widget_empty_title') ?? '';
+    final emptyBody = t?.call('widget_empty_body') ?? '';
 
     // Skip redundant writes and reloads on cold start when the widget is
     // already cleared with the same localized empty-state strings.
@@ -510,24 +538,15 @@ class BusWidgetService {
       if (currentTitle == emptyTitle && currentBody == emptyBody) return;
     }
 
-    await HomeWidget.saveWidgetData<String>(
-      kWriteInProgress,
-      DateTime.now().millisecondsSinceEpoch.toString(),
-    );
-
-    try {
-      await Future.wait([
-        HomeWidget.saveWidgetData<String>(kHasPin, 'false'),
-        // Nothing pinned: stop the native minute tick.
-        HomeWidget.saveWidgetData<String>(kServiceActive, 'false'),
-        HomeWidget.saveWidgetData<String>(kRouteId, ''),
-        HomeWidget.saveWidgetData<String>(kWeeklyScheduleJson, ''),
-        HomeWidget.saveWidgetData<String>(kEmptyTitle, emptyTitle),
-        HomeWidget.saveWidgetData<String>(kEmptyBody, emptyBody),
-      ]);
-    } finally {
-      await HomeWidget.saveWidgetData<String>(kWriteInProgress, '');
-    }
+    await _saveBatch({
+      kHasPin: 'false',
+      // Nothing pinned: stop the native minute tick.
+      kServiceActive: 'false',
+      kRouteId: '',
+      kWeeklyScheduleJson: '',
+      kEmptyTitle: emptyTitle,
+      kEmptyBody: emptyBody,
+    });
 
     await _requestNativeUpdate();
   }
@@ -561,6 +580,18 @@ class BusWidgetService {
     // disk so the pin written by the app isolate is what gets rendered.
     await prefs.reload();
 
+    final languageName = prefs.getString(prefsLanguageKey);
+
+    final savedLanguage = languageName == null
+        ? null
+        : AppLanguage.values.where((l) => l.name == languageName).firstOrNull;
+
+    Translate? savedTranslator;
+    if (savedLanguage != null) {
+      savedTranslator = (String key, [Map<String, String>? params]) =>
+          translateKey(savedLanguage, key, params);
+    }
+
     final routeId = prefs.getString(prefsRouteIdKey);
 
     final route = routeId == null
@@ -568,16 +599,11 @@ class BusWidgetService {
         : allRoutes.where((r) => r.id == routeId).firstOrNull;
 
     if (route == null) {
-      await _enqueue(_clear);
+      await _enqueue(() => _clear(t: savedTranslator));
       return;
     }
 
-    final languageName = prefs.getString(prefsLanguageKey);
-
-    final language = AppLanguage.values.firstWhere(
-      (l) => l.name == languageName,
-      orElse: () => AppLanguage.en,
-    );
+    final language = savedLanguage ?? AppLanguage.en;
 
     String t(String key, [Map<String, String>? params]) =>
         translateKey(language, key, params);

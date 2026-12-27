@@ -68,7 +68,8 @@ enum BusWidgetStateEngine {
         let isStale = weeklySchedule == nil
             ? (lastRefresh.map { !BusWidgetFormatting.campusCalendar.isDate($0, inSameDayAs: now) } ?? false)
             : false
-        let updatedAtText = isStale ? updatedAt + BusWidgetStrings.staleSuffix : updatedAt
+        let staleSuffix = textOrFallback(store.string(BusWidgetKeys.staleSuffix), BusWidgetStrings.staleSuffix)
+        let updatedAtText = isStale ? updatedAt + staleSuffix : updatedAt
 
         let stops = BusWidgetFormatting.parseStops(store.string(BusWidgetKeys.stopsRaw))
         let todayStart = BusWidgetFormatting.campusDayStart(for: now)

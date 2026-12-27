@@ -235,6 +235,8 @@
   "widget_badge_paused": "Paused",
   "widget_badge_ended": "Ended",
   "widget_badge_no_service": "No service",
+  "widget_now_short": "Now",
+  "widget_stale_suffix": " · May be outdated",
   "widget_duration_minutes": "{min} min",
   "@widget_duration_minutes": {
     "placeholders": {

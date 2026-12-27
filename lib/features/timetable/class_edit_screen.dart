@@ -12,7 +12,7 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart'
-    show kMaxRoomLength;
+    show kMaxNameLength, kMaxRoomLength;
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
@@ -104,10 +104,11 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
       if (start) {
         final length = _end - _start;
         _start = minutes;
-        // Moving the start keeps the class as long as it was.
-        if (length > 0) _end = (minutes + length).clamp(0, 24 * 60 - 1);
+        // Moving the start keeps the class as long as it was (up to 24:00).
+        if (length > 0) _end = (minutes + length).clamp(0, 24 * 60);
       } else {
-        _end = minutes;
+        // Picking 00:00 as the end of a class after midnight means 24:00.
+        _end = minutes == 0 && _start > 0 ? 24 * 60 : minutes;
       }
       _timeError = false;
     });
@@ -213,7 +214,11 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
     final existing = widget.entry;
     final canReset =
         existing != null &&
-        ref.watch(timetableOverridesProvider).edits.containsKey(existing.key);
+        !isUserKey(existing.key) &&
+        ref
+            .watch(changeSummaryProvider)
+            .edited
+            .any((e) => e.official.key == existing.key);
     final candidate = ClassEntry(
       key: existing?.key ?? '${kUserKeyPrefix}new',
       day: _day,
@@ -273,7 +278,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                maxLength: 80,
+                maxLength: kMaxNameLength,
                 decoration: InputDecoration(
                   labelText: t('timetable_field_name'),
                   errorText: _nameError ? t('timetable_error_name') : null,

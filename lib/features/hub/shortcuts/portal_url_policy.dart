@@ -6,6 +6,9 @@
 bool isPinnablePortalUrl(String url) {
   final trimmed = url.trim();
   if (trimmed.isEmpty || trimmed.length > _maxUrlLength) return false;
+  // Reject whitespace and RFC-2396 illegal characters that Dart's Uri.parse
+  // would percent-encode but Kotlin's java.net.URI rejects.
+  if (_illegalUrlChars.hasMatch(trimmed)) return false;
 
   // Reject empty or non-empty userinfo ("https://@unimap.edu.my/") before
   // Uri.parse, which strips a bare "@" from uri.authority.
@@ -36,6 +39,7 @@ bool isPinnablePortalUrl(String url) {
 
 const String _root = 'unimap.edu.my';
 const int _maxUrlLength = 2048;
+final RegExp _illegalUrlChars = RegExp(r'[\s\[\]|{}<>^"`\\]');
 final RegExp _dnsHost = RegExp(
   r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$',
 );

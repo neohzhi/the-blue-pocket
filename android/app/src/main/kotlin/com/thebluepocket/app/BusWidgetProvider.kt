@@ -2,6 +2,7 @@ package com.thebluepocket.app
 
 import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -39,16 +40,25 @@ class BusWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
+        if (appWidgetIds.isEmpty()) return
+
         BusWidgetRefresh.maybeTriggerBackgroundRefresh(context, widgetData)
 
-        // Don't paint a half-written snapshot, but still re-arm the alarm.
+        // Don't paint a half-written snapshot; schedule a short retry wake-up so
+        // StartsLater/Paused alarms are never cancelled during a write.
         if (BusWidgetRefresh.isWriteInProgress(widgetData)) {
-            BusWidgetTickAlarm.schedule(context, javaClass, widgetData)
+            BusWidgetTickAlarm.schedule(
+                context,
+                javaClass,
+                widgetData,
+                System.currentTimeMillis() + WRITE_RETRY_MS,
+            )
             return
         }
 
         // When each widget's content changes next; the alarm wakes for the earliest.
         val targets = ArrayList<Long>()
+        var anyFailed = false
 
         // The tick alarm is one-shot, so it must be re-armed even if a render throws;
         // otherwise the widget stays frozen until something else triggers an update.
@@ -57,15 +67,19 @@ class BusWidgetProvider : HomeWidgetProvider() {
                 try {
                     renderWidget(context, appWidgetManager, widgetId, widgetData)?.let(targets::add)
                 } catch (e: Exception) {
+                    anyFailed = true
                     // Skip this widget for this tick; the next tick retries.
                     Log.e(TAG, "onUpdate: failed to render widget $widgetId", e)
                 }
             }
         } catch (e: Exception) {
+            anyFailed = true
             Log.e(TAG, "onUpdate: unexpected failure while rendering widgets", e)
         } finally {
             // Always re-arm, even after a failed render.
-            BusWidgetTickAlarm.schedule(context, javaClass, widgetData, targets.minOrNull())
+            val nextTarget = targets.minOrNull()
+                ?: if (anyFailed) System.currentTimeMillis() + RENDER_RETRY_MS else null
+            BusWidgetTickAlarm.schedule(context, javaClass, widgetData, nextTarget)
         }
     }
 
@@ -159,13 +173,28 @@ class BusWidgetProvider : HomeWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        val action = intent.action
         // "Alarms & reminders" was granted or taken away (the system drops the exact alarms when
         // it is revoked). Arm the tick again so it is exact, or inexact, from now on.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            intent.action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+            action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
         ) {
             BusWidgetTickAlarm.schedule(context, javaClass)
+            return
         }
+        // Wall-clock changes invalidate ELAPSED_REALTIME alarms, and app updates drop them.
+        if (action == Intent.ACTION_TIME_CHANGED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, javaClass))
+            if (ids.isNotEmpty()) {
+                onUpdate(context, manager, ids, HomeWidgetPlugin.getData(context))
+            }
+        }
+    }
+
+    companion object {
+        private const val WRITE_RETRY_MS = 5_000L
+        private const val RENDER_RETRY_MS = 60_000L
     }
 
     override fun onEnabled(context: Context) {

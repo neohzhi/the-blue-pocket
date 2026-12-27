@@ -27,9 +27,8 @@ Future<void> precachePoiImage(BuildContext context, PoiMarker poi) async {
   } catch (_) {}
 }
 
-/// Shows e.g. "250 m away · ~3 min walk" from the last known position, or the
-/// category name when none is available. Never prompts for permission or starts
-/// a location fix.
+/// Displays a POI's photo, category badge, name, operating hours, description,
+/// and an action to open directions in an external maps app.
 class PoiDetailSheet extends ConsumerWidget {
   final PoiMarker poi;
   final VoidCallback onOpenInMaps;

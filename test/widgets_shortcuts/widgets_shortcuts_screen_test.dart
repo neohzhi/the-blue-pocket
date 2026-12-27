@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
+import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
@@ -24,6 +25,11 @@ Future<PortalShortcutSpec> _fakeSpec(PortalLink link, Translate t) async =>
       url: link.url,
       iconPng: Uint8List(0),
     );
+
+class _PinnedRouteStub extends PinnedRouteNotifier {
+  @override
+  PinnedRouteState build() => const PinnedRouteState(routeId: 'pauh_putra_uniciti');
+}
 
 Future<FakePortalShortcutPlatform> _pump(
   WidgetTester tester,
@@ -156,6 +162,32 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Portal Shortcuts'), findsNothing);
+      expect(find.text('How to add a widget'), findsOneWidget);
+    },
+  );
+
+  platformTest(
+    'iOS: keeps How to add a widget visible when route is pinned but widget is not placed',
+    TargetPlatform.iOS,
+    (tester) async {
+      await pumpApp(
+        tester,
+        const WidgetsShortcutsScreen(),
+        overrides: [
+          pinnedRouteProvider.overrideWith(_PinnedRouteStub.new),
+          portalShortcutPlatformProvider.overrideWithValue(
+            FakePortalShortcutPlatform()..supported = false,
+          ),
+          portalSpecBuilderProvider.overrideWithValue(_fakeSpec),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('How to add a widget'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('How to add a widget'), findsOneWidget);
     },
   );

@@ -186,7 +186,6 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
                     : null,
                 swap: activeRoute.returnRouteId != null
                     ? SwapDirectionButton(
-                        route: activeRoute,
                         onTap: () => _swapRouteDirection(activeRoute),
                       )
                     : null,

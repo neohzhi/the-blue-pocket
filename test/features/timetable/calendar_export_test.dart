@@ -147,6 +147,18 @@ void main() {
     expect(first, isNot(equals(second)));
   });
 
+  test('distinct ASCII keys whose separators collapse to - never collide', () {
+    final lines = _unfold(
+      _build([
+        _class('A/B|1|480', day: 1, start: 480, end: 540),
+        _class('A B|1|480', day: 1, start: 540, end: 600),
+      ]),
+    );
+    final uids = lines.where((l) => l.startsWith('UID:')).toList();
+    expect(uids, hasLength(2));
+    expect(uids[0], isNot(equals(uids[1])));
+  });
+
   test('leaves out the location when there is no room', () {
     final noRoom = _unfold(_build([_class('A|1|480', room: null)]));
     final blank = _unfold(_build([_class('B|1|480', room: '')]));

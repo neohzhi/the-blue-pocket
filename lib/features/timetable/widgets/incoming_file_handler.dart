@@ -46,17 +46,20 @@ class _IncomingTimetableFileHandlerState
     ref.listenManual(incomingTimetableFileProvider, (_, file) {
       if (file != null) _queue();
     });
+    ref.listenManual(timetableImportBusyProvider, (_, busy) {
+      if (!busy && ref.read(incomingTimetableFileProvider) != null) _queue();
+    });
     if (ref.read(incomingTimetableFileProvider) != null) _queue();
   }
 
   /// Waits for a frame so the import never starts in the middle of a build.
   void _queue() {
-    if (_queued || _importing) return;
+    if (_queued || _importing || ref.read(timetableImportBusyProvider)) return;
     _queued = true;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         _queued = false;
-        if (!mounted) return;
+        if (!mounted || ref.read(timetableImportBusyProvider)) return;
         final bytes = ref.read(incomingTimetableFileProvider.notifier).take();
         if (bytes != null) unawaited(_import(bytes));
       })

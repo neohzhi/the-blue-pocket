@@ -30,7 +30,8 @@ internal object BusWidgetRefresh {
      */
     fun isWriteInProgress(data: SharedPreferences): Boolean {
         val startedAt = data.getString(BusWidgetKeys.WRITE_IN_PROGRESS, "")?.toLongOrNull() ?: return false
-        return System.currentTimeMillis() - startedAt < WRITE_IN_PROGRESS_STALE_MS
+        val elapsed = System.currentTimeMillis() - startedAt
+        return elapsed in 0 until WRITE_IN_PROGRESS_STALE_MS
     }
 
     /** Requests a Dart recompute only when the date changed or the snapshot is very old;
@@ -44,12 +45,14 @@ internal object BusWidgetRefresh {
             val lastRefresh = data.getString(BusWidgetKeys.LAST_REFRESH_EPOCH_MS, null)?.toLongOrNull() ?: 0L
 
             val needsRefresh = lastRefresh == 0L ||
+                now < lastRefresh ||
                 !BusWidgetFormat.isSameLocalDay(lastRefresh, now) ||
                 now - lastRefresh > MAX_SNAPSHOT_AGE_MS
             if (!needsRefresh) return
 
             val lastRequest = data.getString(LAST_REFRESH_REQUEST_MS, null)?.toLongOrNull() ?: 0L
-            if (now - lastRequest < REFRESH_REQUEST_MIN_GAP_MS) return
+            val sinceRequest = now - lastRequest
+            if (sinceRequest in 0 until REFRESH_REQUEST_MIN_GAP_MS) return
             data.edit().putString(LAST_REFRESH_REQUEST_MS, now.toString()).apply()
 
             HomeWidgetBackgroundIntent.getBroadcast(
@@ -66,7 +69,8 @@ internal object BusWidgetRefresh {
         try {
             val last = data.getString(LAST_FORCED_HEAL_MS, null)?.toLongOrNull() ?: 0L
             val now = System.currentTimeMillis()
-            if (now - last < FORCED_HEAL_THROTTLE_MS) return
+            val elapsed = now - last
+            if (elapsed in 0 until FORCED_HEAL_THROTTLE_MS) return
             data.edit().putString(LAST_FORCED_HEAL_MS, now.toString()).apply()
 
             HomeWidgetBackgroundIntent.getBroadcast(

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/core/utils/text_scale.dart';
+
 /// Fade+scale swap for small state changes (icons, badges, short labels).
 /// Cross-fades instead of snapping when [stateKey] changes, without reflowing
 /// layout.
@@ -20,8 +22,11 @@ class AnimatedStateSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveDuration = prefersReducedMotion(context)
+        ? Duration.zero
+        : duration;
     return AnimatedSwitcher(
-      duration: duration,
+      duration: effectiveDuration,
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, animation) {

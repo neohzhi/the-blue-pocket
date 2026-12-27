@@ -37,4 +37,28 @@ void main() {
     });
     expect(index.search('Unlisted', currentCampusIndex: 0), hasLength(1));
   });
+
+  test('normalizeSearchText preserves Tamil combining marks', () {
+    expect(normalizeSearchText('நூலகம்'), 'நூலகம்');
+    expect(normalizeSearchText('சேவைகள்'), 'சேவைகள்');
+    expect(normalizeSearchText('கல்வி'), 'கல்வி');
+  });
+
+  test('searchHighlightRanges does not split Tamil grapheme clusters', () {
+    const word = 'நூலகம்';
+    final ranges = searchHighlightRanges(word, 'நூ');
+    expect(ranges, hasLength(1));
+    expect(ranges.single.textInside(word), 'நூ');
+
+    // Query with bare base consonant must extend past trailing combining mark.
+    final baseRanges = searchHighlightRanges(word, 'ந');
+    expect(baseRanges, hasLength(1));
+    expect(baseRanges.single.textInside(word), 'நூ');
+  });
+
+  test('searchHighlightRanges falls back to compact match for partial tokens', () {
+    final ranges = searchHighlightRanges('PFI1', 'pfi 1');
+    expect(ranges, hasLength(1));
+    expect(ranges.single.textInside('PFI1'), 'PFI1');
+  });
 }

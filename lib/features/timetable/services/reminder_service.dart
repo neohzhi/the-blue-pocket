@@ -24,7 +24,7 @@ class ReminderService {
   static final ReminderScheduler _scheduler = ReminderScheduler(
     _gateway,
     _PrefsSignatureStore(),
-    now: () => toCampusTime(DateTime.now()),
+    now: () => DateTime.now().toUtc().add(kCampusUtcOffset),
   );
 
   /// How many days ahead reminders are scheduled.

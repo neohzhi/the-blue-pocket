@@ -71,15 +71,16 @@ class CenterOnMeButton extends ConsumerWidget {
                   height: size,
                   child: Center(
                     child: locating
-                        ? SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: following
-                                  ? scheme.onPrimary
-                                  : scheme.primary,
-                              semanticsLabel: t('map_center_on_me'),
+                        ? ExcludeSemantics(
+                            child: SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: following
+                                    ? scheme.onPrimary
+                                    : scheme.primary,
+                              ),
                             ),
                           )
                         : Icon(

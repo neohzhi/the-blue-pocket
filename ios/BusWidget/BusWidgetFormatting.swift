@@ -228,7 +228,8 @@ enum BusWidgetFormatting {
         let diffMs = epochMs(target) - epochMs(now)
         let etaMinutes = Int((diffMs + 59_999) / 60_000)
         if diffMs <= 0 || (etaMinutes <= 1 && !nowTemplate.isEmpty) {
-            return BusWidgetStrings.nowShort
+            let stored = store.string(BusWidgetKeys.nowShort)
+            return (stored.isEmpty || looksLikeRawKey(stored)) ? BusWidgetStrings.nowShort : stored
         }
         return formatDuration(minutes: etaMinutes, store: store)
     }

@@ -235,6 +235,8 @@
   "widget_badge_paused": "இடைநிறுத்தம்",
   "widget_badge_ended": "முடிந்தது",
   "widget_badge_no_service": "சேவை இல்லை",
+  "widget_now_short": "இப்போது",
+  "widget_stale_suffix": " · காலாவதியாக இருக்கலாம்",
   "widget_duration_minutes": "{min} நிமி",
   "@widget_duration_minutes": {
     "placeholders": {

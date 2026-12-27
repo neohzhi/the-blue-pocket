@@ -207,9 +207,12 @@ struct PortalLinksView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Icon chips grow with the user's text size.
+    /// Icon chips grow with the user's text size, capped so tiles never overflow.
     @ScaledMetric(relativeTo: .footnote) private var chipSize: CGFloat = 28
     @ScaledMetric(relativeTo: .headline) private var heroChipSize: CGFloat = 40
+
+    private var effectiveChipSize: CGFloat { min(chipSize, 36) }
+    private var effectiveHeroChipSize: CGFloat { min(heroChipSize, 52) }
 
     private var links: [PortalQuickLink] { PortalLinksStrings.links }
 
@@ -226,9 +229,16 @@ struct PortalLinksView: View {
                 ViewThatFits(in: .vertical) {
                     grid(Array(links.prefix(2)))
                     grid(Array(links.prefix(1)))
+                    grid(Array(links.prefix(1)), compact: true)
                 }
+                .frame(maxHeight: .infinity, alignment: .center)
             } else {
-                grid(Array(links.prefix(4)))
+                ViewThatFits(in: .vertical) {
+                    grid(Array(links.prefix(4)))
+                    grid(Array(links.prefix(4)), compact: true)
+                    grid(Array(links.prefix(2)))
+                }
+                .frame(maxHeight: .infinity, alignment: .center)
             }
         default:
             if isAccessibilitySize {
@@ -238,8 +248,14 @@ struct PortalLinksView: View {
                     grid(Array(links.prefix(2)))
                     grid(Array(links.prefix(1)))
                 }
+                .frame(maxHeight: .infinity, alignment: .center)
             } else {
-                grid(Array(links.prefix(8)))
+                ViewThatFits(in: .vertical) {
+                    grid(Array(links.prefix(8)))
+                    grid(Array(links.prefix(6)))
+                    grid(Array(links.prefix(4)))
+                }
+                .frame(maxHeight: .infinity, alignment: .center)
             }
         }
     }
@@ -250,7 +266,7 @@ struct PortalLinksView: View {
     private var smallBody: some View {
         if let first = links.first {
             VStack(alignment: .leading, spacing: 8) {
-                iconChip(first.symbol, size: heroChipSize)
+                iconChip(first.symbol, size: effectiveHeroChipSize)
                 Spacer(minLength: 0)
                 Text(first.title)
                     .font(.headline)
@@ -268,22 +284,22 @@ struct PortalLinksView: View {
         }
     }
 
-    private func grid(_ items: [PortalQuickLink]) -> some View {
+    private func grid(_ items: [PortalQuickLink], compact: Bool = false) -> some View {
         let count = isAccessibilitySize ? 1 : 2
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: count)
         return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(items) { item in
                 Link(destination: item.launchURL) {
-                    tile(item)
+                    tile(item, compact: compact)
                 }
             }
         }
-        .frame(maxHeight: .infinity, alignment: .center)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func tile(_ item: PortalQuickLink) -> some View {
+    private func tile(_ item: PortalQuickLink, compact: Bool = false) -> some View {
         HStack(spacing: 8) {
-            iconChip(item.symbol, size: chipSize)
+            iconChip(item.symbol, size: effectiveChipSize)
             Text(item.title)
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(BusWidgetColors.textPrimary)
@@ -293,8 +309,8 @@ struct PortalLinksView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, compact ? 5 : 8)
+        .frame(maxWidth: .infinity, minHeight: compact ? 36 : 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(BusWidgetColors.badgeMutedBg)
