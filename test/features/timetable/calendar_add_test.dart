@@ -13,7 +13,7 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import '../../support/harness.dart';
 
 final _classes = [
-  ClassEntry(
+  const ClassEntry(
     key: 'EEE|1|480',
     day: 1,
     start: 480,

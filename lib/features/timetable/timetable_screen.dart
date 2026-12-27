@@ -142,7 +142,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   });
 
   void _push(Widget screen) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Future<void> _startBlank() => _withSheet(() async {
     await chooseTimetable(context, kBlankSelection);

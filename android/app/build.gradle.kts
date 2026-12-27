@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
@@ -7,13 +6,22 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Load release signing credentials from the local, untracked key.properties file.
+// Load release signing credentials from the local, untracked android/key.properties file.
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
 
+val isCi = providers.environmentVariable("CI")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+val allowDebugReleaseSigning = providers.gradleProperty("allowDebugReleaseSigning")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+
 if (hasReleaseSigning) {
-    FileInputStream(keyPropertiesFile).use { keyProperties.load(it) }
+    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
     val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
     val missingKeys = requiredKeys.filter { keyProperties.getProperty(it).isNullOrBlank() }
     if (missingKeys.isNotEmpty()) {
@@ -21,13 +29,14 @@ if (hasReleaseSigning) {
             "android/key.properties is missing required keys: ${missingKeys.joinToString(", ")}"
         )
     }
+    val keystoreFile = file(keyProperties.getProperty("storeFile"))
+    if (!keystoreFile.exists()) {
+        throw GradleException("Keystore file not found: ${keystoreFile.path}")
+    }
 } else {
     val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
     val isBundleRelease = taskNames.any { it.contains("bundle") && it.contains("release") }
     val isAssembleRelease = taskNames.any { it.contains("assemble") && it.contains("release") }
-    val isCi = System.getenv("CI")?.equals("true", ignoreCase = true) == true
-    val allowDebugReleaseSigning =
-        project.findProperty("allowDebugReleaseSigning")?.toString()?.toBoolean() == true
 
     if (isBundleRelease || (isAssembleRelease && (isCi || !allowDebugReleaseSigning))) {
         throw GradleException(
@@ -106,6 +115,15 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}
 
 dependencies {
     // Chrome Custom Tabs for the Home Screen portal shortcuts (PortalShortcutActivity).
@@ -117,18 +135,8 @@ dependencies {
     // Matches workmanager_android's resolved version.
     implementation("androidx.work:work-runtime:2.11.2")
 
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // JVM unit tests under src/test/kotlin (BusWidget*Test, PortalUrlPolicyTest).
     testImplementation("junit:junit:4.13.2")
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
-
-flutter {
-    source = "../.."
 }

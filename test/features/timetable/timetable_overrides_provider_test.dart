@@ -215,30 +215,33 @@ void main() {
     );
   });
 
-  test('keepDrifted prunes edits that converged with official updates', () async {
-    final notifier = await startInGroupA();
-    final official = _class('A|1|480', room: 'DK 3');
-    final edited = official.withDetails(
-      name: official.name,
-      room: 'LAB 1',
-      day: official.day,
-      start: official.start,
-      end: official.end,
-      kind: official.kind,
-    );
-    await notifier.saveEdit(official, edited);
-    expect(container.read(timetableOverridesProvider).edits, hasLength(1));
+  test(
+    'keepDrifted prunes edits that converged with official updates',
+    () async {
+      final notifier = await startInGroupA();
+      final official = _class('A|1|480', room: 'DK 3');
+      final edited = official.withDetails(
+        name: official.name,
+        room: 'LAB 1',
+        day: official.day,
+        start: official.start,
+        end: official.end,
+        kind: official.kind,
+      );
+      await notifier.saveEdit(official, edited);
+      expect(container.read(timetableOverridesProvider).edits, hasLength(1));
 
-    // Official timetable catches up to the user's exact edit.
-    final converged = official.withDetails(
-      name: official.name,
-      room: 'LAB 1',
-      day: official.day,
-      start: official.start,
-      end: official.end,
-      kind: official.kind,
-    );
-    await notifier.keepDrifted([converged]);
-    expect(container.read(timetableOverridesProvider).edits, isEmpty);
-  });
+      // Official timetable catches up to the user's exact edit.
+      final converged = official.withDetails(
+        name: official.name,
+        room: 'LAB 1',
+        day: official.day,
+        start: official.start,
+        end: official.end,
+        kind: official.kind,
+      );
+      await notifier.keepDrifted([converged]);
+      expect(container.read(timetableOverridesProvider).edits, isEmpty);
+    },
+  );
 }

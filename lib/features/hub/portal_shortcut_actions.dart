@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +65,7 @@ Future<void> requestPortalShortcut(
     return;
   }
 
-  HapticFeedback.lightImpact();
+  unawaited(HapticFeedback.lightImpact());
   final outcome = await notifier.requestPin(link, t);
   if (!isMounted()) return;
 

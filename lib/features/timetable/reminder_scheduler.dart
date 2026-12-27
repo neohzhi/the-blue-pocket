@@ -204,18 +204,18 @@ class ReminderScheduler {
     });
   }
 
-DateTime _asUtcWallClock(DateTime d) => d.isUtc
-    ? d
-    : DateTime.utc(
-        d.year,
-        d.month,
-        d.day,
-        d.hour,
-        d.minute,
-        d.second,
-        d.millisecond,
-        d.microsecond,
-      );
+  DateTime _asUtcWallClock(DateTime d) => d.isUtc
+      ? d
+      : DateTime.utc(
+          d.year,
+          d.month,
+          d.day,
+          d.hour,
+          d.minute,
+          d.second,
+          d.millisecond,
+          d.microsecond,
+        );
 
   Future<bool> _scheduleIfFuture(
     _DesiredNotification item,

@@ -34,11 +34,11 @@ void main() {
 
   test('a file with another schema is rejected', () {
     expect(
-      () => TimetableIndex.fromJson({'schema': 99, 'semesters': []}),
+      () => TimetableIndex.fromJson({'schema': 99, 'semesters': <Object?>[]}),
       throwsFormatException,
     );
     expect(
-      () => GroupTimetable.listFromJson({'schema': 0, 'groups': []}),
+      () => GroupTimetable.listFromJson({'schema': 0, 'groups': <Object?>[]}),
       throwsFormatException,
     );
   });

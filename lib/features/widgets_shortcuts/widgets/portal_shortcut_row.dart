@@ -126,66 +126,66 @@ class PortalShortcutRow extends StatelessWidget {
           child: Opacity(
             opacity: _interactive || _awaiting ? 1.0 : 0.55,
             child: Container(
-            constraints: const BoxConstraints(minHeight: kSettingsRowHeight),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Row chrome: icon badge (36) + gap (16) + gap before the control (12).
-                final room =
-                    constraints.maxWidth -
-                    36 -
-                    16 -
-                    12 -
-                    _trailingWidth(context);
-                final inline = textFitsLines(
-                  context,
-                  title,
-                  _titleStyle,
-                  room,
-                  maxLines: 2,
-                );
+              constraints: const BoxConstraints(minHeight: kSettingsRowHeight),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Row chrome: icon badge (36) + gap (16) + gap before the control (12).
+                  final room =
+                      constraints.maxWidth -
+                      36 -
+                      16 -
+                      12 -
+                      _trailingWidth(context);
+                  final inline = textFitsLines(
+                    context,
+                    title,
+                    _titleStyle,
+                    room,
+                    maxLines: 2,
+                  );
 
-                final trailing = ExcludeSemantics(child: _trailing(context));
-                final badge = RowIconBadge(
-                  icon: icon,
-                  color: UniMapColors.primaryBlue,
-                );
+                  final trailing = ExcludeSemantics(child: _trailing(context));
+                  final badge = RowIconBadge(
+                    icon: icon,
+                    color: UniMapColors.primaryBlue,
+                  );
 
-                if (inline) {
+                  if (inline) {
+                    return Row(
+                      children: [
+                        badge,
+                        const SizedBox(width: 16),
+                        Expanded(child: heading),
+                        const SizedBox(width: 12),
+                        trailing,
+                      ],
+                    );
+                  }
+
+                  // Too tight beside the title: the control moves under it.
                   return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       badge,
                       const SizedBox(width: 16),
-                      Expanded(child: heading),
-                      const SizedBox(width: 12),
-                      trailing,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: heading,
+                            ),
+                            const SizedBox(height: 8),
+                            trailing,
+                          ],
+                        ),
+                      ),
                     ],
                   );
-                }
-
-                // Too tight beside the title: the control moves under it.
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    badge,
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: heading,
-                          ),
-                          const SizedBox(height: 8),
-                          trailing,
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                },
+              ),
             ),
           ),
         ),

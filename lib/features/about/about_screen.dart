@@ -279,7 +279,7 @@ class _AppHeader extends StatelessWidget {
                 'assets/icons/pin_rounded_256.png',
                 cacheWidth: iconCachePx,
                 cacheHeight: iconCachePx,
-                errorBuilder: (context, error, stackTrace) => Icon(
+                errorBuilder: (context, error, stackTrace) => const Icon(
                   Icons.map_rounded,
                   size: 40,
                   color: UniMapColors.primaryBlue,
@@ -291,10 +291,10 @@ class _AppHeader extends StatelessWidget {
         const SizedBox(height: 14),
         Semantics(
           header: true,
-          child: Text(
+          child: const Text(
             kAppName,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(height: 2),

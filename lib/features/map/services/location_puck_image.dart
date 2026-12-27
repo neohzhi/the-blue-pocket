@@ -74,8 +74,8 @@ class LocationPuckImages {
     final size = (logicalSize * devicePixelRatio).round();
 
     final arrow = await _drawArrow(size: size, color: color, tilted: tilted);
-    final transparent =
-        await (_transparentPixelFuture ??= _drawTransparentPixel());
+    final transparent = await (_transparentPixelFuture ??=
+        _drawTransparentPixel());
     final shadow = tilted ? await _drawShadow(size: size) : transparent;
 
     return LocationPuckImages(

@@ -107,7 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   iconColor: UniMapAccents.blue,
                   label: t('reminders_title'),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const ReminderSettingsScreen(),
                     ),
                   ),
@@ -125,7 +125,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   iconColor: UniMapAccents.coral,
                   label: t('settings_widgets_row'),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const WidgetsShortcutsScreen(),
                     ),
                   ),
@@ -143,7 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   iconColor: UniMapAccents.pink,
                   label: t('settings_hub_links_row'),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const CustomizeHubLinksScreen(),
                     ),
                   ),
@@ -163,7 +163,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       iconColor: UniMapAccents.blue,
                       label: t('settings_about_app'),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const AboutScreen()),
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AboutScreen(),
+                        ),
                       ),
                     ),
                     const RowDivider(),
@@ -172,7 +174,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       iconColor: UniMapAccents.slate,
                       label: t('settings_legal'),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const LegalScreen()),
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalScreen(),
+                        ),
                       ),
                     ),
                     const RowDivider(),
@@ -181,7 +185,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       iconColor: UniMapAccents.violet,
                       label: t('settings_replay_intro'),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) => const ReplayIntroScreen(),
                         ),
                       ),

@@ -236,42 +236,48 @@ void main() {
     expect(gateway.scheduled, hasLength(2));
   });
 
-  test('minute-boundary expiration skips past-due item without wiping others', () async {
-    var clock = DateTime.utc(2026, 12, 7, 8, 44, 59);
-    final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
+  test(
+    'minute-boundary expiration skips past-due item without wiping others',
+    () async {
+      var clock = DateTime.utc(2026, 12, 7, 8, 44, 59);
+      final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
 
-    // Non-expiration ArgumentError must still surface rather than silently dropping.
-    gateway.failOnSchedule = ArgumentError('Must be a date in the future');
-    await expectLater(
-      liveScheduler.sync(
+      // Non-expiration ArgumentError must still surface rather than silently dropping.
+      gateway.failOnSchedule = ArgumentError('Must be a date in the future');
+      await expectLater(
+        liveScheduler.sync(
+          classes: [_class(1, 540), _class(2, 600)],
+          lead: const Duration(minutes: 15),
+          campusNow: clock,
+          horizonDays: 7,
+          maxReminders: 50,
+          texts: _texts(),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // Clock already past first item before schedule() is invoked skips it cleanly.
+      gateway.failOnSchedule = null;
+      clock = DateTime.utc(2026, 12, 7, 8, 45, 1);
+      await liveScheduler.sync(
         classes: [_class(1, 540), _class(2, 600)],
         lead: const Duration(minutes: 15),
-        campusNow: clock,
+        campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
         horizonDays: 7,
         maxReminders: 50,
         texts: _texts(),
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
+      );
 
-    // Clock already past first item before schedule() is invoked skips it cleanly.
-    gateway.failOnSchedule = null;
-    clock = DateTime.utc(2026, 12, 7, 8, 45, 1);
-    await liveScheduler.sync(
-      classes: [_class(1, 540), _class(2, 600)],
-      lead: const Duration(minutes: 15),
-      campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
-      horizonDays: 7,
-      maxReminders: 50,
-      texts: _texts(),
-    );
-
-    expect(gateway.scheduled.values.any((n) => n.body.contains('600')), isTrue);
-    expect(
-      gateway.scheduled.values.any((n) => n.body.contains('540')),
-      isFalse,
-    );
-  });
+      expect(
+        gateway.scheduled.values.any((n) => n.body.contains('600')),
+        isTrue,
+      );
+      expect(
+        gateway.scheduled.values.any((n) => n.body.contains('540')),
+        isFalse,
+      );
+    },
+  );
 
   test('notifications the system dropped are scheduled again', () async {
     await sync([_class(1, 600)]);
@@ -387,31 +393,25 @@ void main() {
       texts: _texts(),
     );
 
-    expect(
-      gateway.scheduled.values.any((n) => n.body.contains('540')),
-      isTrue,
-    );
+    expect(gateway.scheduled.values.any((n) => n.body.contains('540')), isTrue);
   });
 
-  test(
-    'crossing fire time mid-sync with local-typed clock skips instead of throwing',
-    () async {
-      var clock = DateTime(2026, 12, 7, 8, 44, 59);
-      final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
+  test('crossing fire time mid-sync with local-typed clock skips instead of throwing', () async {
+    var clock = DateTime(2026, 12, 7, 8, 44, 59);
+    final liveScheduler = ReminderScheduler(gateway, store, now: () => clock);
 
-      gateway.failOnSchedule = ArgumentError('Must be a date in the future');
-      final future = liveScheduler.sync(
-        classes: [_class(1, 540)],
-        lead: const Duration(minutes: 15),
-        campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
-        horizonDays: 7,
-        maxReminders: 50,
-        texts: _texts(),
-      );
-      clock = DateTime(2026, 12, 7, 8, 45, 1);
+    gateway.failOnSchedule = ArgumentError('Must be a date in the future');
+    final future = liveScheduler.sync(
+      classes: [_class(1, 540)],
+      lead: const Duration(minutes: 15),
+      campusNow: DateTime.utc(2026, 12, 7, 8, 44, 59),
+      horizonDays: 7,
+      maxReminders: 50,
+      texts: _texts(),
+    );
+    clock = DateTime(2026, 12, 7, 8, 45, 1);
 
-      await future;
-      expect(gateway.scheduled, isEmpty);
-    },
-  );
+    await future;
+    expect(gateway.scheduled, isEmpty);
+  });
 }

@@ -185,7 +185,7 @@ class _RootShellState extends ConsumerState<RootShell>
     if (!await BusWidgetService.shouldDropPin()) return;
     if (!mounted || ref.read(pinnedRouteProvider).routeId != pinnedId) return;
 
-    ref.read(pinnedRouteProvider.notifier).unpin();
+    await ref.read(pinnedRouteProvider.notifier).unpin();
   }
 
   @override
