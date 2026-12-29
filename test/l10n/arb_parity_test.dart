@@ -91,7 +91,8 @@ void main() {
       final used = _placeholders(e.value as String);
       if (used.isEmpty) continue;
       final meta = json['@${e.key}'];
-      final declared = meta is Map<String, dynamic> &&
+      final declared =
+          meta is Map<String, dynamic> &&
               meta['placeholders'] is Map<String, dynamic>
           ? (meta['placeholders'] as Map<String, dynamic>).keys.toSet()
           : <String>{};

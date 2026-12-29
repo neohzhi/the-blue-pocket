@@ -23,29 +23,33 @@ void main() {
       'android/app/src/main/kotlin/com/thebluepocket/app/widget/BusWidgetBinder.kt',
     ).readAsStringSync();
 
-    expect(code, isNot(contains('getString(R.string.bus_widget_stale_suffix)')));
+    expect(
+      code,
+      isNot(contains('getString(R.string.bus_widget_stale_suffix)')),
+    );
     expect(code, contains('p.staleSuffix'));
     expect(code, isNot(contains('.uppercase()')));
     expect(code, contains('.uppercase(Locale.ROOT)'));
   });
 
-  test('iOS BusWidgetStateEngine uses localized BusWidgetStrings fallbacks', () {
-    final code = File(
-      'ios/BusWidget/BusWidgetStateEngine.swift',
-    ).readAsStringSync();
+  test(
+    'iOS BusWidgetStateEngine uses localized BusWidgetStrings fallbacks',
+    () {
+      final code = File('ios/BusWidget/BusWidgetStateEngine.swift')
+          .readAsStringSync();
 
-    expect(code, isNot(contains('"Refresh"')));
-    expect(code, isNot(contains('"PAUSED"')));
-    expect(code, isNot(contains('"ENDED"')));
-    expect(code, contains('BusWidgetStrings.refreshDescription'));
-    expect(code, contains('BusWidgetStrings.badgePaused'));
-    expect(code, contains('BusWidgetStrings.badgeEnded'));
-  });
+      expect(code, isNot(contains('"Refresh"')));
+      expect(code, isNot(contains('"PAUSED"')));
+      expect(code, isNot(contains('"ENDED"')));
+      expect(code, contains('BusWidgetStrings.refreshDescription'));
+      expect(code, contains('BusWidgetStrings.badgePaused'));
+      expect(code, contains('BusWidgetStrings.badgeEnded'));
+    },
+  );
 
   test('iOS BusWidgetProvider samplePreview uses localized strings', () {
-    final code = File(
-      'ios/BusWidget/BusWidgetProvider.swift',
-    ).readAsStringSync();
+    final code = File('ios/BusWidget/BusWidgetProvider.swift')
+        .readAsStringSync();
 
     expect(code, isNot(contains('"CURRENT BUS"')));
     expect(code, isNot(contains('"NEXT STOP"')));
@@ -56,12 +60,10 @@ void main() {
   });
 
   test('iOS WidgetLang walks full preferredLanguages list', () {
-    final formatting = File(
-      'ios/BusWidget/BusWidgetFormatting.swift',
-    ).readAsStringSync();
-    final bundle = File(
-      'ios/BusWidget/BusWidgetBundle.swift',
-    ).readAsStringSync();
+    final formatting = File('ios/BusWidget/BusWidgetFormatting.swift')
+        .readAsStringSync();
+    final bundle = File('ios/BusWidget/BusWidgetBundle.swift')
+        .readAsStringSync();
 
     expect(formatting, contains('for code in Locale.preferredLanguages'));
     expect(formatting, isNot(contains('Locale.preferredLanguages.first')));
@@ -70,13 +72,12 @@ void main() {
   });
 
   test('iOS eaduan zhHant fallback matches app_zh_Hant.arb', () {
-    final arb =
-        jsonDecode(File('assets/l10n/app_zh_Hant.arb').readAsStringSync())
-            as Map<String, dynamic>;
+    final arb = jsonDecode(
+      File('assets/l10n/app_zh_Hant.arb').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final expected = arb['hub_link_eaduan_title'] as String;
-    final bundle = File(
-      'ios/BusWidget/BusWidgetBundle.swift',
-    ).readAsStringSync();
+    final bundle = File('ios/BusWidget/BusWidgetBundle.swift')
+        .readAsStringSync();
 
     expect(bundle, contains('"$expected"'));
   });
