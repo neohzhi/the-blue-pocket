@@ -14,6 +14,7 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart'
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
+import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 const _fileName = 'blue-pocket-timetable.json';
@@ -220,7 +221,7 @@ Future<void> _importTimetableImpl(
       }
       summary = t('timetable_import_confirm_body', {
         'group': group.label,
-        'semester': semester.label,
+        'semester': semesterLabel(t, semester),
         'changes': '${shared.changes.groupBoundCount}',
         'added': '${shared.changes.added.length}',
       });

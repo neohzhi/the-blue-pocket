@@ -60,7 +60,7 @@ class ReminderHelp extends ConsumerWidget {
         ? _none
         : '${relativeDayLabel(t, DateTime.utc(next.fireAt.year, next.fireAt.month, next.fireAt.day), today)} · '
               '${formatTimeLocalized(context, minutesToTimeOfDay(next.fireAt.hour * 60 + next.fireAt.minute))}';
-    final dataText = semester?.label ?? _none;
+    final dataText = semester == null ? _none : semesterLabel(t, semester);
 
     return GroupedCard(
       child: ExpansionTile(
