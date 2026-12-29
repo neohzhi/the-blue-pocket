@@ -1167,6 +1167,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String legal_last_updated(String date) {
+    return 'கடைசியாகப் புதுப்பிக்கப்பட்டது: $date';
+  }
+
+  @override
   String get settings_replay_intro => 'அறிமுகத்தை மீண்டும் காண்க';
 
   @override

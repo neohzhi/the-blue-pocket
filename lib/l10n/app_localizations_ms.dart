@@ -1159,6 +1159,11 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String legal_last_updated(String date) {
+    return 'Kemas Kini Terakhir: $date';
+  }
+
+  @override
   String get settings_replay_intro => 'Main semula pengenalan';
 
   @override

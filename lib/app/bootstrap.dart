@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,6 +35,7 @@ import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
 /// Initialises plugins and persisted state, then starts the app. Called from `main()`.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
   // Registered first so it runs before the navigator's own handler.
   WidgetsBinding.instance.addObserver(PlatformRouteSink());
 

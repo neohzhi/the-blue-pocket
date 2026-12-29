@@ -1536,6 +1536,15 @@
     },
     "description": "Localized label for legal email copied."
   },
+  "legal_last_updated": "Last Updated: {date}",
+  "@legal_last_updated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "description": "Last updated line shown on legal document screens."
+  },
   "settings_replay_intro": "Replay intro",
   "@settings_replay_intro": {
     "description": "Localized label for settings replay intro."

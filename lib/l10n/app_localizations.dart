@@ -2130,6 +2130,12 @@ abstract class AppLocalizations {
   /// **'No mail app found. Address copied: {email}'**
   String legal_email_copied(String email);
 
+  /// Last updated line shown on legal document screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Updated: {date}'**
+  String legal_last_updated(String date);
+
   /// Localized label for settings replay intro.
   ///
   /// In en, this message translates to:

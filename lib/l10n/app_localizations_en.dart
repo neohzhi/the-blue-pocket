@@ -1158,6 +1158,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String legal_last_updated(String date) {
+    return 'Last Updated: $date';
+  }
+
+  @override
   String get settings_replay_intro => 'Replay intro';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/features/legal/legal_content.dart';
@@ -11,6 +12,7 @@ import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async => initializeDateFormatting());
 
   group('lays out without overflow', () {
     for (final doc in [kPrivacyPolicy, kTermsOfService]) {
@@ -108,6 +110,22 @@ void main() {
       await tester.pump();
 
       expect(clipboard, contains(kSupportEmail));
+    });
+
+    testWidgets('localizes last updated date in non-English locales', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        const LegalDocumentScreen(document: kPrivacyPolicy),
+        language: AppLanguage.zh,
+      );
+      final expectedDate = formatLegalLastUpdated(
+        kLegalLastUpdatedDate,
+        locale: AppLanguage.zh.locale,
+      );
+      expect(find.text('最后更新：$expectedDate'), findsOneWidget);
+      expect(find.textContaining('December 10, 2026'), findsNothing);
     });
 
     testWidgets('the action buttons are at least 48x48', (tester) async {

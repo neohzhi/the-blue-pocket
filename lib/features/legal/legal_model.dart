@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale;
+
+import 'package:intl/intl.dart' show DateFormat;
+
 const _englishMonths = <String>[
   '',
   'January',
@@ -14,9 +18,31 @@ const _englishMonths = <String>[
   'December',
 ];
 
-/// Formats a legal [DateTime] in canonical English (e.g. "December 10, 2026").
-String formatLegalLastUpdated(DateTime date) =>
-    '${_englishMonths[date.month]} ${date.day}, ${date.year}';
+/// Formats a legal [DateTime] for [locale] using `package:intl`, falling back
+/// to canonical English (e.g. "December 10, 2026") if date symbols have not
+/// been initialized.
+String formatLegalLastUpdated(DateTime date, {Locale? locale}) {
+  if (locale != null) {
+    final candidates = locale.languageCode == 'zh'
+        ? (locale.scriptCode == 'Hant'
+              ? const ['zh_Hant', 'zh_TW', 'zh_HK', 'zh']
+              : const ['zh_Hans', 'zh_CN', 'zh_SG', 'zh'])
+        : <String>[
+            locale.toLanguageTag().replaceAll('-', '_'),
+            locale.languageCode,
+          ];
+    try {
+      for (final tag in candidates) {
+        if (DateFormat.localeExists(tag)) {
+          return DateFormat.yMMMMd(tag).format(date);
+        }
+      }
+    } catch (_) {
+      // dateTimeSymbols is uninitialized in bare unit tests; fall back below.
+    }
+  }
+  return '${_englishMonths[date.month]} ${date.day}, ${date.year}';
+}
 
 /// One numbered section of a legal document.
 class LegalSection {
@@ -50,12 +76,12 @@ class LegalDocument {
 
   /// The whole document as plain text, for copying. `**` bold markers are
   /// removed and bullets keep their "• ".
-  String toPlainText({required String lastUpdated}) {
+  String toPlainText({required String lastUpdated, String? lastUpdatedLine}) {
     String clean(String s) => s.replaceAll('**', '');
 
     final out = StringBuffer()
       ..writeln(title)
-      ..writeln('Last Updated: $lastUpdated')
+      ..writeln(lastUpdatedLine ?? 'Last Updated: $lastUpdated')
       ..writeln()
       ..writeln(clean(intro));
 

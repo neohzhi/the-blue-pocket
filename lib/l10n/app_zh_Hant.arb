@@ -593,6 +593,7 @@
       }
     }
   },
+  "legal_last_updated": "最後更新：{date}",
   "settings_replay_intro": "重播介紹",
   "settings_data_header": "您的資料",
   "settings_reset_data": "重設應用程式資料",

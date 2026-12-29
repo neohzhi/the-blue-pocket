@@ -593,6 +593,7 @@
       }
     }
   },
+  "legal_last_updated": "Kemas Kini Terakhir: {date}",
   "settings_replay_intro": "Main semula pengenalan",
   "settings_data_header": "Data anda",
   "settings_reset_data": "Tetap semula data aplikasi",

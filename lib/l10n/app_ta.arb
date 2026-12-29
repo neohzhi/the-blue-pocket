@@ -593,6 +593,7 @@
       }
     }
   },
+  "legal_last_updated": "கடைசியாகப் புதுப்பிக்கப்பட்டது: {date}",
   "settings_replay_intro": "அறிமுகத்தை மீண்டும் காண்க",
   "settings_data_header": "உங்கள் தரவு",
   "settings_reset_data": "செயலி தரவை மீட்டமை",

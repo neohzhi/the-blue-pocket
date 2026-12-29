@@ -1109,6 +1109,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String legal_last_updated(String date) {
+    return '最后更新：$date';
+  }
+
+  @override
   String get settings_replay_intro => '重播介绍';
 
   @override
@@ -2766,6 +2771,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String legal_email_copied(String email) {
     return '找不到郵件應用程式。已複製地址：$email';
+  }
+
+  @override
+  String legal_last_updated(String date) {
+    return '最後更新：$date';
   }
 
   @override
