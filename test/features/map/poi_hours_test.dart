@@ -6,7 +6,6 @@ import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/shared/campus/pois/kangar_pois.dart';
 import 'package:the_blue_pocket/shared/campus/pois/pauh_putra_pois.dart';
-import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
 import 'package:the_blue_pocket/shared/campus/pois/unicity_pois.dart';
 
 import '../../support/harness.dart';

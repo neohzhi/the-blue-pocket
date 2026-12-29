@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart' show TimeOfDay;
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show GlobalMaterialLocalizations, TimeOfDay;
 
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';

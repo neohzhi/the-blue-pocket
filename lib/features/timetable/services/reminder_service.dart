@@ -1,11 +1,13 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart'
-    as fm
-    show DefaultMaterialLocalizations, MaterialLocalizations, TimeOfDay;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        DefaultMaterialLocalizations,
+        GlobalMaterialLocalizations,
+        MaterialLocalizations,
+        TimeOfDay;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
@@ -123,15 +125,14 @@ class ReminderService {
     final use24Hour =
         alwaysUse24HourFormat ??
         PlatformDispatcher.instance.alwaysUse24HourFormat;
-    String formatTime(int minutes) {
-      final t = minutesToTimeOfDay(minutes);
-      return materialL10n.formatTimeOfDay(
-        fm.TimeOfDay(hour: t.hour, minute: t.minute),
-        alwaysUse24HourFormat: use24Hour,
-      );
-    }
-
-    final clockSample = formatTime(13 * 60);
+    String formatTime(int minutes) => materialL10n.formatTimeOfDay(
+      minutesToTimeOfDay(minutes),
+      alwaysUse24HourFormat: use24Hour,
+    );
+    final clockSample = materialL10n.formatTimeOfDay(
+      const TimeOfDay(hour: 13, minute: 0),
+      alwaysUse24HourFormat: use24Hour,
+    );
     return ReminderTexts(
       channelName: l10n.reminder_channel_name,
       channelDescription: l10n.reminder_channel_desc,
@@ -158,13 +159,13 @@ class ReminderService {
     );
   }
 
-  static Future<fm.MaterialLocalizations> _loadMaterialLocalizations(
+  static Future<MaterialLocalizations> _loadMaterialLocalizations(
     Locale locale,
   ) async {
     if (GlobalMaterialLocalizations.delegate.isSupported(locale)) {
       return GlobalMaterialLocalizations.delegate.load(locale);
     }
-    return const fm.DefaultMaterialLocalizations();
+    return const DefaultMaterialLocalizations();
   }
 
   static Future<void> _run(String what, Future<void> Function() action) async {
