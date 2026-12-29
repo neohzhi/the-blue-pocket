@@ -108,12 +108,11 @@ Future<bool> resetAppData(ProviderContainer container) async {
 Future<bool?> confirmResetAppData(
   BuildContext context,
   AppLocalizations l10n,
-) =>
-    showGlassConfirmDialog(
-      context,
-      title: l10n.reset_title,
-      body: l10n.reset_body,
-      cancelLabel: l10n.action_cancel,
-      confirmLabel: l10n.reset_confirm,
-      destructive: true,
-    );
+) => showGlassConfirmDialog(
+  context,
+  title: l10n.reset_title,
+  body: l10n.reset_body,
+  cancelLabel: l10n.action_cancel,
+  confirmLabel: l10n.reset_confirm,
+  destructive: true,
+);

@@ -61,7 +61,6 @@ Finder get _noIcons =>
     find.descendant(of: find.byType(OptionTile), matching: find.byType(Icon));
 
 void main() {
-
   group('the bar', () {
     testWidgets('has only share and more; reminders are in the menu', (
       tester,

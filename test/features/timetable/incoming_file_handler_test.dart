@@ -45,7 +45,6 @@ ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
 void main() {
-
   testWidgets('handles a file that arrives while a screen covers the shell', (
     tester,
   ) async {

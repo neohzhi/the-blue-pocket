@@ -199,9 +199,7 @@ class PoiDetailSheet extends ConsumerWidget {
                                             if (i > 0)
                                               const SizedBox(height: 6),
                                             Text(
-                                              poi
-                                                          .operatingHours![i]
-                                                          .endDay !=
+                                              poi.operatingHours![i].endDay !=
                                                       null
                                                   ? '${poi.operatingHours![i].startDay.localizedLabel(l10n)} - ${poi.operatingHours![i].endDay!.localizedLabel(l10n)}'
                                                   : poi

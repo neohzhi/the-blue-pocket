@@ -170,13 +170,15 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     final paused =
         pausedThrough != null && isPausedOn(pausedThrough, campusNow);
     final pauseSubtitle = paused
-        ? l10n.reminders_paused_until(MaterialLocalizations.of(context).formatMediumDate(
+        ? l10n.reminders_paused_until(
+            MaterialLocalizations.of(context).formatMediumDate(
               DateTime(
                 pausedThrough.year,
                 pausedThrough.month,
                 pausedThrough.day,
               ),
-            ))
+            ),
+          )
         : null;
 
     return GlassScaffold(

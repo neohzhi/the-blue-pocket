@@ -50,24 +50,24 @@ void main() {
         'Ijazah Sarjana Muda, Semester 1',
       );
       expect(semesterLabel(AppLanguage.zh.l10n, diploma), '文凭，第 2 学期');
-      expect(
-        semesterLabel(AppLanguage.zhHant.l10n, bachelor),
-        '學士，第 1 學期',
-      );
+      expect(semesterLabel(AppLanguage.zhHant.l10n, bachelor), '學士，第 1 學期');
     });
   });
 
   group('dayName & dayShortName', () {
-    test('returns non-empty labels for Monday..Sunday and throws out of range', () {
-      for (final language in AppLanguage.values) {
-        final l10n = language.l10n;
-        for (var d = DateTime.monday; d <= DateTime.sunday; d++) {
-          expect(dayName(l10n, d).trim(), isNotEmpty);
-          expect(dayShortName(l10n, d).trim(), isNotEmpty);
+    test(
+      'returns non-empty labels for Monday..Sunday and throws out of range',
+      () {
+        for (final language in AppLanguage.values) {
+          final l10n = language.l10n;
+          for (var d = DateTime.monday; d <= DateTime.sunday; d++) {
+            expect(dayName(l10n, d).trim(), isNotEmpty);
+            expect(dayShortName(l10n, d).trim(), isNotEmpty);
+          }
         }
-      }
-      expect(() => dayName(AppLanguage.en.l10n, 0), throwsRangeError);
-      expect(() => dayShortName(AppLanguage.en.l10n, 8), throwsRangeError);
-    });
+        expect(() => dayName(AppLanguage.en.l10n, 0), throwsRangeError);
+        expect(() => dayShortName(AppLanguage.en.l10n, 8), throwsRangeError);
+      },
+    );
   });
 }

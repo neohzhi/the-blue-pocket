@@ -74,7 +74,6 @@ ProviderContainer _containerOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
 void main() {
-
   group('the blank choice', () {
     test('is told apart from a real group and from nothing', () {
       expect(isBlankSelection(kBlankSelection), isTrue);

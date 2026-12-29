@@ -49,12 +49,7 @@ PoiLookupResult? findPoiByPlace(PlaceId place) {
 /// lists the covered pins' [PlaceId]s in the order to offer them.
 const Map<PlaceId, List<PlaceId>> stopPinAliases = {
   PlaceId.fktmFkte: [PlaceId.fktm, PlaceId.fkte],
-  PlaceId.ikdm: [
-    PlaceId.kppj1,
-    PlaceId.dewanKg,
-    PlaceId.kppj3,
-    PlaceId.kppj2,
-  ],
+  PlaceId.ikdm: [PlaceId.kppj1, PlaceId.dewanKg, PlaceId.kppj3, PlaceId.kppj2],
   PlaceId.dragonMuhibbah: [PlaceId.kppj3, PlaceId.kppj2],
 };
 

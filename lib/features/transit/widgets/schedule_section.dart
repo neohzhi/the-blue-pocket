@@ -48,11 +48,15 @@ class ScheduleSection extends ConsumerWidget {
           ),
         if (nextBus == null && lastBus != null && state.lastBusCompleted)
           StatusBanner(
-            text: l10n.transit_service_ended(fmt(TimeOfDay.fromDateTime(lastBus))),
+            text: l10n.transit_service_ended(
+              fmt(TimeOfDay.fromDateTime(lastBus)),
+            ),
           ),
         if (lastBus == null && nextBus != null)
           StatusBanner(
-            text: l10n.transit_service_starts(fmt(TimeOfDay.fromDateTime(nextBus))),
+            text: l10n.transit_service_starts(
+              fmt(TimeOfDay.fromDateTime(nextBus)),
+            ),
           ),
         if (lastBus != null)
           BusSequenceCard(

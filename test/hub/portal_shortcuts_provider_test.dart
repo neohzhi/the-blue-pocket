@@ -131,7 +131,10 @@ void main() {
     platform.supported = false;
     await notifier().load();
 
-    expect(await notifier().requestPin(link, l10n), PortalPinOutcome.unsupported);
+    expect(
+      await notifier().requestPin(link, l10n),
+      PortalPinOutcome.unsupported,
+    );
     expect(platform.pinRequests, isEmpty);
   });
 

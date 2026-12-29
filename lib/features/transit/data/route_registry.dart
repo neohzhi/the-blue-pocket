@@ -22,30 +22,52 @@ abstract final class _RouteCopy {
   static String b(AppLocalizations l) => l.transit_route_b;
   static String c(AppLocalizations l) => l.transit_route_c;
   static String cReturn(AppLocalizations l) => l.transit_route_c_return;
-  static String cmartPauhPutra(AppLocalizations l) => l.transit_route_cmart_pauh_putra;
+  static String cmartPauhPutra(AppLocalizations l) =>
+      l.transit_route_cmart_pauh_putra;
   static String ikomUniciti(AppLocalizations l) => l.transit_route_ikom_uniciti;
-  static String ircPusatSukan(AppLocalizations l) => l.transit_route_irc_pusat_sukan;
-  static String kangarJayaSimpang4(AppLocalizations l) => l.transit_route_kangar_jaya_simpang_4;
-  static String kangarJayaUniciti(AppLocalizations l) => l.transit_route_kangar_jaya_uniciti;
-  static String kangarJayaWangulu(AppLocalizations l) => l.transit_route_kangar_jaya_wangulu;
-  static String kubangGajahSimpang4(AppLocalizations l) => l.transit_route_kubang_gajah_simpang_4;
-  static String kubangGajahWangulu(AppLocalizations l) => l.transit_route_kubang_gajah_wangulu;
-  static String pauhPutraCmart(AppLocalizations l) => l.transit_route_pauh_putra_cmart;
-  static String pauhPutraSimpang4(AppLocalizations l) => l.transit_route_pauh_putra_simpang_4;
-  static String pauhPutraUniciti(AppLocalizations l) => l.transit_route_pauh_putra_uniciti;
-  static String pauhPutraWangulu(AppLocalizations l) => l.transit_route_pauh_putra_wangulu;
-  static String pfiPusatSukan(AppLocalizations l) => l.transit_route_pfi_pusat_sukan;
-  static String pusatSukanIrc(AppLocalizations l) => l.transit_route_pusat_sukan_irc;
-  static String pusatSukanPfi(AppLocalizations l) => l.transit_route_pusat_sukan_pfi;
-  static String simpang4KangarJaya(AppLocalizations l) => l.transit_route_simpang_4_kangar_jaya;
-  static String simpang4KubangGajah(AppLocalizations l) => l.transit_route_simpang_4_kubang_gajah;
-  static String simpang4PauhPutra(AppLocalizations l) => l.transit_route_simpang_4_pauh_putra;
+  static String ircPusatSukan(AppLocalizations l) =>
+      l.transit_route_irc_pusat_sukan;
+  static String kangarJayaSimpang4(AppLocalizations l) =>
+      l.transit_route_kangar_jaya_simpang_4;
+  static String kangarJayaUniciti(AppLocalizations l) =>
+      l.transit_route_kangar_jaya_uniciti;
+  static String kangarJayaWangulu(AppLocalizations l) =>
+      l.transit_route_kangar_jaya_wangulu;
+  static String kubangGajahSimpang4(AppLocalizations l) =>
+      l.transit_route_kubang_gajah_simpang_4;
+  static String kubangGajahWangulu(AppLocalizations l) =>
+      l.transit_route_kubang_gajah_wangulu;
+  static String pauhPutraCmart(AppLocalizations l) =>
+      l.transit_route_pauh_putra_cmart;
+  static String pauhPutraSimpang4(AppLocalizations l) =>
+      l.transit_route_pauh_putra_simpang_4;
+  static String pauhPutraUniciti(AppLocalizations l) =>
+      l.transit_route_pauh_putra_uniciti;
+  static String pauhPutraWangulu(AppLocalizations l) =>
+      l.transit_route_pauh_putra_wangulu;
+  static String pfiPusatSukan(AppLocalizations l) =>
+      l.transit_route_pfi_pusat_sukan;
+  static String pusatSukanIrc(AppLocalizations l) =>
+      l.transit_route_pusat_sukan_irc;
+  static String pusatSukanPfi(AppLocalizations l) =>
+      l.transit_route_pusat_sukan_pfi;
+  static String simpang4KangarJaya(AppLocalizations l) =>
+      l.transit_route_simpang_4_kangar_jaya;
+  static String simpang4KubangGajah(AppLocalizations l) =>
+      l.transit_route_simpang_4_kubang_gajah;
+  static String simpang4PauhPutra(AppLocalizations l) =>
+      l.transit_route_simpang_4_pauh_putra;
   static String unicitiIkom(AppLocalizations l) => l.transit_route_uniciti_ikom;
-  static String unicitiKangarJaya(AppLocalizations l) => l.transit_route_uniciti_kangar_jaya;
-  static String unicitiPauhPutra(AppLocalizations l) => l.transit_route_uniciti_pauh_putra;
-  static String wanguluKangarJaya(AppLocalizations l) => l.transit_route_wangulu_kangar_jaya;
-  static String wanguluKubangGajah(AppLocalizations l) => l.transit_route_wangulu_kubang_gajah;
-  static String wanguluPauhPutra(AppLocalizations l) => l.transit_route_wangulu_pauh_putra;
+  static String unicitiKangarJaya(AppLocalizations l) =>
+      l.transit_route_uniciti_kangar_jaya;
+  static String unicitiPauhPutra(AppLocalizations l) =>
+      l.transit_route_uniciti_pauh_putra;
+  static String wanguluKangarJaya(AppLocalizations l) =>
+      l.transit_route_wangulu_kangar_jaya;
+  static String wanguluKubangGajah(AppLocalizations l) =>
+      l.transit_route_wangulu_kubang_gajah;
+  static String wanguluPauhPutra(AppLocalizations l) =>
+      l.transit_route_wangulu_pauh_putra;
 }
 
 // -----------------------------------------------------------------------------

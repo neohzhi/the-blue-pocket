@@ -110,7 +110,6 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-
   testWidgets('shows each change next to the official version', (tester) async {
     await _open(tester, _summary);
 

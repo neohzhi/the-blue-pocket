@@ -76,18 +76,21 @@ void main() {
     expect(fromEnum, _languages.toSet());
   });
 
-  test('every language name resolves to a non-empty string in every locale', () {
-    for (final uiLang in AppLanguage.values) {
-      final l10n = uiLang.l10n;
-      for (final l in AppLanguage.values) {
-        expect(
-          l.localizedName(l10n).trim(),
-          isNotEmpty,
-          reason: 'empty name for ${l.name} in ${uiLang.name}',
-        );
+  test(
+    'every language name resolves to a non-empty string in every locale',
+    () {
+      for (final uiLang in AppLanguage.values) {
+        final l10n = uiLang.l10n;
+        for (final l in AppLanguage.values) {
+          expect(
+            l.localizedName(l10n).trim(),
+            isNotEmpty,
+            reason: 'empty name for ${l.name} in ${uiLang.name}',
+          );
+        }
       }
-    }
-  });
+    },
+  );
 
   test('every {placeholder} in English is declared in its metadata', () {
     final raw = File('lib/l10n/app_en.arb').readAsStringSync();
@@ -112,9 +115,9 @@ void main() {
   });
 
   test('l10n_untranslated.json is empty', () {
-    final untranslated =
-        jsonDecode(File('l10n_untranslated.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final untranslated = jsonDecode(
+      File('l10n_untranslated.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(untranslated, isEmpty);
   });
 }

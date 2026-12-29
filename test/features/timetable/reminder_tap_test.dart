@@ -23,7 +23,6 @@ Future<void> _pumpHome(WidgetTester tester) => pumpApp(
 );
 
 void main() {
-
   test('each tap is a new request, so the shell acts on every one', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

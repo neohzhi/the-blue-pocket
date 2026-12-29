@@ -57,7 +57,6 @@ Future<void> _tapAdd(
 }
 
 void main() {
-
   final android = TargetPlatformVariant.only(TargetPlatform.android);
 
   group('add to calendar on Android', () {

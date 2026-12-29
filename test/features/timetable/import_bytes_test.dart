@@ -27,7 +27,6 @@ Future<void> _open(WidgetTester tester, Uint8List bytes) async {
 }
 
 void main() {
-
   group('a file another app opened with the app', () {
     testWidgets('that could not be read says so', (tester) async {
       await _open(tester, Uint8List(0));

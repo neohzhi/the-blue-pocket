@@ -146,7 +146,6 @@ Future<void> _tapImport(WidgetTester tester) async {
 }
 
 void main() {
-
   group('a good file', () {
     testWidgets('shows what is in it before changing anything', (tester) async {
       final container = await _open(tester, () async => _file(_friendsFile()));

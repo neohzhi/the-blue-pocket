@@ -12,7 +12,12 @@ String dayName(AppLocalizations l10n, int weekday) => switch (weekday) {
   DateTime.friday => l10n.timetable_day_5,
   DateTime.saturday => l10n.timetable_day_6,
   DateTime.sunday => l10n.timetable_day_7,
-  _ => throw RangeError.range(weekday, DateTime.monday, DateTime.sunday, 'weekday'),
+  _ => throw RangeError.range(
+    weekday,
+    DateTime.monday,
+    DateTime.sunday,
+    'weekday',
+  ),
 };
 
 String dayShortName(AppLocalizations l10n, int weekday) => switch (weekday) {
@@ -23,7 +28,12 @@ String dayShortName(AppLocalizations l10n, int weekday) => switch (weekday) {
   DateTime.friday => l10n.timetable_day_short_5,
   DateTime.saturday => l10n.timetable_day_short_6,
   DateTime.sunday => l10n.timetable_day_short_7,
-  _ => throw RangeError.range(weekday, DateTime.monday, DateTime.sunday, 'weekday'),
+  _ => throw RangeError.range(
+    weekday,
+    DateTime.monday,
+    DateTime.sunday,
+    'weekday',
+  ),
 };
 
 /// "Today", "Tomorrow" or the weekday name for a class [day], given campus

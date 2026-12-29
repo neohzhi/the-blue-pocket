@@ -1828,9 +1828,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     } catch (e, st) {
       debugPrint('Open maps failed: $e\n$st');
       if (!mounted) return;
-      _showMessage(
-        ref.read(l10nProvider).map_err_open_maps_detail,
-      );
+      _showMessage(ref.read(l10nProvider).map_err_open_maps_detail);
     }
   }
 

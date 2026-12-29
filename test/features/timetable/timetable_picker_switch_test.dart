@@ -110,7 +110,6 @@ Future<ProviderContainer> _openPreview(
 }
 
 void main() {
-
   Future<void> useTimetable(WidgetTester tester) async {
     await tester.tap(find.text('Use this timetable'));
     await tester.pumpAndSettle();

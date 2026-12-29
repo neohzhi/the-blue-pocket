@@ -50,7 +50,10 @@ class AboutScreen extends ConsumerWidget {
   /// only the app version and OS name, and nothing is sent until the user
   /// sends the email themselves. If no mail app can handle it, the address is
   /// shown with a one-tap copy action instead.
-  Future<void> _sendFeedback(BuildContext context, AppLocalizations l10n) async {
+  Future<void> _sendFeedback(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     final platformName = kIsWeb ? 'web' : defaultTargetPlatform.name;
     final uri = buildFeedbackEmailUri(
@@ -241,10 +244,7 @@ class _AppHeader extends StatelessWidget {
   final String version;
   final VoidCallback onCopyVersion;
 
-  const _AppHeader({
-    required this.version,
-    required this.onCopyVersion,
-  });
+  const _AppHeader({required this.version, required this.onCopyVersion});
 
   @override
   Widget build(BuildContext context) {

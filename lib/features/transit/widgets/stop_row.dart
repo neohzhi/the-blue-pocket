@@ -91,7 +91,6 @@ class StopRow extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
-
     final dotColor = hasPassed ? scheme.outline.withAlpha(100) : scheme.primary;
 
     // Opaque, so the connector can run up to the dot's centre and be hidden

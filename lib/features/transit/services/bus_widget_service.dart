@@ -606,11 +606,8 @@ class BusWidgetService {
         AppLanguage.fromLocales(PlatformDispatcher.instance.locales);
 
     await _enqueue(
-      () => _pushSnapshot(
-        route: route,
-        now: DateTime.now(),
-        l10n: language.l10n,
-      ),
+      () =>
+          _pushSnapshot(route: route, now: DateTime.now(), l10n: language.l10n),
     );
   }
 }

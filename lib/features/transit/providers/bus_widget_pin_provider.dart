@@ -128,11 +128,7 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
 
     // Stage the snapshot before requesting OS placement so Android's immediate
     // onUpdate renders the chosen route instead of "No route pinned".
-    await _platform.pushSnapshot(
-      route: route,
-      now: DateTime.now(),
-      l10n: l10n,
-    );
+    await _platform.pushSnapshot(route: route, now: DateTime.now(), l10n: l10n);
     if (!ref.mounted) return BusWidgetPinOutcome.busy;
 
     final requested = await _platform.requestPin();

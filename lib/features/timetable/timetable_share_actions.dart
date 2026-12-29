@@ -228,7 +228,8 @@ Future<void> _importTimetableImpl(
     }
   } on TimetableShareException catch (e) {
     fail(switch (e.problem) {
-      TimetableShareProblem.notATimetable => l10n.timetable_import_not_a_timetable,
+      TimetableShareProblem.notATimetable =>
+        l10n.timetable_import_not_a_timetable,
       TimetableShareProblem.newerVersion => l10n.timetable_import_newer,
       TimetableShareProblem.tooLarge => l10n.timetable_import_too_big,
       TimetableShareProblem.invalid => l10n.timetable_import_invalid,
@@ -253,10 +254,7 @@ Future<void> _importTimetableImpl(
   final confirmed = await showGlassConfirmDialog(
     context,
     title: l10n.timetable_import_confirm_title,
-    body: [
-      summary,
-      if (replacing) l10n.timetable_import_replaces,
-    ].join('\n\n'),
+    body: [summary, if (replacing) l10n.timetable_import_replaces].join('\n\n'),
     confirmLabel: l10n.timetable_import_confirm,
     cancelLabel: l10n.action_cancel,
     destructive: losingChanges,

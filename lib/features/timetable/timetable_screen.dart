@@ -423,9 +423,7 @@ class _DayView extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onOpenChanges,
                     icon: const Icon(Icons.compare_arrows),
-                    label: Text(
-                      l10n.timetable_changes_entry('$changeCount'),
-                    ),
+                    label: Text(l10n.timetable_changes_entry('$changeCount')),
                   ),
                 ),
               ],

@@ -251,10 +251,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
       selected: ref.read(campusProvider),
       options: [
         for (var i = 0; i < widget.campuses.length; i++)
-          SheetOption(
-            value: i,
-            label: widget.campuses[i].localizedName(l10n),
-          ),
+          SheetOption(value: i, label: widget.campuses[i].localizedName(l10n)),
       ],
     );
     if (!mounted) return;

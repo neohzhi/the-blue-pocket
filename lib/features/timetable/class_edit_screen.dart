@@ -353,7 +353,10 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
             if (overlap != null)
               _padded(
                 _Note(
-                  text: l10n.timetable_conflict(overlap.name, timeRange(context, overlap)),
+                  text: l10n.timetable_conflict(
+                    overlap.name,
+                    timeRange(context, overlap),
+                  ),
                   color: theme.colorScheme.onSurfaceVariant,
                   icon: Icons.warning_amber_rounded,
                 ),
