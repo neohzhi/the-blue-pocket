@@ -13,7 +13,7 @@ import 'package:the_blue_pocket/features/timetable/services/reminder_service.dar
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/reminder_help.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 class ReminderSettingsScreen extends ConsumerStatefulWidget {
@@ -67,7 +67,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     // A second request while the prompt is up fails and would show "blocked".
     if (_asking) return;
     _asking = true;
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
     try {
@@ -80,7 +80,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
       }
       if (!mounted) return;
       if (group == null) {
-        showAppSnackBar(messenger, scheme, t('reminders_need_group'));
+        showAppSnackBar(messenger, scheme, l10n.reminders_need_group);
         return;
       }
       if (await ReminderService.requestPermission()) {
@@ -89,8 +89,8 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
         showAppSnackBar(
           messenger,
           scheme,
-          t('reminders_blocked'),
-          actionLabel: t('map_action_open_settings'),
+          l10n.reminders_blocked,
+          actionLabel: l10n.map_action_open_settings,
           onAction: openAppSystemSettings,
         );
       }
@@ -151,7 +151,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final prefs = ref.watch(reminderPrefsProvider);
     final group = ref.watch(selectedGroupProvider);
     // Reminders are on, but the saved group is gone: nothing can be scheduled,
@@ -170,19 +170,17 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
     final paused =
         pausedThrough != null && isPausedOn(pausedThrough, campusNow);
     final pauseSubtitle = paused
-        ? t('reminders_paused_until', {
-            'date': MaterialLocalizations.of(context).formatMediumDate(
+        ? l10n.reminders_paused_until(MaterialLocalizations.of(context).formatMediumDate(
               DateTime(
                 pausedThrough.year,
                 pausedThrough.month,
                 pausedThrough.day,
               ),
-            ),
-          })
+            ))
         : null;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('reminders_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.reminders_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -192,17 +190,17 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
               child: Column(
                 children: [
                   _ReminderToggleRow(
-                    label: t('reminders_switch'),
+                    label: l10n.reminders_switch,
                     value: prefs.enabled,
                     onChanged: _setEnabled,
                   ),
                   const RowDivider(),
                   _PauseRow(
                     enabled: prefs.enabled,
-                    title: t('reminders_pause'),
+                    title: l10n.reminders_pause,
                     subtitle: pauseSubtitle,
                     paused: paused,
-                    resumeTooltip: t('reminders_resume'),
+                    resumeTooltip: l10n.reminders_resume,
                     onTap: () => _pickPause(prefs),
                     onResume: _resume,
                   ),
@@ -214,8 +212,8 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
               builder: (context, snapshot) =>
                   prefs.enabled && snapshot.data == false
                   ? _StatusNote(
-                      message: t('reminders_blocked'),
-                      actionLabel: t('map_action_open_settings'),
+                      message: l10n.reminders_blocked,
+                      actionLabel: l10n.map_action_open_settings,
                       onAction: openAppSystemSettings,
                     )
                   : const SizedBox.shrink(),
@@ -225,8 +223,8 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
               builder: (context, snapshot) =>
                   prefs.enabled && snapshot.data == false
                   ? _StatusNote(
-                      message: t('reminders_exact_off'),
-                      actionLabel: t('reminders_exact_allow'),
+                      message: l10n.reminders_exact_off,
+                      actionLabel: l10n.reminders_exact_allow,
                       onAction: _allowExactTiming,
                       isError: false,
                     )
@@ -234,13 +232,13 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
             ),
             if (groupMissing)
               _StatusNote(
-                message: t('timetable_stale_body'),
-                actionLabel: t('timetable_choose_group'),
+                message: l10n.timetable_stale_body,
+                actionLabel: l10n.timetable_choose_group,
                 onAction: _chooseGroup,
               ),
             const SizedBox(height: 28),
             SettingsSection(
-              title: t('reminders_lead_label'),
+              title: l10n.reminders_lead_label,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
@@ -266,9 +264,7 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                                 ),
                               ),
                             ),
-                            tooltip: t('reminders_lead_a11y', {
-                              'minutes': '$minutes',
-                            }),
+                            tooltip: l10n.reminders_lead_a11y('$minutes'),
                           ),
                       ],
                       selected: {prefs.leadMinutes},

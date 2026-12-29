@@ -14,7 +14,6 @@ import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 const TextStyle _titleStyle = TextStyle(
   fontWeight: FontWeight.w500,
@@ -71,8 +70,8 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final scheme = Theme.of(context).colorScheme;
     final layout = ref.watch(hubLayoutProvider);
     final ordered = layout.ordered(kAcademicLinks);
@@ -80,7 +79,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('hubcustom_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.hubcustom_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(
@@ -118,7 +117,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
               header: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 child: Text(
-                  t('hubcustom_intro'),
+                  l10n.hubcustom_intro,
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.4,
@@ -132,7 +131,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      t('hubcustom_tip'),
+                      l10n.hubcustom_tip,
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.35,
@@ -141,7 +140,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      t('hubcustom_min_one'),
+                      l10n.hubcustom_min_one,
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.35,
@@ -162,11 +161,11 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
                                   .read(hubLayoutProvider.notifier)
                                   .reset();
                               if (!context.mounted) return;
-                              final message = t('hubcustom_reset_snackbar');
+                              final message = l10n.hubcustom_reset_snackbar;
                               showAppSnackBar(messenger, scheme, message);
                             },
                       icon: const Icon(Icons.restart_alt_rounded),
-                      label: Text(t('hubcustom_reset')),
+                      label: Text(l10n.hubcustom_reset),
                     ),
                   ],
                 ),
@@ -183,11 +182,11 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
                   visible: visible,
                   // The last visible portal can't be switched off.
                   canToggle: !(visible && visibleCount == 1),
-                  lastVisibleHint: t('hubcustom_min_one'),
+                  lastVisibleHint: l10n.hubcustom_min_one,
                   canMoveUp: index > 0,
                   canMoveDown: index < ordered.length - 1,
-                  moveUpLabel: t('hubcustom_move_up', {'title': title}),
-                  moveDownLabel: t('hubcustom_move_down', {'title': title}),
+                  moveUpLabel: l10n.hubcustom_move_up(title),
+                  moveDownLabel: l10n.hubcustom_move_down(title),
                   onToggle: () => ref
                       .read(hubLayoutProvider.notifier)
                       .setVisible(link.id, !visible),

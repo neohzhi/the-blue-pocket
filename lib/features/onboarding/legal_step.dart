@@ -13,7 +13,7 @@ import 'package:the_blue_pocket/features/legal/privacy_policy_screen.dart';
 import 'package:the_blue_pocket/features/legal/terms_of_service_screen.dart';
 import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Last step: the unofficial-app notice, the two legal documents and the consent
 /// checkbox. The hero stands in for a title; an "EN" badge on each document row
@@ -40,7 +40,7 @@ class _LegalStepState extends ConsumerState<LegalStep> {
     // app, so everything needed afterwards is captured first.
     final messenger = ScaffoldMessenger.maybeOf(context);
     final scheme = Theme.of(context).colorScheme;
-    final warning = ref.read(localeProvider.notifier).t('consent_err_save');
+    final warning = ref.read(l10nProvider).consent_err_save;
 
     setState(() => _busy = true);
     final saved = await ref.read(consentProvider.notifier).accept();
@@ -58,31 +58,31 @@ class _LegalStepState extends ConsumerState<LegalStep> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final englishNote = t('consent_docs_english_note');
+    final englishNote = l10n.consent_docs_english_note;
 
     return OnboardingPage(
       hero: OnboardingHero(
         icon: Icons.verified_user_rounded,
-        semanticLabel: AttributedString(t('consent_title')),
+        semanticLabel: AttributedString(l10n.consent_title),
       ),
       action: OnboardingButton(
-        label: t('consent_agree'),
+        label: l10n.consent_agree,
         icon: Icons.check_rounded,
         busy: _busy,
         onPressed: _agreed && !_busy ? _agree : null,
       ),
       children: [
-        if (widget.reconsent) _NoticeCard(text: t('consent_updated_notice')),
-        _NoticeCard(text: t('consent_body', {'appName': kAppName})),
+        if (widget.reconsent) _NoticeCard(text: l10n.consent_updated_notice),
+        _NoticeCard(text: l10n.consent_body(kAppName)),
         GroupedCard(
           child: Column(
             children: [
               NavRow(
                 icon: Icons.description_outlined,
                 iconColor: scheme.primary,
-                label: t('consent_tos'),
+                label: l10n.consent_tos,
                 hint: englishNote,
                 trailing: const _EnglishBadge(),
                 onTap: () => _open(const TermsOfServiceScreen()),
@@ -91,7 +91,7 @@ class _LegalStepState extends ConsumerState<LegalStep> {
               NavRow(
                 icon: Icons.privacy_tip_outlined,
                 iconColor: scheme.primary,
-                label: t('consent_privacy'),
+                label: l10n.consent_privacy,
                 hint: englishNote,
                 trailing: const _EnglishBadge(),
                 onTap: () => _open(const PrivacyPolicyScreen()),
@@ -101,15 +101,15 @@ class _LegalStepState extends ConsumerState<LegalStep> {
         ),
         _AgreeRow(
           agreed: _agreed,
-          label: t('consent_checkbox'),
-          termsText: t('consent_tos'),
-          privacyText: t('consent_privacy'),
+          label: l10n.consent_checkbox,
+          termsText: l10n.consent_tos,
+          privacyText: l10n.consent_privacy,
           onOpenTerms: () => _open(const TermsOfServiceScreen()),
           onOpenPrivacy: () => _open(const PrivacyPolicyScreen()),
           onChanged: (value) => setState(() => _agreed = value),
         ),
         Text(
-          t('consent_decline_hint'),
+          l10n.consent_decline_hint,
           style: TextStyle(
             fontSize: 12.5,
             height: 1.4,

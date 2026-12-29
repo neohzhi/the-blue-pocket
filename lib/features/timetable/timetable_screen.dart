@@ -21,7 +21,6 @@ import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 /// What the share button offers: everything that sends the timetable out.
@@ -69,28 +68,28 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   }
 
   Future<void> _openShareSheet() => _withSheet(() async {
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final hasClasses =
         (ref.read(effectiveClassesProvider) ?? const []).isNotEmpty;
     final action = await showOptionSheet<_ShareAction>(
       context,
-      title: t('timetable_share_title'),
+      title: l10n.timetable_share_title,
       options: [
         SheetOption(
           value: _ShareAction.send,
-          label: t('timetable_share_send'),
-          subtitle: t('timetable_share_send_desc'),
+          label: l10n.timetable_share_send,
+          subtitle: l10n.timetable_share_send_desc,
         ),
         if (hasClasses)
           SheetOption(
             value: _ShareAction.calendar,
-            label: t('calendar_export_title'),
-            subtitle: t('calendar_export_desc'),
+            label: l10n.calendar_export_title,
+            subtitle: l10n.calendar_export_desc,
           ),
         SheetOption(
           value: _ShareAction.save,
-          label: t('timetable_save_title'),
-          subtitle: t('timetable_save_desc'),
+          label: l10n.timetable_save_title,
+          subtitle: l10n.timetable_save_desc,
         ),
       ],
     );
@@ -102,32 +101,32 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         // Read again: the classes may have changed while the sheet was open.
         final classes = ref.read(effectiveClassesProvider);
         if (classes == null || classes.isEmpty) return;
-        await addTimetableToCalendar(context, classes: classes, t: t);
+        await addTimetableToCalendar(context, classes: classes, l10n: l10n);
       case _ShareAction.save:
         await saveTimetable(context);
     }
   });
 
   Future<void> _openMoreSheet() => _withSheet(() async {
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final action = await showOptionSheet<_MoreAction>(
       context,
-      title: t('timetable_more_options'),
+      title: l10n.timetable_more_options,
       options: [
         SheetOption(
           value: _MoreAction.reminders,
-          label: t('reminders_title'),
-          subtitle: t('reminders_menu_desc'),
+          label: l10n.reminders_title,
+          subtitle: l10n.reminders_menu_desc,
         ),
         SheetOption(
           value: _MoreAction.importFile,
-          label: t('timetable_import_title'),
-          subtitle: t('timetable_import_desc'),
+          label: l10n.timetable_import_title,
+          subtitle: l10n.timetable_import_desc,
         ),
         SheetOption(
           value: _MoreAction.change,
-          label: t('timetable_change_group'),
-          subtitle: t('timetable_change_desc'),
+          label: l10n.timetable_change_group,
+          subtitle: l10n.timetable_change_desc,
         ),
       ],
     );
@@ -152,7 +151,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final selection = ref.watch(timetableSelectionProvider);
     final group = ref.watch(selectedGroupProvider);
     final classes = ref.watch(effectiveClassesProvider);
@@ -172,19 +171,19 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
     return GlassScaffold(
       appBar: AppBar(
-        title: Text(t('timetable_title')),
+        title: Text(l10n.timetable_title),
         centerTitle: true,
         actions: [
           if (group.value != null) ...[
             // Sending the timetable out is the screen's main extra action;
             // reminders, import and group change are in the ⋮ sheet.
             IconButton(
-              tooltip: t('timetable_share_title'),
+              tooltip: l10n.timetable_share_title,
               icon: Icon(Icons.adaptive.share),
               onPressed: _openShareSheet,
             ),
             IconButton(
-              tooltip: t('timetable_more_options'),
+              tooltip: l10n.timetable_more_options,
               icon: const Icon(Icons.more_vert),
               onPressed: _openMoreSheet,
             ),
@@ -196,8 +195,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         child: group.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => _Message(
-            title: t('timetable_load_error'),
-            actionLabel: t('common_retry'),
+            title: l10n.timetable_load_error,
+            actionLabel: l10n.common_retry,
             onAction: () => ref
               ..invalidate(timetableIndexProvider)
               ..invalidate(programmeGroupsProvider),
@@ -205,14 +204,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
           data: (timetable) => timetable == null
               ? _Message(
                   title: selection == null
-                      ? t('timetable_setup_title')
-                      : t('timetable_stale_title'),
-                  body: selection == null ? null : t('timetable_stale_body'),
-                  actionLabel: t('timetable_choose_group'),
+                      ? l10n.timetable_setup_title
+                      : l10n.timetable_stale_title,
+                  body: selection == null ? null : l10n.timetable_stale_body,
+                  actionLabel: l10n.timetable_choose_group,
                   onAction: () => _push(const TimetablePickerScreen()),
                   secondary: [
-                    (label: t('timetable_import_title'), onTap: _import),
-                    (label: t('timetable_blank_title'), onTap: _startBlank),
+                    (label: l10n.timetable_import_title, onTap: _import),
+                    (label: l10n.timetable_blank_title, onTap: _startBlank),
                   ],
                 )
               : _DayView(
@@ -240,7 +239,6 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   selectedDay: _day ?? now.weekday,
                   onDay: (day) => setState(() => _day = day),
                   bottomPadding: bottom,
-                  t: t,
                 ),
         ),
       ),
@@ -268,7 +266,6 @@ class _DayView extends StatelessWidget {
   final int selectedDay;
   final ValueChanged<int> onDay;
   final double bottomPadding;
-  final Translate t;
 
   const _DayView({
     required this.classes,
@@ -288,10 +285,9 @@ class _DayView extends StatelessWidget {
     required this.selectedDay,
     required this.onDay,
     required this.bottomPadding,
-    required this.t,
   });
 
-  Widget _tile(ClassEntry c, bool inProgress) {
+  Widget _tile(AppLocalizations l10n, ClassEntry c, bool inProgress) {
     // Every class of a blank timetable is the person's own.
     final added = isUserKey(c.key) && !isBlank;
     final edited = editedKeys.contains(c.key);
@@ -299,11 +295,11 @@ class _DayView extends StatelessWidget {
       entry: c,
       highlighted: inProgress,
       onTap: () => onEdit(c),
-      notes: [if (inProgress) t('timetable_card_now')],
+      notes: [if (inProgress) l10n.timetable_card_now],
       changeNote: added
-          ? t('timetable_note_added')
+          ? l10n.timetable_note_added
           : edited
-          ? t('timetable_note_edited')
+          ? l10n.timetable_note_edited
           : null,
       changeIcon: added
           ? Icons.add_circle_outline
@@ -315,6 +311,7 @@ class _DayView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final days = [
       for (var d = 1; d <= 7; d++)
         if (d <= 5 || classes.any((c) => c.day == d)) d,
@@ -345,10 +342,10 @@ class _DayView extends StatelessWidget {
             children: [
               if (orphanCount > 0) ...[
                 _ChangeNotice(
-                  text: t('timetable_orphans', {'count': '$orphanCount'}),
+                  text: l10n.timetable_orphans('$orphanCount'),
                   actions: [
                     _NoticeAction(
-                      t('timetable_orphans_discard'),
+                      l10n.timetable_orphans_discard,
                       onDiscardOrphans,
                     ),
                   ],
@@ -357,11 +354,11 @@ class _DayView extends StatelessWidget {
               ],
               if (driftedCount > 0) ...[
                 _ChangeNotice(
-                  text: t('timetable_drifted', {'count': '$driftedCount'}),
+                  text: l10n.timetable_drifted('$driftedCount'),
                   actions: [
-                    _NoticeAction(t('timetable_drifted_keep'), onKeepDrifted),
+                    _NoticeAction(l10n.timetable_drifted_keep, onKeepDrifted),
                     _NoticeAction(
-                      t('timetable_drifted_official'),
+                      l10n.timetable_drifted_official,
                       onUseOfficialDrifted,
                     ),
                   ],
@@ -375,14 +372,14 @@ class _DayView extends StatelessWidget {
                       header: true,
                       child: Text(
                         isToday
-                            ? '${dayName(context.l10n, day)} · ${t('timetable_today')}'
+                            ? '${dayName(context.l10n, day)} · ${l10n.timetable_today}'
                             : dayName(context.l10n, day),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                   ),
                   IconButton.filledTonal(
-                    tooltip: t('timetable_add_title'),
+                    tooltip: l10n.timetable_add_title,
                     icon: const Icon(Icons.add),
                     onPressed: () => onAdd(day),
                   ),
@@ -390,10 +387,10 @@ class _DayView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (dayClasses.isEmpty && isBlank && classes.isEmpty)
-                _BlankEmpty(t: t, onAdd: () => onAdd(day))
+                _BlankEmpty(onAdd: () => onAdd(day))
               else if (dayClasses.isEmpty)
                 Text(
-                  t('timetable_no_classes_day'),
+                  l10n.timetable_no_classes_day,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -403,6 +400,7 @@ class _DayView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _tile(
+                      l10n,
                       c,
                       isToday && c.start <= minuteNow && minuteNow < c.end,
                     ),
@@ -411,7 +409,7 @@ class _DayView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    t('timetable_edit_hint'),
+                    l10n.timetable_edit_hint,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -426,13 +424,13 @@ class _DayView extends StatelessWidget {
                     onPressed: onOpenChanges,
                     icon: const Icon(Icons.compare_arrows),
                     label: Text(
-                      t('timetable_changes_entry', {'count': '$changeCount'}),
+                      l10n.timetable_changes_entry('$changeCount'),
                     ),
                   ),
                 ),
               ],
               // A timetable the person made is not "based on the official one".
-              if (!isBlank) TimetableDisclaimer(t: t),
+              if (!isBlank) const TimetableDisclaimer(),
             ],
           ),
         ),
@@ -443,26 +441,26 @@ class _DayView extends StatelessWidget {
 
 /// A blank timetable with nothing in it yet.
 class _BlankEmpty extends StatelessWidget {
-  final Translate t;
   final VoidCallback onAdd;
 
-  const _BlankEmpty({required this.t, required this.onAdd});
+  const _BlankEmpty({required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
         children: [
           Text(
-            t('timetable_blank_empty_title'),
+            l10n.timetable_blank_empty_title,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           Text(
-            t('timetable_blank_empty_body'),
+            l10n.timetable_blank_empty_body,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -472,7 +470,7 @@ class _BlankEmpty extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add),
-            label: Text(t('timetable_add_title')),
+            label: Text(l10n.timetable_add_title),
           ),
         ],
       ),

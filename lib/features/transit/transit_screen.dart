@@ -13,7 +13,6 @@ import 'package:the_blue_pocket/features/transit/widgets/schedule_section.dart';
 import 'package:the_blue_pocket/features/transit/widgets/swap_direction_button.dart';
 import 'package:the_blue_pocket/features/transit/widgets/zone_selector.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
 
 String _noServicesRouteName(AppLocalizations l10n) => l10n.transit_no_services;
@@ -114,15 +113,15 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
 
     ref.watch(transitSelectionProvider);
 
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final activeRoute = _currentRoute;
     final scheme = Theme.of(context).colorScheme;
 
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('transit_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.transit_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -177,11 +176,11 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
               const SizedBox(height: 8),
               RouteActions(
                 pinLabels: [
-                  t('widget_pin_button_short'),
-                  t('widget_unpin_button_short'),
-                  t('widget_pin_awaiting_button_short'),
+                  l10n.widget_pin_button_short,
+                  l10n.widget_unpin_button_short,
+                  l10n.widget_pin_awaiting_button_short,
                 ],
-                swapLabel: t('transit_swap_direction'),
+                swapLabel: l10n.transit_swap_direction,
                 pin: activeRoute.id != 'none'
                     ? PinToHomeScreenButton(
                         key: ValueKey(activeRoute.id),

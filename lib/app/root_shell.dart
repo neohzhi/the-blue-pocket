@@ -116,12 +116,11 @@ class _RootShellState extends ConsumerState<RootShell>
       if (link == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _currentLaunchStage() != LaunchStage.app) return;
-        final t = ref.read(translationProvider);
         final l10n = ref.read(l10nProvider);
         unawaited(
           openExternalLink(
             context,
-            t: t,
+            l10n: l10n,
             rawUrl: link.url,
             title: link.title(l10n),
           ),
@@ -199,7 +198,7 @@ class _RootShellState extends ConsumerState<RootShell>
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final currentIndex = ref.watch(activeTabProvider);
     // Until the current terms are accepted the app is replaced by the first-run
     // flow, which also keeps MapScreen from initializing Mapbox before consent.
@@ -248,22 +247,22 @@ class _RootShellState extends ConsumerState<RootShell>
                   AppNavItem(
                     icon: Icons.map_outlined,
                     selectedIcon: Icons.map,
-                    label: t('nav_map'),
+                    label: l10n.nav_map,
                   ),
                   AppNavItem(
                     icon: Icons.directions_bus_outlined,
                     selectedIcon: Icons.directions_bus,
-                    label: t('nav_transit'),
+                    label: l10n.nav_transit,
                   ),
                   AppNavItem(
                     icon: Icons.school_outlined,
                     selectedIcon: Icons.school,
-                    label: t('nav_hub'),
+                    label: l10n.nav_hub,
                   ),
                   AppNavItem(
                     icon: Icons.settings_outlined,
                     selectedIcon: Icons.settings,
-                    label: t('nav_settings'),
+                    label: l10n.nav_settings,
                   ),
                 ],
               ),

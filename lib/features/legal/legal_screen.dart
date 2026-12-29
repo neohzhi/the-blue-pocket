@@ -9,24 +9,24 @@ import 'package:the_blue_pocket/features/legal/licenses_screen.dart';
 import 'package:the_blue_pocket/features/legal/privacy_policy_screen.dart';
 import 'package:the_blue_pocket/features/legal/terms_of_service_screen.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class LegalScreen extends ConsumerWidget {
   const LegalScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('legal_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.legal_title), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              t('legal_hub_intro'),
+              l10n.legal_hub_intro,
               style: TextStyle(
                 fontSize: 13,
                 color: scheme.onSurfaceVariant,
@@ -43,7 +43,7 @@ class LegalScreen extends ConsumerWidget {
                   NavRow(
                     icon: Icons.privacy_tip_outlined,
                     iconColor: UniMapAccents.teal,
-                    label: t('legal_privacy_policy'),
+                    label: l10n.legal_privacy_policy,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const PrivacyPolicyScreen(),
@@ -54,7 +54,7 @@ class LegalScreen extends ConsumerWidget {
                   NavRow(
                     icon: Icons.description_outlined,
                     iconColor: UniMapAccents.blue,
-                    label: t('legal_terms'),
+                    label: l10n.legal_terms,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const TermsOfServiceScreen(),
@@ -65,7 +65,7 @@ class LegalScreen extends ConsumerWidget {
                   NavRow(
                     icon: Icons.article_outlined,
                     iconColor: UniMapAccents.gold,
-                    label: t('legal_licenses'),
+                    label: l10n.legal_licenses,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const LicensesScreen(),

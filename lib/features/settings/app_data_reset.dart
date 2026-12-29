@@ -20,6 +20,7 @@ import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
@@ -104,12 +105,15 @@ Future<bool> resetAppData(ProviderContainer container) async {
 }
 
 /// Asks for confirmation before [resetAppData]. True means "reset".
-Future<bool?> confirmResetAppData(BuildContext context, Translate t) =>
+Future<bool?> confirmResetAppData(
+  BuildContext context,
+  AppLocalizations l10n,
+) =>
     showGlassConfirmDialog(
       context,
-      title: t('reset_title'),
-      body: t('reset_body'),
-      cancelLabel: t('action_cancel'),
-      confirmLabel: t('reset_confirm'),
+      title: l10n.reset_title,
+      body: l10n.reset_body,
+      cancelLabel: l10n.action_cancel,
+      confirmLabel: l10n.reset_confirm,
       destructive: true,
     );

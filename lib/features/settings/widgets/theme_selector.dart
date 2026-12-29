@@ -5,7 +5,7 @@ import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/theme_provider.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class ThemeSelector extends ConsumerWidget {
   const ThemeSelector({super.key});
@@ -38,14 +38,14 @@ class ThemeSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final selectedMode = ref.watch(themeProvider);
 
     final options = [
-      (ThemeMode.system, Icons.brightness_auto_outlined, t('theme_system')),
-      (ThemeMode.light, Icons.light_mode_outlined, t('theme_light')),
-      (ThemeMode.dark, Icons.dark_mode_outlined, t('theme_dark')),
+      (ThemeMode.system, Icons.brightness_auto_outlined, l10n.theme_system),
+      (ThemeMode.light, Icons.light_mode_outlined, l10n.theme_light),
+      (ThemeMode.dark, Icons.dark_mode_outlined, l10n.theme_dark),
     ];
 
     return GlassCard(

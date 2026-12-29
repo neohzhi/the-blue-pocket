@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class SwapDirectionButton extends ConsumerWidget {
   final VoidCallback onTap;
@@ -12,14 +12,14 @@ class SwapDirectionButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
 
     return GlassCard(
       borderRadius: 16,
       padding: EdgeInsets.zero,
       enableBlur: false,
       onTap: onTap,
-      semanticLabel: t('transit_swap_direction'),
+      semanticLabel: l10n.transit_swap_direction,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -36,7 +36,7 @@ class SwapDirectionButton extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    t('transit_swap_direction'),
+                    l10n.transit_swap_direction,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,

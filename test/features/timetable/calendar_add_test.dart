@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:the_blue_pocket/features/timetable/calendar_add.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../../support/harness.dart';
 
@@ -40,10 +40,10 @@ Future<void> _tapAdd(
             onPressed: () => addTimetableToCalendar(
               context,
               classes: _classes,
-              t: ProviderScope.containerOf(
+              l10n: ProviderScope.containerOf(
                 context,
                 listen: false,
-              ).read(translationProvider),
+              ).read(l10nProvider),
               open: open,
               save: save,
             ),

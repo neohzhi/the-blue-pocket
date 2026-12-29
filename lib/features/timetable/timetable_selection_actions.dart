@@ -6,7 +6,7 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Makes [selection] the person's timetable. It asks first when that would
 /// delete their edits and removals, or when they have added classes that could
@@ -16,14 +16,14 @@ Future<bool> chooseTimetable(
   TimetableSelection selection,
 ) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final t = container.read(translationProvider);
+  final l10n = container.read(l10nProvider);
   final impact = switchImpact(
     next: selection,
     overrides: container.read(timetableOverridesProvider),
   );
   var keepAdded = true;
   if (impact.needsConfirm) {
-    final losing = {'count': '${impact.groupBound}'};
+    final losingCount = '${impact.groupBound}';
     if (impact.offersKeepAdded) {
       // Edits and removals go with the old group; the person decides about the
       // classes they added, which have no dates and would otherwise keep
@@ -31,13 +31,13 @@ Future<bool> chooseTimetable(
       final deleting = impact.groupBound > 0;
       final choice = await showGlassConfirmDialogWithToggle(
         context,
-        title: t('timetable_switch_title'),
-        body: deleting ? t('timetable_switch_body', losing) : null,
+        title: l10n.timetable_switch_title,
+        body: deleting ? l10n.timetable_switch_body(losingCount) : null,
         confirmLabel: deleting
-            ? t('timetable_switch_confirm')
-            : t('timetable_keep_confirm'),
-        cancelLabel: t('action_cancel'),
-        toggleLabel: t('timetable_keep_toggle', {'count': '${impact.added}'}),
+            ? l10n.timetable_switch_confirm
+            : l10n.timetable_keep_confirm,
+        cancelLabel: l10n.action_cancel,
+        toggleLabel: l10n.timetable_keep_toggle('${impact.added}'),
         destructive: deleting,
       );
       if (!choice.confirmed || !context.mounted) return false;
@@ -45,10 +45,10 @@ Future<bool> chooseTimetable(
     } else {
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: t('timetable_switch_title'),
-        body: t('timetable_switch_body', losing),
-        confirmLabel: t('timetable_switch_confirm'),
-        cancelLabel: t('action_cancel'),
+        title: l10n.timetable_switch_title,
+        body: l10n.timetable_switch_body(losingCount),
+        confirmLabel: l10n.timetable_switch_confirm,
+        cancelLabel: l10n.action_cancel,
         destructive: true,
       );
       if (!confirmed || !context.mounted) return false;

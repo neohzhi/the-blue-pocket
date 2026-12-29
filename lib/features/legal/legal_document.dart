@@ -7,7 +7,7 @@ import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/features/legal/legal_content.dart';
 import 'package:the_blue_pocket/features/legal/legal_model.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 export 'package:the_blue_pocket/features/legal/legal_model.dart';
 
@@ -26,12 +26,12 @@ class LegalDocumentScreen extends ConsumerWidget {
   Future<void> _copy(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     await Clipboard.setData(
       ClipboardData(text: document.toPlainText(lastUpdated: kLegalLastUpdated)),
     );
-    showAppSnackBar(messenger, scheme, t('legal_copied'));
+    showAppSnackBar(messenger, scheme, l10n.legal_copied);
   }
 
   /// Opens a new message in the person's mail app. Needs no permission: it hands
@@ -39,7 +39,7 @@ class LegalDocumentScreen extends ConsumerWidget {
   Future<void> _emailSupport(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     final uri = Uri(
       scheme: 'mailto',
@@ -59,7 +59,7 @@ class LegalDocumentScreen extends ConsumerWidget {
       showAppSnackBar(
         messenger,
         scheme,
-        t('legal_email_copied', {'email': kSupportEmail}),
+        l10n.legal_email_copied(kSupportEmail),
       );
     }
   }
@@ -67,7 +67,7 @@ class LegalDocumentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -77,12 +77,12 @@ class LegalDocumentScreen extends ConsumerWidget {
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: t('legal_copy'),
+            tooltip: l10n.legal_copy,
             icon: const Icon(Icons.copy_rounded),
             onPressed: () => _copy(context, ref),
           ),
           IconButton(
-            tooltip: t('legal_email_support'),
+            tooltip: l10n.legal_email_support,
             icon: const Icon(Icons.mail_outline_rounded),
             onPressed: () => _emailSupport(context, ref),
           ),

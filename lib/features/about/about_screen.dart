@@ -15,7 +15,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_shadows.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Encodes [params] as a mailto query string. `Uri.encodeComponent` keeps
 /// spaces as %20 (the `queryParameters` encoder would emit `+`, which mail
@@ -50,11 +50,11 @@ class AboutScreen extends ConsumerWidget {
   /// only the app version and OS name, and nothing is sent until the user
   /// sends the email themselves. If no mail app can handle it, the address is
   /// shown with a one-tap copy action instead.
-  Future<void> _sendFeedback(BuildContext context, Translate t) async {
+  Future<void> _sendFeedback(BuildContext context, AppLocalizations l10n) async {
     final messenger = ScaffoldMessenger.of(context);
     final platformName = kIsWeb ? 'web' : defaultTargetPlatform.name;
     final uri = buildFeedbackEmailUri(
-      prompt: t('about_feedback_prompt'),
+      prompt: l10n.about_feedback_prompt,
       version: AppInfo.version,
       platformName: platformName,
     );
@@ -71,40 +71,39 @@ class AboutScreen extends ConsumerWidget {
     showAppSnackBar(
       messenger,
       scheme,
-      t('about_email_launch_failed', {'email': kSupportEmail}),
-      actionLabel: t('about_email_copy'),
+      l10n.about_email_launch_failed(kSupportEmail),
+      actionLabel: l10n.about_email_copy,
       onAction: () async {
         await Clipboard.setData(const ClipboardData(text: kSupportEmail));
-        showAppSnackBar(messenger, scheme, t('about_email_copied'));
+        showAppSnackBar(messenger, scheme, l10n.about_email_copied);
       },
     );
   }
 
-  Future<void> _copyVersion(BuildContext context, Translate t) async {
+  Future<void> _copyVersion(BuildContext context, AppLocalizations l10n) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
     await Clipboard.setData(
       ClipboardData(text: '$kAppName ${AppInfo.version}'),
     );
-    showAppSnackBar(messenger, scheme, t('about_version_copied'));
+    showAppSnackBar(messenger, scheme, l10n.about_version_copied);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final version = AppInfo.version;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('about_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.about_title), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             _AppHeader(
-              t: t,
               version: version,
-              onCopyVersion: () => _copyVersion(context, t),
+              onCopyVersion: () => _copyVersion(context, l10n),
             ),
             const SizedBox(height: 28),
 
@@ -117,7 +116,7 @@ class AboutScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t('about_tagline'),
+                    l10n.about_tagline,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -125,7 +124,7 @@ class AboutScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    t('about_description'),
+                    l10n.about_description,
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.5,
@@ -151,7 +150,7 @@ class AboutScreen extends ConsumerWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          t('about_independent_note'),
+                          l10n.about_independent_note,
                           style: TextStyle(
                             fontSize: 12.5,
                             height: 1.45,
@@ -166,7 +165,7 @@ class AboutScreen extends ConsumerWidget {
             ),
 
             const SizedBox(height: 24),
-            SectionHeaderLabel(title: t('about_features_header')),
+            SectionHeaderLabel(title: l10n.about_features_header),
             GlassCard(
               borderRadius: 20,
               enableBlur: false,
@@ -176,43 +175,43 @@ class AboutScreen extends ConsumerWidget {
                   _FeatureRow(
                     icon: Icons.map_outlined,
                     color: UniMapAccents.blue,
-                    title: t('about_feature_maps_title'),
-                    description: t('about_feature_maps_desc'),
+                    title: l10n.about_feature_maps_title,
+                    description: l10n.about_feature_maps_desc,
                   ),
                   const RowDivider(),
                   _FeatureRow(
                     icon: Icons.directions_bus_filled_outlined,
                     color: UniMapAccents.green,
-                    title: t('about_feature_transit_title'),
-                    description: t('about_feature_transit_desc'),
+                    title: l10n.about_feature_transit_title,
+                    description: l10n.about_feature_transit_desc,
                   ),
                   const RowDivider(),
                   _FeatureRow(
                     icon: Icons.calendar_month_outlined,
                     color: UniMapAccents.violet,
-                    title: t('about_feature_timetable_title'),
-                    description: t('about_feature_timetable_desc'),
+                    title: l10n.about_feature_timetable_title,
+                    description: l10n.about_feature_timetable_desc,
                   ),
                   const RowDivider(),
                   _FeatureRow(
                     icon: Icons.widgets_outlined,
                     color: UniMapAccents.coral,
-                    title: t('about_feature_widgets_title'),
-                    description: t('about_feature_widgets_desc'),
+                    title: l10n.about_feature_widgets_title,
+                    description: l10n.about_feature_widgets_desc,
                   ),
                   const RowDivider(),
                   _FeatureRow(
                     icon: Icons.apps_outlined,
                     color: UniMapAccents.pink,
-                    title: t('about_feature_hub_title'),
-                    description: t('about_feature_hub_desc'),
+                    title: l10n.about_feature_hub_title,
+                    description: l10n.about_feature_hub_desc,
                   ),
                   const RowDivider(),
                   _FeatureRow(
                     icon: Icons.emergency_outlined,
                     color: UniMapAccents.red,
-                    title: t('about_feature_emergency_title'),
-                    description: t('about_feature_emergency_desc'),
+                    title: l10n.about_feature_emergency_title,
+                    description: l10n.about_feature_emergency_desc,
                   ),
                 ],
               ),
@@ -226,9 +225,9 @@ class AboutScreen extends ConsumerWidget {
               child: NavRow(
                 icon: Icons.mail_outline,
                 iconColor: scheme.primary,
-                label: t('about_feedback_label'),
+                label: l10n.about_feedback_label,
                 subtitle: kSupportEmail,
-                onTap: () => _sendFeedback(context, t),
+                onTap: () => _sendFeedback(context, l10n),
               ),
             ),
           ],
@@ -239,23 +238,22 @@ class AboutScreen extends ConsumerWidget {
 }
 
 class _AppHeader extends StatelessWidget {
-  final Translate t;
   final String version;
   final VoidCallback onCopyVersion;
 
   const _AppHeader({
-    required this.t,
     required this.version,
     required this.onCopyVersion,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final iconCachePx = (56 * MediaQuery.devicePixelRatioOf(context))
         .round()
         .clamp(1, 256);
-    final versionLabel = t('about_version_label', {'version': version});
+    final versionLabel = l10n.about_version_label(version);
     return Column(
       children: [
         Container(

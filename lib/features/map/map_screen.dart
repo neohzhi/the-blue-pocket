@@ -1038,13 +1038,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
     _lastLoadErrorNoticeAt = now;
 
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     _showMessage(
-      t('map_err_load_failed'),
-      actionLabel: t('map_action_retry'),
+      l10n.map_err_load_failed,
+      actionLabel: l10n.map_action_retry,
       onAction: _retryMapLoad,
     );
-    _announce(t('map_err_load_failed'));
+    _announce(l10n.map_err_load_failed);
   }
 
   /// Reloads the current style, which makes Mapbox request its tiles again.
@@ -1548,7 +1548,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     final gen = ++_locateGeneration;
     _modeBusy = true;
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     try {
       unawaited(_serviceStatusSub?.cancel());
@@ -1569,7 +1569,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         return;
       }
       _locateMode.value = LocateMode.centered;
-      _announce(t('map_announce_follow_stopped'));
+      _announce(l10n.map_announce_follow_stopped);
     } catch (e, st) {
       debugPrint('Stop following failed: $e\n$st');
       if (mounted && gen == _locateGeneration) _resetLocateMode();
@@ -1588,10 +1588,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
         if (!mounted || status != geo.ServiceStatus.disabled) return;
         if (_locateMode.value != LocateMode.following) return;
 
-        final t = ref.read(localeProvider.notifier).t;
+        final l10n = ref.read(l10nProvider);
         _resetLocateMode();
-        _showMessage(t('map_err_follow_service_off'));
-        _announce(t('map_err_follow_service_off'));
+        _showMessage(l10n.map_err_follow_service_off);
+        _announce(l10n.map_err_follow_service_off);
       }, onError: (Object e) => debugPrint('Service status stream: $e'));
     } catch (e) {
       // Not available on every platform; following still works without it.
@@ -1603,7 +1603,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_isLocating.value || !_isMapVisibleAndForeground) return;
     final gen = ++_locateGeneration;
     _isLocating.value = true;
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     try {
       final serviceEnabled = await geo.Geolocator.isLocationServiceEnabled();
@@ -1613,8 +1613,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       if (!serviceEnabled) {
         _showMessage(
-          t('map_err_enable_location'),
-          actionLabel: t('map_action_open_settings'),
+          l10n.map_err_enable_location,
+          actionLabel: l10n.map_action_open_settings,
           onAction: () {
             _pendingLocationSettingsReturn = true;
             _fireAndForget(
@@ -1648,8 +1648,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       if (permission == geo.LocationPermission.deniedForever) {
         _showMessage(
-          t('map_err_permission_denied_forever'),
-          actionLabel: t('map_action_open_settings'),
+          l10n.map_err_permission_denied_forever,
+          actionLabel: l10n.map_action_open_settings,
           onAction: () {
             _pendingLocationSettingsReturn = true;
             _fireAndForget(openAppSystemSettings(), 'open app settings');
@@ -1659,7 +1659,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
 
       if (permission == geo.LocationPermission.denied) {
-        _showMessage(t('map_err_permission_denied'));
+        _showMessage(l10n.map_err_permission_denied);
         return;
       }
 
@@ -1688,9 +1688,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
           position.latitude > kCampusBounds.neLat;
 
       if (isOutsideBounds) {
-        _showMessage(t('map_err_outside_bounds'));
+        _showMessage(l10n.map_err_outside_bounds);
         // The SnackBar's live region alone doesn't reliably announce here.
-        _announce(t('map_err_outside_bounds'));
+        _announce(l10n.map_err_outside_bounds);
 
         _resetLocateMode();
         final map = _mapboxMap;
@@ -1739,12 +1739,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
       }
     } on TimeoutException {
       if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
-        _showMessage(t('map_err_location_timeout'));
+        _showMessage(l10n.map_err_location_timeout);
       }
     } catch (e, st) {
       debugPrint('Locate-me failed: $e\n$st');
       if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
-        _showMessage(t('map_err_get_location'));
+        _showMessage(l10n.map_err_get_location);
       }
     } finally {
       if (mounted && gen == _locateGeneration) _isLocating.value = false;
@@ -1823,13 +1823,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (!mounted) return;
 
       if (!launched) {
-        _showMessage(ref.read(localeProvider.notifier).t('map_err_open_maps'));
+        _showMessage(ref.read(l10nProvider).map_err_open_maps);
       }
     } catch (e, st) {
       debugPrint('Open maps failed: $e\n$st');
       if (!mounted) return;
       _showMessage(
-        ref.read(localeProvider.notifier).t('map_err_open_maps_detail'),
+        ref.read(l10nProvider).map_err_open_maps_detail,
       );
     }
   }

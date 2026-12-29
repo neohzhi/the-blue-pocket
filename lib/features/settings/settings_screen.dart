@@ -19,7 +19,7 @@ import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/features/settings/widgets/theme_selector.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -37,16 +37,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       // Resetting swaps the whole app for the first-run screens, so everything
       // needed afterwards is captured before the first await.
-      final t = ref.read(localeProvider.notifier).t;
+      final l10n = ref.read(l10nProvider);
       final messenger = ScaffoldMessenger.of(context);
       final scheme = Theme.of(context).colorScheme;
       final container = ProviderScope.containerOf(context);
 
-      final confirmed = await confirmResetAppData(context, t);
+      final confirmed = await confirmResetAppData(context, l10n);
       if (confirmed != true) return;
 
       final done = await resetAppData(container);
-      if (!done) showAppSnackBar(messenger, scheme, t('reset_error'));
+      if (!done) showAppSnackBar(messenger, scheme, l10n.reset_error);
     } finally {
       _resetting = false;
     }
@@ -54,13 +54,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('settings_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.settings_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -69,7 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: EdgeInsets.fromLTRB(0, 12, 0, dynamicBottomPadding),
           children: [
             SettingsSection(
-              title: t('settings_theme_header'),
+              title: l10n.settings_theme_header,
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.0),
                 child: ThemeSelector(),
@@ -79,33 +79,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_language_header'),
+              title: l10n.settings_language_header,
               child: const LanguageSelector(),
             ),
 
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_map_view_header'),
+              title: l10n.settings_map_view_header,
               child: const MapViewSelector(),
             ),
 
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_map_filters_header'),
+              title: l10n.settings_map_filters_header,
               child: const GroupedCard(child: CategoryFilterList()),
             ),
 
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_timetable_header'),
+              title: l10n.settings_timetable_header,
               child: GroupedCard(
                 child: NavRow(
                   icon: Icons.notifications_outlined,
                   iconColor: UniMapAccents.blue,
-                  label: t('reminders_title'),
+                  label: l10n.reminders_title,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ReminderSettingsScreen(),
@@ -118,12 +118,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_widgets_header'),
+              title: l10n.settings_widgets_header,
               child: GroupedCard(
                 child: NavRow(
                   icon: Icons.widgets_outlined,
                   iconColor: UniMapAccents.coral,
-                  label: t('settings_widgets_row'),
+                  label: l10n.settings_widgets_row,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const WidgetsShortcutsScreen(),
@@ -136,12 +136,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('nav_hub'),
+              title: l10n.nav_hub,
               child: GroupedCard(
                 child: NavRow(
                   icon: Icons.tune_rounded,
                   iconColor: UniMapAccents.pink,
-                  label: t('settings_hub_links_row'),
+                  label: l10n.settings_hub_links_row,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const CustomizeHubLinksScreen(),
@@ -154,14 +154,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_about_header'),
+              title: l10n.settings_about_header,
               child: GroupedCard(
                 child: Column(
                   children: [
                     NavRow(
                       icon: Icons.info_outline,
                       iconColor: UniMapAccents.blue,
-                      label: t('settings_about_app'),
+                      label: l10n.settings_about_app,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const AboutScreen(),
@@ -172,7 +172,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     NavRow(
                       icon: Icons.gavel_outlined,
                       iconColor: UniMapAccents.slate,
-                      label: t('settings_legal'),
+                      label: l10n.settings_legal,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const LegalScreen(),
@@ -183,7 +183,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     NavRow(
                       icon: Icons.slideshow_outlined,
                       iconColor: UniMapAccents.violet,
-                      label: t('settings_replay_intro'),
+                      label: l10n.settings_replay_intro,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const ReplayIntroScreen(),
@@ -198,12 +198,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 28),
 
             SettingsSection(
-              title: t('settings_data_header'),
+              title: l10n.settings_data_header,
               child: GroupedCard(
                 child: NavRow(
                   icon: Icons.delete_outline_rounded,
                   iconColor: UniMapAccents.red,
-                  label: t('settings_reset_data'),
+                  label: l10n.settings_reset_data,
                   showChevron: false,
                   destructive: true,
                   onTap: _resetAppData,
@@ -215,7 +215,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             Center(
               child: Text(
-                '$kAppName · ${t('about_version_label', {'version': AppInfo.version})}',
+                '$kAppName · ${l10n.about_version_label(AppInfo.version)}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,

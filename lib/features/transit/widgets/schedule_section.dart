@@ -8,7 +8,6 @@ import 'package:the_blue_pocket/features/transit/time_layout_resolver.dart';
 import 'package:the_blue_pocket/features/transit/widgets/bus_sequence_card.dart';
 import 'package:the_blue_pocket/features/transit/widgets/status_banner.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 class ScheduleSection extends ConsumerWidget {
@@ -18,7 +17,7 @@ class ScheduleSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final now = TickerMode.valuesOf(context).enabled
         ? ref.watch(campusTimeProvider)
@@ -39,7 +38,7 @@ class ScheduleSection extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Center(
               child: Text(
-                t('transit_no_services'),
+                l10n.transit_no_services,
                 style: TextStyle(
                   color: scheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
@@ -49,19 +48,15 @@ class ScheduleSection extends ConsumerWidget {
           ),
         if (nextBus == null && lastBus != null && state.lastBusCompleted)
           StatusBanner(
-            text: t('transit_service_ended', {
-              'time': fmt(TimeOfDay.fromDateTime(lastBus)),
-            }),
+            text: l10n.transit_service_ended(fmt(TimeOfDay.fromDateTime(lastBus))),
           ),
         if (lastBus == null && nextBus != null)
           StatusBanner(
-            text: t('transit_service_starts', {
-              'time': fmt(TimeOfDay.fromDateTime(nextBus)),
-            }),
+            text: l10n.transit_service_starts(fmt(TimeOfDay.fromDateTime(nextBus))),
           ),
         if (lastBus != null)
           BusSequenceCard(
-            badgeLabel: t('transit_current_bus'),
+            badgeLabel: l10n.transit_current_bus,
             badgeColor: scheme.secondary,
             departure: lastBus,
             stops: route.stops,
@@ -71,7 +66,7 @@ class ScheduleSection extends ConsumerWidget {
         if (lastBus != null && nextBus != null) const SizedBox(height: 16),
         if (nextBus != null)
           BusSequenceCard(
-            badgeLabel: t('transit_next_bus'),
+            badgeLabel: l10n.transit_next_bus,
             badgeColor: scheme.primary,
             departure: nextBus,
             stops: route.stops,
@@ -95,9 +90,9 @@ class ScheduleSection extends ConsumerWidget {
               context,
               sectionWidth: constraints.maxWidth,
               badgeLabels: [
-                t('transit_current_bus'),
-                t('transit_next_bus'),
-                t('transit_route_completed'),
+                l10n.transit_current_bus,
+                l10n.transit_next_bus,
+                l10n.transit_route_completed,
               ],
               departures: [
                 if (lastBus != null) TimeOfDay.fromDateTime(lastBus),
@@ -106,7 +101,7 @@ class ScheduleSection extends ConsumerWidget {
               stops: route.stops,
               l10n: context.l10n,
               formatTime: fmt,
-              countdownSample: t('transit_departs_in', {'min': '59'}),
+              countdownSample: l10n.transit_departs_in('59'),
             );
             return TimeLayoutScope(layout: layout, child: cards);
           },

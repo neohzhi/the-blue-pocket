@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/map/locate_mode.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// The "locate me" button. One tap cycles: centre on me -> follow my heading
 /// -> back to centred. The label always names what the next tap does, and the
@@ -27,7 +27,7 @@ class CenterOnMeButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final reducedMotion = prefersReducedMotion(context);
 
@@ -41,12 +41,12 @@ class CenterOnMeButton extends ConsumerWidget {
 
             // What the next tap does.
             final String label = switch (currentMode) {
-              LocateMode.idle => t('map_center_on_me'),
+              LocateMode.idle => l10n.map_center_on_me,
               LocateMode.centered =>
                 reducedMotion
-                    ? t('map_follow_location')
-                    : t('map_follow_heading'),
-              LocateMode.following => t('map_stop_following'),
+                    ? l10n.map_follow_location
+                    : l10n.map_follow_heading,
+              LocateMode.following => l10n.map_stop_following,
             };
 
             final IconData icon = switch (currentMode) {

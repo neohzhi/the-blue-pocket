@@ -15,7 +15,6 @@ import 'package:the_blue_pocket/features/hub/widgets/secure_banner.dart';
 import 'package:the_blue_pocket/features/hub/widgets/social_links_row.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/next_class_card.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class HubScreen extends ConsumerWidget {
   const HubScreen({super.key});
@@ -27,21 +26,21 @@ class HubScreen extends ConsumerWidget {
     String title,
   ) => openExternalLink(
     context,
-    t: ref.read(localeProvider.notifier).t,
+    l10n: ref.read(l10nProvider),
     rawUrl: rawUrl,
     title: title,
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final showSecureBanner = ref.watch(hubSecureBannerProvider);
     final scheme = Theme.of(context).colorScheme;
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('hub_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.hub_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -51,8 +50,8 @@ class HubScreen extends ConsumerWidget {
           children: [
             if (showSecureBanner) ...[
               SecureBanner(
-                message: t('hub_secure_note'),
-                dismissLabel: t('common_dismiss'),
+                message: l10n.hub_secure_note,
+                dismissLabel: l10n.common_dismiss,
                 onDismiss: () =>
                     ref.read(hubSecureBannerProvider.notifier).dismiss(),
               ),
@@ -60,7 +59,7 @@ class HubScreen extends ConsumerWidget {
             ],
             const NextClassCard(),
             HubSectionTitle(
-              text: t('hub_section_academic'),
+              text: l10n.hub_section_academic,
               color: scheme.primaryText,
             ),
             const SizedBox(height: 12),
@@ -71,7 +70,7 @@ class HubScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             HubSectionTitle(
-              text: t('hub_section_emergency'),
+              text: l10n.hub_section_emergency,
               color: scheme.error,
             ),
             const SizedBox(height: 12),
@@ -87,7 +86,7 @@ class HubScreen extends ConsumerWidget {
             ],
             const SizedBox(height: 24),
             HubSectionTitle(
-              text: t('hub_section_social'),
+              text: l10n.hub_section_social,
               color: scheme.primaryText,
             ),
             const SizedBox(height: 12),

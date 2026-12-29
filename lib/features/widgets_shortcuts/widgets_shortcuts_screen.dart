@@ -24,7 +24,6 @@ import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/portal_shortc
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/quick_links_preview.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/route_picker_sheet.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// One place to put the app on the Home Screen: the bus timetable widget (Android and
 /// iOS), portal shortcuts (Android) and the Quick Links widget (iOS).
@@ -103,8 +102,8 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final scheme = Theme.of(context).colorScheme;
     final shortcuts = ref.watch(portalShortcutsProvider);
     final pinnedRouteId = ref.watch(pinnedRouteProvider).routeId;
@@ -121,7 +120,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
     final bottom = MediaQuery.of(context).padding.bottom + 30.0;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('ws_title')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.ws_title), centerTitle: true),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -130,7 +129,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
           children: [
             // ── Bus timetable widget: Android and iOS ───────────────────────
             SettingsSection(
-              title: t('ws_bus_header'),
+              title: l10n.ws_bus_header,
               child: GroupedCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +137,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                     SelectorRow(
                       icon: Icons.directions_bus_filled_rounded,
                       color: UniMapColors.primaryBlue,
-                      label: t('ws_bus_route_label'),
+                      label: l10n.ws_bus_route_label,
                       value: route.localizedName(l10n),
                       onTap: () => _pickRoute(route),
                     ),
@@ -162,7 +161,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
             // ── Portals: Android shortcuts / iOS Quick Links widget ─────────
             if (_isAndroid)
               SettingsSection(
-                title: t('ws_portals_header'),
+                title: l10n.ws_portals_header,
                 child: GroupedCard(
                   child: !shortcuts.loaded
                       ? const Padding(
@@ -176,14 +175,14 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                           ),
                         )
                       : shortcuts.supported
-                      ? _portalList(l10n, t, shortcuts, portals)
-                      : _Description(text: t('ws_portals_unsupported')),
+                      ? _portalList(l10n, shortcuts, portals)
+                      : _Description(text: l10n.ws_portals_unsupported),
                 ),
               ),
 
             if (_isIOS)
               SettingsSection(
-                title: t('ws_quick_header'),
+                title: l10n.ws_quick_header,
                 child: GroupedCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,7 +204,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  t('ws_portal_added'),
+                                  l10n.ws_portal_added,
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
@@ -227,12 +226,12 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
               const SizedBox(height: 28),
               GroupedCard(
                 child: HowToSteps(
-                  title: t('ws_howto_header'),
+                  title: l10n.ws_howto_header,
                   steps: [
-                    t('ws_howto_1'),
-                    t('ws_howto_2'),
-                    t('ws_howto_3'),
-                    t('ws_howto_4'),
+                    l10n.ws_howto_1,
+                    l10n.ws_howto_2,
+                    l10n.ws_howto_3,
+                    l10n.ws_howto_4,
                   ],
                 ),
               ),
@@ -245,7 +244,6 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
 
   Widget _portalList(
     AppLocalizations l10n,
-    Translate t,
     PortalShortcutsState shortcuts,
     List<PortalLink> portals,
   ) {
@@ -254,7 +252,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
       children: [
         for (var i = 0; i < portals.length; i++) ...[
           if (i > 0) const RowDivider(),
-          _row(l10n, t, shortcuts, portals[i]),
+          _row(l10n, shortcuts, portals[i]),
         ],
       ],
     );
@@ -262,7 +260,6 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
 
   Widget _row(
     AppLocalizations l10n,
-    Translate t,
     PortalShortcutsState shortcuts,
     PortalLink link,
   ) {
@@ -277,14 +274,12 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
       title: title,
       state: state,
       enabled: !disabledByOther,
-      addLabel: t('ws_portal_add'),
-      addedLabel: t('ws_portal_added'),
+      addLabel: l10n.ws_portal_add,
+      addedLabel: l10n.ws_portal_added,
       semanticLabel: switch (state) {
-        PortalShortcutButtonState.added => t('hub_shortcut_added_state', {
-          'title': title,
-        }),
-        PortalShortcutButtonState.awaiting => t('hub_shortcut_awaiting'),
-        _ => t('hub_shortcut_add', {'title': title}),
+        PortalShortcutButtonState.added => l10n.hub_shortcut_added_state(title),
+        PortalShortcutButtonState.awaiting => l10n.hub_shortcut_awaiting,
+        _ => l10n.hub_shortcut_add(title),
       },
       onTap: () =>
           requestPortalShortcut(context, ref, link, isMounted: () => mounted),

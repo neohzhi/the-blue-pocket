@@ -12,6 +12,7 @@ import 'package:the_blue_pocket/features/onboarding/legal_step.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 enum _Step { language, intro, legal }
@@ -158,7 +159,7 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final duration = prefersReducedMotion(context)
         ? Duration.zero
@@ -184,10 +185,7 @@ class _TopBar extends ConsumerWidget {
             // The intro has its own page indicator, so this one steps aside.
             child: showProgress
                 ? Semantics(
-                    label: t('onboarding_step_of', {
-                      'current': '${step + 1}',
-                      'total': '$total',
-                    }),
+                    label: l10n.onboarding_step_of('${step + 1}', '$total'),
                     child: ExcludeSemantics(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

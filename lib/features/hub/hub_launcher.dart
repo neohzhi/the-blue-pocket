@@ -3,20 +3,20 @@ import 'package:flutter_custom_tabs/flutter_custom_tabs.dart';
 import 'package:url_launcher/url_launcher.dart' as standard_launcher;
 
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Opens [rawUrl] in a custom tab (http/https) or hands it to the platform (tel:, mailto:, ...).
 /// Shows a snack bar naming [title] when the link cannot be opened.
 Future<void> openExternalLink(
   BuildContext context, {
-  required Translate t,
+  required AppLocalizations l10n,
   required String rawUrl,
   required String title,
 }) async {
   final scheme = Theme.of(context).colorScheme;
   final messenger = ScaffoldMessenger.of(context);
   void showError() =>
-      showAppSnackBar(messenger, scheme, t('hub_err_open', {'title': title}));
+      showAppSnackBar(messenger, scheme, l10n.hub_err_open(title));
 
   try {
     final uri = Uri.parse(rawUrl);

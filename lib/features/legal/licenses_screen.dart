@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 final RegExp _licenseHeading = RegExp(
   r'^(apache license|version\s*\d|mit license|bsd\b|gnu\b|the (mit|bsd|apache)|'
@@ -81,11 +81,11 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('legal_licenses')), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.legal_licenses), centerTitle: true),
       body: SafeArea(
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
@@ -98,14 +98,14 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        t('hub_err_open', {'title': t('legal_licenses')}),
+                        l10n.hub_err_open(l10n.legal_licenses),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => setState(() => _future = _load()),
-                        child: Text(t('common_retry')),
+                        child: Text(l10n.common_retry),
                       ),
                     ],
                   ),
@@ -119,7 +119,7 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
             final rows = <(String, List<LicenseEntry>)>[
               for (final e in data.byPackage.entries) (e.key, e.value),
               if (data.other.isNotEmpty)
-                (t('legal_licenses_other'), data.other),
+                (l10n.legal_licenses_other, data.other),
             ];
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),

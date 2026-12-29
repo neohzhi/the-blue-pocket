@@ -5,20 +5,18 @@ import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 
 Future<PoiLookupResult?> pickStopDestination(
   BuildContext context,
-  Translate t,
   AppLocalizations l10n,
   String stopName,
   List<PoiLookupResult> options,
 ) {
   return showOptionSheet<PoiLookupResult>(
     context,
-    title: t('transit_stop_pick_destination_title'),
-    description: t('transit_stop_pick_destination_body', {'stop': stopName}),
+    title: l10n.transit_stop_pick_destination_title,
+    description: l10n.transit_stop_pick_destination_body(stopName),
     options: [
       for (final option in options)
         SheetOption(value: option, label: option.poi.localizedLabel(l10n)),
@@ -28,7 +26,7 @@ Future<PoiLookupResult?> pickStopDestination(
 
 Future<bool?> confirmViewStopOnMap(
   BuildContext context,
-  Translate t,
+  AppLocalizations l10n,
   String stopName,
 ) {
   return showGlassDialog<bool>(
@@ -61,7 +59,7 @@ Future<bool?> confirmViewStopOnMap(
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    t('transit_stop_map_confirm_title'),
+                    l10n.transit_stop_map_confirm_title,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -73,7 +71,7 @@ Future<bool?> confirmViewStopOnMap(
             ),
             const SizedBox(height: 16),
             Text(
-              t('transit_stop_map_confirm_body', {'stop': stopName}),
+              l10n.transit_stop_map_confirm_body(stopName),
               style: TextStyle(
                 fontSize: 14,
                 height: 1.4,
@@ -82,8 +80,8 @@ Future<bool?> confirmViewStopOnMap(
             ),
             const SizedBox(height: 20),
             _DialogActions(
-              cancelLabel: t('action_cancel'),
-              confirmLabel: t('transit_stop_map_confirm_action'),
+              cancelLabel: l10n.action_cancel,
+              confirmLabel: l10n.transit_stop_map_confirm_action,
               cancel: OutlinedButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
                 style: OutlinedButton.styleFrom(
@@ -94,7 +92,7 @@ Future<bool?> confirmViewStopOnMap(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: Text(t('action_cancel')),
+                child: Text(l10n.action_cancel),
               ),
               confirm: FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
@@ -105,7 +103,7 @@ Future<bool?> confirmViewStopOnMap(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: Text(t('transit_stop_map_confirm_action')),
+                child: Text(l10n.transit_stop_map_confirm_action),
               ),
             ),
           ],

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Asks for the access that keeps the bus widget's countdown and next stop on
 /// time. Android redraws the widget from an alarm, and without "Alarms &
@@ -62,7 +62,7 @@ class _OnTimeUpdatesNoteState extends ConsumerState<OnTimeUpdatesNote>
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return FutureBuilder<bool>(
       future: _allowed,
@@ -74,7 +74,7 @@ class _OnTimeUpdatesNoteState extends ConsumerState<OnTimeUpdatesNote>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                t('ws_exact_note'),
+                l10n.ws_exact_note,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -86,7 +86,7 @@ class _OnTimeUpdatesNoteState extends ConsumerState<OnTimeUpdatesNote>
                   minimumSize: const Size(48, 48),
                   alignment: AlignmentDirectional.centerStart,
                 ),
-                child: Text(t('ws_exact_allow')),
+                child: Text(l10n.ws_exact_allow),
               ),
             ],
           ),

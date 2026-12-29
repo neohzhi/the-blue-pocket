@@ -10,7 +10,7 @@ import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/time_layout.dart';
 import 'package:the_blue_pocket/features/transit/widgets/bus_header.dart';
 import 'package:the_blue_pocket/features/transit/widgets/stop_row.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class BusSequenceCard extends ConsumerWidget {
   final String badgeLabel;
@@ -49,7 +49,7 @@ class BusSequenceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
 
     final isCompleted =
         stops.isNotEmpty &&
@@ -71,11 +71,11 @@ class BusSequenceCard extends ConsumerWidget {
     );
     final minutesUntil = departureUtc.difference(nowMinute).inMinutes;
     final countdownText = showCountdown && minutesUntil > 0 && minutesUntil < 60
-        ? t('transit_departs_in', {'min': '$minutesUntil'})
+        ? l10n.transit_departs_in('$minutesUntil')
         : null;
 
     final displayBadgeLabel = isCompleted
-        ? t('transit_route_completed')
+        ? l10n.transit_route_completed
         : badgeLabel;
 
     final isDark = theme.brightness == Brightness.dark;
@@ -144,7 +144,7 @@ class BusSequenceCard extends ConsumerWidget {
                       ? headerTextColor
                       : scheme.onSurfaceVariant,
                 ),
-                child: Text(t('transit_route_sequence')),
+                child: Text(l10n.transit_route_sequence),
               ),
               const SizedBox(height: 12),
               for (int i = 0; i < stops.length; i++)

@@ -11,7 +11,6 @@ import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Semester, then programme, then group, then a preview to confirm. The back
 /// button steps back through them before leaving.
@@ -76,15 +75,15 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final bottom = MediaQuery.of(context).padding.bottom;
     final title = _group != null
-        ? t('timetable_picker_preview')
+        ? l10n.timetable_picker_preview
         : _programme != null
-        ? t('timetable_picker_group')
+        ? l10n.timetable_picker_group
         : _semester != null
-        ? t('timetable_picker_programme')
-        : t('timetable_picker_semester');
+        ? l10n.timetable_picker_programme
+        : l10n.timetable_picker_semester;
 
     return PopScope(
       canPop: _atStart,
@@ -103,7 +102,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
                       minimumSize: const Size.fromHeight(52),
                     ),
                     onPressed: _confirm,
-                    child: Text(t('timetable_picker_confirm')),
+                    child: Text(l10n.timetable_picker_confirm),
                   ),
                 ),
               ),
@@ -112,12 +111,10 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
           child: switch ((_group, _programme, _semester)) {
             (final group?, _, _) => _Preview(
               group: group,
-              t: t,
               bottomPadding: bottom + 16,
             ),
             (_, final programme?, _) => _GroupList(
               programme: programme,
-              t: t,
               bottomPadding: bottom + 30,
               onSelect: (g) => setState(() => _group = g),
             ),
@@ -125,14 +122,12 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
               semester: semester,
               controller: _queryController,
               query: _query,
-              t: t,
               bottomPadding: bottom + 30,
               onQueryChanged: (value) => setState(() => _query = value),
               onSelect: (p) => setState(() => _programme = p),
               onStartBlank: () => _apply(kBlankSelection),
             ),
             _ => _SemesterList(
-              t: t,
               bottomPadding: bottom + 30,
               onSelect: (s) => setState(() {
                 if (_semester?.id != s.id) _clearQuery();
@@ -148,13 +143,11 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
 }
 
 class _SemesterList extends ConsumerWidget {
-  final Translate t;
   final double bottomPadding;
   final ValueChanged<SemesterEntry> onSelect;
   final VoidCallback onStartBlank;
 
   const _SemesterList({
-    required this.t,
     required this.bottomPadding,
     required this.onSelect,
     required this.onStartBlank,
@@ -173,20 +166,19 @@ class _SemesterList extends ConsumerWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: _LoadError(
-                    t: t,
                     onRetry: () => ref.invalidate(timetableIndexProvider),
                   ),
                 ),
               ),
               Padding(
                 padding: EdgeInsets.only(bottom: bottomPadding),
-                child: _StartBlankCard(t: t, onTap: onStartBlank),
+                child: _StartBlankCard(onTap: onStartBlank),
               ),
             ],
           ),
           data: (index) => _PickerList(
             bottomPadding: bottomPadding,
-            footer: _StartBlankCard(t: t, onTap: onStartBlank),
+            footer: _StartBlankCard(onTap: onStartBlank),
             rows: [
               for (final s in index.semesters)
                 _PickerRow(
@@ -203,7 +195,6 @@ class _ProgrammeList extends StatelessWidget {
   final SemesterEntry semester;
   final TextEditingController controller;
   final String query;
-  final Translate t;
   final double bottomPadding;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<ProgrammeEntry> onSelect;
@@ -213,7 +204,6 @@ class _ProgrammeList extends StatelessWidget {
     required this.semester,
     required this.controller,
     required this.query,
-    required this.t,
     required this.bottomPadding,
     required this.onQueryChanged,
     required this.onSelect,
@@ -222,6 +212,7 @@ class _ProgrammeList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final normalized = query.trim().toUpperCase();
     final programmes = [
       for (final p in semester.programmes)
@@ -237,7 +228,7 @@ class _ProgrammeList extends StatelessWidget {
             textInputAction: TextInputAction.search,
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             decoration: InputDecoration(
-              labelText: t('timetable_picker_search'),
+              labelText: l10n.timetable_picker_search,
               prefixIcon: const Icon(Icons.search),
             ),
             onChanged: onQueryChanged,
@@ -250,7 +241,7 @@ class _ProgrammeList extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        t('timetable_picker_no_results'),
+                        l10n.timetable_picker_no_results,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -259,7 +250,7 @@ class _ProgrammeList extends StatelessWidget {
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: onStartBlank,
-                        child: Text(t('timetable_blank_title')),
+                        child: Text(l10n.timetable_blank_title),
                       ),
                     ],
                   ),
@@ -270,9 +261,9 @@ class _ProgrammeList extends StatelessWidget {
                     for (final p in programmes)
                       _PickerRow(
                         title: p.code,
-                        subtitle: t('timetable_picker_groups_count', {
-                          'count': '${p.groups.length}',
-                        }),
+                        subtitle: l10n.timetable_picker_groups_count(
+                          '${p.groups.length}',
+                        ),
                         onTap: () => onSelect(p),
                       ),
                   ],
@@ -285,13 +276,11 @@ class _ProgrammeList extends StatelessWidget {
 
 class _GroupList extends ConsumerWidget {
   final ProgrammeEntry programme;
-  final Translate t;
   final double bottomPadding;
   final ValueChanged<GroupTimetable> onSelect;
 
   const _GroupList({
     required this.programme,
-    required this.t,
     required this.bottomPadding,
     required this.onSelect,
   });
@@ -304,12 +293,12 @@ class _GroupList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return ref
         .watch(programmeGroupsProvider(programme.file))
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => _LoadError(
-            t: t,
             onRetry: () =>
                 ref.invalidate(programmeGroupsProvider(programme.file)),
           ),
@@ -319,10 +308,10 @@ class _GroupList extends ConsumerWidget {
               for (final g in groups)
                 _PickerRow(
                   title: g.label,
-                  subtitle: t('timetable_picker_group_summary', {
-                    'count': '${g.classes.length}',
-                    'subjects': _subjectSummary(g),
-                  }),
+                  subtitle: l10n.timetable_picker_group_summary(
+                    '${g.classes.length}',
+                    _subjectSummary(g),
+                  ),
                   onTap: () => onSelect(g),
                 ),
             ],
@@ -391,13 +380,13 @@ class _PickerList extends StatelessWidget {
 
 /// For a student whose group is not listed: only their own classes.
 class _StartBlankCard extends StatelessWidget {
-  final Translate t;
   final VoidCallback onTap;
 
-  const _StartBlankCard({required this.t, required this.onTap});
+  const _StartBlankCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: GroupedCard(
@@ -405,8 +394,8 @@ class _StartBlankCard extends StatelessWidget {
           leading: const ExcludeSemantics(
             child: Icon(Icons.add_circle_outline),
           ),
-          title: Text(t('timetable_blank_title')),
-          subtitle: Text(t('timetable_blank_desc')),
+          title: Text(l10n.timetable_blank_title),
+          subtitle: Text(l10n.timetable_blank_desc),
           trailing: const ExcludeSemantics(child: Icon(Icons.chevron_right)),
           onTap: onTap,
         ),
@@ -417,14 +406,9 @@ class _StartBlankCard extends StatelessWidget {
 
 class _Preview extends StatelessWidget {
   final GroupTimetable group;
-  final Translate t;
   final double bottomPadding;
 
-  const _Preview({
-    required this.group,
-    required this.t,
-    required this.bottomPadding,
-  });
+  const _Preview({required this.group, required this.bottomPadding});
 
   @override
   Widget build(BuildContext context) {
@@ -454,27 +438,27 @@ class _Preview extends StatelessWidget {
               ),
           ],
         ],
-        TimetableDisclaimer(t: t),
+        const TimetableDisclaimer(),
       ],
     );
   }
 }
 
 class _LoadError extends StatelessWidget {
-  final Translate t;
   final VoidCallback onRetry;
 
-  const _LoadError({required this.t, required this.onRetry});
+  const _LoadError({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(t('timetable_load_error')),
+          Text(l10n.timetable_load_error),
           const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: Text(t('common_retry'))),
+          FilledButton(onPressed: onRetry, child: Text(l10n.common_retry)),
         ],
       ),
     );

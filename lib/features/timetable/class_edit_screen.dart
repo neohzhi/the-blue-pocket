@@ -15,7 +15,6 @@ import 'package:the_blue_pocket/features/timetable/timetable_share.dart'
     show kMaxNameLength, kMaxRoomLength;
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 /// Edits one class, or adds a new one when [entry] is null. Changes are kept
@@ -178,7 +177,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   Future<void> _remove() async {
     final existing = widget.entry;
     if (existing == null) return;
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final overrides = ref.read(timetableOverridesProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
@@ -191,8 +190,8 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
     showAppSnackBar(
       messenger,
       scheme,
-      t('timetable_removed'),
-      actionLabel: t('timetable_undo'),
+      l10n.timetable_removed,
+      actionLabel: l10n.timetable_undo,
       onAction: () => added
           ? overrides.saveAdded(existing)
           : overrides.restore(existing.key),
@@ -210,8 +209,8 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final theme = Theme.of(context);
     final existing = widget.entry;
     final canReset =
@@ -243,14 +242,14 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
       appBar: AppBar(
         title: Text(
           existing == null
-              ? t('timetable_add_title')
-              : t('timetable_edit_title'),
+              ? l10n.timetable_add_title
+              : l10n.timetable_edit_title,
         ),
         centerTitle: true,
         actions: [
           if (existing != null)
             IconButton(
-              tooltip: t('timetable_delete'),
+              tooltip: l10n.timetable_delete,
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _once(_remove),
             ),
@@ -264,7 +263,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
               minimumSize: const Size.fromHeight(52),
             ),
             onPressed: () => _once(_save),
-            child: Text(t('timetable_save')),
+            child: Text(l10n.timetable_save),
           ),
         ),
       ),
@@ -282,8 +281,8 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                 textInputAction: TextInputAction.next,
                 maxLength: kMaxNameLength,
                 decoration: InputDecoration(
-                  labelText: t('timetable_field_name'),
-                  errorText: _nameError ? t('timetable_error_name') : null,
+                  labelText: l10n.timetable_field_name,
+                  errorText: _nameError ? l10n.timetable_error_name : null,
                 ),
                 onTapOutside: (_) => _unfocus(),
                 onChanged: (_) {
@@ -298,7 +297,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                 textInputAction: TextInputAction.done,
                 maxLength: kMaxRoomLength,
                 decoration: InputDecoration(
-                  labelText: t('timetable_field_room'),
+                  labelText: l10n.timetable_field_room,
                 ),
                 onTapOutside: (_) => _unfocus(),
                 onSubmitted: (_) => _unfocus(),
@@ -312,7 +311,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                     SelectorRow(
                       icon: Icons.calendar_today_outlined,
                       color: UniMapAccents.blue,
-                      label: t('timetable_field_day'),
+                      label: l10n.timetable_field_day,
                       value: dayName(l10n, _day),
                       onTap: _pickDay,
                     ),
@@ -328,7 +327,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                     SelectorRow(
                       icon: Icons.schedule,
                       color: UniMapAccents.teal,
-                      label: t('timetable_field_start'),
+                      label: l10n.timetable_field_start,
                       value: time(_start),
                       onTap: () => _pickTime(start: true),
                     ),
@@ -336,7 +335,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                     SelectorRow(
                       icon: Icons.schedule,
                       color: UniMapAccents.coral,
-                      label: t('timetable_field_end'),
+                      label: l10n.timetable_field_end,
                       value: time(_end),
                       onTap: () => _pickTime(start: false),
                     ),
@@ -347,17 +346,14 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
             if (_timeError)
               _padded(
                 _Note(
-                  text: t('timetable_error_time'),
+                  text: l10n.timetable_error_time,
                   color: theme.colorScheme.error,
                 ),
               ),
             if (overlap != null)
               _padded(
                 _Note(
-                  text: t('timetable_conflict', {
-                    'subject': overlap.name,
-                    'time': timeRange(context, overlap),
-                  }),
+                  text: l10n.timetable_conflict(overlap.name, timeRange(context, overlap)),
                   color: theme.colorScheme.onSurfaceVariant,
                   icon: Icons.warning_amber_rounded,
                 ),
@@ -370,7 +366,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                   child: TextButton.icon(
                     onPressed: () => _once(_resetToOfficial),
                     icon: const Icon(Icons.restart_alt),
-                    label: Text(t('timetable_reset_class')),
+                    label: Text(l10n.timetable_reset_class),
                   ),
                 ),
               ),

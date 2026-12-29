@@ -5,7 +5,7 @@ import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/widgets/marquee_text.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 class NoticeBar extends ConsumerStatefulWidget {
@@ -22,7 +22,7 @@ class _NoticeBarState extends ConsumerState<NoticeBar> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final reducedMotion = prefersReducedMotion(context);
 
@@ -37,8 +37,8 @@ class _NoticeBarState extends ConsumerState<NoticeBar> {
     final showFridayAlert = isFriday && widget.hasFridayBreak;
 
     final headline = showFridayAlert
-        ? t('transit_notice_friday_on', {'break_time': breakTime})
-        : t('transit_notice_main');
+        ? l10n.transit_notice_friday_on(breakTime)
+        : l10n.transit_notice_main;
 
     final headlineStyle = TextStyle(
       fontSize: 13,
@@ -48,7 +48,7 @@ class _NoticeBarState extends ConsumerState<NoticeBar> {
     );
 
     final semanticFullText = _expanded && showFridayAlert
-        ? '$headline ${t('transit_notice_main')}'
+        ? '$headline ${l10n.transit_notice_main}'
         : headline;
 
     return LayoutBuilder(
@@ -107,7 +107,7 @@ class _NoticeBarState extends ConsumerState<NoticeBar> {
                           if (expanded && showFridayAlert) ...[
                             const SizedBox(height: 6),
                             Text(
-                              t('transit_notice_main'),
+                              l10n.transit_notice_main,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,

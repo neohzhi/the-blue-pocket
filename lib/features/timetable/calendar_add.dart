@@ -13,7 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/features/timetable/calendar_export.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 const _fileName = 'timetable.ics';
@@ -48,7 +48,7 @@ Future<Uri?> _saveToDevice(String name, Uint8List bytes) =>
 Future<void> addTimetableToCalendar(
   BuildContext context, {
   required List<ClassEntry> classes,
-  required Translate t,
+  required AppLocalizations l10n,
   OpenCalendarFile open = _openInCalendarApp,
   SaveCalendarFile save = _saveToDevice,
 }) async {
@@ -62,7 +62,7 @@ Future<void> addTimetableToCalendar(
       utf8.encode(
         buildTimetableCalendar(
           classes: classes,
-          name: t('timetable_title'),
+          name: l10n.timetable_title,
           startDate: DateTime.utc(now.year, now.month, now.day),
           stamp: DateTime.now().toUtc(),
           describe: (c) => c.tag,
@@ -74,7 +74,7 @@ Future<void> addTimetableToCalendar(
         ShareParams(
           files: [XFile.fromData(bytes, mimeType: _mimeType, name: _fileName)],
           fileNameOverrides: const [_fileName],
-          subject: t('timetable_title'),
+          subject: l10n.timetable_title,
           sharePositionOrigin: origin,
         ),
       );
@@ -82,10 +82,10 @@ Future<void> addTimetableToCalendar(
     }
     if (await open(bytes)) return;
     if (await save(_fileName, bytes) != null) {
-      showAppSnackBar(messenger, scheme, t('timetable_save_done'));
+      showAppSnackBar(messenger, scheme, l10n.timetable_save_done);
     }
   } catch (e, st) {
     debugPrint('Adding the timetable to the calendar failed: $e\n$st');
-    showAppSnackBar(messenger, scheme, t('calendar_export_failed'));
+    showAppSnackBar(messenger, scheme, l10n.calendar_export_failed);
   }
 }

@@ -11,7 +11,6 @@ import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
 import 'package:the_blue_pocket/features/map/widgets/quick_chip.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
@@ -154,12 +153,12 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
       if (!mounted || !_isSearching) return;
       if (!MediaQuery.supportsAnnounceOf(context)) return;
 
-      final t = ref.read(localeProvider.notifier).t;
+      final l10n = ref.read(l10nProvider);
       final count = _filteredPois.length;
       final message = switch (count) {
-        0 => t('map_search_no_results'),
-        1 => t('map_search_result_one'),
-        _ => t('map_search_results_count', {'count': '$count'}),
+        0 => l10n.map_search_no_results,
+        1 => l10n.map_search_result_one,
+        _ => l10n.map_search_results_count('$count'),
       };
 
       if (message == _lastAnnouncement) return;
@@ -287,8 +286,8 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
       }
     });
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final selectedCampusIndex = ref.watch(campusProvider);
 
     final textTheme = Theme.of(context).textTheme;
@@ -396,7 +395,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                   onSubmitted: _onSubmitted,
                   style: TextStyle(fontSize: 14, color: scheme.onSurface),
                   decoration: InputDecoration(
-                    hintText: t('map_search_hint'),
+                    hintText: l10n.map_search_hint,
                     hintStyle: TextStyle(
                       fontSize: 14,
                       color: scheme.onSurfaceVariant,
@@ -413,7 +412,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                 IconButton(
                   icon: const Icon(Icons.clear_rounded, size: 20),
                   color: scheme.onSurfaceVariant,
-                  tooltip: t('map_search_clear'),
+                  tooltip: l10n.map_search_clear,
                   onPressed: _onClearPressed,
                 )
               else
@@ -497,7 +496,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  t('map_search_no_results'),
+                                  l10n.map_search_no_results,
                                   textAlign: TextAlign.center,
                                   style: textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w500,
@@ -556,7 +555,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                   isCurrentCampus
                                       ? '$categoryName • '
                                             '$campusName '
-                                            '${t('map_search_current_suffix')}'
+                                            '${l10n.map_search_current_suffix}'
                                       : '$categoryName • '
                                             '$campusName',
                                   maxLines: 2,

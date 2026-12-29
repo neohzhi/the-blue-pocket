@@ -8,7 +8,6 @@ import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart
 import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// The short intro: what the app does, its signature workflows, then what it
 /// does with data. Four swipeable slides with a page indicator, Skip and
@@ -92,8 +91,8 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
     final consented = ref.watch(consentProvider) >= kTermsVersion;
 
     return PopScope(
@@ -117,7 +116,7 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                           minimumSize: const Size(48, 48),
                         ),
                         onPressed: widget.onSkip,
-                        child: Text(t('intro_skip')),
+                        child: Text(l10n.intro_skip),
                       ),
                     ),
             ),
@@ -128,31 +127,31 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
               onPageChanged: (index) => setState(() => _page = index),
               children: [
                 _Slide(
-                  title: t('intro1_title'),
-                  body: t('intro1_body'),
+                  title: l10n.intro1_title,
+                  body: l10n.intro1_body,
                   visual: SamplePreview(
-                    semanticLabel: t('intro1_preview_label'),
+                    semanticLabel: l10n.intro1_preview_label,
                     child: const CampusSample(),
                   ),
                 ),
                 _Slide(
-                  title: t('intro2_title'),
-                  body: t('intro2_body'),
+                  title: l10n.intro2_title,
+                  body: l10n.intro2_body,
                   visual: SamplePreview(
-                    semanticLabel: t('intro2_preview_label'),
+                    semanticLabel: l10n.intro2_preview_label,
                     child: const TransitSample(),
                   ),
                 ),
                 _Slide(
-                  title: t('intro_timetable_title'),
-                  body: t('intro_timetable_body'),
+                  title: l10n.intro_timetable_title,
+                  body: l10n.intro_timetable_body,
                   visual: SamplePreview(
-                    semanticLabel: t('intro_timetable_preview_label'),
+                    semanticLabel: l10n.intro_timetable_preview_label,
                     child: const TimetableSample(),
                   ),
                 ),
                 _Slide(
-                  title: t('intro3_title'),
+                  title: l10n.intro3_title,
                   visual: const _PrivacyBadge(),
                   extra: [
                     _Point(text: l10n.intro3_point1),

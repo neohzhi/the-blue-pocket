@@ -5,7 +5,7 @@ import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Frames a small, static illustration of a real screen. It adds the "SAMPLE"
 /// tag (on the trailing edge, so it follows right-to-left languages), gives
@@ -27,7 +27,7 @@ class SamplePreview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return Center(
@@ -61,7 +61,7 @@ class SamplePreview extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            t('intro_sample_tag'),
+                            l10n.intro_sample_tag,
                             maxLines: 1,
                             style: TextStyle(
                               fontSize: 11,
@@ -92,7 +92,7 @@ class CampusSample extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return Column(
@@ -109,7 +109,7 @@ class CampusSample extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  t('map_search_hint'),
+                  l10n.map_search_hint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -128,14 +128,14 @@ class CampusSample extends ConsumerWidget {
               NavRow(
                 icon: Icons.map_outlined,
                 iconColor: UniMapAccents.teal,
-                label: t('nav_map'),
+                label: l10n.nav_map,
                 onTap: () {},
               ),
               const RowDivider(),
               NavRow(
                 icon: Icons.school_outlined,
                 iconColor: UniMapAccents.pink,
-                label: t('nav_hub'),
+                label: l10n.nav_hub,
                 onTap: () {},
               ),
             ],
@@ -155,7 +155,7 @@ class TransitSample extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return GlassCard(
@@ -172,7 +172,7 @@ class TransitSample extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  t('nav_transit'),
+                  l10n.nav_transit,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -187,7 +187,7 @@ class TransitSample extends ConsumerWidget {
           const SizedBox(height: 12),
           for (var i = 0; i < stopCount; i++)
             _SampleStop(
-              label: t('intro_sample_stop', {'n': '${i + 1}'}),
+              label: l10n.intro_sample_stop('${i + 1}'),
               isFirst: i == 0,
               isLast: i == stopCount - 1,
             ),
@@ -269,7 +269,7 @@ class TimetableSample extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return GlassCard(
@@ -286,7 +286,7 @@ class TimetableSample extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  t('timetable_title'),
+                  l10n.timetable_title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -305,12 +305,12 @@ class TimetableSample extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _SampleClassRow(
-            label: t('timetable_kind_lecture'),
+            label: l10n.timetable_kind_lecture,
             accent: UniMapAccents.blue,
           ),
           const SizedBox(height: 8),
           _SampleClassRow(
-            label: t('timetable_kind_lab'),
+            label: l10n.timetable_kind_lab,
             accent: UniMapAccents.violet,
           ),
         ],

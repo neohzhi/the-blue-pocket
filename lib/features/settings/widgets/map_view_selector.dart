@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Two-way switch between the flat 2D map and the tilted 3D map.
 ///
@@ -21,7 +21,7 @@ class MapViewSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final selected = ref.watch(mapViewModeProvider);
 
@@ -29,14 +29,14 @@ class MapViewSelector extends ConsumerWidget {
       (
         MapViewMode.flat,
         Icons.map_outlined,
-        t('settings_map_view_2d'),
-        t('settings_map_view_2d_desc'),
+        l10n.settings_map_view_2d,
+        l10n.settings_map_view_2d_desc,
       ),
       (
         MapViewMode.tilted,
         Icons.layers_outlined,
-        t('settings_map_view_3d'),
-        t('settings_map_view_3d_desc'),
+        l10n.settings_map_view_3d,
+        l10n.settings_map_view_3d_desc,
       ),
     ];
 

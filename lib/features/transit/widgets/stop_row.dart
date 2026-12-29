@@ -7,7 +7,6 @@ import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/stop_actions.dart';
 import 'package:the_blue_pocket/features/transit/time_layout.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 import 'package:the_blue_pocket/shared/navigation/active_tab_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/map_focus_provider.dart';
@@ -54,7 +53,6 @@ class StopRow extends ConsumerWidget {
   });
 
   Future<void> _handleTap(BuildContext context, WidgetRef ref) async {
-    final t = ref.read(localeProvider.notifier).t;
     final l10n = ref.read(l10nProvider);
     final stopName = stop.localizedName(l10n);
     final options = findPoiOptionsForStop(stop.place);
@@ -62,14 +60,14 @@ class StopRow extends ConsumerWidget {
     if (options.isEmpty) {
       if (!context.mounted) return;
 
-      showStopMessage(context, t('transit_stop_no_pin', {'stop': stopName}));
+      showStopMessage(context, l10n.transit_stop_no_pin(stopName));
       return;
     }
 
     PoiLookupResult? chosen;
 
     if (options.length == 1) {
-      final confirmed = await confirmViewStopOnMap(context, t, stopName);
+      final confirmed = await confirmViewStopOnMap(context, l10n, stopName);
 
       if (confirmed != true) return;
 
@@ -77,7 +75,7 @@ class StopRow extends ConsumerWidget {
     } else {
       if (!context.mounted) return;
 
-      chosen = await pickStopDestination(context, t, l10n, stopName, options);
+      chosen = await pickStopDestination(context, l10n, stopName, options);
     }
 
     if (chosen == null) return;
@@ -91,8 +89,8 @@ class StopRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
+
 
     final dotColor = hasPassed ? scheme.outline.withAlpha(100) : scheme.primary;
 
@@ -230,8 +228,8 @@ class StopRow extends ConsumerWidget {
                                       if (isFirst || isLast)
                                         Text(
                                           isFirst
-                                              ? t('transit_departure_point')
-                                              : t('transit_final_stop'),
+                                              ? l10n.transit_departure_point
+                                              : l10n.transit_final_stop,
                                           style: TextStyle(
                                             fontSize: 11,
                                             color: scheme.outline,
