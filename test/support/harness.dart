@@ -88,25 +88,27 @@ Future<void> pumpApp(
         currentTimeProvider.overrideWith((ref) => Stream.value(instant)),
         ...overrides,
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: language.locale,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: kSupportedLocales,
-        localeListResolutionCallback: resolveAppLocaleList,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-            disableAnimations: reduceMotion,
+      child: Consumer(
+        builder: (context, ref, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: ref.watch(localeProvider).locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: kSupportedLocales,
+          localeListResolutionCallback: resolveAppLocaleList,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
+            child: child!,
           ),
-          child: child!,
+          home: home,
         ),
-        home: home,
       ),
     ),
   );
