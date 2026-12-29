@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Outcome of a pin request started from [BusWidgetPinNotifier].
@@ -50,7 +51,8 @@ class BusWidgetPinPlatform {
     required RouteDefinition route,
     required DateTime now,
     required Translate t,
-  }) => BusWidgetService.pushSnapshot(route: route, now: now, t: t);
+    required AppLocalizations l10n,
+  }) => BusWidgetService.pushSnapshot(route: route, now: now, t: t, l10n: l10n);
 
   Future<void> clear({required Translate t}) => BusWidgetService.clear(t: t);
 
@@ -112,6 +114,7 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
   Future<BusWidgetPinOutcome> startPin(
     RouteDefinition route,
     Translate t,
+    AppLocalizations l10n,
   ) async {
     if (state.isAwaiting) return BusWidgetPinOutcome.busy;
 
@@ -127,7 +130,12 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
 
     // Stage the snapshot before requesting OS placement so Android's immediate
     // onUpdate renders the chosen route instead of "No route pinned".
-    await _platform.pushSnapshot(route: route, now: DateTime.now(), t: t);
+    await _platform.pushSnapshot(
+      route: route,
+      now: DateTime.now(),
+      t: t,
+      l10n: l10n,
+    );
     if (!ref.mounted) return BusWidgetPinOutcome.busy;
 
     final requested = await _platform.requestPin();

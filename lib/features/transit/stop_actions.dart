@@ -4,12 +4,14 @@ import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 
 Future<PoiLookupResult?> pickStopDestination(
   BuildContext context,
   Translate t,
+  AppLocalizations l10n,
   String stopName,
   List<PoiLookupResult> options,
 ) {
@@ -19,7 +21,7 @@ Future<PoiLookupResult?> pickStopDestination(
     description: t('transit_stop_pick_destination_body', {'stop': stopName}),
     options: [
       for (final option in options)
-        SheetOption(value: option, label: t(option.poi.labelKey)),
+        SheetOption(value: option, label: option.poi.localizedLabel(l10n)),
     ],
   );
 }

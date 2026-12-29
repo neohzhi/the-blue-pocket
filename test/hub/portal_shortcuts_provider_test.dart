@@ -10,7 +10,7 @@ import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart'
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
 import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// In-memory stand-in for the Android side.
@@ -51,24 +51,25 @@ class FakePortalShortcutPlatform implements PortalShortcutPlatform {
   }
 }
 
-Future<PortalShortcutSpec> _fakeSpec(PortalLink link, Translate t) async =>
-    PortalShortcutSpec(
-      id: link.id,
-      label: t(link.titleKey),
-      longLabel: t(link.titleKey),
-      url: link.url,
-      iconPng: Uint8List(0),
-    );
+Future<PortalShortcutSpec> _fakeSpec(
+  PortalLink link,
+  AppLocalizations l10n,
+) async => PortalShortcutSpec(
+  id: link.id,
+  label: link.title(l10n),
+  longLabel: link.title(l10n),
+  url: link.url,
+  iconPng: Uint8List(0),
+);
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
   final link = kPinnablePortalLinks.first;
 
   late FakePortalShortcutPlatform platform;
   late ProviderContainer container;
 
-  String t(String key, [Map<String, String>? params]) => key;
+  final l10n = AppLanguage.en.l10n;
 
   PortalShortcutsNotifier notifier() =>
       container.read(portalShortcutsProvider.notifier);
@@ -130,7 +131,7 @@ void main() {
     platform.supported = false;
     await notifier().load();
 
-    expect(await notifier().requestPin(link, t), PortalPinOutcome.unsupported);
+    expect(await notifier().requestPin(link, l10n), PortalPinOutcome.unsupported);
     expect(platform.pinRequests, isEmpty);
   });
 
@@ -140,7 +141,7 @@ void main() {
       await notifier().load();
       platform.acceptPinRequests = false;
 
-      expect(await notifier().requestPin(link, t), PortalPinOutcome.failed);
+      expect(await notifier().requestPin(link, l10n), PortalPinOutcome.failed);
       expect(state().awaiting, isEmpty);
     },
   );
@@ -148,7 +149,7 @@ void main() {
   test('accepting the prompt settles as added', () async {
     await notifier().load();
 
-    final outcome = notifier().requestPin(link, t);
+    final outcome = notifier().requestPin(link, l10n);
     await Future<void>.delayed(Duration.zero);
     expect(state().awaiting, {link.id});
 
@@ -165,7 +166,7 @@ void main() {
     () async {
       await notifier().load();
 
-      final outcome = notifier().requestPin(link, t);
+      final outcome = notifier().requestPin(link, l10n);
       await Future<void>.delayed(Duration.zero);
       await leaveAndReturn();
 
@@ -180,7 +181,7 @@ void main() {
     () async {
       await notifier().load();
 
-      final outcome = notifier().requestPin(link, t);
+      final outcome = notifier().requestPin(link, l10n);
       await Future<void>.delayed(Duration.zero);
       platform.pinned.add(link.id); // no lifecycle change at all
 
@@ -191,10 +192,10 @@ void main() {
   test('a second tap while the prompt is open is ignored', () async {
     await notifier().load();
 
-    final first = notifier().requestPin(link, t);
+    final first = notifier().requestPin(link, l10n);
     await Future<void>.delayed(Duration.zero);
 
-    expect(await notifier().requestPin(link, t), PortalPinOutcome.busy);
+    expect(await notifier().requestPin(link, l10n), PortalPinOutcome.busy);
     expect(platform.pinRequests, [link.id]);
 
     platform.pinned.add(link.id);
@@ -277,11 +278,11 @@ void main() {
         await notifier().load();
         final first = notifier().requestPin(
           kPinnablePortalLinks[0],
-          container.read(localeProvider.notifier).t,
+          container.read(l10nProvider),
         );
         final second = await notifier().requestPin(
           kPinnablePortalLinks[1],
-          container.read(localeProvider.notifier).t,
+          container.read(l10nProvider),
         );
         expect(second, PortalPinOutcome.busy);
 

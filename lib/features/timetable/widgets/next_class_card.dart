@@ -9,7 +9,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_navigation.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 /// Hub card: the class under way or coming next, or a prompt to choose a group.
@@ -18,7 +18,7 @@ class NextClassCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final selection = ref.watch(timetableSelectionProvider);
     final group = ref.watch(selectedGroupProvider);
     if (selection != null && group.isLoading) {
@@ -32,17 +32,17 @@ class NextClassCard extends ConsumerWidget {
     final String? room;
     final bool openTimetableOnTap;
     if (selection != null && group.hasError) {
-      overline = t('timetable_title');
-      title = t('timetable_load_error');
-      subtitle = t('common_retry');
+      overline = l10n.timetable_title;
+      title = l10n.timetable_load_error;
+      subtitle = l10n.common_retry;
       room = null;
       openTimetableOnTap = true;
     } else if (classes == null) {
-      overline = t('timetable_title');
+      overline = l10n.timetable_title;
       title = selection == null
-          ? t('timetable_setup_title')
-          : t('timetable_stale_title');
-      subtitle = selection == null ? null : t('timetable_stale_body');
+          ? l10n.timetable_setup_title
+          : l10n.timetable_stale_title;
+      subtitle = selection == null ? null : l10n.timetable_stale_body;
       room = null;
       openTimetableOnTap = false;
     } else {
@@ -52,12 +52,12 @@ class NextClassCard extends ConsumerWidget {
       final now = campusClock(campusNow);
       final next = nextClass(classes, now);
       overline = next?.inProgress == true
-          ? t('timetable_card_now')
-          : t('timetable_card_next');
-      title = next?.entry.name ?? t('timetable_card_none');
+          ? l10n.timetable_card_now
+          : l10n.timetable_card_next;
+      title = next?.entry.name ?? l10n.timetable_card_none;
       subtitle = next == null
           ? null
-          : '${relativeDayLabel(t, next.day, DateTime.utc(now.year, now.month, now.day))}'
+          : '${relativeDayLabel(l10n, next.day, DateTime.utc(now.year, now.month, now.day))}'
                 ' · ${timeRange(context, next.entry)}';
       room = next?.entry.room;
       openTimetableOnTap = true;
@@ -75,7 +75,7 @@ class NextClassCard extends ConsumerWidget {
           overline,
           title,
           ?subtitle,
-          if (room != null) t('timetable_room', {'room': room}),
+          if (room != null) l10n.timetable_room(room),
         ].join('. '),
         onTap: () => Navigator.of(context).push(
           openTimetableOnTap

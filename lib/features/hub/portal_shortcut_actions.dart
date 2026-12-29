@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// What a portal's "add to Home Screen" control shows.
 enum PortalShortcutButtonState {
@@ -50,32 +50,30 @@ Future<void> requestPortalShortcut(
   PortalLink link, {
   required bool Function() isMounted,
 }) async {
-  final t = ref.read(localeProvider.notifier).t;
+  final l10n = ref.read(l10nProvider);
   final notifier = ref.read(portalShortcutsProvider.notifier);
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
-  final title = t(link.titleKey);
+  final title = link.title(l10n);
 
   if (ref.read(portalShortcutsProvider).pinned.contains(link.id)) {
     showAppSnackBar(
       messenger,
       scheme,
-      t('hub_shortcut_already_snackbar', {'title': title}),
+      l10n.hub_shortcut_already_snackbar(title),
     );
     return;
   }
 
   unawaited(HapticFeedback.lightImpact());
-  final outcome = await notifier.requestPin(link, t);
+  final outcome = await notifier.requestPin(link, l10n);
   if (!isMounted()) return;
 
   // A declined prompt is a deliberate choice, so it gets no message.
   final message = switch (outcome) {
-    PortalPinOutcome.added => t('hub_shortcut_added_snackbar', {
-      'title': title,
-    }),
+    PortalPinOutcome.added => l10n.hub_shortcut_added_snackbar(title),
     PortalPinOutcome.failed ||
-    PortalPinOutcome.unsupported => t('hub_shortcut_failed_snackbar'),
+    PortalPinOutcome.unsupported => l10n.hub_shortcut_failed_snackbar,
     PortalPinOutcome.dismissed || PortalPinOutcome.busy => null,
   };
   if (message != null) showAppSnackBar(messenger, scheme, message);

@@ -10,7 +10,7 @@ import 'package:the_blue_pocket/features/timetable/reminder_planner.dart';
 import 'package:the_blue_pocket/features/timetable/services/reminder_service.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -32,7 +32,7 @@ class ReminderHelp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final prefs = ref.watch(reminderPrefsProvider);
     final classes = ref.watch(effectiveClassesProvider);
     final selection = ref.watch(timetableSelectionProvider);
@@ -58,16 +58,16 @@ class ReminderHelp extends ConsumerWidget {
 
     final nextText = next == null
         ? _none
-        : '${relativeDayLabel(t, DateTime.utc(next.fireAt.year, next.fireAt.month, next.fireAt.day), today)} · '
+        : '${relativeDayLabel(l10n, DateTime.utc(next.fireAt.year, next.fireAt.month, next.fireAt.day), today)} · '
               '${formatTimeLocalized(context, minutesToTimeOfDay(next.fireAt.hour * 60 + next.fireAt.minute))}';
-    final dataText = semester == null ? _none : semesterLabel(t, semester);
+    final dataText = semester == null ? _none : semesterLabel(l10n, semester);
 
     return GroupedCard(
       child: ExpansionTile(
         // The card already frames it; the default borders would double up.
         shape: const Border(),
         collapsedShape: const Border(),
-        title: Text(t('reminders_help_title')),
+        title: Text(l10n.reminders_help_title),
         childrenPadding: const EdgeInsets.only(bottom: 8),
         children: [
           Padding(
@@ -75,7 +75,7 @@ class ReminderHelp extends ConsumerWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                t('reminders_help_body'),
+                l10n.reminders_help_body,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -85,7 +85,7 @@ class ReminderHelp extends ConsumerWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                t('reminders_help_battery'),
+                l10n.reminders_help_battery,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -96,31 +96,31 @@ class ReminderHelp extends ConsumerWidget {
               padding: const EdgeInsetsDirectional.only(start: 8),
               child: TextButton(
                 onPressed: openAppSystemSettings,
-                child: Text(t('map_action_open_settings')),
+                child: Text(l10n.map_action_open_settings),
               ),
             ),
           ),
           _FutureRow<bool>(
-            label: t('reminders_diag_allowed'),
+            label: l10n.reminders_diag_allowed,
             future: permitted,
-            format: (ok) => ok ? t('common_yes') : t('common_no'),
+            format: (ok) => ok ? l10n.common_yes : l10n.common_no,
           ),
           _FutureRow<bool>(
-            label: t('reminders_diag_exact'),
+            label: l10n.reminders_diag_exact,
             future: exact,
-            format: (ok) => ok ? t('common_yes') : t('common_no'),
+            format: (ok) => ok ? l10n.common_yes : l10n.common_no,
           ),
           _FutureRow<int>(
-            label: t('reminders_diag_scheduled'),
+            label: l10n.reminders_diag_scheduled,
             future: scheduled,
             format: (count) => '$count',
           ),
           ListTile(
-            title: Text(t('reminders_diag_next')),
+            title: Text(l10n.reminders_diag_next),
             subtitle: Text(nextText),
           ),
           ListTile(
-            title: Text(t('reminders_diag_data')),
+            title: Text(l10n.reminders_diag_data),
             subtitle: Text(dataText),
           ),
         ],

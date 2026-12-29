@@ -6,13 +6,13 @@ import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// The language's name in the current UI language ("Tamil" beside "தமிழ்"), or
 /// null when it would only repeat the native name.
-String? languageSubtitle(AppLanguage language, Translate t) {
-  final name = t(language.nameKey);
+String? languageSubtitle(AppLanguage language, AppLocalizations l10n) {
+  final name = language.localizedName(l10n);
   return name == language.label ? null : name;
 }
 
@@ -105,10 +105,7 @@ AttributedString languageHeadingSemanticLabel() {
   final segments = <(String, Locale?)>[];
   for (final language in AppLanguage.values) {
     if (segments.isNotEmpty) segments.add((' · ', null));
-    segments.add((
-      translateKey(language, 'settings_language_header'),
-      language.locale,
-    ));
+    segments.add((language.l10n.settings_language_header, language.locale));
   }
   return _localized(segments);
 }
@@ -125,9 +122,7 @@ void selectLanguage(WidgetRef ref, AppLanguage language) {
   HapticFeedback.selectionClick();
   ref.read(localeProvider.notifier).setLanguage(language);
 
-  final message = translateKey(language, 'language_changed_announcement', {
-    'language': language.label,
-  });
+  final message = language.l10n.language_changed_announcement(language.label);
   final view = WidgetsBinding.instance.platformDispatcher.implicitView;
   if (view != null) {
     SemanticsService.sendAnnouncement(view, message, TextDirection.ltr);
@@ -142,10 +137,11 @@ void selectSystemDefaultLanguage(WidgetRef ref) {
   ref.read(localeProvider.notifier).setSystemDefault();
 
   final resolved = ref.read(localeProvider);
-  final systemLabel = translateKey(resolved, 'settings_language_system');
-  final message = translateKey(resolved, 'language_changed_announcement', {
-    'language': '$systemLabel (${resolved.label})',
-  });
+  final l10n = resolved.l10n;
+  final systemLabel = l10n.settings_language_system;
+  final message = l10n.language_changed_announcement(
+    '$systemLabel (${resolved.label})',
+  );
   final view = WidgetsBinding.instance.platformDispatcher.implicitView;
   if (view != null) {
     SemanticsService.sendAnnouncement(view, message, TextDirection.ltr);

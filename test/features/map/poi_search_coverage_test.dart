@@ -1,41 +1,46 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
-
-  test('every POI across all campuses has an ARB key and is searchable', () {
+  test('every POI across all campuses resolves in all languages and is searchable', () {
     final index = PoiSearchIndex(campusPois);
-    final en = appTranslations[AppLanguage.en]!;
 
-    for (final entry in campusPois.entries) {
-      for (final poi in entry.value) {
-        final label = en[poi.labelKey];
-        expect(label, isNotNull, reason: 'Missing ARB key: ${poi.labelKey}');
-        final hits = index.search(label!, currentCampusIndex: entry.key);
-        expect(
-          hits.any((h) => h.poi.labelKey == poi.labelKey),
-          isTrue,
-          reason: 'POI not searchable by name: ${poi.labelKey} ("$label")',
-        );
+    for (final language in AppLanguage.values) {
+      final l10n = language.l10n;
+      for (final entry in campusPois.entries) {
+        for (final poi in entry.value) {
+          final label = poi.localizedLabel(l10n);
+          expect(
+            label.trim(),
+            isNotEmpty,
+            reason: 'Empty label for ${poi.place} in ${language.name}',
+          );
+          final hits = index.search(label, currentCampusIndex: entry.key);
+          expect(
+            hits.any((h) => h.poi.place == poi.place),
+            isTrue,
+            reason:
+                'POI not searchable by name: ${poi.place} ("$label") in ${language.name}',
+          );
+        }
       }
     }
   });
 
-  test('PoiSearchIndex falls back to normalized key when missing from ARB', () {
-    final index = PoiSearchIndex({
-      0: [
-        PoiMarker(
-          'Unlisted Test Cafe',
-          campusPois[0]!.first.position,
-          campusPois[0]!.first.category,
-        ),
-      ],
-    });
-    expect(index.search('Unlisted', currentCampusIndex: 0), hasLength(1));
+  test('every PlaceId resolves to a non-empty string in every language', () {
+    for (final language in AppLanguage.values) {
+      final l10n = language.l10n;
+      for (final place in PlaceId.values) {
+        expect(
+          place.localizedName(l10n).trim(),
+          isNotEmpty,
+          reason: 'Empty label for $place in ${language.name}',
+        );
+      }
+    }
   });
 
   test('normalizeSearchText preserves Tamil combining marks', () {

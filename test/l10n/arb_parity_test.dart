@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Guards assets/l10n/*.arb: every language must have exactly the English keys and
 /// the same {placeholders}, so a missing or mistyped string fails here instead of
@@ -76,9 +77,16 @@ void main() {
     expect(fromEnum, _languages.toSet());
   });
 
-  test('every language name key exists in English', () {
-    for (final l in AppLanguage.values) {
-      expect(en.containsKey(l.nameKey), isTrue, reason: 'missing ${l.nameKey}');
+  test('every language name resolves to a non-empty string in every locale', () {
+    for (final uiLang in AppLanguage.values) {
+      final l10n = uiLang.l10n;
+      for (final l in AppLanguage.values) {
+        expect(
+          l.localizedName(l10n).trim(),
+          isNotEmpty,
+          reason: 'empty name for ${l.name} in ${uiLang.name}',
+        );
+      }
     }
   });
 

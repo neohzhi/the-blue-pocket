@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/features/transit/providers/bus_widget_pin_provid
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class _FakePinPlatform extends BusWidgetPinPlatform {
@@ -29,6 +30,7 @@ class _FakePinPlatform extends BusWidgetPinPlatform {
     required RouteDefinition route,
     required DateTime now,
     required Translate t,
+    required AppLocalizations l10n,
   }) async {
     pushCount++;
   }
@@ -102,7 +104,7 @@ void main() {
 
       final outcome = await container
           .read(busWidgetPinProvider.notifier)
-          .startPin(route, tr);
+          .startPin(route, tr, AppLanguage.en.l10n);
       expect(outcome, BusWidgetPinOutcome.awaitingConfirmation);
       expect(platform.pushCount, 1);
       expect(container.read(busWidgetPinProvider).awaitingRouteId, route.id);
@@ -124,7 +126,9 @@ void main() {
       final container = makeContainer();
       final route = allRoutes.first;
 
-      await container.read(busWidgetPinProvider.notifier).startPin(route, tr);
+      await container
+          .read(busWidgetPinProvider.notifier)
+          .startPin(route, tr, AppLanguage.en.l10n);
       expect(platform.pushCount, 1);
 
       await waitUntilSettled(container);

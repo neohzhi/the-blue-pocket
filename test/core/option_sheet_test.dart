@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/settings/widgets/language_selector.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
@@ -157,7 +158,7 @@ void main() {
             child: ElevatedButton(
               onPressed: () async => result = await showLanguagePickerSheet(
                 context,
-                t: (key, [params]) => key,
+                l10n: AppLanguage.en.l10n,
                 selectedOverride: AppLanguage.en,
                 resolvedLanguage: AppLanguage.en,
               ),
@@ -169,7 +170,8 @@ void main() {
     );
     await _open(tester);
 
-    expect(find.text('settings_language_system'), findsOneWidget);
+    final systemLabel = AppLanguage.en.l10n.settings_language_system;
+    expect(find.text(systemLabel), findsOneWidget);
     final sheetScrollable = find.byType(Scrollable).last;
     Finder tileFor(String label) =>
         find.byWidgetPredicate((w) => w is OptionTile && w.label == label);
@@ -194,7 +196,7 @@ void main() {
     expect(result, const LanguageChoice.explicit(AppLanguage.ms));
 
     await _open(tester);
-    await tester.tap(tileFor('settings_language_system'));
+    await tester.tap(tileFor(systemLabel));
     await tester.pumpAndSettle();
 
     expect(result, const LanguageChoice.systemDefault());

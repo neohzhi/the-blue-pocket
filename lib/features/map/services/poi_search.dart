@@ -1,6 +1,7 @@
 import 'dart:ui' show TextRange;
 
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
 
@@ -61,9 +62,9 @@ class PoiSearchIndex {
             poi: poi,
             campusIndex: entry.key,
             order: order++,
-            names: _namesFor(poi.labelKey),
+            names: _namesFor((l10n) => poi.localizedLabel(l10n)),
             categories: [
-              ..._namesFor(poi.category.labelKey),
+              ..._namesFor((l10n) => poi.category.localizedLabel(l10n)),
               _Name(normalizeSearchText(poi.category.name)),
             ],
           ),
@@ -74,20 +75,13 @@ class PoiSearchIndex {
 
   final List<_Entry> _entries = [];
 
-  static List<_Name> _namesFor(String key) {
+  static List<_Name> _namesFor(L10nText resolve) {
     final seen = <String>{};
     final names = <_Name>[];
-    for (final table in appTranslations.values) {
-      final text = table[key];
-      if (text == null) continue;
+    for (final language in AppLanguage.values) {
+      final text = resolve(language.l10n);
       final normalized = normalizeSearchText(text);
       if (normalized.isNotEmpty && seen.add(normalized)) {
-        names.add(_Name(normalized));
-      }
-    }
-    if (names.isEmpty) {
-      final normalized = normalizeSearchText(key);
-      if (normalized.isNotEmpty) {
         names.add(_Name(normalized));
       }
     }

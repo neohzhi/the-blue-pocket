@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/accent_text.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/pois/poi_models.dart';
 
@@ -43,7 +43,7 @@ class PoiDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     final bool hasHours =
@@ -51,7 +51,7 @@ class PoiDetailSheet extends ConsumerWidget {
 
     final String descText =
         poi.description != null && poi.description!.isNotEmpty
-        ? poi.description!.map((key) => t(key)).join(' • ')
+        ? poi.description!.map((a) => a.localizedLabel(l10n)).join(' • ')
         : '';
 
     final bool hasInfo = descText.isNotEmpty;
@@ -71,7 +71,7 @@ class PoiDetailSheet extends ConsumerWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              t(poi.category.labelKey),
+              poi.category.localizedLabel(l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -150,7 +150,7 @@ class PoiDetailSheet extends ConsumerWidget {
                         const SizedBox(height: 10),
                       ],
                       Text(
-                        t(poi.labelKey),
+                        poi.localizedLabel(l10n),
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -201,14 +201,13 @@ class PoiDetailSheet extends ConsumerWidget {
                                             Text(
                                               poi
                                                           .operatingHours![i]
-                                                          .endDayKey !=
+                                                          .endDay !=
                                                       null
-                                                  ? '${t(poi.operatingHours![i].startDayKey)} - ${t(poi.operatingHours![i].endDayKey!)}'
-                                                  : t(
-                                                      poi
-                                                          .operatingHours![i]
-                                                          .startDayKey,
-                                                    ),
+                                                  ? '${poi.operatingHours![i].startDay.localizedLabel(l10n)} - ${poi.operatingHours![i].endDay!.localizedLabel(l10n)}'
+                                                  : poi
+                                                        .operatingHours![i]
+                                                        .startDay
+                                                        .localizedLabel(l10n),
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600,
@@ -285,7 +284,7 @@ class PoiDetailSheet extends ConsumerWidget {
                   ),
                   icon: const Icon(Icons.open_in_new_rounded),
                   label: Text(
-                    t('map_dialog_open_in_maps'),
+                    l10n.map_dialog_open_in_maps,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),

@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// The short intro: what the app does, its signature workflows, then what it
@@ -92,6 +93,7 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final consented = ref.watch(consentProvider) >= kTermsVersion;
 
     return PopScope(
@@ -153,20 +155,15 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                   title: t('intro3_title'),
                   visual: const _PrivacyBadge(),
                   extra: [
-                    for (final key in const [
-                      'intro3_point1',
-                      'intro3_point2',
-                      'intro3_point3',
-                      'intro3_point4',
-                    ])
-                      _Point(text: t(key)),
+                    _Point(text: l10n.intro3_point1),
+                    _Point(text: l10n.intro3_point2),
+                    _Point(text: l10n.intro3_point3),
+                    _Point(text: l10n.intro3_point4),
                     if (widget.replay)
                       _ConsentState(
-                        text: t(
-                          consented
-                              ? 'intro3_consent_given'
-                              : 'intro3_consent_pending',
-                        ),
+                        text: consented
+                            ? l10n.intro3_consent_given
+                            : l10n.intro3_consent_pending,
                         given: consented,
                       ),
                   ],
@@ -184,8 +181,10 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                   width: double.infinity,
                   child: OnboardingButton(
                     label: _isLast
-                        ? t(widget.replay ? 'intro_done' : 'intro_get_started')
-                        : t('intro_next'),
+                        ? (widget.replay
+                              ? l10n.intro_done
+                              : l10n.intro_get_started)
+                        : l10n.intro_next,
                     icon: _isLast
                         ? Icons.check_rounded
                         : Icons.arrow_forward_rounded,
@@ -396,7 +395,7 @@ class _PageIndicator extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final duration = prefersReducedMotion(context)
         ? Duration.zero
@@ -404,10 +403,7 @@ class _PageIndicator extends ConsumerWidget {
 
     return Semantics(
       liveRegion: true,
-      label: t('onboarding_step_of', {
-        'current': '${page + 1}',
-        'total': '$count',
-      }),
+      label: l10n.onboarding_step_of('${page + 1}', '$count'),
       child: ExcludeSemantics(
         child: SizedBox(
           height: 24,

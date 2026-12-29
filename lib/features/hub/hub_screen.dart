@@ -14,6 +14,7 @@ import 'package:the_blue_pocket/features/hub/widgets/hub_section_title.dart';
 import 'package:the_blue_pocket/features/hub/widgets/secure_banner.dart';
 import 'package:the_blue_pocket/features/hub/widgets/social_links_row.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/next_class_card.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class HubScreen extends ConsumerWidget {
@@ -34,6 +35,7 @@ class HubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final showSecureBanner = ref.watch(hubSecureBannerProvider);
     final scheme = Theme.of(context).colorScheme;
     final dynamicBottomPadding = MediaQuery.of(context).padding.bottom + 30.0;
@@ -64,9 +66,8 @@ class HubScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             AcademicLinksGrid(
               links: ref.watch(visibleAcademicLinksProvider),
-              t: t,
               onOpen: (link) =>
-                  _launchUrlString(context, ref, link.url, t(link.titleKey)),
+                  _launchUrlString(context, ref, link.url, link.title(l10n)),
             ),
             const SizedBox(height: 24),
             HubSectionTitle(
@@ -76,11 +77,11 @@ class HubScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             for (final link in kEmergencyLinks) ...[
               EmergencyCard(
-                title: t(link.titleKey),
-                subtitle: t(link.subtitleKey),
+                title: link.title(l10n),
+                subtitle: link.subtitle(l10n),
                 icon: link.icon,
                 onTap: () =>
-                    _launchUrlString(context, ref, link.url, t(link.titleKey)),
+                    _launchUrlString(context, ref, link.url, link.title(l10n)),
               ),
               const SizedBox(height: 10),
             ],

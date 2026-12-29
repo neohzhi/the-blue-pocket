@@ -20,6 +20,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart'
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -296,7 +297,6 @@ class _DayView extends StatelessWidget {
     final edited = editedKeys.contains(c.key);
     return ClassTile(
       entry: c,
-      t: t,
       highlighted: inProgress,
       onTap: () => onEdit(c),
       notes: [if (inProgress) t('timetable_card_now')],
@@ -334,8 +334,8 @@ class _DayView extends StatelessWidget {
             for (final d in days)
               PillOption(
                 value: d,
-                label: dayShortName(t, d),
-                tooltip: dayName(t, d),
+                label: dayShortName(context.l10n, d),
+                tooltip: dayName(context.l10n, d),
               ),
           ],
         ),
@@ -375,8 +375,8 @@ class _DayView extends StatelessWidget {
                       header: true,
                       child: Text(
                         isToday
-                            ? '${dayName(t, day)} · ${t('timetable_today')}'
-                            : dayName(t, day),
+                            ? '${dayName(context.l10n, day)} · ${t('timetable_today')}'
+                            : dayName(context.l10n, day),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),

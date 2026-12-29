@@ -18,7 +18,6 @@ Future<void> _pumpGrid(
       padding: const EdgeInsets.all(16),
       child: AcademicLinksGrid(
         links: kAcademicLinks.take(count).toList(),
-        t: (key, [params]) => key,
         onOpen: (_) {},
       ),
     ),

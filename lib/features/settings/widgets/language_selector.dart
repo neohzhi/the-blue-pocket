@@ -6,6 +6,7 @@ import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/core/widgets/selector_row.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/language_a11y.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
@@ -45,7 +46,7 @@ class LanguageSelector extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final picked = await showLanguagePickerSheet(
       context,
-      t: ref.read(localeProvider.notifier).t,
+      l10n: ref.read(l10nProvider),
       selectedOverride: ref.read(localeOverrideProvider),
       resolvedLanguage: ref.read(localeProvider),
     );
@@ -60,14 +61,14 @@ class LanguageSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final resolved = ref.watch(localeProvider);
     final override = ref.watch(localeOverrideProvider);
     final uiLocale = resolved.locale;
-    final fieldLabel = t('settings_language_header');
+    final fieldLabel = l10n.settings_language_header;
 
     if (override == null) {
-      final systemLabel = t('settings_language_system');
+      final systemLabel = l10n.settings_language_system;
       return GroupedCard(
         child: SelectorRow(
           icon: Icons.translate_rounded,
@@ -86,7 +87,7 @@ class LanguageSelector extends ConsumerWidget {
       );
     }
 
-    final subtitle = languageSubtitle(override, t);
+    final subtitle = languageSubtitle(override, l10n);
     return GroupedCard(
       child: SelectorRow(
         icon: Icons.translate_rounded,
@@ -112,18 +113,18 @@ class LanguageSelector extends ConsumerWidget {
 /// Resolves to the chosen [LanguageChoice], or `null` if dismissed.
 Future<LanguageChoice?> showLanguagePickerSheet(
   BuildContext context, {
-  required Translate t,
+  required AppLocalizations l10n,
   required AppLanguage? selectedOverride,
   required AppLanguage resolvedLanguage,
 }) {
-  final systemLabel = t('settings_language_system');
+  final systemLabel = l10n.settings_language_system;
   final selectedChoice = selectedOverride == null
       ? const LanguageChoice.systemDefault()
       : LanguageChoice.explicit(selectedOverride);
 
   return showOptionSheet<LanguageChoice>(
     context,
-    title: t('settings_language_header'),
+    title: l10n.settings_language_header,
     selected: selectedChoice,
     options: [
       SheetOption(
@@ -143,11 +144,11 @@ Future<LanguageChoice?> showLanguagePickerSheet(
           value: LanguageChoice.explicit(language),
           label: language.label,
           labelLocale: language.locale,
-          subtitle: languageSubtitle(language, t),
+          subtitle: languageSubtitle(language, l10n),
           subtitleLocale: resolvedLanguage.locale,
           semanticLabel: languageSemanticLabel(
             language,
-            subtitle: languageSubtitle(language, t),
+            subtitle: languageSubtitle(language, l10n),
             subtitleLocale: resolvedLanguage.locale,
           ),
         ),

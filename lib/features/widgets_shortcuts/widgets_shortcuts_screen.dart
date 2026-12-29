@@ -23,6 +23,7 @@ import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/on_time_updat
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/portal_shortcut_row.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/quick_links_preview.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets/route_picker_sheet.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// One place to put the app on the Home Screen: the bus timetable widget (Android and
@@ -92,10 +93,9 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
   }
 
   Future<void> _pickRoute(RouteDefinition current) async {
-    final t = ref.read(localeProvider.notifier).t;
     final picked = await showRoutePickerSheet(
       context,
-      t: t,
+      l10n: ref.read(l10nProvider),
       selectedRouteId: current.id,
     );
     if (picked != null && mounted) setState(() => _selectedRouteId = picked);
@@ -104,6 +104,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final shortcuts = ref.watch(portalShortcutsProvider);
     final pinnedRouteId = ref.watch(pinnedRouteProvider).routeId;
@@ -138,7 +139,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                       icon: Icons.directions_bus_filled_rounded,
                       color: UniMapColors.primaryBlue,
                       label: t('ws_bus_route_label'),
-                      value: t(route.nameKey),
+                      value: route.localizedName(l10n),
                       onTap: () => _pickRoute(route),
                     ),
                     Padding(
@@ -175,7 +176,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                           ),
                         )
                       : shortcuts.supported
-                      ? _portalList(t, shortcuts, portals)
+                      ? _portalList(l10n, t, shortcuts, portals)
                       : _Description(text: t('ws_portals_unsupported')),
                 ),
               ),
@@ -189,7 +190,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                        child: QuickLinksPreview(t: t, links: widgetPortals),
+                        child: QuickLinksPreview(links: widgetPortals),
                       ),
                       if (_quickLinksPlaced)
                         Padding(
@@ -243,6 +244,7 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
   }
 
   Widget _portalList(
+    AppLocalizations l10n,
     Translate t,
     PortalShortcutsState shortcuts,
     List<PortalLink> portals,
@@ -252,15 +254,20 @@ class _WidgetsShortcutsScreenState extends ConsumerState<WidgetsShortcutsScreen>
       children: [
         for (var i = 0; i < portals.length; i++) ...[
           if (i > 0) const RowDivider(),
-          _row(t, shortcuts, portals[i]),
+          _row(l10n, t, shortcuts, portals[i]),
         ],
       ],
     );
   }
 
-  Widget _row(Translate t, PortalShortcutsState shortcuts, PortalLink link) {
+  Widget _row(
+    AppLocalizations l10n,
+    Translate t,
+    PortalShortcutsState shortcuts,
+    PortalLink link,
+  ) {
     final state = portalShortcutButtonState(shortcuts, link);
-    final title = t(link.titleKey);
+    final title = link.title(l10n);
     final disabledByOther =
         shortcuts.awaiting.isNotEmpty &&
         state != PortalShortcutButtonState.awaiting;

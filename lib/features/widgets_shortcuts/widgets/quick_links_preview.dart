@@ -2,20 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// A picture of the iOS Quick Links widget (medium size), so people know what to look
 /// for in the widget gallery. Decorative: the section text carries the meaning.
 class QuickLinksPreview extends StatelessWidget {
-  final Translate t;
-
   /// The portals the widget will show first (at most four are drawn).
   final List<PortalLink> links;
 
-  const QuickLinksPreview({super.key, required this.t, required this.links});
+  const QuickLinksPreview({super.key, required this.links});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final shown = links.take(4).toList();
     final rows = (shown.length / 2).ceil();
 
@@ -45,7 +44,7 @@ class QuickLinksPreview extends StatelessWidget {
                       if (col > 0) const SizedBox(width: 8),
                       Expanded(
                         child: row * 2 + col < shown.length
-                            ? _tile(shown[row * 2 + col])
+                            ? _tile(l10n, shown[row * 2 + col])
                             : const SizedBox.shrink(),
                       ),
                     ],
@@ -59,7 +58,7 @@ class QuickLinksPreview extends StatelessWidget {
     );
   }
 
-  Widget _tile(PortalLink link) {
+  Widget _tile(AppLocalizations l10n, PortalLink link) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
@@ -81,7 +80,7 @@ class QuickLinksPreview extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              t(link.titleKey),
+              link.title(l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(

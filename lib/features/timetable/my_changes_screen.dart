@@ -12,7 +12,7 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Everything the person changed in their timetable, next to the official
 /// version, with a way to undo each change.
@@ -30,14 +30,14 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
     if (_resetting) return;
     _resetting = true;
     try {
-      final t = ref.read(translationProvider);
+      final l10n = ref.read(l10nProvider);
       final notifier = ref.read(timetableOverridesProvider.notifier);
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: t('timetable_reset_all_title'),
-        body: t('timetable_reset_all_body'),
-        confirmLabel: t('reset_confirm'),
-        cancelLabel: t('action_cancel'),
+        title: l10n.timetable_reset_all_title,
+        body: l10n.timetable_reset_all_body,
+        confirmLabel: l10n.reset_confirm,
+        cancelLabel: l10n.action_cancel,
         destructive: true,
       );
       if (!confirmed) return;
@@ -49,7 +49,7 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
   }
 
   Future<void> _removeAdded(ClassEntry entry) async {
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final notifier = ref.read(timetableOverridesProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
@@ -57,23 +57,23 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
     showAppSnackBar(
       messenger,
       scheme,
-      t('timetable_removed'),
-      actionLabel: t('timetable_undo'),
+      l10n.timetable_removed,
+      actionLabel: l10n.timetable_undo,
       onAction: () => notifier.saveAdded(entry),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final summary = ref.watch(changeSummaryProvider);
     final notifier = ref.read(timetableOverridesProvider.notifier);
     final bottom = MediaQuery.paddingOf(context).bottom + 24;
 
-    Widget section(String key, int count, List<Widget> items) => Column(
+    Widget section(String title, List<Widget> items) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeaderLabel(title: t(key, {'count': '$count'})),
+        SectionHeaderLabel(title: title),
         for (final item in items)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -83,7 +83,7 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
     );
 
     return GlassScaffold(
-      appBar: AppBar(title: Text(t('timetable_changes_title'))),
+      appBar: AppBar(title: Text(l10n.timetable_changes_title)),
       body: SafeArea(
         bottom: false,
         child: summary.isEmpty
@@ -91,7 +91,7 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(32),
                   child: Text(
-                    t('timetable_changes_empty'),
+                    l10n.timetable_changes_empty,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -103,47 +103,53 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
                 padding: EdgeInsets.only(top: 8, bottom: bottom),
                 children: [
                   if (summary.edited.isNotEmpty)
-                    section('timetable_changes_edited', summary.edited.length, [
-                      for (final change in summary.edited)
-                        _EditedCard(
-                          change: change,
-                          t: t,
-                          onReset: () =>
-                              notifier.resetClass(change.official.key),
-                        ),
-                    ]),
+                    section(
+                      l10n.timetable_changes_edited('${summary.edited.length}'),
+                      [
+                        for (final change in summary.edited)
+                          _EditedCard(
+                            change: change,
+                            onReset: () =>
+                                notifier.resetClass(change.official.key),
+                          ),
+                      ],
+                    ),
                   if (summary.removed.isNotEmpty)
                     section(
-                      'timetable_changes_removed',
-                      summary.removed.length,
+                      l10n.timetable_changes_removed(
+                        '${summary.removed.length}',
+                      ),
                       [
                         for (final c in summary.removed)
                           _ClassWithAction(
                             entry: c,
-                            t: t,
-                            actionLabel: t('timetable_changes_restore'),
+                            actionLabel: l10n.timetable_changes_restore,
                             icon: Icons.undo,
                             onAction: () => notifier.restore(c.key),
                           ),
                       ],
                     ),
                   if (summary.added.isNotEmpty)
-                    section('timetable_changes_added', summary.added.length, [
-                      for (final c in summary.added)
-                        _ClassWithAction(
-                          entry: c,
-                          t: t,
-                          actionLabel: t('timetable_delete'),
-                          icon: Icons.delete_outline,
-                          onAction: () => _removeAdded(c),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  ClassEditScreen(entry: c, initialDay: c.day),
+                    section(
+                      l10n.timetable_changes_added('${summary.added.length}'),
+                      [
+                        for (final c in summary.added)
+                          _ClassWithAction(
+                            entry: c,
+                            actionLabel: l10n.timetable_delete,
+                            icon: Icons.delete_outline,
+                            onAction: () => _removeAdded(c),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ClassEditScreen(
+                                  entry: c,
+                                  initialDay: c.day,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                    ]),
+                      ],
+                    ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Align(
@@ -151,7 +157,7 @@ class _MyChangesScreenState extends ConsumerState<MyChangesScreen> {
                       child: TextButton.icon(
                         onPressed: _resetAll,
                         icon: const Icon(Icons.restart_alt),
-                        label: Text(t('timetable_reset_all')),
+                        label: Text(l10n.timetable_reset_all),
                       ),
                     ),
                   ),
@@ -169,14 +175,12 @@ class _ClassAction extends StatelessWidget {
   final String className;
   final IconData icon;
   final VoidCallback onPressed;
-  final Translate t;
 
   const _ClassAction({
     required this.label,
     required this.className,
     required this.icon,
     required this.onPressed,
-    required this.t,
   });
 
   @override
@@ -185,10 +189,7 @@ class _ClassAction extends StatelessWidget {
     child: Semantics(
       button: true,
       onTap: onPressed,
-      label: t('timetable_changes_action_for', {
-        'action': label,
-        'name': className,
-      }),
+      label: context.l10n.timetable_changes_action_for(label, className),
       excludeSemantics: true,
       child: TextButton.icon(
         onPressed: onPressed,
@@ -201,7 +202,6 @@ class _ClassAction extends StatelessWidget {
 
 class _ClassWithAction extends StatelessWidget {
   final ClassEntry entry;
-  final Translate t;
   final String actionLabel;
   final IconData icon;
   final VoidCallback onAction;
@@ -209,7 +209,6 @@ class _ClassWithAction extends StatelessWidget {
 
   const _ClassWithAction({
     required this.entry,
-    required this.t,
     required this.actionLabel,
     required this.icon,
     required this.onAction,
@@ -220,13 +219,12 @@ class _ClassWithAction extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ClassTile(entry: entry, t: t, onTap: onTap),
+      ClassTile(entry: entry, onTap: onTap),
       _ClassAction(
         label: actionLabel,
         className: entry.name,
         icon: icon,
         onPressed: onAction,
-        t: t,
       ),
     ],
   );
@@ -234,47 +232,47 @@ class _ClassWithAction extends StatelessWidget {
 
 class _EditedCard extends StatelessWidget {
   final EditedClass change;
-  final Translate t;
   final VoidCallback onReset;
 
-  const _EditedCard({
-    required this.change,
-    required this.t,
-    required this.onReset,
-  });
+  const _EditedCard({required this.change, required this.onReset});
 
-  String _field(ClassField field) => switch (field) {
-    ClassField.name => t('timetable_field_name'),
-    ClassField.room => t('timetable_changes_room'),
-    ClassField.day => t('timetable_field_day'),
-    ClassField.time => t('timetable_changes_time'),
-    ClassField.kind => t('timetable_field_type'),
+  String _field(AppLocalizations l10n, ClassField field) => switch (field) {
+    ClassField.name => l10n.timetable_field_name,
+    ClassField.room => l10n.timetable_changes_room,
+    ClassField.day => l10n.timetable_field_day,
+    ClassField.time => l10n.timetable_changes_time,
+    ClassField.kind => l10n.timetable_field_type,
   };
 
   /// How [field] reads on [c].
-  String _value(BuildContext context, ClassField field, ClassEntry c) =>
-      switch (field) {
-        ClassField.name => c.name,
-        ClassField.room => c.room ?? t('timetable_changes_no_room'),
-        ClassField.day => dayName(t, c.day),
-        ClassField.time => timeRange(context, c),
-        ClassField.kind => kindName(t, c.kind),
-      };
+  String _value(
+    BuildContext context,
+    AppLocalizations l10n,
+    ClassField field,
+    ClassEntry c,
+  ) => switch (field) {
+    ClassField.name => c.name,
+    ClassField.room => c.room ?? l10n.timetable_changes_no_room,
+    ClassField.day => dayName(l10n, c.day),
+    ClassField.time => timeRange(context, c),
+    ClassField.kind => kindName(l10n, c.kind),
+  };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final mine = change.mine;
     final spoken = [
       mine.name,
       for (final f in change.fields)
-        t('timetable_changes_compare', {
-          'field': _field(f),
-          'official': _value(context, f, change.official),
-          'mine': _value(context, f, mine),
-        }),
-      if (change.officialChanged) t('timetable_changes_official_changed'),
+        l10n.timetable_changes_compare(
+          _field(l10n, f),
+          _value(context, l10n, f, mine),
+          _value(context, l10n, f, change.official),
+        ),
+      if (change.officialChanged) l10n.timetable_changes_official_changed,
     ].join('. ');
 
     return GlassCard(
@@ -301,21 +299,21 @@ class _EditedCard extends StatelessWidget {
                   for (final f in change.fields) ...[
                     const SizedBox(height: 10),
                     Text(
-                      _field(f),
+                      _field(l10n, f),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
-                      t('timetable_changes_official_value', {
-                        'value': _value(context, f, change.official),
-                      }),
+                      l10n.timetable_changes_official_value(
+                        _value(context, l10n, f, change.official),
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                     ),
                     Text(
-                      t('timetable_changes_yours_value', {
-                        'value': _value(context, f, mine),
-                      }),
+                      l10n.timetable_changes_yours_value(
+                        _value(context, l10n, f, mine),
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -330,7 +328,7 @@ class _EditedCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            t('timetable_changes_official_changed'),
+                            l10n.timetable_changes_official_changed,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: muted,
                             ),
@@ -345,11 +343,10 @@ class _EditedCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           _ClassAction(
-            label: t('timetable_reset_class'),
+            label: l10n.timetable_reset_class,
             className: mine.name,
             icon: Icons.restart_alt,
             onPressed: onReset,
-            t: t,
           ),
         ],
       ),

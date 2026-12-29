@@ -23,6 +23,7 @@ import 'package:the_blue_pocket/features/map/services/location_puck_image.dart';
 import 'package:the_blue_pocket/features/map/widgets/center_on_me_button.dart';
 import 'package:the_blue_pocket/features/map/widgets/map_search_bar.dart';
 import 'package:the_blue_pocket/features/map/widgets/poi_detail_sheet.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
@@ -111,7 +112,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     WidgetsBinding.instance.addObserver(this);
     for (final entry in campusPois.entries) {
       for (final poi in entry.value) {
-        _annotationToPoiMap['${entry.key}_${poi.labelKey}'] = poi;
+        _annotationToPoiMap['${entry.key}_${poi.place.name}'] = poi;
       }
     }
     _initialViewport = CameraViewportState(
@@ -214,7 +215,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String _generateGeoJson() {
     final campusIndex = ref.read(campusProvider);
     final allPois = campusPois[campusIndex] ?? [];
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final poiFilter = ref.read(poiFilterProvider);
 
     final List<Map<String, dynamic>> features = [];
@@ -222,7 +223,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     for (final poi in allPois) {
       if (!(poiFilter[poi.category] ?? true)) continue;
 
-      final id = '${campusIndex}_${poi.labelKey}';
+      final id = '${campusIndex}_${poi.place.name}';
 
       features.add({
         "type": "Feature",
@@ -232,7 +233,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
         },
         "properties": {
           "id": id,
-          "name": t(poi.labelKey),
+          "name": poi.localizedLabel(l10n),
           "category": poi.category.name,
           "icon": poi.mapboxIcon ?? poi.category.name,
         },
@@ -395,7 +396,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     if (!_styleLoaded) return;
 
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final reducedMotion = prefersReducedMotion(context);
 
     final geoJson = jsonEncode({
@@ -408,7 +409,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             "coordinates": [poi.position.lng, poi.position.lat],
           },
           "properties": {
-            "name": t(poi.labelKey),
+            "name": poi.localizedLabel(l10n),
             "icon": poi.mapboxIcon ?? poi.category.name,
           },
         },
@@ -665,7 +666,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Future<void> _refreshActivePinLabel(PoiMarker poi) async {
     if (_mapboxMap == null || !_styleLoaded) return;
 
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     final geoJson = jsonEncode({
       "type": "FeatureCollection",
@@ -677,7 +678,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             "coordinates": [poi.position.lng, poi.position.lat],
           },
           "properties": {
-            "name": t(poi.labelKey),
+            "name": poi.localizedLabel(l10n),
             "icon": poi.mapboxIcon ?? poi.category.name,
           },
         },
@@ -1476,7 +1477,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final gen = ++_locateGeneration;
     _modeBusy = true;
     // Read everything that needs the BuildContext before the first await.
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final reducedMotion = prefersReducedMotion(context);
 
     try {
@@ -1493,7 +1494,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       if (!serviceEnabled || !granted) {
         _resetLocateMode();
-        _showMessage(t('map_err_follow_failed'));
+        _showMessage(l10n.map_err_follow_failed);
         return;
       }
 
@@ -1504,7 +1505,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       if (!_locationPuckEnabled) {
         _resetLocateMode();
-        _showMessage(t('map_err_follow_failed'));
+        _showMessage(l10n.map_err_follow_failed);
         return;
       }
 
@@ -1525,17 +1526,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
       _locateMode.value = LocateMode.following;
       _watchLocationService();
       _announce(
-        t(
-          reducedMotion
-              ? 'map_announce_following_location'
-              : 'map_announce_following_heading',
-        ),
+        reducedMotion
+            ? l10n.map_announce_following_location
+            : l10n.map_announce_following_heading,
       );
     } catch (e, st) {
       debugPrint('Start following failed: $e\n$st');
       if (mounted && gen == _locateGeneration && _isMapVisibleAndForeground) {
         _resetLocateMode();
-        _showMessage(t('map_err_follow_failed'));
+        _showMessage(l10n.map_err_follow_failed);
       }
     } finally {
       _modeBusy = false;
@@ -1769,7 +1768,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   void _announceNearbyPois(geo.Position userPosition) {
     if (!mounted) return;
 
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final poiFilter = ref.read(poiFilterProvider);
     final allPois = campusPois[ref.read(campusProvider)] ?? [];
 
@@ -1793,13 +1792,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     nearby.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
 
     final message = nearby.isEmpty
-        ? t('map_nearby_announcement_empty')
-        : t('map_nearby_announcement', {
-            'list': nearby
+        ? l10n.map_nearby_announcement_empty
+        : l10n.map_nearby_announcement(
+            nearby
                 .take(_kNearbyAnnounceMax)
-                .map((entry) => t(entry.poi.labelKey))
+                .map((entry) => entry.poi.localizedLabel(l10n))
                 .join(', '),
-          });
+          );
 
     _announce(message);
   }

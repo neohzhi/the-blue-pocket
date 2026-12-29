@@ -11,20 +11,22 @@ import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider
 import 'package:the_blue_pocket/features/widgets_shortcuts/widgets_shortcuts_screen.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../hub/portal_shortcuts_provider_test.dart'
     show FakePortalShortcutPlatform;
 import '../support/harness.dart';
 
-Future<PortalShortcutSpec> _fakeSpec(PortalLink link, Translate t) async =>
-    PortalShortcutSpec(
-      id: link.id,
-      label: t(link.titleKey),
-      longLabel: t(link.titleKey),
-      url: link.url,
-      iconPng: Uint8List(0),
-    );
+Future<PortalShortcutSpec> _fakeSpec(
+  PortalLink link,
+  AppLocalizations l10n,
+) async => PortalShortcutSpec(
+  id: link.id,
+  label: link.title(l10n),
+  longLabel: link.title(l10n),
+  url: link.url,
+  iconPng: Uint8List(0),
+);
 
 class _PinnedRouteStub extends PinnedRouteNotifier {
   @override

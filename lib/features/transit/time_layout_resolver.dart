@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/time_layout.dart';
 import 'package:the_blue_pocket/features/transit/widgets/bus_sequence_card.dart';
 import 'package:the_blue_pocket/features/transit/widgets/stop_row.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// How many lines the text beside a time may wrap to before the time is moved
 /// below it: (stop name lines, header badge lines). Tried in order, so the
@@ -32,7 +33,7 @@ TimeLayout resolveTimeLayout(
   required List<String> badgeLabels,
   required List<TimeOfDay> departures,
   required List<RouteStop> stops,
-  required String Function(String key) translate,
+  required AppLocalizations l10n,
   required String Function(TimeOfDay) formatTime,
   String? countdownSample,
 }) {
@@ -46,7 +47,7 @@ TimeLayout resolveTimeLayout(
       for (final s in stops)
         formatTime(addMinutesToTimeOfDay(d, s.offsetMinutes)),
   };
-  final stopNames = {for (final s in stops) translate(s.nameKey)};
+  final stopNames = {for (final s in stops) s.localizedName(l10n)};
 
   double widest(Iterable<String> texts, TextStyle style) {
     var width = 0.0;

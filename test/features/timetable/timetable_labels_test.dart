@@ -3,19 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 void main() {
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await ensureTranslationsLoaded();
-  });
-
-  String Function(String, [Map<String, String>?]) translator(
-    AppLanguage language,
-  ) =>
-      (key, [params]) => translateKey(language, key, params);
-
   group('semesterLabel', () {
     const bachelor = SemesterEntry(
       id: '2026-27-s1-bachelor',
@@ -45,25 +35,39 @@ void main() {
 
     test('localizes known semester ids across all languages', () {
       for (final language in AppLanguage.values) {
-        final t = translator(language);
-        expect(semesterLabel(t, bachelor), contains('1'));
-        expect(semesterLabel(t, diploma), contains('2'));
-        expect(semesterLabel(t, future), contains('3'));
-        expect(semesterLabel(t, labelOnly), contains('1'));
+        final l10n = language.l10n;
+        expect(semesterLabel(l10n, bachelor), contains('1'));
+        expect(semesterLabel(l10n, diploma), contains('2'));
+        expect(semesterLabel(l10n, future), contains('3'));
+        expect(semesterLabel(l10n, labelOnly), contains('1'));
         if (language != AppLanguage.en && language != AppLanguage.ms) {
-          expect(semesterLabel(t, bachelor), isNot(bachelor.label));
+          expect(semesterLabel(l10n, bachelor), isNot(bachelor.label));
         }
-        expect(semesterLabel(t, unknown), unknown.label);
+        expect(semesterLabel(l10n, unknown), unknown.label);
       }
       expect(
-        semesterLabel(translator(AppLanguage.ms), bachelor),
+        semesterLabel(AppLanguage.ms.l10n, bachelor),
         'Ijazah Sarjana Muda, Semester 1',
       );
-      expect(semesterLabel(translator(AppLanguage.zh), diploma), '文凭，第 2 学期');
+      expect(semesterLabel(AppLanguage.zh.l10n, diploma), '文凭，第 2 学期');
       expect(
-        semesterLabel(translator(AppLanguage.zhHant), bachelor),
+        semesterLabel(AppLanguage.zhHant.l10n, bachelor),
         '學士，第 1 學期',
       );
+    });
+  });
+
+  group('dayName & dayShortName', () {
+    test('returns non-empty labels for Monday..Sunday and throws out of range', () {
+      for (final language in AppLanguage.values) {
+        final l10n = language.l10n;
+        for (var d = DateTime.monday; d <= DateTime.sunday; d++) {
+          expect(dayName(l10n, d).trim(), isNotEmpty);
+          expect(dayShortName(l10n, d).trim(), isNotEmpty);
+        }
+      }
+      expect(() => dayName(AppLanguage.en.l10n, 0), throwsRangeError);
+      expect(() => dayShortName(AppLanguage.en.l10n, 8), throwsRangeError);
     });
   });
 }

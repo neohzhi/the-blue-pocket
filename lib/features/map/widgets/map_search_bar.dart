@@ -10,6 +10,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/map/services/poi_search.dart';
 import 'package:the_blue_pocket/features/map/widgets/quick_chip.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
@@ -243,15 +244,18 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     _focusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
 
     final picked = await showOptionSheet<int>(
       context,
-      title: t('map_switch_campus'),
+      title: l10n.map_switch_campus,
       selected: ref.read(campusProvider),
       options: [
         for (var i = 0; i < widget.campuses.length; i++)
-          SheetOption(value: i, label: t(widget.campuses[i].nameKey)),
+          SheetOption(
+            value: i,
+            label: widget.campuses[i].localizedName(l10n),
+          ),
       ],
     );
     if (!mounted) return;
@@ -261,8 +265,8 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
-  void _onChipSelected(String key) {
-    final localizedLabel = ref.read(localeProvider.notifier).t(key);
+  void _onChipSelected(PoiCategory category) {
+    final localizedLabel = category.localizedLabel(ref.read(l10nProvider));
     _searchDebounceTimer?.cancel();
     _suppressSearchListener = true;
     try {
@@ -284,6 +288,7 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
     });
     final scheme = Theme.of(context).colorScheme;
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final selectedCampusIndex = ref.watch(campusProvider);
 
     final textTheme = Theme.of(context).textTheme;
@@ -318,8 +323,8 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                   child: Semantics(
                     button: true,
                     label:
-                        '${t('map_switch_campus')}: '
-                        '${t(widget.campuses[selectedCampusIndex].nameKey)}',
+                        '${l10n.map_switch_campus}: '
+                        '${widget.campuses[selectedCampusIndex].localizedName(l10n)}',
                     onTap: _showCampusPicker,
                     child: InkWell(
                       onTap: _showCampusPicker,
@@ -355,11 +360,8 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                                       maxWidth: pillMaxWidth,
                                     ),
                                     child: Text(
-                                      t(
-                                        widget
-                                            .campuses[selectedCampusIndex]
-                                            .nameKey,
-                                      ),
+                                      widget.campuses[selectedCampusIndex]
+                                          .localizedName(l10n),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
@@ -444,9 +446,9 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                     if (category != PoiCategory.values.first)
                       const SizedBox(width: 8),
                     QuickChip(
-                      labelKey: category.labelKey,
+                      label: category.localizedLabel(l10n),
                       icon: category.icon,
-                      onTap: _onChipSelected,
+                      onTap: () => _onChipSelected(category),
                     ),
                   ],
                 ],
@@ -518,11 +520,13 @@ class _MapSearchBarState extends ConsumerState<MapSearchBar> {
                             itemBuilder: (context, index) {
                               final result = _filteredPois[index];
 
-                              final label = t(result.poi.labelKey);
-                              final campusName = t(result.campus.nameKey);
-                              final categoryName = t(
-                                result.poi.category.labelKey,
-                              ).toUpperCase();
+                              final label = result.poi.localizedLabel(l10n);
+                              final campusName = result.campus.localizedName(
+                                l10n,
+                              );
+                              final categoryName = result.poi.category
+                                  .localizedLabel(l10n)
+                                  .toUpperCase();
 
                               final isCurrentCampus =
                                   result.campusIndex == selectedCampusIndex;

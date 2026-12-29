@@ -6,6 +6,8 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 ThemeData _lightTheme() => buildAppTheme(
   brightness: Brightness.light,
@@ -115,12 +117,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: _darkTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: kSupportedLocales,
         home: Scaffold(
           backgroundColor: UniMapColors.surfaceDark,
           body: Center(
             child: ClassTile(
               entry: entry,
-              t: (k, [p]) => k,
               highlighted: true,
               notes: const ['In progress'],
               onTap: () {},

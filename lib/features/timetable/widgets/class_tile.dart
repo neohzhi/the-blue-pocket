@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 class ClassTile extends StatelessWidget {
   final ClassEntry entry;
-  final Translate t;
 
   /// Opens the class for editing; null makes the tile plain information.
   final VoidCallback? onTap;
@@ -26,7 +25,6 @@ class ClassTile extends StatelessWidget {
   const ClassTile({
     super.key,
     required this.entry,
-    required this.t,
     this.onTap,
     this.notes = const [],
     this.highlighted = false,
@@ -36,15 +34,16 @@ class ClassTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final kind = kindLabel(t, entry.kind);
+    final kind = kindLabel(l10n, entry.kind);
     final detail = [timeRange(context, entry), ?kind, ...notes].join(' · ');
     final room = entry.room;
     final label = [
       entry.name,
       detail,
-      if (room != null) t('timetable_room', {'room': room}),
+      if (room != null) l10n.timetable_room(room),
       ?changeNote,
     ].join(', ');
 

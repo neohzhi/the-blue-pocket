@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
 
@@ -40,7 +40,8 @@ class _CategoryRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
+    final categoryLabel = category.localizedLabel(l10n);
     final iconColor = _vibrantColors[index % _vibrantColors.length];
 
     final isVisible = ref.watch(
@@ -50,7 +51,7 @@ class _CategoryRow extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         toggled: isVisible,
-        label: t(category.labelKey),
+        label: categoryLabel,
         onTap: () => ref.read(poiFilterProvider.notifier).toggle(category),
         child: InkWell(
           onTap: () => ref.read(poiFilterProvider.notifier).toggle(category),
@@ -65,7 +66,7 @@ class _CategoryRow extends ConsumerWidget {
                 Expanded(
                   child: ExcludeSemantics(
                     child: Text(
-                      t(category.labelKey),
+                      categoryLabel,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 15.5,

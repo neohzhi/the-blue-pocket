@@ -13,6 +13,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 const TextStyle _titleStyle = TextStyle(
@@ -53,24 +54,25 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
     int from,
     int to,
   ) async {
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final link = ordered[from];
     unawaited(HapticFeedback.selectionClick());
     await ref.read(hubLayoutProvider.notifier).move(link.id, to);
     if (!context.mounted) return;
     _announce(
       context,
-      t('hubcustom_moved_announcement', {
-        'title': t(link.titleKey),
-        'position': '${to + 1}',
-        'total': '${ordered.length}',
-      }),
+      l10n.hubcustom_moved_announcement(
+        link.title(l10n),
+        '${to + 1}',
+        '${ordered.length}',
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final layout = ref.watch(hubLayoutProvider);
     final ordered = layout.ordered(kAcademicLinks);
@@ -91,7 +93,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
             final beside = ordered.every(
               (l) => textFitsLines(
                 context,
-                t(l.titleKey),
+                l.title(l10n),
                 _titleStyle,
                 cardWidth - _besideChrome,
                 maxLines: 2,
@@ -172,7 +174,7 @@ class CustomizeHubLinksScreen extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final link = ordered[index];
                 final visible = !layout.isHidden(link);
-                final title = t(link.titleKey);
+                final title = link.title(l10n);
 
                 return _LinkRow(
                   key: ValueKey(link.id),

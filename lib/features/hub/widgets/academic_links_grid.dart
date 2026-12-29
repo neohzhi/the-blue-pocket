@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/widgets/academic_grid_card.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Responsive grid of portal cards. Each row sizes to its tallest card and
 /// stretches siblings to match, so heights stay aligned yet grow with text
@@ -10,18 +10,17 @@ import 'package:the_blue_pocket/l10n/locale_provider.dart';
 /// left-aligned.
 class AcademicLinksGrid extends StatelessWidget {
   final List<PortalLink> links;
-  final Translate t;
   final void Function(PortalLink link) onOpen;
 
   const AcademicLinksGrid({
     super.key,
     required this.links,
-    required this.t,
     required this.onOpen,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisCount = (constraints.maxWidth / 190).floor().clamp(2, 4);
@@ -49,7 +48,7 @@ class AcademicLinksGrid extends StatelessWidget {
                       Expanded(
                         child: i < rows[r].length
                             ? AcademicGridCard(
-                                title: t(rows[r][i].titleKey),
+                                title: rows[r][i].title(l10n),
                                 icon: rows[r][i].icon,
                                 onTap: () => onOpen(rows[r][i]),
                               )

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -100,13 +101,19 @@ final widgetSyncProvider = Provider<void>((ref) {
   void sync() {
     final route = ref.read(pinnedRouteDefinitionProvider);
     final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
 
     if (route == null) {
       BusWidgetService.clear(t: t);
       return;
     }
 
-    BusWidgetService.pushSnapshot(route: route, now: DateTime.now(), t: t);
+    BusWidgetService.pushSnapshot(
+      route: route,
+      now: DateTime.now(),
+      t: t,
+      l10n: l10n,
+    );
   }
 
   ref.listen(pinnedRouteDefinitionProvider, (_, _) => sync());

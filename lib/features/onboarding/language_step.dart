@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_blue_pocket/features/onboarding/onboarding_page.dart';
 import 'package:the_blue_pocket/features/settings/widgets/language_option_tile.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/language_a11y.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
@@ -17,7 +18,7 @@ class LanguageStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final selected = ref.watch(localeProvider);
 
     return OnboardingPage(
@@ -27,7 +28,7 @@ class LanguageStep extends ConsumerWidget {
         semanticLabel: languageHeadingSemanticLabel(),
       ),
       action: OnboardingButton(
-        label: t('onboarding_continue'),
+        label: l10n.onboarding_continue,
         icon: Icons.arrow_forward_rounded,
         onPressed: onContinue,
       ),
@@ -41,7 +42,7 @@ class LanguageStep extends ConsumerWidget {
                 LanguageOptionTile(
                   language: language,
                   isSelected: language == selected,
-                  subtitle: languageSubtitle(language, t),
+                  subtitle: languageSubtitle(language, l10n),
                   uiLocale: selected.locale,
                   onTap: () => selectLanguage(ref, language),
                 ),

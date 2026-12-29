@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/map/widgets/poi_detail_sheet.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/shared/campus/place_id.dart';
 import 'package:the_blue_pocket/shared/campus/pois/kangar_pois.dart';
 import 'package:the_blue_pocket/shared/campus/pois/pauh_putra_pois.dart';
 import 'package:the_blue_pocket/shared/campus/pois/unicity_pois.dart';
@@ -11,17 +11,12 @@ import 'package:the_blue_pocket/shared/campus/pois/unicity_pois.dart';
 import '../../support/harness.dart';
 
 void main() {
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await ensureTranslationsLoaded();
-  });
-
   final allWithHours = [...kangarCityPois, ...pauhPutraPois, ...unicityPois]
       .where((p) => p.operatingHours != null && p.operatingHours!.isNotEmpty)
       .toList();
 
   final cafePfi2 = pauhPutraPois.firstWhere(
-    (p) => p.labelKey == 'place_cafeteria_pfi_2',
+    (p) => p.place == PlaceId.cafeteriaPfi2,
   );
 
   group('PoiHours.formatTimeRange', () {

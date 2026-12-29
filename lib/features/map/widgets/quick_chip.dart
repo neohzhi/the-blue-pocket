@@ -1,34 +1,30 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
-class QuickChip extends ConsumerWidget {
-  final String labelKey;
+class QuickChip extends StatelessWidget {
+  final String label;
   final IconData icon;
-  final ValueChanged<String> onTap;
+  final VoidCallback onTap;
 
   const QuickChip({
     super.key,
-    required this.labelKey,
+    required this.label,
     required this.icon,
     required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
-    final localizedLabel = t(labelKey);
 
     return GlassCard(
       borderRadius: 20,
       enableBlur: false,
       showShadow: false,
       padding: EdgeInsets.zero,
-      semanticLabel: localizedLabel,
-      onTap: () => onTap(labelKey),
+      semanticLabel: label,
+      onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -40,7 +36,7 @@ class QuickChip extends ConsumerWidget {
                 Icon(icon, size: 18, color: scheme.primary),
                 const SizedBox(width: 6),
                 Text(
-                  localizedLabel,
+                  label,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

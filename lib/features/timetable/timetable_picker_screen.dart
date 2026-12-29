@@ -10,6 +10,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_selection_actions.d
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Semester, then programme, then group, then a preview to confirm. The back
@@ -189,7 +190,7 @@ class _SemesterList extends ConsumerWidget {
             rows: [
               for (final s in index.semesters)
                 _PickerRow(
-                  title: semesterLabel(t, s),
+                  title: semesterLabel(context.l10n, s),
                   onTap: () => onSelect(s),
                 ),
             ],
@@ -440,13 +441,16 @@ class _Preview extends StatelessWidget {
             const SizedBox(height: 16),
             Semantics(
               header: true,
-              child: Text(dayName(t, day), style: theme.textTheme.titleMedium),
+              child: Text(
+                dayName(context.l10n, day),
+                style: theme.textTheme.titleMedium,
+              ),
             ),
             const SizedBox(height: 8),
             for (final c in classesOnDay(group.classes, day))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: ClassTile(entry: c, t: t),
+                child: ClassTile(entry: c),
               ),
           ],
         ],

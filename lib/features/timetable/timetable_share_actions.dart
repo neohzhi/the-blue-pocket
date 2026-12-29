@@ -15,7 +15,7 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 const _fileName = 'blue-pocket-timetable.json';
 
@@ -43,7 +43,7 @@ Future<void> shareTimetable(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
-  final t = container.read(translationProvider);
+  final l10n = container.read(l10nProvider);
   final bytes = _timetableBytes(container);
   if (bytes == null) return;
   final box = context.findRenderObject() as RenderBox?;
@@ -55,13 +55,13 @@ Future<void> shareTimetable(BuildContext context) async {
           XFile.fromData(bytes, mimeType: 'application/json', name: _fileName),
         ],
         fileNameOverrides: const [_fileName],
-        subject: t('timetable_share_subject'),
+        subject: l10n.timetable_share_subject,
         sharePositionOrigin: origin,
       ),
     );
   } catch (e, st) {
     debugPrint('Sharing the timetable failed: $e\n$st');
-    showAppSnackBar(messenger, scheme, t('timetable_share_failed'));
+    showAppSnackBar(messenger, scheme, l10n.timetable_share_failed);
   }
 }
 
@@ -85,17 +85,17 @@ Future<void> saveTimetable(
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
-  final t = container.read(translationProvider);
+  final l10n = container.read(l10nProvider);
   final bytes = _timetableBytes(container);
   if (bytes == null) return;
   try {
     final saved = await save(_fileName, bytes);
     if (saved != null) {
-      showAppSnackBar(messenger, scheme, t('timetable_save_done'));
+      showAppSnackBar(messenger, scheme, l10n.timetable_save_done);
     }
   } catch (e, st) {
     debugPrint('Saving the timetable failed: $e\n$st');
-    showAppSnackBar(messenger, scheme, t('timetable_save_failed'));
+    showAppSnackBar(messenger, scheme, l10n.timetable_save_failed);
   }
 }
 
@@ -165,8 +165,8 @@ Future<void> _importTimetableImpl(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final scheme = Theme.of(context).colorScheme;
-  final t = container.read(translationProvider);
-  void fail(String key) => showAppSnackBar(messenger, scheme, t(key));
+  final l10n = container.read(l10nProvider);
+  void fail(String message) => showAppSnackBar(messenger, scheme, message);
 
   final usedDefaultPicker = identical(pick, _pickWithFilePicker);
   final SharedTimetable shared;
@@ -176,7 +176,7 @@ Future<void> _importTimetableImpl(
     if (file == null) return;
     final bytes = await _readCappedBytes(file, kShareMaxBytes);
     if (bytes == null) {
-      fail('timetable_import_too_big');
+      fail(l10n.timetable_import_too_big);
       return;
     }
     final String text;
@@ -184,7 +184,7 @@ Future<void> _importTimetableImpl(
       text = utf8.decode(bytes);
     } on FormatException {
       // Not valid UTF-8, so not a text file at all.
-      fail('timetable_import_not_a_timetable');
+      fail(l10n.timetable_import_not_a_timetable);
       return;
     }
     shared = decodeSharedTimetable(text);
@@ -192,12 +192,12 @@ Future<void> _importTimetableImpl(
     if (isBlankSelection(shared.selection)) {
       // No official group, so there is nothing to edit or remove.
       if (shared.changes.edits.isNotEmpty || shared.changes.hidden.isNotEmpty) {
-        fail('timetable_import_invalid');
+        fail(l10n.timetable_import_invalid);
         return;
       }
-      summary = t('timetable_import_confirm_blank', {
-        'added': '${shared.changes.added.length}',
-      });
+      summary = l10n.timetable_import_confirm_blank(
+        '${shared.changes.added.length}',
+      );
     } else {
       // The file names an official group; this app must have it.
       final index = await container.read(timetableIndexProvider.future);
@@ -212,31 +212,31 @@ Future<void> _importTimetableImpl(
           ?.where((g) => g.id == shared.selection.groupId)
           .firstOrNull;
       if (semester == null || group == null) {
-        fail('timetable_import_unknown_group');
+        fail(l10n.timetable_import_unknown_group);
         return;
       }
       if (!changesApplySanely(group.classes, shared.changes)) {
-        fail('timetable_import_invalid');
+        fail(l10n.timetable_import_invalid);
         return;
       }
-      summary = t('timetable_import_confirm_body', {
-        'group': group.label,
-        'semester': semesterLabel(t, semester),
-        'changes': '${shared.changes.groupBoundCount}',
-        'added': '${shared.changes.added.length}',
-      });
+      summary = l10n.timetable_import_confirm_body(
+        '${shared.changes.added.length}',
+        '${shared.changes.groupBoundCount}',
+        group.label,
+        semesterLabel(l10n, semester),
+      );
     }
   } on TimetableShareException catch (e) {
     fail(switch (e.problem) {
-      TimetableShareProblem.notATimetable => 'timetable_import_not_a_timetable',
-      TimetableShareProblem.newerVersion => 'timetable_import_newer',
-      TimetableShareProblem.tooLarge => 'timetable_import_too_big',
-      TimetableShareProblem.invalid => 'timetable_import_invalid',
+      TimetableShareProblem.notATimetable => l10n.timetable_import_not_a_timetable,
+      TimetableShareProblem.newerVersion => l10n.timetable_import_newer,
+      TimetableShareProblem.tooLarge => l10n.timetable_import_too_big,
+      TimetableShareProblem.invalid => l10n.timetable_import_invalid,
     });
     return;
   } catch (e, st) {
     debugPrint('Reading the timetable file failed: $e\n$st');
-    fail('timetable_import_read_failed');
+    fail(l10n.timetable_import_read_failed);
     return;
   } finally {
     if (usedDefaultPicker) {
@@ -252,10 +252,13 @@ Future<void> _importTimetableImpl(
   final changes = shared.changes;
   final confirmed = await showGlassConfirmDialog(
     context,
-    title: t('timetable_import_confirm_title'),
-    body: [summary, if (replacing) t('timetable_import_replaces')].join('\n\n'),
-    confirmLabel: t('timetable_import_confirm'),
-    cancelLabel: t('action_cancel'),
+    title: l10n.timetable_import_confirm_title,
+    body: [
+      summary,
+      if (replacing) l10n.timetable_import_replaces,
+    ].join('\n\n'),
+    confirmLabel: l10n.timetable_import_confirm,
+    cancelLabel: l10n.action_cancel,
     destructive: losingChanges,
   );
   if (!confirmed) return;
@@ -263,5 +266,5 @@ Future<void> _importTimetableImpl(
   await container
       .read(timetableOverridesProvider.notifier)
       .replaceTimetable(shared.selection, changes);
-  showAppSnackBar(messenger, scheme, t('timetable_import_done'));
+  showAppSnackBar(messenger, scheme, l10n.timetable_import_done);
 }

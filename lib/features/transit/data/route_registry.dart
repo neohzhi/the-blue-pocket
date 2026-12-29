@@ -1,4 +1,6 @@
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
+import 'package:the_blue_pocket/shared/campus/place_id.dart';
 
 export 'package:the_blue_pocket/features/transit/data/route_models.dart';
 
@@ -15,6 +17,37 @@ export 'package:the_blue_pocket/features/transit/data/route_models.dart';
 // distinction anywhere in the app or the widget.
 // =============================================================================
 
+abstract final class _RouteCopy {
+  static String a(AppLocalizations l) => l.transit_route_a;
+  static String b(AppLocalizations l) => l.transit_route_b;
+  static String c(AppLocalizations l) => l.transit_route_c;
+  static String cReturn(AppLocalizations l) => l.transit_route_c_return;
+  static String cmartPauhPutra(AppLocalizations l) => l.transit_route_cmart_pauh_putra;
+  static String ikomUniciti(AppLocalizations l) => l.transit_route_ikom_uniciti;
+  static String ircPusatSukan(AppLocalizations l) => l.transit_route_irc_pusat_sukan;
+  static String kangarJayaSimpang4(AppLocalizations l) => l.transit_route_kangar_jaya_simpang_4;
+  static String kangarJayaUniciti(AppLocalizations l) => l.transit_route_kangar_jaya_uniciti;
+  static String kangarJayaWangulu(AppLocalizations l) => l.transit_route_kangar_jaya_wangulu;
+  static String kubangGajahSimpang4(AppLocalizations l) => l.transit_route_kubang_gajah_simpang_4;
+  static String kubangGajahWangulu(AppLocalizations l) => l.transit_route_kubang_gajah_wangulu;
+  static String pauhPutraCmart(AppLocalizations l) => l.transit_route_pauh_putra_cmart;
+  static String pauhPutraSimpang4(AppLocalizations l) => l.transit_route_pauh_putra_simpang_4;
+  static String pauhPutraUniciti(AppLocalizations l) => l.transit_route_pauh_putra_uniciti;
+  static String pauhPutraWangulu(AppLocalizations l) => l.transit_route_pauh_putra_wangulu;
+  static String pfiPusatSukan(AppLocalizations l) => l.transit_route_pfi_pusat_sukan;
+  static String pusatSukanIrc(AppLocalizations l) => l.transit_route_pusat_sukan_irc;
+  static String pusatSukanPfi(AppLocalizations l) => l.transit_route_pusat_sukan_pfi;
+  static String simpang4KangarJaya(AppLocalizations l) => l.transit_route_simpang_4_kangar_jaya;
+  static String simpang4KubangGajah(AppLocalizations l) => l.transit_route_simpang_4_kubang_gajah;
+  static String simpang4PauhPutra(AppLocalizations l) => l.transit_route_simpang_4_pauh_putra;
+  static String unicitiIkom(AppLocalizations l) => l.transit_route_uniciti_ikom;
+  static String unicitiKangarJaya(AppLocalizations l) => l.transit_route_uniciti_kangar_jaya;
+  static String unicitiPauhPutra(AppLocalizations l) => l.transit_route_uniciti_pauh_putra;
+  static String wanguluKangarJaya(AppLocalizations l) => l.transit_route_wangulu_kangar_jaya;
+  static String wanguluKubangGajah(AppLocalizations l) => l.transit_route_wangulu_kubang_gajah;
+  static String wanguluPauhPutra(AppLocalizations l) => l.transit_route_wangulu_pauh_putra;
+}
+
 // -----------------------------------------------------------------------------
 // Routes from the Pauh Putra campus terminal (Laluan A, B, C)
 // -----------------------------------------------------------------------------
@@ -22,30 +55,30 @@ export 'package:the_blue_pocket/features/transit/data/route_models.dart';
 // Source: UniMAP bus schedule SA 2026/2027 (JHEP UniMAP), sheets A, B and C.
 
 const List<RouteStop> _routeAStops = [
-  RouteStop('place_bus_terminal_pauh', 0),
-  RouteStop('place_dk', 5),
-  RouteStop('place_fkten', 10),
-  RouteStop('place_dewan_ilmu', 15),
-  RouteStop('place_ptsfp', 20),
-  RouteStop('place_fktm_fkte', 25),
+  RouteStop(PlaceId.busTerminalPauh, 0),
+  RouteStop(PlaceId.dk, 5),
+  RouteStop(PlaceId.fkten, 10),
+  RouteStop(PlaceId.dewanIlmu, 15),
+  RouteStop(PlaceId.ptsfp, 20),
+  RouteStop(PlaceId.fktmFkte, 25),
 ];
 
 const List<RouteStop> _routeBStops = [
-  RouteStop('place_bus_terminal_pauh', 0),
-  RouteStop('place_fktm_fkte', 5),
-  RouteStop('place_ptsfp', 10),
-  RouteStop('place_dewan_ilmu', 15),
-  RouteStop('place_fkten', 20),
-  RouteStop('place_dk', 25),
+  RouteStop(PlaceId.busTerminalPauh, 0),
+  RouteStop(PlaceId.fktmFkte, 5),
+  RouteStop(PlaceId.ptsfp, 10),
+  RouteStop(PlaceId.dewanIlmu, 15),
+  RouteStop(PlaceId.fkten, 20),
+  RouteStop(PlaceId.dk, 25),
 ];
 
 const List<RouteStop> _routeIRCStops = [
-  RouteStop('place_irc', 0),
-  RouteStop('place_ptsfp', 5),
-  RouteStop('place_fkten', 10),
-  RouteStop('place_fktm_fkte', 15),
-  RouteStop('place_dk', 20),
-  RouteStop('place_bus_terminal_pauh', 25),
+  RouteStop(PlaceId.irc, 0),
+  RouteStop(PlaceId.ptsfp, 5),
+  RouteStop(PlaceId.fkten, 10),
+  RouteStop(PlaceId.fktmFkte, 15),
+  RouteStop(PlaceId.dk, 20),
+  RouteStop(PlaceId.busTerminalPauh, 25),
 ];
 
 final List<RouteStop> _routeIRCReturnStops = reverseStops(_routeIRCStops);
@@ -54,7 +87,7 @@ final List<RouteDefinition> _campusRoutes = [
   // Laluan A and B run Monday-Friday only ("Isnin hingga Jumaat sahaja").
   RouteDefinition.timetabled(
     id: 'laluan_a',
-    nameKey: 'transit_route_a',
+    name: _RouteCopy.a,
     hub: 'Pauh Putra',
     stops: _routeAStops,
     hasFridayBreak: true,
@@ -67,7 +100,7 @@ final List<RouteDefinition> _campusRoutes = [
   ),
   RouteDefinition.timetabled(
     id: 'laluan_b',
-    nameKey: 'transit_route_b',
+    name: _RouteCopy.b,
     hub: 'Pauh Putra',
     stops: _routeBStops,
     hasFridayBreak: true,
@@ -81,7 +114,7 @@ final List<RouteDefinition> _campusRoutes = [
   RouteDefinition.timetabled(
     id: 'laluan_c',
     returnRouteId: 'laluan_c_return',
-    nameKey: 'transit_route_c',
+    name: _RouteCopy.c,
     hub: 'Pauh Putra',
     stops: _routeIRCStops,
     hasFridayBreak: true,
@@ -105,7 +138,7 @@ final List<RouteDefinition> _campusRoutes = [
   RouteDefinition.timetabled(
     id: 'laluan_c_return',
     returnRouteId: 'laluan_c',
-    nameKey: 'transit_route_c_return',
+    name: _RouteCopy.cReturn,
     hub: 'Pauh Putra',
     stops: _routeIRCReturnStops,
     hasFridayBreak: true,
@@ -134,10 +167,10 @@ final List<RouteDefinition> _campusRoutes = [
 // its banner says 45 min but IKOM Jejawi is shown at +60.
 
 const List<RouteStop> _pauhPutraCmartStops = [
-  RouteStop('place_bus_terminal_pauh', 0),
-  RouteStop('place_dewan_ilmu', 5),
-  RouteStop('place_irc', 10),
-  RouteStop('place_cmart', 20),
+  RouteStop(PlaceId.busTerminalPauh, 0),
+  RouteStop(PlaceId.dewanIlmu, 5),
+  RouteStop(PlaceId.irc, 10),
+  RouteStop(PlaceId.cmart, 20),
 ];
 
 final List<RouteStop> _pauhPutraCmartReturnStops = reverseStops(
@@ -145,12 +178,12 @@ final List<RouteStop> _pauhPutraCmartReturnStops = reverseStops(
 );
 
 const List<RouteStop> _unicitiPauhPutraStops = [
-  RouteStop('place_kpua', 0),
-  RouteStop('place_ptsfp', 60),
-  RouteStop('place_fkten', 65),
-  RouteStop('place_fktm_fkte', 70),
-  RouteStop('place_dk', 75),
-  RouteStop('place_bus_terminal_pauh', 80),
+  RouteStop(PlaceId.kpua, 0),
+  RouteStop(PlaceId.ptsfp, 60),
+  RouteStop(PlaceId.fkten, 65),
+  RouteStop(PlaceId.fktmFkte, 70),
+  RouteStop(PlaceId.dk, 75),
+  RouteStop(PlaceId.busTerminalPauh, 80),
 ];
 
 final List<RouteStop> _unicitiPauhPutraReturnStops = reverseStops(
@@ -158,16 +191,16 @@ final List<RouteStop> _unicitiPauhPutraReturnStops = reverseStops(
 );
 
 const List<RouteStop> _unicitiIkomStops = [
-  RouteStop('place_kpua', 0),
-  RouteStop('place_dragon_muhibbah', 45),
-  RouteStop('place_kppj_1', 60),
+  RouteStop(PlaceId.kpua, 0),
+  RouteStop(PlaceId.dragonMuhibbah, 45),
+  RouteStop(PlaceId.kppj1, 60),
 ];
 
 final List<RouteStop> _unicitiIkomReturnStops = reverseStops(_unicitiIkomStops);
 
 const List<RouteStop> _unicitiKangarJayaStops = [
-  RouteStop('place_kpua', 0),
-  RouteStop('place_kangar_jaya', 60),
+  RouteStop(PlaceId.kpua, 0),
+  RouteStop(PlaceId.kangarJaya, 60),
 ];
 
 final List<RouteStop> _unicitiKangarJayaReturnStops = reverseStops(
@@ -175,12 +208,12 @@ final List<RouteStop> _unicitiKangarJayaReturnStops = reverseStops(
 );
 
 const List<RouteStop> _simpang4PauhPutraStops = [
-  RouteStop('place_kptaab', 0),
-  RouteStop('place_ptsfp', 40),
-  RouteStop('place_fkten', 45),
-  RouteStop('place_fktm_fkte', 50),
-  RouteStop('place_dk', 55),
-  RouteStop('place_bus_terminal_pauh', 60),
+  RouteStop(PlaceId.kptaab, 0),
+  RouteStop(PlaceId.ptsfp, 40),
+  RouteStop(PlaceId.fkten, 45),
+  RouteStop(PlaceId.fktmFkte, 50),
+  RouteStop(PlaceId.dk, 55),
+  RouteStop(PlaceId.busTerminalPauh, 60),
 ];
 
 final List<RouteStop> _simpang4PauhPutraReturnStops = reverseStops(
@@ -188,9 +221,9 @@ final List<RouteStop> _simpang4PauhPutraReturnStops = reverseStops(
 );
 
 const List<RouteStop> _simpang4KubangGajahStops = [
-  RouteStop('place_kptaab', 0),
-  RouteStop('place_dragon_muhibbah', 20),
-  RouteStop('place_dewan_kg', 30),
+  RouteStop(PlaceId.kptaab, 0),
+  RouteStop(PlaceId.dragonMuhibbah, 20),
+  RouteStop(PlaceId.dewanKg, 30),
 ];
 
 final List<RouteStop> _simpang4KubangGajahReturnStops = reverseStops(
@@ -198,8 +231,8 @@ final List<RouteStop> _simpang4KubangGajahReturnStops = reverseStops(
 );
 
 const List<RouteStop> _simpang4KangarJayaStops = [
-  RouteStop('place_kptaab', 0),
-  RouteStop('place_kangar_jaya', 15),
+  RouteStop(PlaceId.kptaab, 0),
+  RouteStop(PlaceId.kangarJaya, 15),
 ];
 
 final List<RouteStop> _simpang4KangarJayaReturnStops = reverseStops(
@@ -207,12 +240,12 @@ final List<RouteStop> _simpang4KangarJayaReturnStops = reverseStops(
 );
 
 const List<RouteStop> _wanguluPauhPutraStops = [
-  RouteStop('place_kptag', 0),
-  RouteStop('place_ptsfp', 40),
-  RouteStop('place_fkten', 45),
-  RouteStop('place_fktm_fkte', 50),
-  RouteStop('place_dk', 55),
-  RouteStop('place_bus_terminal_pauh', 60),
+  RouteStop(PlaceId.kptag, 0),
+  RouteStop(PlaceId.ptsfp, 40),
+  RouteStop(PlaceId.fkten, 45),
+  RouteStop(PlaceId.fktmFkte, 50),
+  RouteStop(PlaceId.dk, 55),
+  RouteStop(PlaceId.busTerminalPauh, 60),
 ];
 
 final List<RouteStop> _wanguluPauhPutraReturnStops = reverseStops(
@@ -220,9 +253,9 @@ final List<RouteStop> _wanguluPauhPutraReturnStops = reverseStops(
 );
 
 const List<RouteStop> _wanguluKubangGajahStops = [
-  RouteStop('place_kptag', 0),
-  RouteStop('place_dragon_muhibbah', 20),
-  RouteStop('place_dewan_kg', 30),
+  RouteStop(PlaceId.kptag, 0),
+  RouteStop(PlaceId.dragonMuhibbah, 20),
+  RouteStop(PlaceId.dewanKg, 30),
 ];
 
 final List<RouteStop> _wanguluKubangGajahReturnStops = reverseStops(
@@ -230,8 +263,8 @@ final List<RouteStop> _wanguluKubangGajahReturnStops = reverseStops(
 );
 
 const List<RouteStop> _wanguluKangarJayaStops = [
-  RouteStop('place_kptag', 0),
-  RouteStop('place_kangar_jaya', 20),
+  RouteStop(PlaceId.kptag, 0),
+  RouteStop(PlaceId.kangarJaya, 20),
 ];
 
 final List<RouteStop> _wanguluKangarJayaReturnStops = reverseStops(
@@ -239,8 +272,8 @@ final List<RouteStop> _wanguluKangarJayaReturnStops = reverseStops(
 );
 
 const List<RouteStop> _pfiPusatSukanStops = [
-  RouteStop('place_bus_terminal_pauh', 0),
-  RouteStop('place_pusat_sukan', 10),
+  RouteStop(PlaceId.busTerminalPauh, 0),
+  RouteStop(PlaceId.pusatSukan, 10),
 ];
 
 final List<RouteStop> _pfiPusatSukanReturnStops = reverseStops(
@@ -248,9 +281,9 @@ final List<RouteStop> _pfiPusatSukanReturnStops = reverseStops(
 );
 
 const List<RouteStop> _ircPusatSukanStops = [
-  RouteStop('place_irc', 0),
-  RouteStop('place_bumita', 5),
-  RouteStop('place_pusat_sukan', 10),
+  RouteStop(PlaceId.irc, 0),
+  RouteStop(PlaceId.bumita, 5),
+  RouteStop(PlaceId.pusatSukan, 10),
 ];
 
 final List<RouteStop> _ircPusatSukanReturnStops = reverseStops(
@@ -262,7 +295,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pauh_putra_wangulu',
     returnRouteId: 'wangulu_pauh_putra',
-    nameKey: 'transit_route_pauh_putra_wangulu',
+    name: _RouteCopy.pauhPutraWangulu,
     hub: 'Pauh Putra',
     stops: _wanguluPauhPutraReturnStops,
     hasFridayBreak: true,
@@ -280,7 +313,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pauh_putra_simpang_4',
     returnRouteId: 'simpang_4_pauh_putra',
-    nameKey: 'transit_route_pauh_putra_simpang_4',
+    name: _RouteCopy.pauhPutraSimpang4,
     hub: 'Pauh Putra',
     stops: _simpang4PauhPutraReturnStops,
     hasFridayBreak: true,
@@ -298,7 +331,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pauh_putra_uniciti',
     returnRouteId: 'uniciti_pauh_putra',
-    nameKey: 'transit_route_pauh_putra_uniciti',
+    name: _RouteCopy.pauhPutraUniciti,
     hub: 'Pauh Putra',
     stops: _unicitiPauhPutraReturnStops,
     hasFridayBreak: true,
@@ -309,7 +342,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pauh_putra_cmart',
     returnRouteId: 'cmart_pauh_putra',
-    nameKey: 'transit_route_pauh_putra_cmart',
+    name: _RouteCopy.pauhPutraCmart,
     hub: 'Pauh Putra',
     stops: _pauhPutraCmartStops,
     hasFridayBreak: false,
@@ -323,7 +356,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'irc_pusat_sukan',
     returnRouteId: 'pusat_sukan_irc',
-    nameKey: 'transit_route_irc_pusat_sukan',
+    name: _RouteCopy.ircPusatSukan,
     hub: 'Pauh Putra',
     stops: _ircPusatSukanStops,
     hasFridayBreak: false,
@@ -335,7 +368,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pusat_sukan_irc',
     returnRouteId: 'irc_pusat_sukan',
-    nameKey: 'transit_route_pusat_sukan_irc',
+    name: _RouteCopy.pusatSukanIrc,
     hub: 'Pauh Putra',
     stops: _ircPusatSukanReturnStops,
     hasFridayBreak: false,
@@ -347,7 +380,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pfi_pusat_sukan',
     returnRouteId: 'pusat_sukan_pfi',
-    nameKey: 'transit_route_pfi_pusat_sukan',
+    name: _RouteCopy.pfiPusatSukan,
     hub: 'Pauh Putra',
     stops: _pfiPusatSukanStops,
     hasFridayBreak: false,
@@ -359,7 +392,7 @@ final List<RouteDefinition> _pauhPutraRoutes = [
   RouteDefinition.timetabled(
     id: 'pusat_sukan_pfi',
     returnRouteId: 'pfi_pusat_sukan',
-    nameKey: 'transit_route_pusat_sukan_pfi',
+    name: _RouteCopy.pusatSukanPfi,
     hub: 'Pauh Putra',
     stops: _pfiPusatSukanReturnStops,
     hasFridayBreak: false,
@@ -375,7 +408,7 @@ final List<RouteDefinition> _unicitiRoutes = [
   RouteDefinition.timetabled(
     id: 'uniciti_pauh_putra',
     returnRouteId: 'pauh_putra_uniciti',
-    nameKey: 'transit_route_uniciti_pauh_putra',
+    name: _RouteCopy.unicitiPauhPutra,
     hub: 'Uniciti',
     stops: _unicitiPauhPutraStops,
     hasFridayBreak: true,
@@ -386,7 +419,7 @@ final List<RouteDefinition> _unicitiRoutes = [
   RouteDefinition.timetabled(
     id: 'uniciti_ikom',
     returnRouteId: 'ikom_uniciti',
-    nameKey: 'transit_route_uniciti_ikom',
+    name: _RouteCopy.unicitiIkom,
     hub: 'Uniciti',
     stops: _unicitiIkomStops,
     hasFridayBreak: false,
@@ -399,7 +432,7 @@ final List<RouteDefinition> _unicitiRoutes = [
   RouteDefinition.timetabled(
     id: 'uniciti_kangar_jaya',
     returnRouteId: 'kangar_jaya_uniciti',
-    nameKey: 'transit_route_uniciti_kangar_jaya',
+    name: _RouteCopy.unicitiKangarJaya,
     hub: 'Uniciti',
     stops: _unicitiKangarJayaStops,
     hasFridayBreak: false,
@@ -414,7 +447,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'wangulu_pauh_putra',
     returnRouteId: 'pauh_putra_wangulu',
-    nameKey: 'transit_route_wangulu_pauh_putra',
+    name: _RouteCopy.wanguluPauhPutra,
     hub: 'Kangar',
     stops: _wanguluPauhPutraStops,
     hasFridayBreak: true,
@@ -433,7 +466,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'wangulu_kubang_gajah',
     returnRouteId: 'kubang_gajah_wangulu',
-    nameKey: 'transit_route_wangulu_kubang_gajah',
+    name: _RouteCopy.wanguluKubangGajah,
     hub: 'Kangar',
     stops: _wanguluKubangGajahStops,
     hasFridayBreak: true,
@@ -455,7 +488,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'kubang_gajah_wangulu',
     returnRouteId: 'wangulu_kubang_gajah',
-    nameKey: 'transit_route_kubang_gajah_wangulu',
+    name: _RouteCopy.kubangGajahWangulu,
     hub: 'Kangar',
     stops: _wanguluKubangGajahReturnStops,
     hasFridayBreak: true,
@@ -477,7 +510,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'wangulu_kangar_jaya',
     returnRouteId: 'kangar_jaya_wangulu',
-    nameKey: 'transit_route_wangulu_kangar_jaya',
+    name: _RouteCopy.wanguluKangarJaya,
     hub: 'Kangar',
     stops: _wanguluKangarJayaStops,
     hasFridayBreak: false,
@@ -488,7 +521,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'ikom_uniciti',
     returnRouteId: 'uniciti_ikom',
-    nameKey: 'transit_route_ikom_uniciti',
+    name: _RouteCopy.ikomUniciti,
     hub: 'Kangar',
     stops: _unicitiIkomReturnStops,
     hasFridayBreak: false,
@@ -500,7 +533,7 @@ final List<RouteDefinition> _kangarRoutes = [
   RouteDefinition.timetabled(
     id: 'kubang_gajah_simpang_4',
     returnRouteId: 'simpang_4_kubang_gajah',
-    nameKey: 'transit_route_kubang_gajah_simpang_4',
+    name: _RouteCopy.kubangGajahSimpang4,
     hub: 'Kangar',
     stops: _simpang4KubangGajahReturnStops,
     hasFridayBreak: true,
@@ -527,7 +560,7 @@ final List<RouteDefinition> _simpangEmpatRoutes = [
   RouteDefinition.timetabled(
     id: 'simpang_4_pauh_putra',
     returnRouteId: 'pauh_putra_simpang_4',
-    nameKey: 'transit_route_simpang_4_pauh_putra',
+    name: _RouteCopy.simpang4PauhPutra,
     hub: 'Simpang Empat',
     stops: _simpang4PauhPutraStops,
     hasFridayBreak: true,
@@ -546,7 +579,7 @@ final List<RouteDefinition> _simpangEmpatRoutes = [
   RouteDefinition.timetabled(
     id: 'simpang_4_kubang_gajah',
     returnRouteId: 'kubang_gajah_simpang_4',
-    nameKey: 'transit_route_simpang_4_kubang_gajah',
+    name: _RouteCopy.simpang4KubangGajah,
     hub: 'Simpang Empat',
     stops: _simpang4KubangGajahStops,
     hasFridayBreak: true,
@@ -568,7 +601,7 @@ final List<RouteDefinition> _simpangEmpatRoutes = [
   RouteDefinition.timetabled(
     id: 'simpang_4_kangar_jaya',
     returnRouteId: 'kangar_jaya_simpang_4',
-    nameKey: 'transit_route_simpang_4_kangar_jaya',
+    name: _RouteCopy.simpang4KangarJaya,
     hub: 'Simpang Empat',
     stops: _simpang4KangarJayaStops,
     hasFridayBreak: false,
@@ -583,7 +616,7 @@ final List<RouteDefinition> _othersRoutes = [
   RouteDefinition.timetabled(
     id: 'kangar_jaya_wangulu',
     returnRouteId: 'wangulu_kangar_jaya',
-    nameKey: 'transit_route_kangar_jaya_wangulu',
+    name: _RouteCopy.kangarJayaWangulu,
     hub: 'Others',
     stops: _wanguluKangarJayaReturnStops,
     hasFridayBreak: false,
@@ -594,7 +627,7 @@ final List<RouteDefinition> _othersRoutes = [
   RouteDefinition.timetabled(
     id: 'kangar_jaya_uniciti',
     returnRouteId: 'uniciti_kangar_jaya',
-    nameKey: 'transit_route_kangar_jaya_uniciti',
+    name: _RouteCopy.kangarJayaUniciti,
     hub: 'Others',
     stops: _unicitiKangarJayaReturnStops,
     hasFridayBreak: false,
@@ -605,7 +638,7 @@ final List<RouteDefinition> _othersRoutes = [
   RouteDefinition.timetabled(
     id: 'kangar_jaya_simpang_4',
     returnRouteId: 'simpang_4_kangar_jaya',
-    nameKey: 'transit_route_kangar_jaya_simpang_4',
+    name: _RouteCopy.kangarJayaSimpang4,
     hub: 'Others',
     stops: _simpang4KangarJayaReturnStops,
     hasFridayBreak: false,
@@ -616,7 +649,7 @@ final List<RouteDefinition> _othersRoutes = [
   RouteDefinition.timetabled(
     id: 'cmart_pauh_putra',
     returnRouteId: 'pauh_putra_cmart',
-    nameKey: 'transit_route_cmart_pauh_putra',
+    name: _RouteCopy.cmartPauhPutra,
     hub: 'Others',
     stops: _pauhPutraCmartReturnStops,
     hasFridayBreak: false,

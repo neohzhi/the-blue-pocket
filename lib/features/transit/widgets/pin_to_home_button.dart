@@ -9,6 +9,7 @@ import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/providers/bus_widget_pin_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class PinToHomeScreenButton extends ConsumerStatefulWidget {
@@ -45,6 +46,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
   Future<void> _togglePin(bool isPinned) async {
     final route = widget.route;
     final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final scheme = Theme.of(context).colorScheme;
 
     if (isPinned) {
@@ -56,7 +58,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
 
     final outcome = await ref
         .read(busWidgetPinProvider.notifier)
-        .startPin(route, t);
+        .startPin(route, t, l10n);
     if (!mounted) return;
 
     switch (outcome) {
@@ -64,13 +66,13 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
         _showPinFeedback(
           context,
           scheme,
-          t('widget_pin_confirm_snackbar', {'route': t(route.nameKey)}),
+          l10n.widget_pin_confirm_snackbar(route.localizedName(l10n)),
         );
       case BusWidgetPinOutcome.manualAdd:
         _showPinFeedback(
           context,
           scheme,
-          t('widget_pin_manual_snackbar', {'route': t(route.nameKey)}),
+          l10n.widget_pin_manual_snackbar(route.localizedName(l10n)),
         );
       case BusWidgetPinOutcome.awaitingConfirmation:
       case BusWidgetPinOutcome.busy:
@@ -90,6 +92,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final pinnedId = ref.watch(pinnedRouteProvider).routeId;
     final pinState = ref.watch(busWidgetPinProvider);
     final isPinned = pinnedId == widget.route.id;
@@ -104,7 +107,7 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
       _showPinFeedback(
         context,
         scheme,
-        t('widget_pin_confirm_snackbar', {'route': t(widget.route.nameKey)}),
+        l10n.widget_pin_confirm_snackbar(widget.route.localizedName(l10n)),
       );
     });
 

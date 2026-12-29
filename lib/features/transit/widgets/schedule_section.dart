@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/features/transit/time_layout.dart';
 import 'package:the_blue_pocket/features/transit/time_layout_resolver.dart';
 import 'package:the_blue_pocket/features/transit/widgets/bus_sequence_card.dart';
 import 'package:the_blue_pocket/features/transit/widgets/status_banner.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -103,7 +104,7 @@ class ScheduleSection extends ConsumerWidget {
                 if (nextBus != null) TimeOfDay.fromDateTime(nextBus),
               ],
               stops: route.stops,
-              translate: t,
+              l10n: context.l10n,
               formatTime: fmt,
               countdownSample: t('transit_departs_in', {'min': '59'}),
             );

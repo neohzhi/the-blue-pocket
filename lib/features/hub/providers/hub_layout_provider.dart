@@ -5,8 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/layout/hub_layout.dart';
 import 'package:the_blue_pocket/features/widgets_shortcuts/services/quick_links_widget_service.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 const String _prefsKey = 'hub_layout';
 
@@ -65,17 +64,14 @@ class HubLayoutNotifier extends Notifier<HubLayout> {
   }
 
   /// Lets the iOS Quick Links widget follow the same order and the app's language
-  /// (no-op elsewhere, and before anything else so tests need no asset bundle).
+  /// (no-op elsewhere).
   Future<void> _publishToWidgets() async {
     if (!QuickLinksWidgetService.supported) return;
-    await ensureTranslationsLoaded();
-    // Read after the await: whatever is current now is what gets published.
-    final language = ref.read(localeProvider);
-    String t(String key) => translateKey(language, key);
+    final l10n = ref.read(l10nProvider);
     await QuickLinksWidgetService.publishLayout(
       [for (final l in state.visible(kAcademicLinks)) l.id],
-      titles: {for (final l in kAcademicLinks) l.id: t(l.titleKey)},
-      widgetName: t('ws_quick_links_widget_name'),
+      titles: {for (final l in kAcademicLinks) l.id: l.title(l10n)},
+      widgetName: l10n.ws_quick_links_widget_name,
     );
   }
 }

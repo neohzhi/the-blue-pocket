@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
+import 'package:the_blue_pocket/shared/campus/place_id.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 // The time helpers used to live here; other transit code still reaches them
@@ -6,15 +8,17 @@ import 'package:the_blue_pocket/shared/campus/time_format.dart';
 export 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 class RouteStop {
-  final String nameKey;
+  final PlaceId place;
   final int offsetMinutes;
 
-  const RouteStop(this.nameKey, this.offsetMinutes);
+  const RouteStop(this.place, this.offsetMinutes);
+
+  String localizedName(AppLocalizations l10n) => place.localizedName(l10n);
 }
 
 class RouteDefinition {
   final String id;
-  final String nameKey;
+  final L10nText name;
 
   /// Zone the route is listed under in the transit screen.
   final String hub;
@@ -25,7 +29,7 @@ class RouteDefinition {
 
   const RouteDefinition({
     required this.id,
-    required this.nameKey,
+    required this.name,
     required this.hub,
     required this.stops,
     required this.getSchedule,
@@ -39,13 +43,15 @@ class RouteDefinition {
   /// timetable.
   RouteDefinition.timetabled({
     required this.id,
-    required this.nameKey,
+    required this.name,
     required this.hub,
     required this.stops,
     required List<DepartureRule> departures,
     this.hasFridayBreak = false,
     this.returnRouteId,
   }) : getSchedule = timetable(departures, pauseOnFriday: hasFridayBreak);
+
+  String localizedName(AppLocalizations l10n) => name(l10n);
 }
 
 /// Weekday sets for [DepartureRule] (`DateTime.monday` is 1 ... `sunday` is 7).
@@ -111,7 +117,7 @@ List<RouteStop> reverseStops(List<RouteStop> stops) {
   final total = finalStopOffset(stops);
   return [
     for (final stop in stops.reversed)
-      RouteStop(stop.nameKey, total - stop.offsetMinutes),
+      RouteStop(stop.place, total - stop.offsetMinutes),
   ];
 }
 

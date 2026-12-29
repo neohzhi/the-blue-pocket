@@ -14,6 +14,7 @@ import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart'
     show kMaxNameLength, kMaxRoomLength;
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
@@ -64,14 +65,14 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
 
   Future<void> _pickDay() async {
     _unfocus();
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final picked = await showOptionSheet<int>(
       context,
-      title: t('timetable_field_day'),
+      title: l10n.timetable_field_day,
       selected: _day,
       options: [
         for (var d = 1; d <= 7; d++)
-          SheetOption(value: d, label: dayName(t, d)),
+          SheetOption(value: d, label: dayName(l10n, d)),
       ],
     );
     if (picked != null && mounted) setState(() => _day = picked);
@@ -79,14 +80,14 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
 
   Future<void> _pickKind() async {
     _unfocus();
-    final t = ref.read(translationProvider);
+    final l10n = ref.read(l10nProvider);
     final picked = await showOptionSheet<ClassKind>(
       context,
-      title: t('timetable_field_type'),
+      title: l10n.timetable_field_type,
       selected: _kind,
       options: [
         for (final k in ClassKind.values)
-          SheetOption(value: k, label: kindName(t, k)),
+          SheetOption(value: k, label: kindName(l10n, k)),
       ],
     );
     if (picked != null && mounted) setState(() => _kind = picked);
@@ -210,6 +211,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final existing = widget.entry;
     final canReset =
@@ -311,15 +313,15 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
                       icon: Icons.calendar_today_outlined,
                       color: UniMapAccents.blue,
                       label: t('timetable_field_day'),
-                      value: dayName(t, _day),
+                      value: dayName(l10n, _day),
                       onTap: _pickDay,
                     ),
                     const RowDivider(),
                     SelectorRow(
                       icon: kindIcon(_kind),
                       color: UniMapAccents.violet,
-                      label: t('timetable_field_type'),
-                      value: kindName(t, _kind),
+                      label: l10n.timetable_field_type,
+                      value: kindName(l10n, _kind),
                       onTap: _pickKind,
                     ),
                     const RowDivider(),

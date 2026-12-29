@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:the_blue_pocket/l10n/app_localizations.dart';
+
 /// A POI category; picks the default pin icon and drives the Settings show/hide
 /// filters.
 enum PoiCategory { academic, services, food, residential }
@@ -12,16 +14,10 @@ extension PoiCategoryMeta on PoiCategory {
     PoiCategory.residential => Icons.home_work_rounded,
   };
 
-  String get labelKey {
-    switch (this) {
-      case PoiCategory.academic:
-        return 'poi_category_academic';
-      case PoiCategory.services:
-        return 'poi_category_services';
-      case PoiCategory.food:
-        return 'poi_category_food';
-      case PoiCategory.residential:
-        return 'poi_category_residential';
-    }
-  }
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    PoiCategory.academic => l10n.poi_category_academic,
+    PoiCategory.services => l10n.poi_category_services,
+    PoiCategory.food => l10n.poi_category_food,
+    PoiCategory.residential => l10n.poi_category_residential,
+  };
 }

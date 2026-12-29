@@ -46,8 +46,14 @@ enum AppLanguage {
 
   const AppLanguage(this.label, this.shortCode, this.locale, this.arbCode);
 
-  /// Translation key for this language's name in the current UI language.
-  String get nameKey => 'lang_name_$name';
+  /// This language's name in the current UI language.
+  String localizedName(AppLocalizations l10n) => switch (this) {
+    AppLanguage.en => l10n.lang_name_en,
+    AppLanguage.ms => l10n.lang_name_ms,
+    AppLanguage.ta => l10n.lang_name_ta,
+    AppLanguage.zh => l10n.lang_name_zh,
+    AppLanguage.zhHant => l10n.lang_name_zhHant,
+  };
 
   /// Parses a persisted storage value into an [AppLanguage], or returns `null`
   /// (falling back to System Default) for `null`, non-String, empty, legacy, or

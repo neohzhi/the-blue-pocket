@@ -13,6 +13,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
@@ -330,9 +331,12 @@ class BusWidgetService {
     required RouteDefinition route,
     required DateTime now,
     required Translate t,
+    required AppLocalizations l10n,
   }) async {
     try {
-      await _enqueue(() => _pushSnapshot(route: route, now: now, t: t));
+      await _enqueue(
+        () => _pushSnapshot(route: route, now: now, t: t, l10n: l10n),
+      );
     } catch (e, st) {
       debugPrint('BusWidgetService.pushSnapshot failed: $e\n$st');
     }
@@ -342,6 +346,7 @@ class BusWidgetService {
     required RouteDefinition route,
     required DateTime now,
     required Translate t,
+    required AppLocalizations l10n,
   }) async {
     // [now] is the device's real clock. Timetables, weekdays and the Jumaat
     // break are all campus (UTC+8) wall-clock concepts, so decide them on
@@ -433,7 +438,7 @@ class BusWidgetService {
     });
 
     final stopsRaw = route.stops
-        .map((s) => '${s.offsetMinutes}\u001F${t(s.nameKey)}')
+        .map((s) => '${s.offsetMinutes}\u001F${s.localizedName(l10n)}')
         .join('\u001E');
 
     var fridayBreakStartEpoch = '';
@@ -477,7 +482,7 @@ class BusWidgetService {
     final values = <String, String>{
       kHasPin: 'true',
       kRouteId: route.id,
-      kRouteName: t(route.nameKey),
+      kRouteName: route.localizedName(l10n),
       kBadgeLabel: badgeLabel,
       kBadgeTone: badgeTone,
       kStatusMessage: statusMessage,
@@ -617,7 +622,12 @@ class BusWidgetService {
         translateKey(language, key, params);
 
     await _enqueue(
-      () => _pushSnapshot(route: route, now: DateTime.now(), t: t),
+      () => _pushSnapshot(
+        route: route,
+        now: DateTime.now(),
+        t: t,
+        l10n: language.l10n,
+      ),
     );
   }
 }

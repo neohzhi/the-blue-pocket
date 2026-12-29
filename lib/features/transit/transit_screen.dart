@@ -12,8 +12,11 @@ import 'package:the_blue_pocket/features/transit/widgets/route_actions.dart';
 import 'package:the_blue_pocket/features/transit/widgets/schedule_section.dart';
 import 'package:the_blue_pocket/features/transit/widgets/swap_direction_button.dart';
 import 'package:the_blue_pocket/features/transit/widgets/zone_selector.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
+
+String _noServicesRouteName(AppLocalizations l10n) => l10n.transit_no_services;
 
 class TransitScreen extends ConsumerStatefulWidget {
   const TransitScreen({super.key});
@@ -48,7 +51,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
     if (available.isEmpty) {
       return RouteDefinition(
         id: 'none',
-        nameKey: 'transit_no_services',
+        name: _noServicesRouteName,
         hub: _selectedZone,
         stops: [],
         getSchedule: (DateTime _) => [],
@@ -66,16 +69,16 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
   }
 
   Future<void> _showRoutePicker(BuildContext context) async {
-    final t = ref.read(localeProvider.notifier).t;
+    final l10n = ref.read(l10nProvider);
     final routes = _filteredRoutes;
 
     final picked = await showOptionSheet<String>(
       context,
-      title: transitZoneLabel(t, _selectedZone),
+      title: transitZoneLabel(l10n, _selectedZone),
       selected: _currentRoute.id,
       options: [
         for (final route in routes)
-          SheetOption(value: route.id, label: t(route.nameKey)),
+          SheetOption(value: route.id, label: route.localizedName(l10n)),
       ],
     );
     if (picked == null || !mounted) return;
@@ -112,6 +115,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
     ref.watch(transitSelectionProvider);
 
     final t = ref.watch(translationProvider);
+    final l10n = context.l10n;
     final activeRoute = _currentRoute;
     final scheme = Theme.of(context).colorScheme;
 
@@ -133,7 +137,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
             ZoneSelector(
               zones: kTransitZones,
               selectedZone: _selectedZone,
-              labelFor: (zone) => transitZoneLabel(t, zone),
+              labelFor: (zone) => transitZoneLabel(l10n, zone),
               onSelected: (zone) =>
                   ref.read(transitSelectionProvider.notifier).selectZone(zone),
             ),
@@ -153,7 +157,7 @@ class _TransitScreenState extends ConsumerState<TransitScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      t(activeRoute.nameKey),
+                      activeRoute.localizedName(l10n),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,

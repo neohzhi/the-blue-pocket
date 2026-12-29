@@ -1,35 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
-String dayName(Translate t, int weekday) => t('timetable_day_$weekday');
+String dayName(AppLocalizations l10n, int weekday) => switch (weekday) {
+  DateTime.monday => l10n.timetable_day_1,
+  DateTime.tuesday => l10n.timetable_day_2,
+  DateTime.wednesday => l10n.timetable_day_3,
+  DateTime.thursday => l10n.timetable_day_4,
+  DateTime.friday => l10n.timetable_day_5,
+  DateTime.saturday => l10n.timetable_day_6,
+  DateTime.sunday => l10n.timetable_day_7,
+  _ => throw RangeError.range(weekday, DateTime.monday, DateTime.sunday, 'weekday'),
+};
 
-String dayShortName(Translate t, int weekday) =>
-    t('timetable_day_short_$weekday');
+String dayShortName(AppLocalizations l10n, int weekday) => switch (weekday) {
+  DateTime.monday => l10n.timetable_day_short_1,
+  DateTime.tuesday => l10n.timetable_day_short_2,
+  DateTime.wednesday => l10n.timetable_day_short_3,
+  DateTime.thursday => l10n.timetable_day_short_4,
+  DateTime.friday => l10n.timetable_day_short_5,
+  DateTime.saturday => l10n.timetable_day_short_6,
+  DateTime.sunday => l10n.timetable_day_short_7,
+  _ => throw RangeError.range(weekday, DateTime.monday, DateTime.sunday, 'weekday'),
+};
 
 /// "Today", "Tomorrow" or the weekday name for a class [day], given campus
 /// [today] at midnight.
-String relativeDayLabel(Translate t, DateTime day, DateTime today) =>
+String relativeDayLabel(AppLocalizations l10n, DateTime day, DateTime today) =>
     switch (day.difference(today).inDays) {
-      0 => t('timetable_today'),
-      1 => t('timetable_tomorrow'),
-      _ => dayName(t, day.weekday),
+      0 => l10n.timetable_today,
+      1 => l10n.timetable_tomorrow,
+      _ => dayName(l10n, day.weekday),
     };
 
 /// Null for [ClassKind.other], whose raw source tag is too inconsistent to show.
-String? kindLabel(Translate t, ClassKind kind) => switch (kind) {
-  ClassKind.lecture => t('timetable_kind_lecture'),
-  ClassKind.lab => t('timetable_kind_lab'),
-  ClassKind.tutorial => t('timetable_kind_tutorial'),
-  ClassKind.online => t('timetable_kind_online'),
+String? kindLabel(AppLocalizations l10n, ClassKind kind) => switch (kind) {
+  ClassKind.lecture => l10n.timetable_kind_lecture,
+  ClassKind.lab => l10n.timetable_kind_lab,
+  ClassKind.tutorial => l10n.timetable_kind_tutorial,
+  ClassKind.online => l10n.timetable_kind_online,
   ClassKind.other => null,
 };
 
 /// Like [kindLabel], but names [ClassKind.other] too, for pickers.
-String kindName(Translate t, ClassKind kind) =>
-    kindLabel(t, kind) ?? t('timetable_kind_other');
+String kindName(AppLocalizations l10n, ClassKind kind) =>
+    kindLabel(l10n, kind) ?? l10n.timetable_kind_other;
 
 IconData kindIcon(ClassKind kind) => switch (kind) {
   ClassKind.lecture => Icons.menu_book_outlined,
@@ -50,7 +67,7 @@ final _semesterLabelPattern = RegExp(
 
 /// Localized label for a bundled semester entry, falling back to its stored
 /// [SemesterEntry.label] when it does not match a known pattern.
-String semesterLabel(Translate t, SemesterEntry semester) {
+String semesterLabel(AppLocalizations l10n, SemesterEntry semester) {
   final idMatch = _semesterIdPattern.firstMatch(semester.id);
   final String? levelKey;
   final String? number;
@@ -64,12 +81,12 @@ String semesterLabel(Translate t, SemesterEntry semester) {
     number = labelMatch.group(2);
   }
   final level = switch (levelKey) {
-    'bachelor' => t('timetable_level_bachelor'),
-    'diploma' => t('timetable_level_diploma'),
+    'bachelor' => l10n.timetable_level_bachelor,
+    'diploma' => l10n.timetable_level_diploma,
     _ => null,
   };
   if (level == null || number == null) return semester.label;
-  return t('timetable_semester_label', {'level': level, 'number': number});
+  return l10n.timetable_semester_label(level, number);
 }
 
 /// "8:00 AM – 9:50 AM", following the phone's 12/24-hour setting.

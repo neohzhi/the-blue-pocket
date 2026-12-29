@@ -8,7 +8,7 @@ import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_icon.dart';
 import 'package:the_blue_pocket/features/hub/shortcuts/portal_shortcut_service.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// How many portals the app icon's long-press menu offers (launchers show 4-5).
 const int kDynamicShortcutCount = 4;
@@ -23,7 +23,7 @@ final portalShortcutPlatformProvider = Provider<PortalShortcutPlatform>(
 
 typedef PortalSpecBuilder = Future<PortalShortcutSpec> Function(
   PortalLink link,
-  Translate t,
+  AppLocalizations l10n,
 );
 
 /// Overridable in tests (the real builder rasterises an icon via dart:ui).
@@ -181,7 +181,10 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
   }
 
   /// Asks the launcher to pin [link]. Completes once the outcome is known.
-  Future<PortalPinOutcome> requestPin(PortalLink link, Translate t) async {
+  Future<PortalPinOutcome> requestPin(
+    PortalLink link,
+    AppLocalizations l10n,
+  ) async {
     if (!state.supported) return PortalPinOutcome.unsupported;
     if (state.awaiting.isNotEmpty) return PortalPinOutcome.busy;
 
@@ -195,7 +198,7 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
     _leftForeground = false;
 
     try {
-      final spec = await ref.read(portalSpecBuilderProvider)(link, t);
+      final spec = await ref.read(portalSpecBuilderProvider)(link, l10n);
       final started = await _platform.requestPin(spec);
       if (!started) {
         _pending.remove(link.id);
@@ -345,7 +348,7 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
       if (_disposed) return;
       final supported = _syncSupported ??= await _platform.isSyncSupported();
       if (!supported || _disposed) return;
-      final t = ref.read(localeProvider.notifier).t;
+      final l10n = ref.read(l10nProvider);
       final links = kPinnablePortalLinks;
       // Long-press shortcuts: the Hub's visible links, in the user's order.
       // Read hubLayoutProvider directly so a listener-triggered sync sees the
@@ -355,11 +358,11 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
         for (final l in visible)
           if (links.contains(l)) l.id,
       ].take(kDynamicShortcutCount).toList();
-      final disabledMessage = t('hub_shortcut_disabled_message');
+      final disabledMessage = l10n.hub_shortcut_disabled_message;
 
       final signature = [
         '$_syncVersion',
-        for (final l in links) '${l.id}|${t(l.titleKey)}|${l.url}',
+        for (final l in links) '${l.id}|${l.title(l10n)}|${l.url}',
         'dynamic:${dynamicIds.join(',')}',
         disabledMessage,
       ].join('\n');
@@ -371,7 +374,7 @@ class PortalShortcutsNotifier extends Notifier<PortalShortcutsState>
       final build = ref.read(portalSpecBuilderProvider);
       final specs = [
         for (final l in links)
-          if (!_disposed) await build(l, t),
+          if (!_disposed) await build(l, l10n),
       ];
       if (_disposed) return;
 

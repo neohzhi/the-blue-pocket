@@ -27,6 +27,7 @@ import 'package:the_blue_pocket/features/timetable/widgets/timetable_open_reques
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/active_tab_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/widget_deeplink_provider.dart';
@@ -116,12 +117,13 @@ class _RootShellState extends ConsumerState<RootShell>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _currentLaunchStage() != LaunchStage.app) return;
         final t = ref.read(translationProvider);
+        final l10n = ref.read(l10nProvider);
         unawaited(
           openExternalLink(
             context,
             t: t,
             rawUrl: link.url,
-            title: t(link.titleKey),
+            title: link.title(l10n),
           ),
         );
       });
