@@ -1,7 +1,11 @@
-import 'dart:ui' show Locale;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart'
+    as fm
+    show DefaultMaterialLocalizations, MaterialLocalizations, TimeOfDay;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:the_blue_pocket/core/storage/safe_prefs.dart';
@@ -69,15 +73,31 @@ class ReminderService {
   static Future<void> cancelAll() =>
       _run('Cancelling reminders', _scheduler.cancelAll);
 
+  /// Updates the Android notification channel name/description if the channel
+  /// already exists, so changing language while reminders are disabled or empty
+  /// still updates Android Notification Settings without creating the channel.
+  static Future<void> syncChannelLocale(Locale locale) =>
+      _run('Updating reminder channel locale', () async {
+        final l10n = lookupSafeAppLocalizations(locale);
+        await _gateway.refreshChannelIfExists(
+          channelName: l10n.reminder_channel_name,
+          channelDescription: l10n.reminder_channel_desc,
+        );
+      });
+
   static Future<void> sync({
     required List<ClassEntry> classes,
     required Duration lead,
     required DateTime campusNow,
     required Locale locale,
     DateTime? pausedThrough,
-  }) => _run(
-    'Scheduling reminders',
-    () => _scheduler.sync(
+    bool? alwaysUse24HourFormat,
+  }) => _run('Scheduling reminders', () async {
+    final texts = await buildTexts(
+      locale,
+      alwaysUse24HourFormat: alwaysUse24HourFormat,
+    );
+    await _scheduler.sync(
       classes: classes,
       lead: lead,
       campusNow: campusNow,
@@ -86,20 +106,39 @@ class ReminderService {
       maxReminders: defaultTargetPlatform == TargetPlatform.iOS
           ? _iosBudget
           : _androidBudget,
-      texts: _texts(locale),
-    ),
-  );
+      texts: texts,
+    );
+  });
 
-  /// Context-free localized copy resolved via `lookupAppLocalizations`.
-  static ReminderTexts _texts(Locale locale) {
+  /// Context-free localized copy resolved via `lookupSafeAppLocalizations` and
+  /// `GlobalMaterialLocalizations` so reminder times follow the active locale
+  /// and the device 12/24-hour clock setting.
+  @visibleForTesting
+  static Future<ReminderTexts> buildTexts(
+    Locale locale, {
+    bool? alwaysUse24HourFormat,
+  }) async {
     final l10n = lookupSafeAppLocalizations(locale);
+    final materialL10n = await _loadMaterialLocalizations(locale);
+    final use24Hour =
+        alwaysUse24HourFormat ??
+        PlatformDispatcher.instance.alwaysUse24HourFormat;
+    String formatTime(int minutes) {
+      final t = minutesToTimeOfDay(minutes);
+      return materialL10n.formatTimeOfDay(
+        fm.TimeOfDay(hour: t.hour, minute: t.minute),
+        alwaysUse24HourFormat: use24Hour,
+      );
+    }
+
+    final clockSample = formatTime(13 * 60);
     return ReminderTexts(
       channelName: l10n.reminder_channel_name,
       channelDescription: l10n.reminder_channel_desc,
       refreshTitle: l10n.reminder_refresh_title,
       refreshBody: l10n.reminder_refresh_body,
       body: (c) {
-        final time = formatTimeOfDay12h(minutesToTimeOfDay(c.start));
+        final time = formatTime(c.start);
         final room = c.room;
         return room == null
             ? l10n.reminder_body_no_room(time)
@@ -112,10 +151,20 @@ class ReminderService {
         l10n.reminder_refresh_body,
         l10n.reminder_channel_name,
         l10n.reminder_channel_desc,
+        '24h:$use24Hour:$clockSample',
         // Reminders scheduled before they carried a payload are rebuilt once.
         'payload:$kReminderPayload',
       ].join('|'),
     );
+  }
+
+  static Future<fm.MaterialLocalizations> _loadMaterialLocalizations(
+    Locale locale,
+  ) async {
+    if (GlobalMaterialLocalizations.delegate.isSupported(locale)) {
+      return GlobalMaterialLocalizations.delegate.load(locale);
+    }
+    return const fm.DefaultMaterialLocalizations();
   }
 
   static Future<void> _run(String what, Future<void> Function() action) async {
@@ -276,6 +325,25 @@ class _PluginGateway implements NotificationGateway {
 
   @override
   Future<void> cancelAll() => _plugin.cancelAllPendingNotifications();
+
+  Future<void> refreshChannelIfExists({
+    required String channelName,
+    required String channelDescription,
+  }) async {
+    final android = _android;
+    if (android == null) return;
+    final channels = await android.getNotificationChannels();
+    final exists = channels?.any((c) => c.id == _channelId) ?? false;
+    if (!exists) return;
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(
+        _channelId,
+        channelName,
+        description: channelDescription,
+        importance: Importance.high,
+      ),
+    );
+  }
 
   @override
   Future<void> schedule({
