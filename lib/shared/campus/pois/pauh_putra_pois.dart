@@ -39,12 +39,14 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:30 AM - 7:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 30),
+        closeTime: TimeOfDay(hour: 19, minute: 0),
       ),
       const PoiHours(
         startDayKey: 'poi_sat',
         endDayKey: 'poi_sun',
-        timeString: '8:30 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 30),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
   ),
@@ -63,7 +65,8 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:00 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
   ),
@@ -131,7 +134,8 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:00 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
   ),
@@ -145,7 +149,8 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '9:00 AM - 6:00 PM',
+        openTime: TimeOfDay(hour: 9, minute: 0),
+        closeTime: TimeOfDay(hour: 18, minute: 0),
       ),
     ],
     description: [
@@ -164,7 +169,8 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:00 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
@@ -178,7 +184,9 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sun',
-        timeString: '~ 8:00 AM - 8:00 PM ~',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 20, minute: 0),
+        approximate: true,
       ),
     ],
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
@@ -193,7 +201,8 @@ final List<PoiMarker> pauhPutraPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sat',
-        timeString: '9:00 AM - 6:00 PM',
+        openTime: TimeOfDay(hour: 9, minute: 0),
+        closeTime: TimeOfDay(hour: 18, minute: 0),
       ),
     ],
     description: [
@@ -221,7 +230,11 @@ final List<PoiMarker> pauhPutraPois = [
     Position(100.360692, 6.461256),
     PoiCategory.food,
     operatingHours: [
-      const PoiHours(startDayKey: 'poi_mon', timeString: '4:00 PM - 9:00 PM'),
+      const PoiHours(
+        startDayKey: 'poi_mon',
+        openTime: TimeOfDay(hour: 16, minute: 0),
+        closeTime: TimeOfDay(hour: 21, minute: 0),
+      ),
     ],
     description: ['poi_desc_dine_in', 'poi_desc_takeaway', 'poi_desc_halal'],
   ),

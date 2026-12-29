@@ -14,7 +14,8 @@ final List<PoiMarker> kangarCityPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:30 AM - 4:30 PM',
+        openTime: TimeOfDay(hour: 8, minute: 30),
+        closeTime: TimeOfDay(hour: 16, minute: 30),
       ),
     ],
   ),
@@ -27,7 +28,8 @@ final List<PoiMarker> kangarCityPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:00 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
   ),

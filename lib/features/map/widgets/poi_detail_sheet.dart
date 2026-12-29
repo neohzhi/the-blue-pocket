@@ -216,7 +216,8 @@ class PoiDetailSheet extends ConsumerWidget {
                                               ),
                                             ),
                                             Text(
-                                              poi.operatingHours![i].timeString,
+                                              poi.operatingHours![i]
+                                                  .formatTimeRange(context),
                                               style: TextStyle(
                                                 fontSize: 13,
                                                 height: 1.35,
