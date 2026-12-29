@@ -10,7 +10,6 @@ import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/providers/bus_widget_pin_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class PinToHomeScreenButton extends ConsumerStatefulWidget {
   final RouteDefinition route;
@@ -45,20 +44,19 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
 
   Future<void> _togglePin(bool isPinned) async {
     final route = widget.route;
-    final t = ref.read(localeProvider.notifier).t;
     final l10n = ref.read(l10nProvider);
     final scheme = Theme.of(context).colorScheme;
 
     if (isPinned) {
       await ref.read(pinnedRouteProvider.notifier).unpin();
       if (!mounted) return;
-      _showPinFeedback(context, scheme, t('widget_unpin_confirm_snackbar'));
+      _showPinFeedback(context, scheme, l10n.widget_unpin_confirm_snackbar);
       return;
     }
 
     final outcome = await ref
         .read(busWidgetPinProvider.notifier)
-        .startPin(route, t, l10n);
+        .startPin(route, l10n);
     if (!mounted) return;
 
     switch (outcome) {
@@ -91,7 +89,6 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(translationProvider);
     final l10n = context.l10n;
     final pinnedId = ref.watch(pinnedRouteProvider).routeId;
     final pinState = ref.watch(busWidgetPinProvider);
@@ -114,18 +111,14 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
     final labelColor = isPinned ? scheme.primaryText : scheme.onSurfaceVariant;
 
     final label = isAwaitingThis
-        ? t('widget_pin_awaiting_button_short')
+        ? l10n.widget_pin_awaiting_button_short
         : (isPinned
-              ? t(
-                  widget.longLabel
-                      ? 'widget_unpin_button'
-                      : 'widget_unpin_button_short',
-                )
-              : t(
-                  widget.longLabel
-                      ? 'widget_pin_button'
-                      : 'widget_pin_button_short',
-                ));
+              ? (widget.longLabel
+                    ? l10n.widget_unpin_button
+                    : l10n.widget_unpin_button_short)
+              : (widget.longLabel
+                    ? l10n.widget_pin_button
+                    : l10n.widget_pin_button_short));
 
     return GlassCard(
       borderRadius: 16,
@@ -135,8 +128,8 @@ class _PinToHomeScreenButtonState extends ConsumerState<PinToHomeScreenButton> {
       onTap: () => _handleTap(isPinned),
       enabled: !isAwaitingThis && !isBusyOther,
       semanticLabel: isAwaitingThis
-          ? t('widget_pin_awaiting_semantic_label')
-          : (isPinned ? t('widget_unpin_button') : t('widget_pin_button')),
+          ? l10n.widget_pin_awaiting_semantic_label
+          : (isPinned ? l10n.widget_unpin_button : l10n.widget_pin_button),
       semanticIsToggle: !isAwaitingThis,
       semanticSelected: isAwaitingThis ? null : isPinned,
       child: ConstrainedBox(

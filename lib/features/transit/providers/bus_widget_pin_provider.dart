@@ -8,7 +8,6 @@ import 'package:the_blue_pocket/features/transit/data/route_models.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 /// Outcome of a pin request started from [BusWidgetPinNotifier].
 enum BusWidgetPinOutcome {
@@ -50,11 +49,11 @@ class BusWidgetPinPlatform {
   Future<void> pushSnapshot({
     required RouteDefinition route,
     required DateTime now,
-    required Translate t,
     required AppLocalizations l10n,
-  }) => BusWidgetService.pushSnapshot(route: route, now: now, t: t, l10n: l10n);
+  }) => BusWidgetService.pushSnapshot(route: route, now: now, l10n: l10n);
 
-  Future<void> clear({required Translate t}) => BusWidgetService.clear(t: t);
+  Future<void> clear({required AppLocalizations l10n}) =>
+      BusWidgetService.clear(l10n: l10n);
 
   Future<void> markPlaced() => BusWidgetService.markPlaced();
 }
@@ -113,7 +112,6 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
   /// route immediately on placement, and rolls back if the prompt is cancelled.
   Future<BusWidgetPinOutcome> startPin(
     RouteDefinition route,
-    Translate t,
     AppLocalizations l10n,
   ) async {
     if (state.isAwaiting) return BusWidgetPinOutcome.busy;
@@ -133,7 +131,6 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
     await _platform.pushSnapshot(
       route: route,
       now: DateTime.now(),
-      t: t,
       l10n: l10n,
     );
     if (!ref.mounted) return BusWidgetPinOutcome.busy;
@@ -200,7 +197,7 @@ class BusWidgetPinNotifier extends Notifier<BusWidgetPinState> {
         await _platform.markPlaced();
       } else if (ref.read(pinnedRouteProvider).routeId == null) {
         // User cancelled or timed out with nothing pinned: roll back staged snapshot.
-        await _platform.clear(t: ref.read(translationProvider));
+        await _platform.clear(l10n: ref.read(l10nProvider));
       }
 
       if (!ref.mounted) return;

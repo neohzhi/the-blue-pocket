@@ -12,9 +12,7 @@ import 'package:workmanager/workmanager.dart';
 
 import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
 /// Publishes bus timetable snapshots to the native Android and iOS widgets.
@@ -330,13 +328,10 @@ class BusWidgetService {
   static Future<void> pushSnapshot({
     required RouteDefinition route,
     required DateTime now,
-    required Translate t,
     required AppLocalizations l10n,
   }) async {
     try {
-      await _enqueue(
-        () => _pushSnapshot(route: route, now: now, t: t, l10n: l10n),
-      );
+      await _enqueue(() => _pushSnapshot(route: route, now: now, l10n: l10n));
     } catch (e, st) {
       debugPrint('BusWidgetService.pushSnapshot failed: $e\n$st');
     }
@@ -345,7 +340,6 @@ class BusWidgetService {
   static Future<void> _pushSnapshot({
     required RouteDefinition route,
     required DateTime now,
-    required Translate t,
     required AppLocalizations l10n,
   }) async {
     // [now] is the device's real clock. Timetables, weekdays and the Jumaat
@@ -373,37 +367,35 @@ class BusWidgetService {
     String statusMessage = '';
 
     if (lastBusRunning) {
-      badgeLabel = t('transit_current_bus');
+      badgeLabel = l10n.transit_current_bus;
       badgeTone = 'secondary';
     } else if (isPaused) {
-      badgeLabel = t('widget_badge_paused');
+      badgeLabel = l10n.widget_badge_paused;
       badgeTone = 'alert';
-      statusMessage = t('transit_notice_friday_on', {
-        'break_time': formatJumaatBreakWindow(),
-      });
+      statusMessage = l10n.transit_notice_friday_on(formatJumaatBreakWindow());
     } else if (!state.hasTodayService) {
       // The pill is a short label; the full sentence belongs in the message
       // only. Putting the sentence in both repeated it and, being unbounded,
       // squeezed the route name out of the header.
-      badgeLabel = t('widget_badge_no_service');
+      badgeLabel = l10n.widget_badge_no_service;
       badgeTone = 'muted';
-      statusMessage = t('transit_no_services');
+      statusMessage = l10n.transit_no_services;
     } else if (nextBus != null) {
-      badgeLabel = t('transit_next_bus');
+      badgeLabel = l10n.transit_next_bus;
       badgeTone = 'primary';
       if (lastBus == null) {
-        statusMessage = t('transit_service_starts', {
-          'time': formatTimeOfDay12h(TimeOfDay.fromDateTime(nextBus)),
-        });
+        statusMessage = l10n.transit_service_starts(
+          formatTimeOfDay12h(TimeOfDay.fromDateTime(nextBus)),
+        );
       }
     } else {
-      badgeLabel = t('widget_badge_ended');
+      badgeLabel = l10n.widget_badge_ended;
       badgeTone = 'muted';
-      statusMessage = t('transit_service_ended', {
-        'time': formatTimeOfDay12h(
+      statusMessage = l10n.transit_service_ended(
+        formatTimeOfDay12h(
           TimeOfDay.fromDateTime(lastBus ?? state.todayDepartures.last),
         ),
-      });
+      );
     }
 
     // Drives the native tick cadence: per-minute while a bus is running or
@@ -447,9 +439,7 @@ class BusWidgetService {
     // Jumaat break so iOS native rollover can display it on Friday even when
     // the app was last opened earlier in the week.
     final fridayBreakMessage = route.hasFridayBreak
-        ? t('transit_notice_friday_on', {
-            'break_time': formatJumaatBreakWindow(),
-          })
+        ? l10n.transit_notice_friday_on(formatJumaatBreakWindow())
         : '';
     if (route.hasFridayBreak && campusNow.weekday == DateTime.friday) {
       fridayBreakStartEpoch = campusWallClockToInstant(
@@ -465,18 +455,18 @@ class BusWidgetService {
     }
 
     final serviceStartsMessage = state.todayDepartures.isNotEmpty
-        ? t('transit_service_starts', {
-            'time': formatTimeOfDay12h(
+        ? l10n.transit_service_starts(
+            formatTimeOfDay12h(
               TimeOfDay.fromDateTime(state.todayDepartures.first),
             ),
-          })
+          )
         : '';
     final serviceEndedMessage = state.todayDepartures.isNotEmpty
-        ? t('transit_service_ended', {
-            'time': formatTimeOfDay12h(
+        ? l10n.transit_service_ended(
+            formatTimeOfDay12h(
               TimeOfDay.fromDateTime(state.todayDepartures.last),
             ),
-          })
+          )
         : '';
 
     final values = <String, String>{
@@ -487,40 +477,43 @@ class BusWidgetService {
       kBadgeTone: badgeTone,
       kStatusMessage: statusMessage,
       kServiceActive: serviceActive.toString(),
-      kUpdatedAt: t('widget_updated_at_label', {
-        'time': formatTimeOfDay12h(timeOfDayNow),
-      }),
+      kUpdatedAt: l10n.widget_updated_at_label(
+        formatTimeOfDay12h(timeOfDayNow),
+      ),
       kLastRefreshEpoch: now.millisecondsSinceEpoch.toString(),
-      kOpenLabel: t('widget_open_action'),
-      kRefreshLabel: t('widget_refresh_action'),
+      kOpenLabel: l10n.widget_open_action,
+      kRefreshLabel: l10n.widget_refresh_action,
       kDeparturesRaw: departuresRaw,
       kWeeklyScheduleJson: weeklyScheduleJson,
       kStopsRaw: stopsRaw,
-      kCurrentBusBadgeLabel: t('transit_current_bus'),
-      kNextBusBadgeLabel: t('transit_next_bus'),
-      kFollowingBusLabel: t('widget_following_bus'),
-      kNextStopLabel: t('widget_next_stop'),
-      kDepartingFromLabel: t('widget_departing_from'),
+      kCurrentBusBadgeLabel: l10n.transit_current_bus,
+      kNextBusBadgeLabel: l10n.transit_next_bus,
+      kFollowingBusLabel: l10n.widget_following_bus,
+      kNextStopLabel: l10n.widget_next_stop,
+      kDepartingFromLabel: l10n.widget_departing_from,
       kFridayBreakStartEpoch: fridayBreakStartEpoch,
       kFridayBreakEndEpoch: fridayBreakEndEpoch,
       kFridayBreakMessage: fridayBreakMessage,
-      kNoServiceMessage: t('transit_no_services'),
+      kNoServiceMessage: l10n.transit_no_services,
       kServiceStartsMessage: serviceStartsMessage,
       kServiceEndedMessage: serviceEndedMessage,
-      kServiceStartsTemplate: t('transit_service_starts'),
-      kServiceEndedTemplate: t('transit_service_ended'),
-      kBadgePaused: t('widget_badge_paused'),
-      kBadgeEnded: t('widget_badge_ended'),
-      kBadgeNoService: t('widget_badge_no_service'),
-      kArriveEtaNowTemplate: t('widget_arrive_eta_now'),
-      kArriveEtaInTemplate: t('widget_arrive_eta_in'),
-      kDepartEtaNowTemplate: t('widget_depart_eta_now'),
-      kDepartEtaInTemplate: t('widget_depart_eta_in'),
-      kDurationMinutesTemplate: t('widget_duration_minutes'),
-      kDurationHoursTemplate: t('widget_duration_hours'),
-      kDurationHoursMinutesTemplate: t('widget_duration_hours_minutes'),
-      kNowShort: t('widget_now_short'),
-      kStaleSuffix: t('widget_stale_suffix'),
+      kServiceStartsTemplate: l10n.transit_service_starts('{time}'),
+      kServiceEndedTemplate: l10n.transit_service_ended('{time}'),
+      kBadgePaused: l10n.widget_badge_paused,
+      kBadgeEnded: l10n.widget_badge_ended,
+      kBadgeNoService: l10n.widget_badge_no_service,
+      kArriveEtaNowTemplate: l10n.widget_arrive_eta_now('{time}'),
+      kArriveEtaInTemplate: l10n.widget_arrive_eta_in('{time}', '{duration}'),
+      kDepartEtaNowTemplate: l10n.widget_depart_eta_now('{time}'),
+      kDepartEtaInTemplate: l10n.widget_depart_eta_in('{time}', '{duration}'),
+      kDurationMinutesTemplate: l10n.widget_duration_minutes('{min}'),
+      kDurationHoursTemplate: l10n.widget_duration_hours('{hr}'),
+      kDurationHoursMinutesTemplate: l10n.widget_duration_hours_minutes(
+        '{hr}',
+        '{min}',
+      ),
+      kNowShort: l10n.widget_now_short,
+      kStaleSuffix: l10n.widget_stale_suffix,
     };
 
     await _saveBatch(values);
@@ -528,19 +521,20 @@ class BusWidgetService {
     await _requestNativeUpdate();
   }
 
-  static Future<void> clear({Translate? t}) async {
+  static Future<void> clear({AppLocalizations? l10n}) async {
     try {
-      await _enqueue(() => _clear(t: t));
+      await _enqueue(() => _clear(l10n: l10n));
     } catch (e, st) {
       debugPrint('BusWidgetService.clear failed: $e\n$st');
     }
   }
 
-  static Future<void> _clear({Translate? t}) async {
-    // When no translator is supplied (e.g. resetAppData), write empty strings
-    // so Android and iOS fall back to OS-localized empty-state copy.
-    final emptyTitle = t?.call('widget_empty_title') ?? '';
-    final emptyBody = t?.call('widget_empty_body') ?? '';
+  static Future<void> _clear({AppLocalizations? l10n}) async {
+    // When no localizations are supplied (e.g. resetAppData or no saved
+    // language), write empty strings so Android and iOS fall back to
+    // OS-localized empty-state copy.
+    final emptyTitle = l10n?.widget_empty_title ?? '';
+    final emptyBody = l10n?.widget_empty_body ?? '';
 
     // Skip redundant writes and reloads on cold start when the widget is
     // already cleared with the same localized empty-state strings.
@@ -577,12 +571,11 @@ class BusWidgetService {
   ///
   /// Used by headless callbacks and does not depend on Riverpod or UI state.
   static Future<void> refreshFromStorage() async {
+    // Headless widget isolates can reach here before any binding exists.
+    WidgetsFlutterBinding.ensureInitialized();
+
     // Headless engines start without HomeWidget's static iOS App Group id.
     await HomeWidget.setAppGroupId(_iOSAppGroupId);
-
-    // Headless callbacks start with empty translation tables; the first call in
-    // this engine loads them from assets/l10n, later calls are free.
-    await ensureTranslationsLoaded();
 
     final prefs = await SharedPreferences.getInstance();
 
@@ -597,12 +590,6 @@ class BusWidgetService {
       prefs.get(prefsLanguageKey),
     );
 
-    Translate? savedTranslator;
-    if (savedLanguage != null) {
-      savedTranslator = (String key, [Map<String, String>? params]) =>
-          translateKey(savedLanguage, key, params);
-    }
-
     final routeId = prefs.getString(prefsRouteIdKey);
 
     final route = routeId == null
@@ -610,7 +597,7 @@ class BusWidgetService {
         : allRoutes.where((r) => r.id == routeId).firstOrNull;
 
     if (route == null) {
-      await _enqueue(() => _clear(t: savedTranslator));
+      await _enqueue(() => _clear(l10n: savedLanguage?.l10n));
       return;
     }
 
@@ -618,14 +605,10 @@ class BusWidgetService {
         savedLanguage ??
         AppLanguage.fromLocales(PlatformDispatcher.instance.locales);
 
-    String t(String key, [Map<String, String>? params]) =>
-        translateKey(language, key, params);
-
     await _enqueue(
       () => _pushSnapshot(
         route: route,
         now: DateTime.now(),
-        t: t,
         l10n: language.l10n,
       ),
     );

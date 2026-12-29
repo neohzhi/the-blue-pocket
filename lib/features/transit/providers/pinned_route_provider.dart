@@ -100,24 +100,22 @@ final campusDayProvider = Provider<(int, int, int)>((ref) {
 final widgetSyncProvider = Provider<void>((ref) {
   void sync() {
     final route = ref.read(pinnedRouteDefinitionProvider);
-    final t = ref.read(translationProvider);
     final l10n = ref.read(l10nProvider);
 
     if (route == null) {
-      BusWidgetService.clear(t: t);
+      BusWidgetService.clear(l10n: l10n);
       return;
     }
 
     BusWidgetService.pushSnapshot(
       route: route,
       now: DateTime.now(),
-      t: t,
       l10n: l10n,
     );
   }
 
   ref.listen(pinnedRouteDefinitionProvider, (_, _) => sync());
-  ref.listen(translationProvider, (_, _) => sync());
+  ref.listen(localeProvider, (_, _) => sync());
   ref.listen(campusDayProvider, (_, _) {
     if (ref.read(pinnedRouteDefinitionProvider) != null) sync();
   });

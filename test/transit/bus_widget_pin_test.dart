@@ -8,9 +8,7 @@ import 'package:the_blue_pocket/features/transit/data/route_registry.dart';
 import 'package:the_blue_pocket/features/transit/providers/bus_widget_pin_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 
 class _FakePinPlatform extends BusWidgetPinPlatform {
   bool placed = false;
@@ -29,14 +27,13 @@ class _FakePinPlatform extends BusWidgetPinPlatform {
   Future<void> pushSnapshot({
     required RouteDefinition route,
     required DateTime now,
-    required Translate t,
     required AppLocalizations l10n,
   }) async {
     pushCount++;
   }
 
   @override
-  Future<void> clear({required Translate t}) async {
+  Future<void> clear({required AppLocalizations l10n}) async {
     clearCount++;
   }
 
@@ -51,8 +48,6 @@ void main() {
   late Duration savedPoll;
   late Duration savedLate;
   late Duration savedGiveUp;
-
-  setUpAll(ensureTranslationsLoaded);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -79,9 +74,6 @@ void main() {
     return container;
   }
 
-  String tr(String key, [Map<String, String>? params]) =>
-      translateKey(AppLanguage.en, key, params);
-
   Future<void> waitUntilSettled(ProviderContainer container) async {
     if (!container.read(busWidgetPinProvider).isAwaiting) return;
     final done = Completer<void>();
@@ -104,7 +96,7 @@ void main() {
 
       final outcome = await container
           .read(busWidgetPinProvider.notifier)
-          .startPin(route, tr, AppLanguage.en.l10n);
+          .startPin(route, AppLanguage.en.l10n);
       expect(outcome, BusWidgetPinOutcome.awaitingConfirmation);
       expect(platform.pushCount, 1);
       expect(container.read(busWidgetPinProvider).awaitingRouteId, route.id);
@@ -128,7 +120,7 @@ void main() {
 
       await container
           .read(busWidgetPinProvider.notifier)
-          .startPin(route, tr, AppLanguage.en.l10n);
+          .startPin(route, AppLanguage.en.l10n);
       expect(platform.pushCount, 1);
 
       await waitUntilSettled(container);
