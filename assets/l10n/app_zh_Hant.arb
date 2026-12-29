@@ -756,5 +756,9 @@
   "timetable_change_desc": "切換到其他小組的課表",
   "place_richiamo_coffee": "Richiamo Coffee UniMAP",
   "place_summer_cafe": "Summer Cafe",
-  "place_he_and_she_coffee": "He & She Coffee"
+  "place_he_and_she_coffee": "He & She Coffee",
+  "about_feedback_prompt": "請在此描述您的問題：",
+  "timetable_level_bachelor": "學士",
+  "timetable_level_diploma": "文憑",
+  "timetable_semester_label": "{level}，第 {number} 學期"
 }

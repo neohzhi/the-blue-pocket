@@ -2,17 +2,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
 import 'package:the_blue_pocket/shared/campus/poi_category.dart';
+import 'package:the_blue_pocket/shared/campus/time_format.dart';
 
 class PoiHours {
   final String startDayKey;
   final String? endDayKey;
-  final String timeString;
+  final TimeOfDay openTime;
+  final TimeOfDay closeTime;
+  final bool approximate;
 
   const PoiHours({
     required this.startDayKey,
     this.endDayKey,
-    required this.timeString,
+    required this.openTime,
+    required this.closeTime,
+    this.approximate = false,
   });
+
+  /// Formats the opening-closing window using the active locale and 12/24h setting.
+  String formatTimeRange(BuildContext context) {
+    final range =
+        '${formatTimeLocalized(context, openTime)} – ${formatTimeLocalized(context, closeTime)}';
+    return approximate ? '~ $range ~' : range;
+  }
 }
 
 class Campus {

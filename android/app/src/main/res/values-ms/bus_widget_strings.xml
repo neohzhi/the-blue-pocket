@@ -5,6 +5,8 @@
     <string name="bus_widget_refresh_description">Muat semula jadual bas</string>
     <string name="bus_widget_stale_suffix"> · Mungkin lapuk</string>
 
+    <string name="bus_widget_badge_paused">Dijeda</string>
+    <string name="bus_widget_badge_ended">Tamat</string>
     <string name="bus_widget_badge_no_service">Tiada servis</string>
     <string name="bus_widget_now_short">Sekarang</string>
     <string name="bus_widget_empty_title">Tiada laluan disematkan</string>

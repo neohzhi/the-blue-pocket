@@ -1594,6 +1594,11 @@
   },
   "timetable_room": "Room {room}",
   "@timetable_room": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable room."
   },
   "timetable_no_classes_day": "No classes on this day.",
@@ -1646,10 +1651,23 @@
   },
   "timetable_picker_groups_count": "Groups: {count}",
   "@timetable_picker_groups_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable picker groups count."
   },
   "timetable_picker_group_summary": "{count} classes · {subjects}",
   "@timetable_picker_group_summary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "subjects": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable picker group summary."
   },
   "timetable_picker_preview": "Are these your classes?",
@@ -1702,6 +1720,11 @@
   },
   "reminders_lead_a11y": "{minutes} minutes before class",
   "@reminders_lead_a11y": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for reminders lead a11y."
   },
   "reminders_blocked": "Notifications are blocked for this app. Allow them in your phone's settings to get reminders.",
@@ -1726,10 +1749,23 @@
   },
   "reminder_body": "Starts at {time} · {room}",
   "@reminder_body": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for reminder body."
   },
   "reminder_body_no_room": "Starts at {time}",
   "@reminder_body_no_room": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for reminder body no room."
   },
   "reminder_refresh_title": "Keep your class reminders on",
@@ -1870,6 +1906,14 @@
   },
   "timetable_conflict": "Overlaps with {subject}, {time}.",
   "@timetable_conflict": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable conflict."
   },
   "timetable_removed": "Class removed",
@@ -1890,6 +1934,11 @@
   },
   "reminders_paused_until": "Paused through {date}",
   "@reminders_paused_until": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for reminders paused until."
   },
   "reminders_resume": "Resume reminders",
@@ -1930,6 +1979,11 @@
   },
   "timetable_orphans": "{count} of your changes no longer match the updated timetable and are not shown.",
   "@timetable_orphans": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable orphans."
   },
   "timetable_orphans_discard": "Discard",
@@ -1938,6 +1992,11 @@
   },
   "timetable_drifted": "The official timetable has changed for {count} of the classes you edited. Your version is still shown.",
   "@timetable_drifted": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable drifted."
   },
   "timetable_drifted_keep": "Keep mine",
@@ -1954,6 +2013,11 @@
   },
   "timetable_switch_body": "Your edits and removed classes for this timetable will be deleted ({count}). This can't be undone.",
   "@timetable_switch_body": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable switch body."
   },
   "timetable_switch_confirm": "Switch and delete",
@@ -1966,6 +2030,11 @@
   },
   "timetable_changes_entry": "My changes ({count})",
   "@timetable_changes_entry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes entry."
   },
   "timetable_changes_empty": "You haven't changed anything yet. Tap a class on your timetable to edit it.",
@@ -1974,26 +2043,62 @@
   },
   "timetable_changes_edited": "Edited classes ({count})",
   "@timetable_changes_edited": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes edited."
   },
   "timetable_changes_removed": "Removed classes ({count})",
   "@timetable_changes_removed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes removed."
   },
   "timetable_changes_added": "Classes you added ({count})",
   "@timetable_changes_added": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes added."
   },
   "timetable_changes_official_value": "Official: {value}",
   "@timetable_changes_official_value": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes official value."
   },
   "timetable_changes_yours_value": "Yours: {value}",
   "@timetable_changes_yours_value": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes yours value."
   },
   "timetable_changes_compare": "{field}: official {official}, yours {mine}",
   "@timetable_changes_compare": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "official": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes compare."
   },
   "timetable_changes_official_changed": "The official class has changed since you edited it.",
@@ -2018,6 +2123,14 @@
   },
   "timetable_changes_action_for": "{action}: {name}",
   "@timetable_changes_action_for": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable changes action for."
   },
   "timetable_note_edited": "Edited",
@@ -2058,6 +2171,11 @@
   },
   "timetable_keep_toggle": "Keep my added classes ({count})",
   "@timetable_keep_toggle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable keep toggle."
   },
   "timetable_keep_confirm": "Switch",
@@ -2098,10 +2216,29 @@
   },
   "timetable_import_confirm_body": "{group} · {semester}\nChanges: {changes}. Added classes: {added}.",
   "@timetable_import_confirm_body": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "changes": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "semester": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable import confirm body."
   },
   "timetable_import_confirm_blank": "Your own timetable, no official group\nAdded classes: {added}.",
   "@timetable_import_confirm_blank": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      }
+    },
     "description": "Localized label for timetable import confirm blank."
   },
   "timetable_import_replaces": "This replaces your current timetable and any changes you made to it.",
@@ -2191,5 +2328,29 @@
   "place_he_and_she_coffee": "He & She Coffee",
   "@place_he_and_she_coffee": {
     "description": "Localized label for place he and she coffee."
+  },
+  "about_feedback_prompt": "Describe your issue here:",
+  "@about_feedback_prompt": {
+    "description": "Localized label for about feedback prompt."
+  },
+  "timetable_level_bachelor": "Bachelor",
+  "@timetable_level_bachelor": {
+    "description": "Localized label for timetable level bachelor."
+  },
+  "timetable_level_diploma": "Diploma",
+  "@timetable_level_diploma": {
+    "description": "Localized label for timetable level diploma."
+  },
+  "timetable_semester_label": "{level}, Semester {number}",
+  "@timetable_semester_label": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    },
+    "description": "Localized label for timetable semester label."
   }
 }

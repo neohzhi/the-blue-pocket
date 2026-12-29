@@ -145,22 +145,22 @@ extension BusWidgetContent {
     static var samplePreview: BusWidgetContent {
         BusWidgetContent(
             routeId: "",
-            routeName: "Route B",
-            badgeLabel: "CURRENT BUS",
+            routeName: BusWidgetStrings.previewRoute,
+            badgeLabel: BusWidgetStrings.previewBadge.uppercased(),
             badgeTone: .secondary,
-            updatedAtText: "Updated 5:16 PM",
-            refreshLabel: "Refresh",
+            updatedAtText: BusWidgetStrings.previewUpdated,
+            refreshLabel: BusWidgetStrings.refreshDescription,
             body: .stops(
-                caption: "NEXT STOP",
-                stopName: "PTSFP Library",
-                headline: "5:20 PM · Arriving in 4 min",
-                shortETA: "4 min",
+                caption: BusWidgetStrings.previewCaption.uppercased(),
+                stopName: BusWidgetStrings.previewStop,
+                headline: BusWidgetStrings.previewEta,
+                shortETA: BusWidgetStrings.previewShortEta,
                 rows: [
-                    StopRow(name: "Lecture Hall (DK)", time: "5:25 PM"),
-                    StopRow(name: "Main Gate", time: "5:32 PM"),
-                    StopRow(name: "Student Centre", time: "5:38 PM"),
+                    StopRow(name: BusWidgetStrings.previewRowLectureHall, time: "5:25 PM"),
+                    StopRow(name: BusWidgetStrings.previewRowMainGate, time: "5:32 PM"),
+                    StopRow(name: BusWidgetStrings.previewRowStudentCentre, time: "5:38 PM"),
                 ],
-                busRow: BusRow(label: "Next Bus", time: "5:30 PM", isNextBus: true)
+                busRow: BusRow(label: BusWidgetStrings.previewBusLabel, time: "5:30 PM", isNextBus: true)
             ),
             nextTarget: nil
         )

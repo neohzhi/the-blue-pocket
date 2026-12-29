@@ -56,8 +56,10 @@ enum BusWidgetStateEngine {
             badgeLabel = rawBadge
         }
         let badgeTone = BadgeTone(rawValue: store.string(BusWidgetKeys.badgeTone)) ?? .primary
-        let refreshLabel = store.string(BusWidgetKeys.refreshLabel).isEmpty
-            ? "Refresh" : store.string(BusWidgetKeys.refreshLabel)
+        let refreshLabel = textOrFallback(
+            store.string(BusWidgetKeys.refreshLabel),
+            BusWidgetStrings.refreshDescription
+        )
 
         let updatedAt = store.string(BusWidgetKeys.updatedAt)
         let lastRefresh = store.date(BusWidgetKeys.lastRefreshEpochMs)
@@ -175,8 +177,7 @@ enum BusWidgetStateEngine {
                   let end = fridayBreakEnd,
                   now >= start, now < end {
             // 2. Friday prayer break: nothing runs, so say so instead of counting down.
-            let paused = BusWidgetFormatting.usableLabel(store.string(BusWidgetKeys.badgePaused))
-            header.label = paused.isEmpty ? "PAUSED" : paused
+            header.label = textOrFallback(store.string(BusWidgetKeys.badgePaused), BusWidgetStrings.badgePaused)
             header.tone = .alert
             return content(.status(message: store.string(BusWidgetKeys.fridayBreakMessage)), end)
         } else {
@@ -188,8 +189,7 @@ enum BusWidgetStateEngine {
                 return content(.status(message: noServiceMsg), nil)
             }
             guard let upcoming = departures.first(where: { $0 > now }) else {
-                let ended = BusWidgetFormatting.usableLabel(store.string(BusWidgetKeys.badgeEnded))
-                header.label = ended.isEmpty ? "ENDED" : ended
+                header.label = textOrFallback(store.string(BusWidgetKeys.badgeEnded), BusWidgetStrings.badgeEnded)
                 header.tone = .muted
                 let endedTemplate = store.string(BusWidgetKeys.serviceEndedTemplate)
                 let endedMsg: String

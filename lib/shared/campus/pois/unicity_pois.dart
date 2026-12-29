@@ -14,7 +14,8 @@ final List<PoiMarker> unicityPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_sat',
-        timeString: '3:00 PM - 11:00 PM',
+        openTime: TimeOfDay(hour: 15, minute: 0),
+        closeTime: TimeOfDay(hour: 23, minute: 0),
       ),
     ],
   ),
@@ -33,7 +34,8 @@ final List<PoiMarker> unicityPois = [
       const PoiHours(
         startDayKey: 'poi_mon',
         endDayKey: 'poi_fri',
-        timeString: '8:00 AM - 5:00 PM',
+        openTime: TimeOfDay(hour: 8, minute: 0),
+        closeTime: TimeOfDay(hour: 17, minute: 0),
       ),
     ],
   ),

@@ -5,6 +5,8 @@
     <string name="bus_widget_refresh_description">重新整理巴士時刻表</string>
     <string name="bus_widget_stale_suffix"> · 可能已過時</string>
 
+    <string name="bus_widget_badge_paused">暫停服務</string>
+    <string name="bus_widget_badge_ended">已結束</string>
     <string name="bus_widget_badge_no_service">無服務</string>
     <string name="bus_widget_now_short">現在</string>
     <string name="bus_widget_empty_title">未固定路線</string>

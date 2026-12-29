@@ -16,6 +16,12 @@ import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
+/// Publishes bus timetable snapshots to the native Android and iOS widgets.
+///
+/// Language policy: live and empty widget copy follows the in-app language
+/// (pushed here on snapshot, clear, and locale change). Widget gallery metadata,
+/// previews, and pre-snapshot/post-reset fallbacks follow the OS/per-app system
+/// language. Clock times stay fixed 12-hour English AM/PM to match native code.
 class BusWidgetService {
   BusWidgetService._();
 

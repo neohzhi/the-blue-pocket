@@ -39,6 +39,39 @@ IconData kindIcon(ClassKind kind) => switch (kind) {
   ClassKind.other => Icons.event_outlined,
 };
 
+final _semesterIdPattern = RegExp(
+  r'-s(\d+)-(bachelor|diploma)$',
+  caseSensitive: false,
+);
+final _semesterLabelPattern = RegExp(
+  r'^(Bachelor|Diploma),\s*Semester\s+(\d+)$',
+  caseSensitive: false,
+);
+
+/// Localized label for a bundled semester entry, falling back to its stored
+/// [SemesterEntry.label] when it does not match a known pattern.
+String semesterLabel(Translate t, SemesterEntry semester) {
+  final idMatch = _semesterIdPattern.firstMatch(semester.id);
+  final String? levelKey;
+  final String? number;
+  if (idMatch != null) {
+    number = idMatch.group(1);
+    levelKey = idMatch.group(2)!.toLowerCase();
+  } else {
+    final labelMatch = _semesterLabelPattern.firstMatch(semester.label);
+    if (labelMatch == null) return semester.label;
+    levelKey = labelMatch.group(1)!.toLowerCase();
+    number = labelMatch.group(2);
+  }
+  final level = switch (levelKey) {
+    'bachelor' => t('timetable_level_bachelor'),
+    'diploma' => t('timetable_level_diploma'),
+    _ => null,
+  };
+  if (level == null || number == null) return semester.label;
+  return t('timetable_semester_label', {'level': level, 'number': number});
+}
+
 /// "8:00 AM – 9:50 AM", following the phone's 12/24-hour setting.
 String timeRange(BuildContext context, ClassEntry entry) {
   String format(int minutes) =>

@@ -9,8 +9,14 @@ import com.thebluepocket.app.widget.BusWidgetFormat.formatTime12h
 import com.thebluepocket.app.widget.BusWidgetFormat.isSameLocalDay
 import com.thebluepocket.app.widget.BusWidgetFormat.looksLikeRawKey
 import com.thebluepocket.app.widget.BusWidgetFormat.usableLabel
+import java.util.Locale
 
-/** Turns the snapshot Dart stored into a [Presentation] and keeps the minute-tick flag current. */
+/**
+ * Turns the snapshot Dart stored into a [Presentation] and keeps the minute-tick flag current.
+ *
+ * Language policy: live and empty widget copy follows the in-app language published by Dart.
+ * Gallery metadata/previews and pre-snapshot/post-reset fallbacks follow the OS/per-app language.
+ */
 internal object BusWidgetPresenter {
     private data class Countdown(val line: String, val short: String)
 
@@ -68,7 +74,8 @@ internal object BusWidgetPresenter {
             else -> rawBadge
         }
         val snapshotTone = s("widget_badge_tone").ifEmpty { "primary" }
-        val refreshLabel = s("widget_refresh_label").ifEmpty { "Refresh" }
+        val refreshLabel = usableLabel(s("widget_refresh_label"))
+            .ifEmpty { context.getString(R.string.bus_widget_refresh_description) }
 
         // Timetable data is deterministic within a day, and weekly schedule rules
         // let Android roll over at UTC+8 midnight natively without waking Dart.
@@ -91,7 +98,17 @@ internal object BusWidgetPresenter {
             badge: String = snapshotBadge,
             tone: String = snapshotTone,
             target: Long? = null,
-        ) = Presentation(routeName, badge.uppercase(), tone, updatedText, isStale, refreshLabel, body, target)
+        ) = Presentation(
+            routeName,
+            badge.uppercase(Locale.ROOT),
+            tone,
+            updatedText,
+            staleSuffix,
+            isStale,
+            refreshLabel,
+            body,
+            target,
+        )
 
         val todayStart = BusWidgetFormat.campusDayStartMs(now)
         val nextMidnightMs = if (weeklySchedule != null) BusWidgetFormat.nextCampusMidnightMs(now) else null
@@ -150,7 +167,8 @@ internal object BusWidgetPresenter {
                 setTicking(data, false)
                 presentation(
                     Body.Status(s(BusWidgetKeys.FRIDAY_BREAK_MESSAGE)),
-                    badge = usableLabel(s("widget_badge_paused")).ifEmpty { "PAUSED" },
+                    badge = usableLabel(s("widget_badge_paused"))
+                        .ifEmpty { context.getString(R.string.bus_widget_badge_paused) },
                     tone = "alert",
                     target = card.resumesAtMs,
                 )
@@ -174,7 +192,8 @@ internal object BusWidgetPresenter {
                 }
                 presentation(
                     Body.Status(endedMsg),
-                    badge = usableLabel(s("widget_badge_ended")).ifEmpty { "ENDED" },
+                    badge = usableLabel(s("widget_badge_ended"))
+                        .ifEmpty { context.getString(R.string.bus_widget_badge_ended) },
                     tone = "muted",
                     target = nextMidnightMs,
                 )

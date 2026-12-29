@@ -188,7 +188,10 @@ class _SemesterList extends ConsumerWidget {
             footer: _StartBlankCard(t: t, onTap: onStartBlank),
             rows: [
               for (final s in index.semesters)
-                _PickerRow(title: s.label, onTap: () => onSelect(s)),
+                _PickerRow(
+                  title: semesterLabel(t, s),
+                  onTap: () => onSelect(s),
+                ),
             ],
           ),
         );

@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,25 @@ String _encodeQuery(Map<String, String> params) => params.entries
     .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
     .join('&');
 
+/// Builds the `mailto:` URI for user feedback. The subject and technical labels
+/// stay in English for triage; [prompt] follows the active app language.
+@visibleForTesting
+Uri buildFeedbackEmailUri({
+  required String prompt,
+  required String version,
+  required String platformName,
+}) => Uri(
+  scheme: 'mailto',
+  path: kSupportEmail,
+  query: _encodeQuery({
+    'subject': '$kAppName - Feedback / Issue Report',
+    'body':
+        'App Version: $version\n'
+        'Device OS: $platformName\n\n'
+        '$prompt\n',
+  }),
+);
+
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
@@ -30,22 +50,13 @@ class AboutScreen extends ConsumerWidget {
   /// only the app version and OS name, and nothing is sent until the user
   /// sends the email themselves. If no mail app can handle it, the address is
   /// shown with a one-tap copy action instead.
-  Future<void> _sendFeedback(
-    BuildContext context,
-    String Function(String) t,
-  ) async {
+  Future<void> _sendFeedback(BuildContext context, Translate t) async {
     final messenger = ScaffoldMessenger.of(context);
     final platformName = kIsWeb ? 'web' : defaultTargetPlatform.name;
-    final uri = Uri(
-      scheme: 'mailto',
-      path: kSupportEmail,
-      query: _encodeQuery({
-        'subject': '$kAppName - Feedback / Issue Report',
-        'body':
-            'App Version: ${AppInfo.version}\n'
-            'Device OS: $platformName\n\n'
-            'Describe your issue here:\n',
-      }),
+    final uri = buildFeedbackEmailUri(
+      prompt: t('about_feedback_prompt'),
+      version: AppInfo.version,
+      platformName: platformName,
     );
 
     var launched = false;
@@ -60,7 +71,7 @@ class AboutScreen extends ConsumerWidget {
     showAppSnackBar(
       messenger,
       scheme,
-      t('about_email_launch_failed').replaceAll('{email}', kSupportEmail),
+      t('about_email_launch_failed', {'email': kSupportEmail}),
       actionLabel: t('about_email_copy'),
       onAction: () async {
         await Clipboard.setData(const ClipboardData(text: kSupportEmail));
@@ -69,10 +80,7 @@ class AboutScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _copyVersion(
-    BuildContext context,
-    String Function(String) t,
-  ) async {
+  Future<void> _copyVersion(BuildContext context, Translate t) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
     await Clipboard.setData(
@@ -231,7 +239,7 @@ class AboutScreen extends ConsumerWidget {
 }
 
 class _AppHeader extends StatelessWidget {
-  final String Function(String) t;
+  final Translate t;
   final String version;
   final VoidCallback onCopyVersion;
 
@@ -247,8 +255,7 @@ class _AppHeader extends StatelessWidget {
     final iconCachePx = (56 * MediaQuery.devicePixelRatioOf(context))
         .round()
         .clamp(1, 256);
-    final versionLabel = t('about_version_label')
-        .replaceAll('{version}', version);
+    final versionLabel = t('about_version_label', {'version': version});
     return Column(
       children: [
         Container(
@@ -316,11 +323,14 @@ class _AppHeader extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        versionLabel,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: scheme.onSurfaceVariant,
+                      Flexible(
+                        child: Text(
+                          versionLabel,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),

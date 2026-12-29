@@ -153,7 +153,10 @@ final reminderSyncProvider = Provider<void>((ref) {
   ref.listen(reminderPrefsProvider, (_, _) => sync());
   ref.listen(selectedGroupProvider, (_, _) => sync());
   ref.listen(effectiveClassesProvider, (_, _) => sync());
-  ref.listen(localeProvider, (_, _) => sync());
+  ref.listen(localeProvider, (_, next) {
+    unawaited(ReminderService.syncChannelLocale(next.locale));
+    sync();
+  });
   ref.listen(reminderResyncProvider, (_, _) => sync());
 
   sync();

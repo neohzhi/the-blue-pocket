@@ -1152,7 +1152,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_tomorrow => '明天';
 
   @override
-  String timetable_room(Object room) {
+  String timetable_room(String room) {
     return '教室 $room';
   }
 
@@ -1193,12 +1193,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_picker_search => '搜索专业代码';
 
   @override
-  String timetable_picker_groups_count(Object count) {
+  String timetable_picker_groups_count(String count) {
     return '小组数：$count';
   }
 
   @override
-  String timetable_picker_group_summary(Object count, Object subjects) {
+  String timetable_picker_group_summary(String count, String subjects) {
     return '$count 节课 · $subjects';
   }
 
@@ -1239,7 +1239,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminders_lead_label => '提前分钟数';
 
   @override
-  String reminders_lead_a11y(Object minutes) {
+  String reminders_lead_a11y(String minutes) {
     return '上课前 $minutes 分钟';
   }
 
@@ -1259,12 +1259,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminder_channel_desc => '在课程开始前不久提醒您。';
 
   @override
-  String reminder_body(Object room, Object time) {
+  String reminder_body(String room, String time) {
     return '$time 开始 · $room';
   }
 
   @override
-  String reminder_body_no_room(Object time) {
+  String reminder_body_no_room(String time) {
     return '$time 开始';
   }
 
@@ -1371,7 +1371,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_error_time => '结束时间必须晚于开始时间。';
 
   @override
-  String timetable_conflict(Object subject, Object time) {
+  String timetable_conflict(String subject, String time) {
     return '与 $subject 时间重叠（$time）。';
   }
 
@@ -1388,7 +1388,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminders_pause => '暂停提醒';
 
   @override
-  String reminders_paused_until(Object date) {
+  String reminders_paused_until(String date) {
     return '已暂停至 $date';
   }
 
@@ -1421,7 +1421,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_no => '否';
 
   @override
-  String timetable_orphans(Object count) {
+  String timetable_orphans(String count) {
     return '您有 $count 项更改与更新后的课表不再匹配，未予显示。';
   }
 
@@ -1429,7 +1429,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_orphans_discard => '舍弃';
 
   @override
-  String timetable_drifted(Object count) {
+  String timetable_drifted(String count) {
     return '官方课表中您修改过的 $count 节课已有更新，目前仍显示您的版本。';
   }
 
@@ -1443,7 +1443,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_switch_title => '切换课表？';
 
   @override
-  String timetable_switch_body(Object count) {
+  String timetable_switch_body(String count) {
     return '此课表的修改和删除的课程将被删除（$count）。此操作无法撤销。';
   }
 
@@ -1454,7 +1454,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_changes_title => '我的更改';
 
   @override
-  String timetable_changes_entry(Object count) {
+  String timetable_changes_entry(String count) {
     return '我的更改（$count）';
   }
 
@@ -1462,32 +1462,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_changes_empty => '您还没有做任何更改。点按课表中的课程即可修改。';
 
   @override
-  String timetable_changes_edited(Object count) {
+  String timetable_changes_edited(String count) {
     return '已修改的课程（$count）';
   }
 
   @override
-  String timetable_changes_removed(Object count) {
+  String timetable_changes_removed(String count) {
     return '已删除的课程（$count）';
   }
 
   @override
-  String timetable_changes_added(Object count) {
+  String timetable_changes_added(String count) {
     return '您添加的课程（$count）';
   }
 
   @override
-  String timetable_changes_official_value(Object value) {
+  String timetable_changes_official_value(String value) {
     return '官方：$value';
   }
 
   @override
-  String timetable_changes_yours_value(Object value) {
+  String timetable_changes_yours_value(String value) {
     return '您的：$value';
   }
 
   @override
-  String timetable_changes_compare(Object field, Object mine, Object official) {
+  String timetable_changes_compare(String field, String mine, String official) {
     return '$field：官方 $official，您的 $mine';
   }
 
@@ -1507,7 +1507,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timetable_changes_no_room => '无教室';
 
   @override
-  String timetable_changes_action_for(Object action, Object name) {
+  String timetable_changes_action_for(String action, String name) {
     return '$action：$name';
   }
 
@@ -1540,7 +1540,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ws_exact_allow => '允许准时更新';
 
   @override
-  String timetable_keep_toggle(Object count) {
+  String timetable_keep_toggle(String count) {
     return '保留我添加的课程（$count）';
   }
 
@@ -1573,16 +1573,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   ) {
     return '$group · $semester\n修改：$changes。添加的课程：$added。';
   }
 
   @override
-  String timetable_import_confirm_blank(Object added) {
+  String timetable_import_confirm_blank(String added) {
     return '自建课表，无官方小组\n添加的课程：$added。';
   }
 
@@ -1651,6 +1651,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get place_he_and_she_coffee => 'He & She Coffee';
+
+  @override
+  String get about_feedback_prompt => '请在此描述您的问题：';
+
+  @override
+  String get timetable_level_bachelor => '学士';
+
+  @override
+  String get timetable_level_diploma => '文凭';
+
+  @override
+  String timetable_semester_label(String level, String number) {
+    return '$level，第 $number 学期';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2798,7 +2812,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_tomorrow => '明天';
 
   @override
-  String timetable_room(Object room) {
+  String timetable_room(String room) {
     return '教室 $room';
   }
 
@@ -2839,12 +2853,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_picker_search => '搜尋專業代碼';
 
   @override
-  String timetable_picker_groups_count(Object count) {
+  String timetable_picker_groups_count(String count) {
     return '小組數：$count';
   }
 
   @override
-  String timetable_picker_group_summary(Object count, Object subjects) {
+  String timetable_picker_group_summary(String count, String subjects) {
     return '$count 堂課 · $subjects';
   }
 
@@ -2885,7 +2899,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get reminders_lead_label => '提前分鐘數';
 
   @override
-  String reminders_lead_a11y(Object minutes) {
+  String reminders_lead_a11y(String minutes) {
     return '上課前 $minutes 分鐘';
   }
 
@@ -2905,12 +2919,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get reminder_channel_desc => '在課程開始前不久提醒您。';
 
   @override
-  String reminder_body(Object room, Object time) {
+  String reminder_body(String room, String time) {
     return '$time 開始 · $room';
   }
 
   @override
-  String reminder_body_no_room(Object time) {
+  String reminder_body_no_room(String time) {
     return '$time 開始';
   }
 
@@ -3017,7 +3031,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_error_time => '結束時間必須晚於開始時間。';
 
   @override
-  String timetable_conflict(Object subject, Object time) {
+  String timetable_conflict(String subject, String time) {
     return '與 $subject 時間重疊（$time）。';
   }
 
@@ -3034,7 +3048,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get reminders_pause => '暫停提醒';
 
   @override
-  String reminders_paused_until(Object date) {
+  String reminders_paused_until(String date) {
     return '已暫停至 $date';
   }
 
@@ -3067,7 +3081,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get common_no => '否';
 
   @override
-  String timetable_orphans(Object count) {
+  String timetable_orphans(String count) {
     return '您有 $count 項變更與更新後的課表不再相符，未予顯示。';
   }
 
@@ -3075,7 +3089,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_orphans_discard => '捨棄';
 
   @override
-  String timetable_drifted(Object count) {
+  String timetable_drifted(String count) {
     return '官方課表中您修改過的 $count 堂課已有更新，目前仍顯示您的版本。';
   }
 
@@ -3089,7 +3103,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_switch_title => '切換課表？';
 
   @override
-  String timetable_switch_body(Object count) {
+  String timetable_switch_body(String count) {
     return '此課表的修改和刪除的課程將被刪除（$count）。此操作無法復原。';
   }
 
@@ -3100,7 +3114,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_changes_title => '我的變更';
 
   @override
-  String timetable_changes_entry(Object count) {
+  String timetable_changes_entry(String count) {
     return '我的變更（$count）';
   }
 
@@ -3108,32 +3122,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_changes_empty => '您尚未做任何變更。點按課表中的課程即可修改。';
 
   @override
-  String timetable_changes_edited(Object count) {
+  String timetable_changes_edited(String count) {
     return '已修改的課程（$count）';
   }
 
   @override
-  String timetable_changes_removed(Object count) {
+  String timetable_changes_removed(String count) {
     return '已刪除的課程（$count）';
   }
 
   @override
-  String timetable_changes_added(Object count) {
+  String timetable_changes_added(String count) {
     return '您新增的課程（$count）';
   }
 
   @override
-  String timetable_changes_official_value(Object value) {
+  String timetable_changes_official_value(String value) {
     return '官方：$value';
   }
 
   @override
-  String timetable_changes_yours_value(Object value) {
+  String timetable_changes_yours_value(String value) {
     return '您的：$value';
   }
 
   @override
-  String timetable_changes_compare(Object field, Object mine, Object official) {
+  String timetable_changes_compare(String field, String mine, String official) {
     return '$field：官方 $official，您的 $mine';
   }
 
@@ -3153,7 +3167,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timetable_changes_no_room => '無教室';
 
   @override
-  String timetable_changes_action_for(Object action, Object name) {
+  String timetable_changes_action_for(String action, String name) {
     return '$action：$name';
   }
 
@@ -3186,7 +3200,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ws_exact_allow => '允許準時更新';
 
   @override
-  String timetable_keep_toggle(Object count) {
+  String timetable_keep_toggle(String count) {
     return '保留我新增的課程（$count）';
   }
 
@@ -3219,16 +3233,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   ) {
     return '$group · $semester\n修改：$changes。新增的課程：$added。';
   }
 
   @override
-  String timetable_import_confirm_blank(Object added) {
+  String timetable_import_confirm_blank(String added) {
     return '自建課表，無官方小組\n新增的課程：$added。';
   }
 
@@ -3297,4 +3311,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get place_he_and_she_coffee => 'He & She Coffee';
+
+  @override
+  String get about_feedback_prompt => '請在此描述您的問題：';
+
+  @override
+  String get timetable_level_bachelor => '學士';
+
+  @override
+  String get timetable_level_diploma => '文憑';
+
+  @override
+  String timetable_semester_label(String level, String number) {
+    return '$level，第 $number 學期';
+  }
 }
