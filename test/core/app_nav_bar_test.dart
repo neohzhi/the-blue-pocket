@@ -195,10 +195,8 @@ void main() {
         ),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, child) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: child!,
-          ),
+          builder: (context, child) =>
+              Directionality(textDirection: TextDirection.rtl, child: child!),
           home: Scaffold(
             body: const SizedBox.expand(),
             bottomNavigationBar: AppNavBar(
