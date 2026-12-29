@@ -82,7 +82,12 @@ void main() {
 
       expect(clipboard, hasLength(1));
       expect(clipboard.single, startsWith(kPrivacyPolicy.title));
-      expect(clipboard.single, contains('Last Updated: $kLegalLastUpdated'));
+      expect(
+        clipboard.single,
+        contains(
+          'Last Updated: ${formatLegalLastUpdated(kLegalLastUpdatedDate)}',
+        ),
+      );
       expect(find.text('Copied to clipboard'), findsOneWidget);
     });
 

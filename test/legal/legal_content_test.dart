@@ -21,7 +21,8 @@ void main() {
   for (final entry in documents.entries) {
     group(entry.key, () {
       final doc = entry.value;
-      final text = doc.toPlainText(lastUpdated: kLegalLastUpdated);
+      final lastUpdated = formatLegalLastUpdated(kLegalLastUpdatedDate);
+      final text = doc.toPlainText(lastUpdated: lastUpdated);
 
       test('has content in every section', () {
         expect(doc.sections, isNotEmpty);
@@ -46,7 +47,7 @@ void main() {
         final md = File('docs/legal/${entry.key}.md').readAsStringSync();
         expect(
           md,
-          contains('Last updated: $kLegalLastUpdated (version $kLegalVersion)'),
+          contains('Last updated: $lastUpdated (version $kLegalVersion)'),
           reason: 'Run: python3 tool/generate_legal_docs.py',
         );
         expect(File('docs/legal/${entry.key}.html').existsSync(), isTrue);
@@ -55,8 +56,9 @@ void main() {
   }
 
   test('the terms state the minimum age and the policy says how to reset', () {
-    final terms = kTermsOfService.toPlainText(lastUpdated: kLegalLastUpdated);
-    final privacy = kPrivacyPolicy.toPlainText(lastUpdated: kLegalLastUpdated);
+    final lastUpdated = formatLegalLastUpdated(kLegalLastUpdatedDate);
+    final terms = kTermsOfService.toPlainText(lastUpdated: lastUpdated);
+    final privacy = kPrivacyPolicy.toPlainText(lastUpdated: lastUpdated);
     expect(terms, contains('at least 13 years old'));
     expect(privacy, contains('Reset app data'));
   });

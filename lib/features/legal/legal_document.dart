@@ -28,8 +28,9 @@ class LegalDocumentScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = ref.read(l10nProvider);
 
+    final lastUpdated = formatLegalLastUpdated(kLegalLastUpdatedDate);
     await Clipboard.setData(
-      ClipboardData(text: document.toPlainText(lastUpdated: kLegalLastUpdated)),
+      ClipboardData(text: document.toPlainText(lastUpdated: lastUpdated)),
     );
     showAppSnackBar(messenger, scheme, l10n.legal_copied);
   }
@@ -105,7 +106,7 @@ class LegalDocumentScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Last Updated: $kLegalLastUpdated',
+                'Last Updated: ${formatLegalLastUpdated(kLegalLastUpdatedDate)}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

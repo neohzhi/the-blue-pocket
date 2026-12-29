@@ -1,3 +1,23 @@
+const _englishMonths = <String>[
+  '',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// Formats a legal [DateTime] in canonical English (e.g. "December 10, 2026").
+String formatLegalLastUpdated(DateTime date) =>
+    '${_englishMonths[date.month]} ${date.day}, ${date.year}';
+
 /// One numbered section of a legal document.
 class LegalSection {
   final String number;
