@@ -215,7 +215,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             Center(
               child: Text(
-                '$kAppName v${AppInfo.version}',
+                '$kAppName · ${t('about_version_label', {'version': AppInfo.version})}',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
