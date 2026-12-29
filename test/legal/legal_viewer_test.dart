@@ -6,13 +6,11 @@ import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/features/legal/legal_content.dart';
 import 'package:the_blue_pocket/features/legal/legal_document.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   group('lays out without overflow', () {
     for (final doc in [kPrivacyPolicy, kTermsOfService]) {

@@ -5,7 +5,6 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/my_changes_screen.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -111,7 +110,6 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   testWidgets('shows each change next to the official version', (tester) async {
     await _open(tester, _summary);

@@ -25,7 +25,6 @@ import 'package:the_blue_pocket/features/timetable/services/shared_timetable_cha
 import 'package:the_blue_pocket/features/transit/providers/pinned_route_provider.dart';
 import 'package:the_blue_pocket/features/transit/providers/transit_selection_provider.dart';
 import 'package:the_blue_pocket/features/transit/services/bus_widget_service.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/l10n/system_locale_observer.dart';
 import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.dart';
@@ -53,10 +52,6 @@ Future<void> bootstrap() async {
     }
     return false;
   };
-
-  // Every t() call reads these tables (assets/l10n/*.arb), so they load first.
-  // Never throws: a failure is logged and strings fall back to English / raw keys.
-  await ensureTranslationsLoaded();
 
   // A missing token is a build/config problem: show a readable screen rather
   // than a blank window in release.

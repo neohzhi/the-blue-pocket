@@ -14,7 +14,6 @@ import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart'
 import 'package:the_blue_pocket/features/timetable/timetable_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -75,7 +74,6 @@ ProviderContainer _containerOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   group('the blank choice', () {
     test('is told apart from a real group and from nothing', () {

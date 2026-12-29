@@ -116,7 +116,7 @@ void main() {
       final arb = {
         for (final l in locales)
           l: jsonDecode(
-            File('assets/l10n/app_$l.arb').readAsStringSync(),
+            File('lib/l10n/app_$l.arb').readAsStringSync(),
           ) as Map<String, dynamic>,
       };
 

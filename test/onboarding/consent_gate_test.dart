@@ -7,13 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_blue_pocket/features/consent/launch_stage.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/onboarding_flow.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   Future<void> pumpFlow(
     WidgetTester tester,

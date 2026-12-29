@@ -13,7 +13,6 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_providers
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -147,7 +146,6 @@ Future<void> _tapImport(WidgetTester tester) async {
 }
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   group('a good file', () {
     testWidgets('shows what is in it before changing anything', (tester) async {

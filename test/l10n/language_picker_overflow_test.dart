@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/features/settings/widgets/language_selector.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
@@ -15,8 +15,6 @@ final RegExp _flagEmojiPattern = RegExp(
 );
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
-
   Finder tileFor(String label) =>
       find.byWidgetPredicate((w) => w is OptionTile && w.label == label);
 
@@ -52,10 +50,7 @@ void main() {
           final sheetScrollable = find.byType(Scrollable).last;
 
           // System Default + every native endonym must be present, with no flags.
-          final systemLabel = translateKey(
-            language,
-            'settings_language_system',
-          );
+          final systemLabel = language.l10n.settings_language_system;
           expect(tileFor(systemLabel), findsOneWidget);
 
           for (final option in AppLanguage.values) {

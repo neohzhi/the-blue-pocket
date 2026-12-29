@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/features/timetable/providers/incoming_file_provider.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/incoming_file_handler.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -46,7 +45,6 @@ ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   testWidgets('handles a file that arrives while a screen covers the shell', (
     tester,

@@ -16,7 +16,6 @@ import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/navigation/map_focus_provider.dart';
@@ -43,7 +42,6 @@ class _NoShortcuts implements PortalShortcutPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   Future<ProviderContainer> loadedContainer() async {
     SharedPreferences.setMockInitialValues({

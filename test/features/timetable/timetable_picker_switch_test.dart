@@ -7,7 +7,6 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -111,7 +110,6 @@ Future<ProviderContainer> _openPreview(
 }
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   Future<void> useTimetable(WidgetTester tester) async {
     await tester.tap(find.text('Use this timetable'));

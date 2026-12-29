@@ -7,7 +7,6 @@ import 'package:the_blue_pocket/features/hub/hub_links.dart';
 import 'package:the_blue_pocket/features/hub/hub_screen.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../support/harness.dart';
 
@@ -16,7 +15,6 @@ ProviderContainer _container(WidgetTester tester, Type screen) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   testWidgets('lists every portal with a switch and move buttons', (
     tester,

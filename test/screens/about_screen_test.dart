@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/features/about/about_screen.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
@@ -16,15 +16,10 @@ Map<String, String> _decodeQuery(String query) => {
 };
 
 void main() {
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await ensureTranslationsLoaded();
-  });
-
   group('buildFeedbackEmailUri', () {
     for (final language in AppLanguage.values) {
       test('encodes localized prompt intact for ${language.name}', () {
-        final prompt = translateKey(language, 'about_feedback_prompt');
+        final prompt = language.l10n.about_feedback_prompt;
         final uri = buildFeedbackEmailUri(
           prompt: prompt,
           version: '1.2.3+4',

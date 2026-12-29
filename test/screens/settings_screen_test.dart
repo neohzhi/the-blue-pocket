@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 import 'package:the_blue_pocket/features/settings/settings_screen.dart';
 
 import '../support/harness.dart';
@@ -10,7 +9,6 @@ import '../support/harness.dart';
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await ensureTranslationsLoaded();
   });
 
   group('lays out without overflow on a small phone', () {

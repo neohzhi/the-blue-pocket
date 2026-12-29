@@ -49,7 +49,7 @@ lib/
 │   ├── timetable/         # Timetable picker, day view, next-class card, reminders
 │   ├── transit/           # Bus schedules, pinned routes, and widget sync service
 │   └── widgets_shortcuts/ # Home-screen widget setup and shortcuts guide
-├── l10n/                  # Generated AppLocalizations, AppLanguage enum, locale provider
+├── l10n/                  # ARB files (en, ms, ta, zh, zh_Hant), generated AppLocalizations, locale provider
 └── shared/                # Campus data and navigation providers
 android/app/src/
 ├── main/kotlin/com/thebluepocket/app/
@@ -65,7 +65,6 @@ ios/
 test/                      # Dart unit & widget tests (66 files)
 assets/
 ├── icons/                 # App icons (fullbleed, adaptive, monochrome, rounded)
-├── l10n/                  # ARB files (en, ms, ta, zh, zh_Hant)
 ├── pins/                  # Map category pin assets
 ├── store/                 # App Store & Play Store icon assets
 └── timetable/             # Generated timetable JSON (see "Timetable Data")

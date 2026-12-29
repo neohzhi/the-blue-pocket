@@ -7,7 +7,6 @@ import 'package:the_blue_pocket/features/timetable/providers/timetable_providers
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_screen.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -62,7 +61,6 @@ Finder get _noIcons =>
     find.descendant(of: find.byType(OptionTile), matching: find.byType(Icon));
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   group('the bar', () {
     testWidgets('has only share and more; reminders are in the menu', (

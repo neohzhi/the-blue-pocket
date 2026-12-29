@@ -73,7 +73,7 @@ void main() {
 
   test('iOS eaduan zhHant fallback matches app_zh_Hant.arb', () {
     final arb = jsonDecode(
-      File('assets/l10n/app_zh_Hant.arb').readAsStringSync(),
+      File('lib/l10n/app_zh_Hant.arb').readAsStringSync(),
     ) as Map<String, dynamic>;
     final expected = arb['hub_link_eaduan_title'] as String;
     final bundle = File('ios/BusWidget/BusWidgetBundle.swift')

@@ -4,13 +4,14 @@ import 'package:the_blue_pocket/l10n/app_localizations.dart';
 
 /// Languages the app can be shown in.
 ///
-/// Adding a language: add a value here, add `assets/l10n/app_<arbCode>.arb`
-/// (copy `app_en.arb`), and add its `lang_name_<name>` key to every ARB. Then
-/// list its language tag (`locale.toLanguageTag()`) in
+/// Adding a language: add a value here, add `lib/l10n/app_<arbCode>.arb`
+/// (copy `app_en.arb`), add its `lang_name_<name>` key to every ARB, update
+/// [localizedName] below, and run `flutter gen-l10n`. Then list its language
+/// tag (`locale.toLanguageTag()`) in
 /// `android/app/src/main/res/xml/locales_config.xml` and in `CFBundleLocalizations`
 /// in `ios/Runner/Info.plist`, so it also appears in the phone's per-app language
 /// settings; `test/l10n/os_language_declarations_test.dart` fails until you do.
-/// The loader, the pickers, Material localizations and map search all iterate
+/// The pickers, Material localizations and map search all iterate
 /// [AppLanguage.values].
 ///
 /// Values are persisted by [name], so never rename an existing one.
@@ -41,7 +42,7 @@ enum AppLanguage {
   /// variants are drawn. Chinese needs the script subtag.
   final Locale locale;
 
-  /// Suffix of this language's file: `assets/l10n/app_<arbCode>.arb`.
+  /// Suffix of this language's file: `lib/l10n/app_<arbCode>.arb`.
   final String arbCode;
 
   const AppLanguage(this.label, this.shortCode, this.locale, this.arbCode);

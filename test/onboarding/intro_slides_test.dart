@@ -4,13 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/features/onboarding/intro_slides.dart';
 import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   Widget slides({bool replay = false, List<String>? log}) => IntroSlides(
     replay: replay,

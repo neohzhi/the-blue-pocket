@@ -3,33 +3,33 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_blue_pocket/core/widgets/app_nav_bar.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
 List<AppNavItem> _items(AppLanguage language) {
-  String t(String key) => appTranslations[language]![key]!;
+  final l10n = language.l10n;
 
   return [
     AppNavItem(
       icon: Icons.map_outlined,
       selectedIcon: Icons.map,
-      label: t('nav_map'),
+      label: l10n.nav_map,
     ),
     AppNavItem(
       icon: Icons.directions_bus_outlined,
       selectedIcon: Icons.directions_bus,
-      label: t('nav_transit'),
+      label: l10n.nav_transit,
     ),
     AppNavItem(
       icon: Icons.school_outlined,
       selectedIcon: Icons.school,
-      label: t('nav_hub'),
+      label: l10n.nav_hub,
     ),
     AppNavItem(
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
-      label: t('nav_settings'),
+      label: l10n.nav_settings,
     ),
   ];
 }
@@ -49,7 +49,6 @@ NavigationDestinationLabelBehavior _labelBehavior(WidgetTester tester) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   group('lays out without overflow', () {
     for (final language in AppLanguage.values) {

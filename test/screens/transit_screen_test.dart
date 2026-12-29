@@ -6,13 +6,12 @@ import 'package:the_blue_pocket/features/transit/transit_screen.dart';
 import 'package:the_blue_pocket/features/transit/widgets/marquee_text.dart';
 import 'package:the_blue_pocket/features/transit/widgets/schedule_section.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(ensureTranslationsLoaded);
 
   group('lays out without overflow on a small phone', () {
     for (final language in AppLanguage.values) {
@@ -51,10 +50,7 @@ void main() {
   testWidgets('shows the screen title', (tester) async {
     await pumpApp(tester, const TransitScreen());
 
-    expect(
-      find.text(appTranslations[AppLanguage.en]!['transit_title']!),
-      findsOneWidget,
-    );
+    expect(find.text(AppLanguage.en.l10n.transit_title), findsOneWidget);
   });
 
   group('notice bar', () {

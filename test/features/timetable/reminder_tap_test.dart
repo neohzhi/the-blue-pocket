@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_navigation.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_screen.dart';
-import 'package:the_blue_pocket/l10n/app_translations.dart';
 
 import '../../support/harness.dart';
 
@@ -24,7 +23,6 @@ Future<void> _pumpHome(WidgetTester tester) => pumpApp(
 );
 
 void main() {
-  setUpAll(ensureTranslationsLoaded);
 
   test('each tap is a new request, so the shell acts on every one', () {
     final container = ProviderContainer();

@@ -5,20 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
 
-/// Guards assets/l10n/*.arb: every language must have exactly the English keys and
-/// the same {placeholders}, so a missing or mistyped string fails here instead of
-/// showing a raw key on a user's Home Screen.
+/// Guards lib/l10n/*.arb: every language must have exactly the English keys and
+/// the same {placeholders}, and l10n_untranslated.json must be empty.
 
-/// Every `assets/l10n/app_<code>.arb`, so adding a language needs no change here.
+/// Every `lib/l10n/app_<code>.arb`, so adding a language needs no change here.
 final _languages = [
-  for (final f in Directory('assets/l10n').listSync())
+  for (final f in Directory('lib/l10n').listSync())
     if (f is File && RegExp(r'app_[A-Za-z_]+\.arb$').hasMatch(f.path))
       RegExp(r'app_([A-Za-z_]+)\.arb$').firstMatch(f.path)!.group(1)!,
 ]..sort();
 final _placeholder = RegExp(r'\{([A-Za-z_][A-Za-z0-9_]*)\}');
 
 Map<String, String> _load(String language) {
-  final raw = File('assets/l10n/app_$language.arb').readAsStringSync();
+  final raw = File('lib/l10n/app_$language.arb').readAsStringSync();
   final json = jsonDecode(raw) as Map<String, dynamic>;
   return {
     for (final e in json.entries)
@@ -91,7 +90,7 @@ void main() {
   });
 
   test('every {placeholder} in English is declared in its metadata', () {
-    final raw = File('assets/l10n/app_en.arb').readAsStringSync();
+    final raw = File('lib/l10n/app_en.arb').readAsStringSync();
     final json = jsonDecode(raw) as Map<String, dynamic>;
     final missing = <String>[];
     for (final e in json.entries) {
@@ -112,22 +111,10 @@ void main() {
     expect(missing, isEmpty);
   });
 
-  test("every literal t('key') used in lib/ exists", () {
-    final call = RegExp(r"\bt\(\s*'([A-Za-z0-9_]+)'");
-    final missing = <String>{};
-
-    for (final file
-        in Directory('lib')
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.dart'))
-            .where((f) => !f.path.contains('l10n'))) {
-      for (final m in call.allMatches(file.readAsStringSync())) {
-        final key = m.group(1)!;
-        if (!en.containsKey(key)) missing.add('$key (${file.path})');
-      }
-    }
-
-    expect(missing, isEmpty);
+  test('l10n_untranslated.json is empty', () {
+    final untranslated =
+        jsonDecode(File('l10n_untranslated.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(untranslated, isEmpty);
   });
 }
