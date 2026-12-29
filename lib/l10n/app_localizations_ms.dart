@@ -1015,7 +1015,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get poi_sun => 'Ahad';
 
   @override
-  String get poi_desc_dine_in => 'Dine-in';
+  String get poi_desc_dine_in => 'Makan di kedai';
 
   @override
   String get poi_desc_takeaway => 'Bungkus';
@@ -1203,7 +1203,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_tomorrow => 'Esok';
 
   @override
-  String timetable_room(Object room) {
+  String timetable_room(String room) {
     return 'Bilik $room';
   }
 
@@ -1245,12 +1245,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_picker_search => 'Cari kod program';
 
   @override
-  String timetable_picker_groups_count(Object count) {
+  String timetable_picker_groups_count(String count) {
     return 'Kumpulan: $count';
   }
 
   @override
-  String timetable_picker_group_summary(Object count, Object subjects) {
+  String timetable_picker_group_summary(String count, String subjects) {
     return '$count kelas · $subjects';
   }
 
@@ -1293,7 +1293,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reminders_lead_label => 'Minit sebelum kelas';
 
   @override
-  String reminders_lead_a11y(Object minutes) {
+  String reminders_lead_a11y(String minutes) {
     return '$minutes minit sebelum kelas';
   }
 
@@ -1315,12 +1315,12 @@ class AppLocalizationsMs extends AppLocalizations {
       'Peringatan sejurus sebelum kelas anda bermula.';
 
   @override
-  String reminder_body(Object room, Object time) {
+  String reminder_body(String room, String time) {
     return 'Bermula pada $time · $room';
   }
 
   @override
-  String reminder_body_no_room(Object time) {
+  String reminder_body_no_room(String time) {
     return 'Bermula pada $time';
   }
 
@@ -1429,7 +1429,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_error_time => 'Masa tamat mesti selepas masa mula.';
 
   @override
-  String timetable_conflict(Object subject, Object time) {
+  String timetable_conflict(String subject, String time) {
     return 'Bertindih dengan $subject, $time.';
   }
 
@@ -1446,7 +1446,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reminders_pause => 'Jeda peringatan';
 
   @override
-  String reminders_paused_until(Object date) {
+  String reminders_paused_until(String date) {
     return 'Dijeda sehingga $date';
   }
 
@@ -1479,7 +1479,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get common_no => 'Tidak';
 
   @override
-  String timetable_orphans(Object count) {
+  String timetable_orphans(String count) {
     return '$count perubahan anda tidak lagi sepadan dengan jadual yang dikemas kini dan tidak dipaparkan.';
   }
 
@@ -1487,7 +1487,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_orphans_discard => 'Buang';
 
   @override
-  String timetable_drifted(Object count) {
+  String timetable_drifted(String count) {
     return 'Jadual rasmi telah berubah untuk $count kelas yang anda sunting. Versi anda masih dipaparkan.';
   }
 
@@ -1501,7 +1501,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_switch_title => 'Tukar jadual?';
 
   @override
-  String timetable_switch_body(Object count) {
+  String timetable_switch_body(String count) {
     return 'Suntingan dan kelas yang dibuang untuk jadual ini akan dipadam ($count). Tindakan ini tidak boleh dibatalkan.';
   }
 
@@ -1512,7 +1512,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_changes_title => 'Perubahan saya';
 
   @override
-  String timetable_changes_entry(Object count) {
+  String timetable_changes_entry(String count) {
     return 'Perubahan saya ($count)';
   }
 
@@ -1521,32 +1521,32 @@ class AppLocalizationsMs extends AppLocalizations {
       'Anda belum mengubah apa-apa lagi. Ketik pada kelas dalam jadual anda untuk menyuntingnya.';
 
   @override
-  String timetable_changes_edited(Object count) {
+  String timetable_changes_edited(String count) {
     return 'Kelas yang disunting ($count)';
   }
 
   @override
-  String timetable_changes_removed(Object count) {
+  String timetable_changes_removed(String count) {
     return 'Kelas yang dibuang ($count)';
   }
 
   @override
-  String timetable_changes_added(Object count) {
+  String timetable_changes_added(String count) {
     return 'Kelas yang anda tambah ($count)';
   }
 
   @override
-  String timetable_changes_official_value(Object value) {
+  String timetable_changes_official_value(String value) {
     return 'Rasmi: $value';
   }
 
   @override
-  String timetable_changes_yours_value(Object value) {
+  String timetable_changes_yours_value(String value) {
     return 'Anda: $value';
   }
 
   @override
-  String timetable_changes_compare(Object field, Object mine, Object official) {
+  String timetable_changes_compare(String field, String mine, String official) {
     return '$field: rasmi $official, anda $mine';
   }
 
@@ -1567,7 +1567,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get timetable_changes_no_room => 'Tiada bilik';
 
   @override
-  String timetable_changes_action_for(Object action, Object name) {
+  String timetable_changes_action_for(String action, String name) {
     return '$action: $name';
   }
 
@@ -1603,7 +1603,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get ws_exact_allow => 'Benarkan kemas kini tepat pada masanya';
 
   @override
-  String timetable_keep_toggle(Object count) {
+  String timetable_keep_toggle(String count) {
     return 'Kekalkan kelas yang saya tambah ($count)';
   }
 
@@ -1637,16 +1637,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   ) {
     return '$group · $semester\nPerubahan: $changes. Kelas ditambah: $added.';
   }
 
   @override
-  String timetable_import_confirm_blank(Object added) {
+  String timetable_import_confirm_blank(String added) {
     return 'Jadual sendiri, tiada kumpulan rasmi\nKelas ditambah: $added.';
   }
 
@@ -1724,4 +1724,18 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get place_he_and_she_coffee => 'He & She Coffee';
+
+  @override
+  String get about_feedback_prompt => 'Terangkan isu anda di sini:';
+
+  @override
+  String get timetable_level_bachelor => 'Ijazah Sarjana Muda';
+
+  @override
+  String get timetable_level_diploma => 'Diploma';
+
+  @override
+  String timetable_semester_label(String level, String number) {
+    return '$level, Semester $number';
+  }
 }

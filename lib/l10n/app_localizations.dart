@@ -2218,7 +2218,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Room {room}'**
-  String timetable_room(Object room);
+  String timetable_room(String room);
 
   /// Localized label for timetable no classes day.
   ///
@@ -2296,13 +2296,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Groups: {count}'**
-  String timetable_picker_groups_count(Object count);
+  String timetable_picker_groups_count(String count);
 
   /// Localized label for timetable picker group summary.
   ///
   /// In en, this message translates to:
   /// **'{count} classes · {subjects}'**
-  String timetable_picker_group_summary(Object count, Object subjects);
+  String timetable_picker_group_summary(String count, String subjects);
 
   /// Localized label for timetable picker preview.
   ///
@@ -2380,7 +2380,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{minutes} minutes before class'**
-  String reminders_lead_a11y(Object minutes);
+  String reminders_lead_a11y(String minutes);
 
   /// Localized label for reminders blocked.
   ///
@@ -2416,13 +2416,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Starts at {time} · {room}'**
-  String reminder_body(Object room, Object time);
+  String reminder_body(String room, String time);
 
   /// Localized label for reminder body no room.
   ///
   /// In en, this message translates to:
   /// **'Starts at {time}'**
-  String reminder_body_no_room(Object time);
+  String reminder_body_no_room(String time);
 
   /// Localized label for reminder refresh title.
   ///
@@ -2632,7 +2632,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Overlaps with {subject}, {time}.'**
-  String timetable_conflict(Object subject, Object time);
+  String timetable_conflict(String subject, String time);
 
   /// Localized label for timetable removed.
   ///
@@ -2662,7 +2662,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Paused through {date}'**
-  String reminders_paused_until(Object date);
+  String reminders_paused_until(String date);
 
   /// Localized label for reminders resume.
   ///
@@ -2722,7 +2722,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} of your changes no longer match the updated timetable and are not shown.'**
-  String timetable_orphans(Object count);
+  String timetable_orphans(String count);
 
   /// Localized label for timetable orphans discard.
   ///
@@ -2734,7 +2734,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The official timetable has changed for {count} of the classes you edited. Your version is still shown.'**
-  String timetable_drifted(Object count);
+  String timetable_drifted(String count);
 
   /// Localized label for timetable drifted keep.
   ///
@@ -2758,7 +2758,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your edits and removed classes for this timetable will be deleted ({count}). This can\'t be undone.'**
-  String timetable_switch_body(Object count);
+  String timetable_switch_body(String count);
 
   /// Localized label for timetable switch confirm.
   ///
@@ -2776,7 +2776,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'My changes ({count})'**
-  String timetable_changes_entry(Object count);
+  String timetable_changes_entry(String count);
 
   /// Localized label for timetable changes empty.
   ///
@@ -2788,37 +2788,37 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Edited classes ({count})'**
-  String timetable_changes_edited(Object count);
+  String timetable_changes_edited(String count);
 
   /// Localized label for timetable changes removed.
   ///
   /// In en, this message translates to:
   /// **'Removed classes ({count})'**
-  String timetable_changes_removed(Object count);
+  String timetable_changes_removed(String count);
 
   /// Localized label for timetable changes added.
   ///
   /// In en, this message translates to:
   /// **'Classes you added ({count})'**
-  String timetable_changes_added(Object count);
+  String timetable_changes_added(String count);
 
   /// Localized label for timetable changes official value.
   ///
   /// In en, this message translates to:
   /// **'Official: {value}'**
-  String timetable_changes_official_value(Object value);
+  String timetable_changes_official_value(String value);
 
   /// Localized label for timetable changes yours value.
   ///
   /// In en, this message translates to:
   /// **'Yours: {value}'**
-  String timetable_changes_yours_value(Object value);
+  String timetable_changes_yours_value(String value);
 
   /// Localized label for timetable changes compare.
   ///
   /// In en, this message translates to:
   /// **'{field}: official {official}, yours {mine}'**
-  String timetable_changes_compare(Object field, Object mine, Object official);
+  String timetable_changes_compare(String field, String mine, String official);
 
   /// Localized label for timetable changes official changed.
   ///
@@ -2854,7 +2854,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{action}: {name}'**
-  String timetable_changes_action_for(Object action, Object name);
+  String timetable_changes_action_for(String action, String name);
 
   /// Localized label for timetable note edited.
   ///
@@ -2914,7 +2914,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Keep my added classes ({count})'**
-  String timetable_keep_toggle(Object count);
+  String timetable_keep_toggle(String count);
 
   /// Localized label for timetable keep confirm.
   ///
@@ -2975,17 +2975,17 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{group} · {semester}\nChanges: {changes}. Added classes: {added}.'**
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   );
 
   /// Localized label for timetable import confirm blank.
   ///
   /// In en, this message translates to:
   /// **'Your own timetable, no official group\nAdded classes: {added}.'**
-  String timetable_import_confirm_blank(Object added);
+  String timetable_import_confirm_blank(String added);
 
   /// Localized label for timetable import replaces.
   ///
@@ -3118,6 +3118,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'He & She Coffee'**
   String get place_he_and_she_coffee;
+
+  /// Localized label for about feedback prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your issue here:'**
+  String get about_feedback_prompt;
+
+  /// Localized label for timetable level bachelor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bachelor'**
+  String get timetable_level_bachelor;
+
+  /// Localized label for timetable level diploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Diploma'**
+  String get timetable_level_diploma;
+
+  /// Localized label for timetable semester label.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}, Semester {number}'**
+  String timetable_semester_label(String level, String number);
 }
 
 class _AppLocalizationsDelegate

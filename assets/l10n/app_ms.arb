@@ -521,7 +521,7 @@
   "poi_fri": "Jumaat",
   "poi_sat": "Sabtu",
   "poi_sun": "Ahad",
-  "poi_desc_dine_in": "Dine-in",
+  "poi_desc_dine_in": "Makan di kedai",
   "poi_desc_takeaway": "Bungkus",
   "poi_desc_halal": "Halal",
   "poi_desc_aircon": "Berhawa Dingin",
@@ -756,5 +756,9 @@
   "timetable_change_desc": "Tukar kepada jadual kumpulan lain",
   "place_richiamo_coffee": "Richiamo Coffee UniMAP",
   "place_summer_cafe": "Summer Cafe",
-  "place_he_and_she_coffee": "He & She Coffee"
+  "place_he_and_she_coffee": "He & She Coffee",
+  "about_feedback_prompt": "Terangkan isu anda di sini:",
+  "timetable_level_bachelor": "Ijazah Sarjana Muda",
+  "timetable_level_diploma": "Diploma",
+  "timetable_semester_label": "{level}, Semester {number}"
 }

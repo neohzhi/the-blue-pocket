@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_tomorrow => 'Tomorrow';
 
   @override
-  String timetable_room(Object room) {
+  String timetable_room(String room) {
     return 'Room $room';
   }
 
@@ -1243,12 +1243,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_picker_search => 'Search programme code';
 
   @override
-  String timetable_picker_groups_count(Object count) {
+  String timetable_picker_groups_count(String count) {
     return 'Groups: $count';
   }
 
   @override
-  String timetable_picker_group_summary(Object count, Object subjects) {
+  String timetable_picker_group_summary(String count, String subjects) {
     return '$count classes · $subjects';
   }
 
@@ -1290,7 +1290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminders_lead_label => 'Minutes before class';
 
   @override
-  String reminders_lead_a11y(Object minutes) {
+  String reminders_lead_a11y(String minutes) {
     return '$minutes minutes before class';
   }
 
@@ -1312,12 +1312,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminders shortly before your classes start.';
 
   @override
-  String reminder_body(Object room, Object time) {
+  String reminder_body(String room, String time) {
     return 'Starts at $time · $room';
   }
 
   @override
-  String reminder_body_no_room(Object time) {
+  String reminder_body_no_room(String time) {
     return 'Starts at $time';
   }
 
@@ -1426,7 +1426,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The end time must be after the start time.';
 
   @override
-  String timetable_conflict(Object subject, Object time) {
+  String timetable_conflict(String subject, String time) {
     return 'Overlaps with $subject, $time.';
   }
 
@@ -1443,7 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminders_pause => 'Pause reminders';
 
   @override
-  String reminders_paused_until(Object date) {
+  String reminders_paused_until(String date) {
     return 'Paused through $date';
   }
 
@@ -1476,7 +1476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_no => 'No';
 
   @override
-  String timetable_orphans(Object count) {
+  String timetable_orphans(String count) {
     return '$count of your changes no longer match the updated timetable and are not shown.';
   }
 
@@ -1484,7 +1484,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_orphans_discard => 'Discard';
 
   @override
-  String timetable_drifted(Object count) {
+  String timetable_drifted(String count) {
     return 'The official timetable has changed for $count of the classes you edited. Your version is still shown.';
   }
 
@@ -1498,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_switch_title => 'Switch timetable?';
 
   @override
-  String timetable_switch_body(Object count) {
+  String timetable_switch_body(String count) {
     return 'Your edits and removed classes for this timetable will be deleted ($count). This can\'t be undone.';
   }
 
@@ -1509,7 +1509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_changes_title => 'My changes';
 
   @override
-  String timetable_changes_entry(Object count) {
+  String timetable_changes_entry(String count) {
     return 'My changes ($count)';
   }
 
@@ -1518,32 +1518,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'You haven\'t changed anything yet. Tap a class on your timetable to edit it.';
 
   @override
-  String timetable_changes_edited(Object count) {
+  String timetable_changes_edited(String count) {
     return 'Edited classes ($count)';
   }
 
   @override
-  String timetable_changes_removed(Object count) {
+  String timetable_changes_removed(String count) {
     return 'Removed classes ($count)';
   }
 
   @override
-  String timetable_changes_added(Object count) {
+  String timetable_changes_added(String count) {
     return 'Classes you added ($count)';
   }
 
   @override
-  String timetable_changes_official_value(Object value) {
+  String timetable_changes_official_value(String value) {
     return 'Official: $value';
   }
 
   @override
-  String timetable_changes_yours_value(Object value) {
+  String timetable_changes_yours_value(String value) {
     return 'Yours: $value';
   }
 
   @override
-  String timetable_changes_compare(Object field, Object mine, Object official) {
+  String timetable_changes_compare(String field, String mine, String official) {
     return '$field: official $official, yours $mine';
   }
 
@@ -1564,7 +1564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetable_changes_no_room => 'No room';
 
   @override
-  String timetable_changes_action_for(Object action, Object name) {
+  String timetable_changes_action_for(String action, String name) {
     return '$action: $name';
   }
 
@@ -1600,7 +1600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ws_exact_allow => 'Allow on-time updates';
 
   @override
-  String timetable_keep_toggle(Object count) {
+  String timetable_keep_toggle(String count) {
     return 'Keep my added classes ($count)';
   }
 
@@ -1634,16 +1634,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   ) {
     return '$group · $semester\nChanges: $changes. Added classes: $added.';
   }
 
   @override
-  String timetable_import_confirm_blank(Object added) {
+  String timetable_import_confirm_blank(String added) {
     return 'Your own timetable, no official group\nAdded classes: $added.';
   }
 
@@ -1720,4 +1720,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get place_he_and_she_coffee => 'He & She Coffee';
+
+  @override
+  String get about_feedback_prompt => 'Describe your issue here:';
+
+  @override
+  String get timetable_level_bachelor => 'Bachelor';
+
+  @override
+  String get timetable_level_diploma => 'Diploma';
+
+  @override
+  String timetable_semester_label(String level, String number) {
+    return '$level, Semester $number';
+  }
 }

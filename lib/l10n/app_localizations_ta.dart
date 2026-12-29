@@ -1211,7 +1211,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_tomorrow => 'நாளை';
 
   @override
-  String timetable_room(Object room) {
+  String timetable_room(String room) {
     return 'அறை $room';
   }
 
@@ -1254,12 +1254,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_picker_search => 'பாடத்திட்டக் குறியீட்டைத் தேடுங்கள்';
 
   @override
-  String timetable_picker_groups_count(Object count) {
+  String timetable_picker_groups_count(String count) {
     return 'குழுக்கள்: $count';
   }
 
   @override
-  String timetable_picker_group_summary(Object count, Object subjects) {
+  String timetable_picker_group_summary(String count, String subjects) {
     return '$count வகுப்புகள் · $subjects';
   }
 
@@ -1302,7 +1302,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get reminders_lead_label => 'வகுப்புக்கு முன் நிமிடங்கள்';
 
   @override
-  String reminders_lead_a11y(Object minutes) {
+  String reminders_lead_a11y(String minutes) {
     return 'வகுப்புக்கு $minutes நிமிடங்கள் முன்';
   }
 
@@ -1325,12 +1325,12 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் வகுப்புகள் தொடங்குவதற்குச் சற்று முன் நினைவூட்டல்கள்.';
 
   @override
-  String reminder_body(Object room, Object time) {
+  String reminder_body(String room, String time) {
     return '$time மணிக்குத் தொடங்கும் · $room';
   }
 
   @override
-  String reminder_body_no_room(Object time) {
+  String reminder_body_no_room(String time) {
     return '$time மணிக்குத் தொடங்கும்';
   }
 
@@ -1441,7 +1441,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'முடிவு நேரம் தொடக்க நேரத்துக்குப் பின் இருக்க வேண்டும்.';
 
   @override
-  String timetable_conflict(Object subject, Object time) {
+  String timetable_conflict(String subject, String time) {
     return '$subject உடன் நேரம் மோதுகிறது, $time.';
   }
 
@@ -1458,7 +1458,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get reminders_pause => 'நினைவூட்டல்களை இடைநிறுத்து';
 
   @override
-  String reminders_paused_until(Object date) {
+  String reminders_paused_until(String date) {
     return '$date வரை இடைநிறுத்தப்பட்டுள்ளது';
   }
 
@@ -1491,7 +1491,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get common_no => 'இல்லை';
 
   @override
-  String timetable_orphans(Object count) {
+  String timetable_orphans(String count) {
     return 'உங்கள் $count மாற்றங்கள் புதுப்பிக்கப்பட்ட கால அட்டவணையுடன் பொருந்தவில்லை, அவை காட்டப்படவில்லை.';
   }
 
@@ -1499,7 +1499,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_orphans_discard => 'நீக்கு';
 
   @override
-  String timetable_drifted(Object count) {
+  String timetable_drifted(String count) {
     return 'நீங்கள் திருத்திய $count வகுப்புகளுக்கு அதிகாரப்பூர்வ கால அட்டவணை மாறியுள்ளது. உங்கள் பதிப்பே இன்னும் காட்டப்படுகிறது.';
   }
 
@@ -1513,7 +1513,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_switch_title => 'கால அட்டவணையை மாற்றவா?';
 
   @override
-  String timetable_switch_body(Object count) {
+  String timetable_switch_body(String count) {
     return 'இந்தக் கால அட்டவணைக்கான உங்கள் திருத்தங்களும் நீக்கிய வகுப்புகளும் நீக்கப்படும் ($count). இதைத் திரும்பப் பெற முடியாது.';
   }
 
@@ -1524,7 +1524,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_changes_title => 'எனது மாற்றங்கள்';
 
   @override
-  String timetable_changes_entry(Object count) {
+  String timetable_changes_entry(String count) {
     return 'எனது மாற்றங்கள் ($count)';
   }
 
@@ -1533,32 +1533,32 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் இன்னும் எதையும் மாற்றவில்லை. திருத்த உங்கள் கால அட்டவணையில் ஒரு வகுப்பைத் தட்டவும்.';
 
   @override
-  String timetable_changes_edited(Object count) {
+  String timetable_changes_edited(String count) {
     return 'திருத்திய வகுப்புகள் ($count)';
   }
 
   @override
-  String timetable_changes_removed(Object count) {
+  String timetable_changes_removed(String count) {
     return 'நீக்கிய வகுப்புகள் ($count)';
   }
 
   @override
-  String timetable_changes_added(Object count) {
+  String timetable_changes_added(String count) {
     return 'நீங்கள் சேர்த்த வகுப்புகள் ($count)';
   }
 
   @override
-  String timetable_changes_official_value(Object value) {
+  String timetable_changes_official_value(String value) {
     return 'அதிகாரப்பூர்வம்: $value';
   }
 
   @override
-  String timetable_changes_yours_value(Object value) {
+  String timetable_changes_yours_value(String value) {
     return 'உங்களுடையது: $value';
   }
 
   @override
-  String timetable_changes_compare(Object field, Object mine, Object official) {
+  String timetable_changes_compare(String field, String mine, String official) {
     return '$field: அதிகாரப்பூர்வம் $official, உங்களுடையது $mine';
   }
 
@@ -1579,7 +1579,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get timetable_changes_no_room => 'அறை இல்லை';
 
   @override
-  String timetable_changes_action_for(Object action, Object name) {
+  String timetable_changes_action_for(String action, String name) {
     return '$action: $name';
   }
 
@@ -1615,7 +1615,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get ws_exact_allow => 'சரியான நேர புதுப்பிப்புகளை அனுமதி';
 
   @override
-  String timetable_keep_toggle(Object count) {
+  String timetable_keep_toggle(String count) {
     return 'நான் சேர்த்த வகுப்புகளை வைத்திரு ($count)';
   }
 
@@ -1650,16 +1650,16 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String timetable_import_confirm_body(
-    Object added,
-    Object changes,
-    Object group,
-    Object semester,
+    String added,
+    String changes,
+    String group,
+    String semester,
   ) {
     return '$group · $semester\nமாற்றங்கள்: $changes. சேர்த்த வகுப்புகள்: $added.';
   }
 
   @override
-  String timetable_import_confirm_blank(Object added) {
+  String timetable_import_confirm_blank(String added) {
     return 'சொந்த கால அட்டவணை, அதிகாரப்பூர்வ குழு இல்லை\nசேர்த்த வகுப்புகள்: $added.';
   }
 
@@ -1739,4 +1739,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get place_he_and_she_coffee => 'He & She Coffee';
+
+  @override
+  String get about_feedback_prompt => 'உங்கள் சிக்கலை இங்கே விவரிக்கவும்:';
+
+  @override
+  String get timetable_level_bachelor => 'இளங்கலை';
+
+  @override
+  String get timetable_level_diploma => 'டிப்ளோமா';
+
+  @override
+  String timetable_semester_label(String level, String number) {
+    return '$level, பருவம் $number';
+  }
 }

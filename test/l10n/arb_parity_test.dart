@@ -82,6 +82,27 @@ void main() {
     }
   });
 
+  test('every {placeholder} in English is declared in its metadata', () {
+    final raw = File('assets/l10n/app_en.arb').readAsStringSync();
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    final missing = <String>[];
+    for (final e in json.entries) {
+      if (e.key.startsWith('@') || e.value is! String) continue;
+      final used = _placeholders(e.value as String);
+      if (used.isEmpty) continue;
+      final meta = json['@${e.key}'];
+      final declared = meta is Map<String, dynamic> &&
+              meta['placeholders'] is Map<String, dynamic>
+          ? (meta['placeholders'] as Map<String, dynamic>).keys.toSet()
+          : <String>{};
+      final undeclared = used.difference(declared);
+      if (undeclared.isNotEmpty) {
+        missing.add('${e.key}: ${undeclared.join(', ')}');
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
   test("every literal t('key') used in lib/ exists", () {
     final call = RegExp(r"\bt\(\s*'([A-Za-z0-9_]+)'");
     final missing = <String>{};

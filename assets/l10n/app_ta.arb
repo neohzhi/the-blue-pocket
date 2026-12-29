@@ -756,5 +756,9 @@
   "timetable_change_desc": "வேறு குழுவின் கால அட்டவணைக்கு மாறவும்",
   "place_richiamo_coffee": "Richiamo Coffee UniMAP",
   "place_summer_cafe": "Summer Cafe",
-  "place_he_and_she_coffee": "He & She Coffee"
+  "place_he_and_she_coffee": "He & She Coffee",
+  "about_feedback_prompt": "உங்கள் சிக்கலை இங்கே விவரிக்கவும்:",
+  "timetable_level_bachelor": "இளங்கலை",
+  "timetable_level_diploma": "டிப்ளோமா",
+  "timetable_semester_label": "{level}, பருவம் {number}"
 }
