@@ -31,6 +31,7 @@ internal data class Presentation(
     val badgeText: String,
     val badgeTone: String,
     val updatedText: String,
+    val staleSuffix: String,
     val isStale: Boolean,
     val refreshLabel: String,
     val body: Body,

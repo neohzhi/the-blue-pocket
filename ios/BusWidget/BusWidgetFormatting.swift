@@ -16,35 +16,47 @@ struct WeeklySchedule: Decodable {
     let fridayBreakEndMin: Int
 }
 
-/// Native fallback strings, mirroring res/values, values-ms, values-zh,
-/// values-b+zh+Hant and values-ta bus_widget_strings.xml. Used when Dart has
-/// not written a snapshot yet (widget added straight from the gallery) or
-/// wrote an untranslated key. Picked from the device language, exactly like
-/// Android resource lookup, and kept in code so the extension needs no
-/// .strings resource wiring.
-enum BusWidgetStrings {
-    private enum Lang { case en, ms, zh, zhHant, ta }
+/// Shared OS-language resolver for the BusWidgetExtension target. Walks the
+/// full `Locale.preferredLanguages` list so a secondary supported language wins
+/// over falling straight back to English.
+enum WidgetLang {
+    case en, ms, zh, zhHant, ta
 
-    private static var lang: Lang {
-        let code = Locale.preferredLanguages.first ?? "en"
-        if code.hasPrefix("ms") { return .ms }
-        if code.hasPrefix("ta") { return .ta }
-        if code.hasPrefix("zh") {
-            // Traditional Chinese: explicit script, or the regions that use it.
-            let traditional = ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"].contains { code.hasPrefix($0) }
-            return traditional ? .zhHant : .zh
+    static var current: WidgetLang {
+        for code in Locale.preferredLanguages {
+            if code.hasPrefix("ms") { return .ms }
+            if code.hasPrefix("ta") { return .ta }
+            if code.hasPrefix("zh") {
+                // Traditional Chinese: explicit script, or the regions that use it.
+                let traditional = ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"].contains { code.hasPrefix($0) }
+                return traditional ? .zhHant : .zh
+            }
+            if code.hasPrefix("en") { return .en }
         }
         return .en
     }
 
-    private static func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
-        switch lang {
+    func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
+        switch self {
         case .en: return en
         case .ms: return ms
         case .zh: return zh
         case .zhHant: return zhHant
         case .ta: return ta
         }
+    }
+}
+
+/// Native fallback and gallery strings, mirroring res/values, values-ms,
+/// values-zh, values-b+zh+Hant and values-ta bus_widget_strings.xml.
+///
+/// Language policy: live and empty widget copy follows the in-app language
+/// published by Dart. These strings are used only for widget gallery metadata/
+/// previews and when Dart has not written a snapshot yet (or wrote a raw key),
+/// following the OS/per-app system language.
+enum BusWidgetStrings {
+    private static func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
+        WidgetLang.current.pick(en, ms, zh, zhHant, ta)
     }
 
     static var title: String { pick("Bus Timetable", "Jadual Bas", "巴士时刻表", "巴士時刻表", "பேருந்து அட்டவணை") }
@@ -63,6 +75,8 @@ enum BusWidgetStrings {
         pick(" · May be outdated", " · Mungkin lapuk", " · 可能已过时", " · 可能已過時", " · காலாவதியாக இருக்கலாம்")
     }
 
+    static var badgePaused: String { pick("Paused", "Dijeda", "暂停服务", "暫停服務", "இடைநிறுத்தம்") }
+    static var badgeEnded: String { pick("Ended", "Tamat", "已结束", "已結束", "முடிந்தது") }
     static var noService: String { pick("No service", "Tiada servis", "无服务", "無服務", "சேவை இல்லை") }
 
     /// The countdown when the stop is due now; the compact layouts' stand-in for "Arriving now".
@@ -84,6 +98,33 @@ enum BusWidgetStrings {
 
     static var refreshDescription: String {
         pick("Refresh bus schedule", "Muat semula jadual bas", "刷新巴士时刻表", "重新整理巴士時刻表", "பேருந்து அட்டவணையைப் புதுப்பி")
+    }
+
+    // Widget gallery preview samples (mirroring res/values*/bus_widget_strings.xml).
+    static var previewRoute: String { pick("Route B", "Laluan B", "B 路线", "B 路線", "வழித்தடம் B") }
+    static var previewBadge: String { pick("Current Bus", "Bas Sekarang", "当前班车", "目前班車", "தற்போதைய பேருந்து") }
+    static var previewCaption: String { pick("Next Stop", "Perhentian Seterusnya", "下一站", "下一站", "அடுத்த நிறுத்தம்") }
+    static var previewStop: String { "PTSFP Library" }
+    static var previewEta: String {
+        pick(
+            "5:20 PM · Arriving in 4 min",
+            "5:20 PM · Tiba dalam 4 min",
+            "5:20 PM · 4 分钟后到站",
+            "5:20 PM · 4 分鐘後到站",
+            "5:20 PM · 4 நிமிடத்தில் வருகிறது"
+        )
+    }
+    static var previewShortEta: String { pick("4 min", "4 min", "4 分钟", "4 分鐘", "4 நிமி") }
+    static var previewRowLectureHall: String {
+        pick("Lecture Hall (DK)", "Dewan Kuliah (DK)", "讲堂 (DK)", "講堂 (DK)", "விரிவுரை மண்டபம் (DK)")
+    }
+    static var previewRowMainGate: String { pick("Main Gate", "Pintu Utama", "主校门", "主校門", "முதன்மை வாயில்") }
+    static var previewRowStudentCentre: String {
+        pick("Student Centre", "Pusat Pelajar", "学生活动中心", "學生活動中心", "மாணவர் மையம்")
+    }
+    static var previewBusLabel: String { pick("Next Bus", "Bas Seterusnya", "下一班车", "下一班車", "அடுத்த பேருந்து") }
+    static var previewUpdated: String {
+        pick("Updated 5:16 PM", "Dikemas kini 5:16 PM", "更新于 5:16 PM", "更新於 5:16 PM", "புதுப்பிக்கப்பட்டது: 5:16 PM")
     }
 }
 

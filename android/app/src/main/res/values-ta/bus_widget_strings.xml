@@ -5,6 +5,8 @@
     <string name="bus_widget_refresh_description">பேருந்து அட்டவணையைப் புதுப்பி</string>
     <string name="bus_widget_stale_suffix"> · காலாவதியாக இருக்கலாம்</string>
 
+    <string name="bus_widget_badge_paused">இடைநிறுத்தம்</string>
+    <string name="bus_widget_badge_ended">முடிந்தது</string>
     <string name="bus_widget_badge_no_service">சேவை இல்லை</string>
     <string name="bus_widget_now_short">இப்போது</string>
     <string name="bus_widget_empty_title">எந்த வழித்தடமும் இணைக்கப்படவில்லை</string>

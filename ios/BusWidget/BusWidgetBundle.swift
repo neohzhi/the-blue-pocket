@@ -77,29 +77,8 @@ struct PortalQuickLink: Identifiable {
 }
 
 enum PortalLinksStrings {
-    private enum Lang { case en, ms, zh, zhHant, ta }
-
-    /// Same detection as `BusWidgetStrings.lang` (BusWidgetFormatting.swift): keep the two in sync.
-    private static var lang: Lang {
-        let code = Locale.preferredLanguages.first ?? "en"
-        if code.hasPrefix("ms") { return .ms }
-        if code.hasPrefix("ta") { return .ta }
-        if code.hasPrefix("zh") {
-            // Traditional Chinese: explicit script, or the regions that use it.
-            let traditional = ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"].contains { code.hasPrefix($0) }
-            return traditional ? .zhHant : .zh
-        }
-        return .en
-    }
-
     private static func pick(_ en: String, _ ms: String, _ zh: String, _ zhHant: String, _ ta: String) -> String {
-        switch lang {
-        case .en: return en
-        case .ms: return ms
-        case .zh: return zh
-        case .zhHant: return zhHant
-        case .ta: return ta
-        }
+        WidgetLang.current.pick(en, ms, zh, zhHant, ta)
     }
 
     static var title: String { pick("Quick Links", "Pautan Pantas", "快捷链接", "快速連結", "விரைவு இணைப்புகள்") }

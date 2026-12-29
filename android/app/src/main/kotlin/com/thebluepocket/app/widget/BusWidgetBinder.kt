@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import com.thebluepocket.app.R
 import com.thebluepocket.app.widget.BusWidgetFormat.looksLikeRawKey
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import java.util.Locale
 
 /** Draws one [Presentation] into the layout that fits the widget's size. */
 internal object BusWidgetBinder {
@@ -71,7 +72,7 @@ internal object BusWidgetBinder {
                 views.setViewVisibility(R.id.stops_section, View.VISIBLE)
                 views.setViewVisibility(R.id.eta_row, View.VISIBLE)
                 views.setViewVisibility(R.id.eta_line, View.VISIBLE)
-                views.setTextViewText(R.id.eta_stop_caption, body.caption.uppercase())
+                views.setTextViewText(R.id.eta_stop_caption, body.caption.uppercase(Locale.ROOT))
                 views.setViewVisibility(R.id.eta_stop_caption, if (body.caption.isEmpty()) View.GONE else View.VISIBLE)
                 views.setTextViewText(R.id.eta_stop_name, body.stopName)
                 views.setTextViewText(R.id.eta_line, body.etaLine)
@@ -103,9 +104,9 @@ internal object BusWidgetBinder {
         val longTitle: Boolean,
     )
 
-    private fun compactText(context: Context, p: Presentation): CompactText {
+    private fun compactText(p: Presentation): CompactText {
         // "May be outdated" without the leading separator, for the one line a compact layout has.
-        val stale = context.getString(R.string.bus_widget_stale_suffix).trim().removePrefix("·").trim()
+        val stale = p.staleSuffix.trim().removePrefix("·").trim()
         return when (val body = p.body) {
             is Body.Live -> CompactText(
                 title = body.stopName,
@@ -131,7 +132,7 @@ internal object BusWidgetBinder {
         fontScale: Float,
         launch: PendingIntent,
     ): RemoteViews {
-        val c = compactText(context, p)
+        val c = compactText(p)
         val valueSp = if (c.longTitle) STRIP_BADGE_SP else 18f
         val plan = BusWidgetSizeSelector.stripPlan(widthDp, heightDp, fontScale, c.title, c.subtitle, c.value, valueSp)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_strip)
@@ -158,7 +159,7 @@ internal object BusWidgetBinder {
         fontScale: Float,
         launch: PendingIntent,
     ): RemoteViews {
-        val c = compactText(context, p)
+        val c = compactText(p)
         val plan = BusWidgetSizeSelector.tilePlan(heightDp, fontScale)
         val views = RemoteViews(context.packageName, R.layout.bus_widget_tile)
         views.setViewVisibility(R.id.compact_header, if (plan.showHeader && p.routeName.isNotEmpty()) View.VISIBLE else View.GONE)
@@ -252,7 +253,7 @@ internal object BusWidgetBinder {
         views.setViewVisibility(R.id.bus_row, View.VISIBLE)
         views.setInt(R.id.bus_row, "setBackgroundResource", background)
         views.setInt(R.id.bus_row_icon, "setColorFilter", fg)
-        views.setTextViewText(R.id.bus_row_label, row.label.uppercase())
+        views.setTextViewText(R.id.bus_row_label, row.label.uppercase(Locale.ROOT))
         views.setTextViewText(R.id.bus_row_time, row.time)
         views.setTextColor(R.id.bus_row_label, fg)
         views.setTextColor(R.id.bus_row_time, fg)
