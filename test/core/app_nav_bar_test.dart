@@ -138,26 +138,97 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
+    try {
+      // 320 wide gives each tab ~70; "Student Hub" never fits that.
+      await pumpApp(tester, _bar(AppLanguage.en), textScale: 2.0);
 
-    // 320 wide gives each tab ~70; "Student Hub" never fits that.
-    await pumpApp(tester, _bar(AppLanguage.en), textScale: 2.0);
-
-    expect(
-      _labelBehavior(tester),
-      NavigationDestinationLabelBehavior.alwaysHide,
-    );
-
-    for (final label in ['Campus Map', 'Transit', 'Student Hub', 'Settings']) {
       expect(
-        find.byWidgetPredicate(
-          (w) => w is NavigationDestination && w.tooltip == label,
-        ),
-        findsOneWidget,
+        _labelBehavior(tester),
+        NavigationDestinationLabelBehavior.alwaysHide,
       );
-      expect(find.bySemanticsLabel(RegExp(label)), findsWidgets);
+
+      final labels = ['Campus Map', 'Transit', 'Student Hub', 'Settings'];
+      final destinations = find.byType(NavigationDestination);
+      expect(destinations, findsNWidgets(labels.length));
+
+      for (var i = 0; i < labels.length; i++) {
+        final label = labels[i];
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is NavigationDestination && w.tooltip == label,
+          ),
+          findsOneWidget,
+        );
+
+        // NavigationBar already retains label semantics via FadeTransition;
+        // verify the accessible name is present once and not duplicated.
+        final node = tester.getSemantics(destinations.at(i));
+        expect(node.label, '$label\nTab ${i + 1} of 4');
+
+        // Minimum 48x48dp touch target preserved in icon-only mode.
+        final rect = tester.getRect(destinations.at(i));
+        expect(rect.width, greaterThanOrEqualTo(48));
+        expect(rect.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
     }
+  });
+
+  testWidgets('handles RTL, bold text, and bottom SafeArea inset cleanly', (
+    tester,
+  ) async {
+    int? selected;
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(360, 780),
+          textScaler: TextScaler.linear(2.0),
+          boldText: true,
+          padding: EdgeInsets.only(top: 44, bottom: 34),
+          viewPadding: EdgeInsets.only(top: 44, bottom: 34),
+        ),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          builder: (context, child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child!,
+          ),
+          home: Scaffold(
+            body: const SizedBox.expand(),
+            bottomNavigationBar: AppNavBar(
+              items: _items(AppLanguage.en),
+              currentIndex: 0,
+              onSelected: (i) => selected = i,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     expect(tester.takeException(), isNull);
-    semantics.dispose();
+
+    final barRect = tester.getRect(find.byType(AppNavBar));
+    final destinations = find.byType(NavigationDestination);
+    final firstRect = tester.getRect(destinations.at(0));
+    final lastRect = tester.getRect(destinations.at(3));
+
+    // RTL places the first destination on the right and the last on the left.
+    expect(firstRect.left, greaterThan(lastRect.left));
+    // Bottom gesture-bar inset (34dp) plus floating margin keeps tabs clear.
+    expect(barRect.bottom - firstRect.bottom, greaterThanOrEqualTo(34));
+    // Top status-bar padding (44dp) must not be added inside the bottom bar.
+    expect(firstRect.top - barRect.top, lessThan(20));
+
+    await tester.tap(destinations.at(2));
+    await tester.pump();
+    expect(selected, 2);
   });
 
   testWidgets('every tab stays tappable in icon-only mode', (tester) async {

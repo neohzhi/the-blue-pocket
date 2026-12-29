@@ -180,6 +180,7 @@ class _AppNavBarState extends State<AppNavBar> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SafeArea(
+      top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: GlassCard(
@@ -259,11 +260,9 @@ class _AppNavBarState extends State<AppNavBar> {
                         for (final item in widget.items)
                           NavigationDestination(
                             tooltip: item.label,
-                            icon: _icon(item, item.icon, showLabels),
-                            selectedIcon: _icon(
-                              item,
+                            icon: Icon(item.icon),
+                            selectedIcon: Icon(
                               item.selectedIcon,
-                              showLabels,
                               color: scheme.primaryText,
                             ),
                             label: item.label,
@@ -278,16 +277,5 @@ class _AppNavBarState extends State<AppNavBar> {
         ),
       ),
     );
-  }
-
-  /// With the visible label gone, the icon carries the screen-reader name.
-  Widget _icon(
-    AppNavItem item,
-    IconData data,
-    bool showLabels, {
-    Color? color,
-  }) {
-    final icon = Icon(data, color: color);
-    return showLabels ? icon : Semantics(label: item.label, child: icon);
   }
 }
