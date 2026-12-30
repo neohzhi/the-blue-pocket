@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -243,16 +245,36 @@ void main() {
           .setMockMethodCallHandler(homeWidgetChannel, null);
     });
 
-    test('refreshFromStorage clears with empty strings when no route and no/corrupt language', () async {
-      SharedPreferences.setMockInitialValues({});
-      await BusWidgetService.refreshFromStorage();
-      expect(widgetStore[BusWidgetService.kHasPin], 'false');
-      expect(widgetStore[BusWidgetService.kEmptyTitle], '');
-      expect(widgetStore[BusWidgetService.kEmptyBody], '');
+    test('unpinned refresh without a saved choice follows the phone', () async {
+      final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+      addTearDown(dispatcher.clearLocalesTestValue);
+      dispatcher.localesTestValue = const [Locale('ms', 'MY')];
 
-      SharedPreferences.setMockInitialValues({
-        BusWidgetService.prefsLanguageKey: 'not_a_language',
-      });
+      for (final saved in <Map<String, Object>>[
+        {},
+        {BusWidgetService.prefsLanguageKey: 'not_a_language'},
+      ]) {
+        widgetStore.clear();
+        SharedPreferences.setMockInitialValues(saved);
+        await BusWidgetService.refreshFromStorage();
+        expect(widgetStore[BusWidgetService.kHasPin], 'false');
+        expect(
+          widgetStore[BusWidgetService.kEmptyTitle],
+          AppLanguage.ms.l10n.widget_empty_title,
+        );
+        expect(
+          widgetStore[BusWidgetService.kEmptyBody],
+          AppLanguage.ms.l10n.widget_empty_body,
+        );
+      }
+    });
+
+    test('unsupported phone language leaves the native fallback', () async {
+      final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+      addTearDown(dispatcher.clearLocalesTestValue);
+      dispatcher.localesTestValue = const [Locale('fr', 'FR')];
+      SharedPreferences.setMockInitialValues({});
+
       await BusWidgetService.refreshFromStorage();
       expect(widgetStore[BusWidgetService.kEmptyTitle], '');
       expect(widgetStore[BusWidgetService.kEmptyBody], '');

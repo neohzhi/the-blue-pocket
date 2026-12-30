@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -530,9 +529,8 @@ class BusWidgetService {
   }
 
   static Future<void> _clear({AppLocalizations? l10n}) async {
-    // When no localizations are supplied (e.g. resetAppData or no saved
-    // language), write empty strings so Android and iOS fall back to
-    // OS-localized empty-state copy.
+    // Without localizations (app-data reset, or a phone language the app lacks)
+    // empty strings make Android and iOS use their OS-localized empty state.
     final emptyTitle = l10n?.widget_empty_title ?? '';
     final emptyBody = l10n?.widget_empty_body ?? '';
 
@@ -586,9 +584,13 @@ class BusWidgetService {
     // disk so the pin written by the app isolate is what gets rendered.
     await prefs.reload();
 
-    final savedLanguage = AppLanguage.tryParseStorageTag(
-      prefs.get(prefsLanguageKey),
-    );
+    // The saved choice, else System Default resolved from the phone. Null only
+    // when the phone uses no language the app supports.
+    final language =
+        AppLanguage.tryParseStorageTag(prefs.get(prefsLanguageKey)) ??
+        AppLanguage.tryFromLocales(
+          WidgetsBinding.instance.platformDispatcher.locales,
+        );
 
     final routeId = prefs.getString(prefsRouteIdKey);
 
@@ -597,17 +599,16 @@ class BusWidgetService {
         : allRoutes.where((r) => r.id == routeId).firstOrNull;
 
     if (route == null) {
-      await _enqueue(() => _clear(l10n: savedLanguage?.l10n));
+      await _enqueue(() => _clear(l10n: language?.l10n));
       return;
     }
 
-    final language =
-        savedLanguage ??
-        AppLanguage.fromLocales(PlatformDispatcher.instance.locales);
-
     await _enqueue(
-      () =>
-          _pushSnapshot(route: route, now: DateTime.now(), l10n: language.l10n),
+      () => _pushSnapshot(
+        route: route,
+        now: DateTime.now(),
+        l10n: (language ?? AppLanguage.en).l10n,
+      ),
     );
   }
 }
