@@ -112,6 +112,8 @@ If you continue to use The Blue Pocket after updated Terms have been made availa
 
 These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
+Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.
+
 ## 12. Contact Information
 
 If you have questions, concerns, or feedback regarding these Terms of Service or the operation of The Blue Pocket, please contact us at:

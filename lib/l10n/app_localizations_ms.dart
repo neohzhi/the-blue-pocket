@@ -2240,6 +2240,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get terms_s11_title => 'Undang-Undang yang Mentadbir';
 
   @override
+  String get terms_s11_l2 =>
+      'Terjemahan Terma ini dan Dasar Privasi disediakan untuk kemudahan. Jika terjemahan berbeza daripada versi bahasa Inggeris, versi bahasa Inggeris terpakai, melainkan undang-undang di tempat anda tinggal menetapkan sebaliknya.';
+
+  @override
+  String get common_loading => 'Memuatkan';
+
+  @override
   String get terms_s11_l1 =>
       'Terma ini ditadbir oleh undang-undang Malaysia, kecuali apabila undang-undang perlindungan pengguna mandatori di negara anda sendiri mengatasi perkara ini dan memberi anda hak tambahan.';
 

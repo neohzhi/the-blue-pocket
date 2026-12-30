@@ -2968,6 +2968,14 @@
   "@terms_s11_title": {
     "description": "Localized legal copy for terms_s11_title"
   },
+  "terms_s11_l2": "Translations of these Terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.",
+  "@terms_s11_l2": {
+    "description": "Terms: which language version applies"
+  },
+  "common_loading": "Loading",
+  "@common_loading": {
+    "description": "Spoken label for a loading spinner"
+  },
   "terms_s11_l1": "These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.",
   "@terms_s11_l1": {
     "description": "Localized legal copy for terms_s11_l1"

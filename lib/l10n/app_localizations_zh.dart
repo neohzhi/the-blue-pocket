@@ -2130,6 +2130,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_s11_title => '适用法律';
 
   @override
+  String get terms_s11_l2 =>
+      '本条款及隐私政策的译文仅为方便阅读而提供。若译文与英文版本不一致，以英文版本为准，但您居住地法律另有规定的除外。';
+
+  @override
+  String get common_loading => '加载中';
+
+  @override
   String get terms_s11_l1 =>
       '本条款受马来西亚法律管辖，但您所在国家/地区的强制性消费者保护法律优先适用并赋予您额外权利的情况除外。';
 
@@ -4273,6 +4280,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get terms_s11_title => '準據法';
+
+  @override
+  String get terms_s11_l2 =>
+      '本條款及隱私權政策的譯文僅為方便閱讀而提供。若譯文與英文版本不一致，以英文版本為準，但您居住地法律另有規定者除外。';
+
+  @override
+  String get common_loading => '載入中';
 
   @override
   String get terms_s11_l1 =>

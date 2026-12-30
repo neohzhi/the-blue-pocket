@@ -888,6 +888,8 @@
   "terms_s10_l3": "Jika Terma berubah dengan cara yang penting, aplikasi akan meminta anda menerima versi baharu sebelum anda meneruskan, dan ia menyimpan rekod versi yang anda terima.",
   "terms_s10_l4": "Jika anda terus menggunakan {appName} selepas Terma yang dikemas kini disediakan, penggunaan aplikasi anda akan tertakluk kepada Terma yang dikemas kini, setakat yang dibenarkan oleh undang-undang yang terpakai.",
   "terms_s11_title": "Undang-Undang yang Mentadbir",
+  "terms_s11_l2": "Terjemahan Terma ini dan Dasar Privasi disediakan untuk kemudahan. Jika terjemahan berbeza daripada versi bahasa Inggeris, versi bahasa Inggeris terpakai, melainkan undang-undang di tempat anda tinggal menetapkan sebaliknya.",
+  "common_loading": "Memuatkan",
   "terms_s11_l1": "Terma ini ditadbir oleh undang-undang Malaysia, kecuali apabila undang-undang perlindungan pengguna mandatori di negara anda sendiri mengatasi perkara ini dan memberi anda hak tambahan.",
   "terms_s12_title": "Maklumat Hubungan",
   "terms_s12_l1": "Jika anda mempunyai soalan, kebimbangan, atau maklum balas mengenai Terma Perkhidmatan ini atau operasi {appName}, sila hubungi kami di:",

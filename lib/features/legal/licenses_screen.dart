@@ -90,31 +90,47 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
         child: FutureBuilder<GroupedLicenses>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
+            // A retry keeps the previous error until the new load ends, so
+            // the connection state is checked first.
+            if (snapshot.connectionState != ConnectionState.done) {
               return Center(
-                child: Padding(
+                child: Semantics(
+                  liveRegion: true,
+                  child: CircularProgressIndicator(
+                    semanticsLabel: l10n.common_loading,
+                  ),
+                ),
+              );
+            }
+            final data = snapshot.data;
+            if (snapshot.hasError ||
+                data == null ||
+                (data.byPackage.isEmpty && data.other.isEmpty)) {
+              return Center(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        l10n.hub_err_open(l10n.legal_licenses),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.hub_err_open(l10n.legal_licenses),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () => setState(() => _future = _load()),
+                        onPressed: () => setState(() {
+                          _future = _load();
+                        }),
                         child: Text(l10n.common_retry),
                       ),
                     ],
                   ),
                 ),
               );
-            }
-            final data = snapshot.data;
-            if (data == null) {
-              return const Center(child: CircularProgressIndicator());
             }
             final rows = <(String, List<LicenseEntry>)>[
               for (final e in data.byPackage.entries) (e.key, e.value),
