@@ -1,8 +1,8 @@
 # Terms of Service for The Blue Pocket
 
-Last updated: December 10, 2026 (version 1)
+Last updated: December 30, 2026 (version 1)
 
-Welcome to The Blue Pocket. Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using The Blue Pocket, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
+Welcome to The Blue Pocket. The Blue Pocket is published by Neoh Kai Zhi, an individual developer ("we", "us", or "our"). Please read these Terms of Service ("Terms") carefully before using the application. By downloading, accessing, or using The Blue Pocket, you acknowledge that you have read and understood these Terms. If you do not agree with these Terms, please do not use the application.
 
 ## 1. General Information & Unofficial Status
 
@@ -14,7 +14,7 @@ The Blue Pocket is an independent, student-developed mobile application designed
 
 ## 2. License and Permitted Use
 
-Unless a separate open-source license is provided for specific portions of the app or its source code, the compiled application and its original content remain the property of the developer to the extent permitted by applicable law.
+Unless a separate open-source license is provided for specific portions of the app or its source code, the compiled application and its original content remain our property to the extent permitted by applicable law.
 
 Subject to these Terms, you are granted a limited, non-exclusive, non-transferable, and revocable license to download and use The Blue Pocket for personal, non-commercial informational purposes on your personal device.
 
@@ -46,7 +46,7 @@ The Blue Pocket relies on certain third-party services and external websites to 
 - **Mapbox:** The interactive map uses Mapbox mapping services and SDK technology. Mapbox services are provided by Mapbox and are subject to Mapbox's own terms, policies, and service availability. The Mapbox attribution displayed within the app is provided as required by the applicable Mapbox terms.
 - **External UniMAP Portals & Social Pages:** The Student Hub provides shortcuts to external UniMAP websites and portals, including services such as e-Learning, the OSI Portal, and the Library Catalog, and links to UniMAP's pages on Facebook, Instagram, and TikTok. When you open an external website, you are interacting with that website directly and are subject to its own terms, policies, and practices.
 - **Google Maps / Apple Maps:** If you choose to open a place in your maps app, The Blue Pocket opens Google Maps (on Android) or Apple Maps (on iOS) or your web browser with that place as the destination. Those services are provided by their operators and are subject to their own terms and privacy policies.
-- **Third-Party Availability:** The developer does not control and cannot guarantee the availability, accuracy, security, performance, or continued operation of third-party services or external websites.
+- **Third-Party Availability:** We do not control and cannot guarantee the availability, accuracy, security, performance, or continued operation of third-party services or external websites.
 - **Third-Party Terms:** Your use of third-party services may be subject to additional terms and policies imposed by those service providers.
 
 ## 5. Location Features
@@ -61,7 +61,7 @@ You may disable location access through your device's system permission settings
 
 Emergency telephone numbers and contact shortcuts shown within the app, including UniMAP-related contacts and 999, are provided for convenience and general reference.
 
-- The developer does not guarantee that a call placed through an in-app shortcut will connect successfully, reach the intended recipient, or be answered immediately.
+- We do not guarantee that a call placed through an in-app shortcut will connect successfully, reach the intended recipient, or be answered immediately.
 - Telephone numbers and emergency contact information may change. Users should verify important contact information through appropriate official sources where possible.
 - In a life-threatening emergency in Malaysia, call **999** directly using your phone's native emergency or phone dialer.
 
@@ -69,7 +69,7 @@ Emergency telephone numbers and contact shortcuts shown within the app, includin
 
 The Blue Pocket is provided on an **"AS IS"** and **"AS AVAILABLE"** basis, to the maximum extent permitted by applicable law.
 
-The developer does not guarantee that:
+We do not guarantee that:
 
 - The application will meet your specific requirements or expectations.
 - The application will always be available, uninterrupted, secure, timely, or error-free.
@@ -79,24 +79,24 @@ The developer does not guarantee that:
 
 ## 8. Limitation of Liability
 
-To the maximum extent permitted by applicable law, the developer of The Blue Pocket will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application or information provided through it.
+To the maximum extent permitted by applicable law, we will not be responsible for losses or damages arising from or related to your use of, or inability to use, the application or information provided through it.
 
 This includes, to the extent permitted by law, losses or consequences arising from:
 
 - Reliance on transit schedules, estimated travel times, map locations, facility information, or other informational content.
 - Missed transport, late arrivals, missed lectures, examinations, appointments, deadlines, or other activities resulting from inaccurate, incomplete, or outdated information.
 - Unavailability, errors, outages, security incidents, or changes affecting third-party websites or services.
-- Device, network, operating system, or connectivity problems outside the developer's control.
+- Device, network, operating system, or connectivity problems outside our control.
 
 Nothing in these Terms is intended to exclude or limit any liability or legal right that cannot lawfully be excluded or limited under applicable law.
 
 ## 9. App Modifications & Discontinuation
 
-The developer may modify, update, suspend, restrict, or discontinue any feature, screen, content, or functionality of The Blue Pocket at any time.
+We may modify, update, suspend, restrict, or discontinue any feature, screen, content, or functionality of The Blue Pocket at any time.
 
 Changes may be made without prior notice when reasonably necessary, including for maintenance, security, technical requirements, third-party service changes, or legal requirements.
 
-The developer is not obligated to maintain any particular feature or functionality indefinitely.
+We are not obligated to maintain any particular feature or functionality indefinitely.
 
 ## 10. Changes to These Terms
 
@@ -110,13 +110,11 @@ If you continue to use The Blue Pocket after updated Terms have been made availa
 
 ## 11. Governing Law
 
-These Terms shall be governed by and construed in accordance with the laws of **Malaysia**, without regard to its conflict of law principles.
-
-Any rights or obligations that cannot legally be excluded or limited under Malaysian law will remain unaffected by these Terms.
+These Terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
 ## 12. Contact Information
 
-If you have questions, concerns, or feedback regarding these Terms of Service or the operation of The Blue Pocket, please contact the developer at:
+If you have questions, concerns, or feedback regarding these Terms of Service or the operation of The Blue Pocket, please contact us at:
 
 - **Publisher:** Neoh Kai Zhi (individual developer)
-- **Developer Email:** neohkaizhi.dev@gmail.com
+- **Email:** neohkaizhi.dev@gmail.com

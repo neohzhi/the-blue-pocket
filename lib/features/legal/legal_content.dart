@@ -17,16 +17,16 @@ import 'package:the_blue_pocket/features/legal/legal_model.dart';
 /// provider follows it.
 const int kLegalVersion = 1;
 
-final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 10);
+final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 30);
 
 const LegalDocument kPrivacyPolicy = LegalDocument(
   title: 'Privacy Policy for $kAppName',
   intro:
-      '$kAppName ("we", "our", or "the app") is an independent, '
+      '$kAppName (the "app") is an independent, '
       'unofficial campus companion application designed for '
       'Universiti Malaysia Perlis (UniMAP) students, staff, and '
       'campus visitors. It is published by Neoh Kai Zhi, an individual '
-      'developer. This Privacy Policy explains what information '
+      'developer ("we", "us", or "our"). This Privacy Policy explains what information '
       'the app processes, why it is processed, and how it is handled. '
       'We follow a minimal-data approach and are committed to '
       'transparency about the information processed by the app and '
@@ -64,9 +64,9 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'your device\'s precise location directly in order to render '
             'that marker. This location is processed on your device for '
             'this display purpose and is not transmitted to any '
-            'developer-operated server.',
+            'server we operate.',
 
-        '• **Storage:** The developer does not operate a backend or central '
+        '• **Storage:** We do not operate a backend or central '
             'database that receives or stores your device location.',
 
         '• **Third-party map services (telemetry):** Separately from '
@@ -78,8 +78,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'Mapbox describes some of this data as anonymized or '
             'de-identified, but we cannot independently verify how '
             'Mapbox collects or handles it; please see Mapbox\'s own '
-            'privacy policy. The developer does not independently '
-            'transmit your location to a developer-operated server for '
+            'privacy policy. We do not independently '
+            'transmit your location to any server we operate for '
             'tracking or profiling.',
       ],
     ),
@@ -100,7 +100,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
         '• **Storage:** These preferences are stored locally on '
             'your device so that the app can remember your choices '
             'between launches. The app does not transmit these '
-            'preferences to a server operated by the developer.',
+            'preferences to a server we operate.',
       ],
     ),
 
@@ -221,8 +221,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'related services used by the app.',
         '• **Data protection:** Cross-border processing by Mapbox is subject '
             'to Mapbox\'s applicable privacy practices, terms, and data '
-            'protection commitments. The developer does not independently '
-            'transfer your location data to a developer-operated server.',
+            'protection commitments. We do not independently '
+            'transfer your location data to any server we operate.',
         '• **Your choices:** You control the app\'s access to your '
             'device location through your device\'s system permission '
             'settings. Turning location off stops the app from using '
@@ -269,8 +269,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
         'The app does not maintain a centralized database of user '
             'accounts or user profiles. Most app preferences and '
             'functional data are therefore stored locally on your '
-            'device rather than in a database operated by the '
-            'developer.',
+            'device rather than in a database we operate.',
 
         'We nevertheless recommend protecting your device with '
             'appropriate security measures, such as a passcode, '
@@ -284,7 +283,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       number: '5',
       title: 'Your Choices & Clearing Your Data',
       lines: [
-        'Because the developer does not maintain a central user '
+        'Because we do not maintain a central user '
             'account or database containing your personal profile, '
             'there is generally no server-side account data to '
             'request deletion of. The data the app stores is on your '
@@ -309,7 +308,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
             'locally stored data from your device.',
 
         'Information that Mapbox receives while you use the map is '
-            'held by Mapbox, not by the developer, so these steps '
+            'held by Mapbox, not by us, so these steps '
             'cannot delete it; please see Mapbox\'s own privacy '
             'policy for your options.',
 
@@ -362,7 +361,7 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
       lines: [
         'If you have any questions, concerns, or feedback regarding '
             'this Privacy Policy or the app\'s privacy practices, '
-            'please contact the developer at:',
+            'please contact us at:',
 
         '• **Publisher:** Neoh Kai Zhi (individual developer)',
 
@@ -375,7 +374,8 @@ const LegalDocument kPrivacyPolicy = LegalDocument(
 const LegalDocument kTermsOfService = LegalDocument(
   title: 'Terms of Service for $kAppName',
   intro:
-      'Welcome to $kAppName. Please read these Terms of Service '
+      'Welcome to $kAppName. $kAppName is published by Neoh Kai Zhi, an '
+      'individual developer ("we", "us", or "our"). Please read these Terms of Service '
       '("Terms") carefully before using the application. By '
       'downloading, accessing, or using $kAppName, you acknowledge '
       'that you have read and understood these Terms. If you do not '
@@ -415,7 +415,7 @@ const LegalDocument kTermsOfService = LegalDocument(
         'Unless a separate open-source license is provided for '
             'specific portions of the app or its source code, the '
             'compiled application and its original content remain '
-            'the property of the developer to the extent permitted '
+            'our property to the extent permitted '
             'by applicable law.',
 
         'Subject to these Terms, you are granted a limited, '
@@ -531,7 +531,7 @@ const LegalDocument kTermsOfService = LegalDocument(
             'provided by their operators and are subject to their own '
             'terms and privacy policies.',
 
-        '• **Third-Party Availability:** The developer does not '
+        '• **Third-Party Availability:** We do not '
             'control and cannot guarantee the availability, accuracy, '
             'security, performance, or continued operation of '
             'third-party services or external websites.',
@@ -569,7 +569,7 @@ const LegalDocument kTermsOfService = LegalDocument(
             'within the app, including UniMAP-related contacts and '
             '999, are provided for convenience and general reference.',
 
-        '• The developer does not guarantee that a call placed '
+        '• We do not guarantee that a call placed '
             'through an in-app shortcut will connect successfully, '
             'reach the intended recipient, or be answered immediately.',
 
@@ -592,7 +592,7 @@ const LegalDocument kTermsOfService = LegalDocument(
             'basis, to the maximum extent permitted by applicable '
             'law.',
 
-        'The developer does not guarantee that:',
+        'We do not guarantee that:',
 
         '• The application will meet your specific requirements or '
             'expectations.',
@@ -618,8 +618,8 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '8',
       title: 'Limitation of Liability',
       lines: [
-        'To the maximum extent permitted by applicable law, the '
-            'developer of $kAppName will not be responsible for '
+        'To the maximum extent permitted by applicable law, we '
+            'will not be responsible for '
             'losses or damages arising from or related to your use '
             'of, or inability to use, the application or information '
             'provided through it.',
@@ -640,7 +640,7 @@ const LegalDocument kTermsOfService = LegalDocument(
             'changes affecting third-party websites or services.',
 
         '• Device, network, operating system, or connectivity '
-            'problems outside the developer\'s control.',
+            'problems outside our control.',
 
         'Nothing in these Terms is intended to exclude or limit any '
             'liability or legal right that cannot lawfully be '
@@ -652,7 +652,7 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '9',
       title: 'App Modifications & Discontinuation',
       lines: [
-        'The developer may modify, update, suspend, restrict, or '
+        'We may modify, update, suspend, restrict, or '
             'discontinue any feature, screen, content, or functionality '
             'of $kAppName at any time.',
 
@@ -661,7 +661,7 @@ const LegalDocument kTermsOfService = LegalDocument(
             'requirements, third-party service changes, or legal '
             'requirements.',
 
-        'The developer is not obligated to maintain any particular '
+        'We are not obligated to maintain any particular '
             'feature or functionality indefinitely.',
       ],
     ),
@@ -693,13 +693,9 @@ const LegalDocument kTermsOfService = LegalDocument(
       number: '11',
       title: 'Governing Law',
       lines: [
-        'These Terms shall be governed by and construed in '
-            'accordance with the laws of **Malaysia**, without '
-            'regard to its conflict of law principles.',
-
-        'Any rights or obligations that cannot legally be excluded '
-            'or limited under Malaysian law will remain unaffected '
-            'by these Terms.',
+        'These Terms are governed by the laws of Malaysia, except where '
+            'the mandatory consumer protection laws of your own country '
+            'override this and give you additional rights.',
       ],
     ),
 
@@ -709,11 +705,11 @@ const LegalDocument kTermsOfService = LegalDocument(
       lines: [
         'If you have questions, concerns, or feedback regarding '
             'these Terms of Service or the operation of $kAppName, '
-            'please contact the developer at:',
+            'please contact us at:',
 
         '• **Publisher:** Neoh Kai Zhi (individual developer)',
 
-        '• **Developer Email:** $kSupportEmail',
+        '• **Email:** $kSupportEmail',
       ],
     ),
   ],

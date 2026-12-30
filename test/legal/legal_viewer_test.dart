@@ -125,7 +125,10 @@ void main() {
         locale: AppLanguage.zh.locale,
       );
       expect(find.text('最后更新：$expectedDate'), findsOneWidget);
-      expect(find.textContaining('December 10, 2026'), findsNothing);
+      expect(
+        find.textContaining(formatLegalLastUpdated(kLegalLastUpdatedDate)),
+        findsNothing,
+      );
     });
 
     testWidgets('the action buttons are at least 48x48', (tester) async {

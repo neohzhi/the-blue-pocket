@@ -1,8 +1,8 @@
 # Privacy Policy for The Blue Pocket
 
-Last updated: December 10, 2026 (version 1)
+Last updated: December 30, 2026 (version 1)
 
-The Blue Pocket ("we", "our", or "the app") is an independent, unofficial campus companion application designed for Universiti Malaysia Perlis (UniMAP) students, staff, and campus visitors. It is published by Neoh Kai Zhi, an individual developer. This Privacy Policy explains what information the app processes, why it is processed, and how it is handled. We follow a minimal-data approach and are committed to transparency about the information processed by the app and its third-party services.
+The Blue Pocket (the "app") is an independent, unofficial campus companion application designed for Universiti Malaysia Perlis (UniMAP) students, staff, and campus visitors. It is published by Neoh Kai Zhi, an individual developer ("we", "us", or "our"). This Privacy Policy explains what information the app processes, why it is processed, and how it is handled. We follow a minimal-data approach and are committed to transparency about the information processed by the app and its third-party services.
 
 ## 1. Information We Collect
 
@@ -12,14 +12,14 @@ The app is designed to function primarily on your local device and does not requ
 
 - **Location data used by the app:** The app may access precise or approximate location data from your mobile device while the app is running in the foreground and location access has been granted.
 - **Why the app uses it:** Location data is used to display your position on the campus map, show nearby points of interest, and assist with navigation between university campuses and transit stops. The app uses location only for features involving your own device location. It does not collect, receive, or process real-time GPS tracking data from UniMAP buses or other transit vehicles.
-- **Displaying your position on the map:** To show your live position as a marker on the campus map, the app uses the Mapbox SDK's built-in location component, which accesses your device's precise location directly in order to render that marker. This location is processed on your device for this display purpose and is not transmitted to any developer-operated server.
-- **Storage:** The developer does not operate a backend or central database that receives or stores your device location.
-- **Third-party map services (telemetry):** Separately from displaying your position, the Mapbox SDK may also send usage and telemetry data (such as map interactions and tile requests), together with device and network information (which can include your IP address), directly to Mapbox to provide and improve its mapping services. Mapbox describes some of this data as anonymized or de-identified, but we cannot independently verify how Mapbox collects or handles it; please see Mapbox's own privacy policy. The developer does not independently transmit your location to a developer-operated server for tracking or profiling.
+- **Displaying your position on the map:** To show your live position as a marker on the campus map, the app uses the Mapbox SDK's built-in location component, which accesses your device's precise location directly in order to render that marker. This location is processed on your device for this display purpose and is not transmitted to any server we operate.
+- **Storage:** We do not operate a backend or central database that receives or stores your device location.
+- **Third-party map services (telemetry):** Separately from displaying your position, the Mapbox SDK may also send usage and telemetry data (such as map interactions and tile requests), together with device and network information (which can include your IP address), directly to Mapbox to provide and improve its mapping services. Mapbox describes some of this data as anonymized or de-identified, but we cannot independently verify how Mapbox collects or handles it; please see Mapbox's own privacy policy. We do not independently transmit your location to any server we operate for tracking or profiling.
 
 ## 1B. App Preferences & Settings
 
 - **What we process:** User preferences and settings such as dark/light mode, selected language, map filter settings, preferred campus view, your pinned bus route and transit selections, your chosen timetable group, any changes you make to its classes, and class reminder settings, Student Hub layout and Home Screen shortcut settings, and a record that you accepted these documents (the version you accepted, the date and time you accepted it, and whether you have seen the introduction).
-- **Storage:** These preferences are stored locally on your device so that the app can remember your choices between launches. The app does not transmit these preferences to a server operated by the developer.
+- **Storage:** These preferences are stored locally on your device so that the app can remember your choices between launches. The app does not transmit these preferences to a server we operate.
 
 ## 1B-1. Home Screen Widget & Background Refresh
 
@@ -49,7 +49,7 @@ To provide mapping functionality and convenient access to external resources, Th
 
 - **Mapbox:** Because the app uses Mapbox services, certain information processed by the Mapbox SDK may be transferred to and processed in countries outside Malaysia, including countries where Mapbox or its service providers operate.
 - **Purpose of transfer:** Such processing may be necessary for Mapbox to provide mapping, location-related, telemetry, and related services used by the app.
-- **Data protection:** Cross-border processing by Mapbox is subject to Mapbox's applicable privacy practices, terms, and data protection commitments. The developer does not independently transfer your location data to a developer-operated server.
+- **Data protection:** Cross-border processing by Mapbox is subject to Mapbox's applicable privacy practices, terms, and data protection commitments. We do not independently transfer your location data to any server we operate.
 - **Your choices:** You control the app's access to your device location through your device's system permission settings. Turning location off stops the app from using your device location, but the map itself still loads from Mapbox, so map requests to Mapbox continue while you use the map. The app does not currently offer a separate setting to switch off Mapbox usage and telemetry data; if you do not want data sent to Mapbox, do not use the map feature.
 
 ## 3. How We Use Information
@@ -64,19 +64,19 @@ We do not sell, rent, or trade your personal information, and we do not share pe
 
 ## 4. Data Security
 
-The app does not maintain a centralized database of user accounts or user profiles. Most app preferences and functional data are therefore stored locally on your device rather than in a database operated by the developer.
+The app does not maintain a centralized database of user accounts or user profiles. Most app preferences and functional data are therefore stored locally on your device rather than in a database we operate.
 
 We nevertheless recommend protecting your device with appropriate security measures, such as a passcode, PIN, password, or biometric lock. No method of electronic storage or transmission can be guaranteed to be completely secure.
 
 ## 5. Your Choices & Clearing Your Data
 
-Because the developer does not maintain a central user account or database containing your personal profile, there is generally no server-side account data to request deletion of. The data the app stores is on your device, and you can remove it in these ways:
+Because we do not maintain a central user account or database containing your personal profile, there is generally no server-side account data to request deletion of. The data the app stores is on your device, and you can remove it in these ways:
 
 - **Reset app data (in the app):** Open Settings and choose "Reset app data". This erases the preferences and selections the app has saved on your device, including your language, theme, map filters, pinned bus route, timetable group, timetable edits and class reminders (scheduled reminders are cancelled), Student Hub layout, and your record of accepting these documents. The welcome and consent screens then appear again. It does not remove widgets or shortcuts you added to your home screen yourself (remove those through your launcher), and it does not change your device's location permission.
 - Clearing the app's storage from your device's system settings, or
 - Uninstalling the app, which normally removes the app's locally stored data from your device.
 
-Information that Mapbox receives while you use the map is held by Mapbox, not by the developer, so these steps cannot delete it; please see Mapbox's own privacy policy for your options.
+Information that Mapbox receives while you use the map is held by Mapbox, not by us, so these steps cannot delete it; please see Mapbox's own privacy policy for your options.
 
 You can also disable location access at any time through your device's system permission settings. If location access is disabled, the app will not be able to use your device's location to show your position on the map.
 
@@ -96,7 +96,7 @@ We encourage you to review this Privacy Policy periodically to remain informed a
 
 ## 8. Contact Us
 
-If you have any questions, concerns, or feedback regarding this Privacy Policy or the app's privacy practices, please contact the developer at:
+If you have any questions, concerns, or feedback regarding this Privacy Policy or the app's privacy practices, please contact us at:
 
 - **Publisher:** Neoh Kai Zhi (individual developer)
 - **Email:** neohkaizhi.dev@gmail.com
