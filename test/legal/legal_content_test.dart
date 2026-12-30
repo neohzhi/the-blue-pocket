@@ -6,6 +6,9 @@ import 'package:the_blue_pocket/core/config/app_constants.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
 import 'package:the_blue_pocket/features/legal/legal_content.dart';
 import 'package:the_blue_pocket/features/legal/legal_model.dart';
+import 'package:the_blue_pocket/features/legal/localized_legal_content.dart';
+import 'package:the_blue_pocket/l10n/app_language.dart';
+import 'package:the_blue_pocket/l10n/l10n.dart';
 
 void main() {
   final documents = {
@@ -74,5 +77,64 @@ void main() {
     final out = doc.toPlainText(lastUpdated: 'X');
     expect(out, contains('Hello there'));
     expect(out, contains('• Bold: item'));
+  });
+
+  test('English ARB legal copy matches canonical kPrivacyPolicy and kTermsOfService verbatim', () {
+    final en = AppLanguage.en.l10n;
+
+    void checkMatch(LegalDocument actual, LegalDocument expected) {
+      expect(actual.title, expected.title);
+      expect(actual.intro, expected.intro);
+      expect(actual.sections.length, expected.sections.length);
+      for (var i = 0; i < actual.sections.length; i++) {
+        expect(actual.sections[i].number, expected.sections[i].number);
+        expect(actual.sections[i].title, expected.sections[i].title);
+        expect(actual.sections[i].lines, expected.sections[i].lines);
+      }
+    }
+
+    checkMatch(localizedPrivacyPolicy(en), kPrivacyPolicy);
+    checkMatch(localizedTermsOfService(en), kTermsOfService);
+  });
+
+  test('all supported locales have non-empty distinct legal translations', () {
+    for (final lang in AppLanguage.values) {
+      final l10n = lang.l10n;
+      for (final doc in [
+        localizedPrivacyPolicy(l10n),
+        localizedTermsOfService(l10n),
+      ]) {
+        expect(doc.title.trim(), isNotEmpty, reason: lang.name);
+        expect(doc.intro.trim(), isNotEmpty, reason: lang.name);
+        expect(doc.sections, isNotEmpty, reason: lang.name);
+        for (final s in doc.sections) {
+          expect(
+            s.title.trim(),
+            isNotEmpty,
+            reason: '${lang.name} ${s.number}',
+          );
+          expect(s.lines, isNotEmpty, reason: '${lang.name} ${s.number}');
+          for (final line in s.lines) {
+            expect(line.trim(), isNotEmpty, reason: '${lang.name} ${s.number}');
+            expect(
+              line.contains(r'$k'),
+              isFalse,
+              reason: 'unresolved interpolation in ${lang.name}',
+            );
+          }
+        }
+      }
+    }
+
+    final zh = AppLanguage.zh.l10n;
+    final zhHant = AppLanguage.zhHant.l10n;
+    expect(
+      localizedPrivacyPolicy(zh).intro,
+      isNot(localizedPrivacyPolicy(zhHant).intro),
+    );
+    expect(
+      localizedTermsOfService(zh).title,
+      isNot(localizedTermsOfService(zhHant).title),
+    );
   });
 }

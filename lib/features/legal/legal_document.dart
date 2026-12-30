@@ -23,10 +23,10 @@ class LegalDocumentScreen extends ConsumerWidget {
     this.launchEmail = launchUrl,
   });
 
-  Future<void> _copy(BuildContext context, WidgetRef ref) async {
+  Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final l10n = ref.read(l10nProvider);
+    final l10n = context.l10n;
 
     final lastUpdated = formatLegalLastUpdated(
       kLegalLastUpdatedDate,
@@ -45,10 +45,10 @@ class LegalDocumentScreen extends ConsumerWidget {
 
   /// Opens a new message in the person's mail app. Needs no permission: it hands
   /// a `mailto:` link to the system. With no mail app it copies the address.
-  Future<void> _emailSupport(BuildContext context, WidgetRef ref) async {
+  Future<void> _emailSupport(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final l10n = ref.read(l10nProvider);
+    final l10n = context.l10n;
 
     final uri = Uri(
       scheme: 'mailto',
@@ -75,7 +75,9 @@ class LegalDocumentScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final l10n = context.l10n;
 
     return Scaffold(
@@ -88,26 +90,25 @@ class LegalDocumentScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.legal_copy,
             icon: const Icon(Icons.copy_rounded),
-            onPressed: () => _copy(context, ref),
+            onPressed: () => _copy(context),
           ),
           IconButton(
             tooltip: l10n.legal_email_support,
             icon: const Icon(Icons.mail_outline_rounded),
-            onPressed: () => _emailSupport(context, ref),
+            onPressed: () => _emailSupport(context),
           ),
         ],
       ),
       body: SafeArea(
         child: SelectionArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
             children: [
               Semantics(
                 header: true,
                 child: Text(
                   document.title,
-                  style: const TextStyle(
-                    fontSize: 22,
+                  style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -120,8 +121,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                     locale: Localizations.localeOf(context),
                   ),
                 ),
-                style: TextStyle(
-                  fontSize: 13,
+                style: textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -198,10 +198,8 @@ class _LegalSectionCard extends StatelessWidget {
                       header: true,
                       child: Text(
                         section.title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -241,7 +239,7 @@ class _BulletLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6, right: 10),
+          padding: const EdgeInsetsDirectional.only(top: 6, end: 10),
           child: Container(
             width: 5,
             height: 5,
@@ -266,10 +264,14 @@ class _RichParagraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = TextStyle(fontSize: 14, height: 1.5, color: baseColor);
-    final boldStyle = baseStyle.copyWith(
+    final theme = Theme.of(context);
+    final baseStyle = theme.textTheme.bodyMedium?.copyWith(
+      height: 1.5,
+      color: baseColor,
+    );
+    final boldStyle = baseStyle?.copyWith(
       fontWeight: FontWeight.w700,
-      color: Theme.of(context).colorScheme.onSurface,
+      color: theme.colorScheme.onSurface,
     );
 
     final parts = text.split('**');
