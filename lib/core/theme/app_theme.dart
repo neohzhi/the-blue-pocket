@@ -45,6 +45,40 @@ ThemeData buildAppTheme({
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(foregroundColor: scheme.primaryText),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      indicatorColor: scheme.primary.withValues(
+        alpha: brightness == Brightness.dark ? 0.22 : 0.12,
+      ),
+      indicatorShape: const StadiumBorder(),
+      labelPadding: const EdgeInsets.fromLTRB(3, 4, 3, 0),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final isSelected = states.contains(WidgetState.selected);
+        return IconThemeData(
+          size: 24,
+          color: isSelected ? scheme.primaryText : scheme.onSurfaceVariant,
+        );
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final isSelected = states.contains(WidgetState.selected);
+        return TextStyle(
+          fontSize: 11.5,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          color: isSelected ? scheme.primaryText : scheme.onSurfaceVariant,
+        );
+      }),
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.pressed)) {
+          return scheme.primary.withValues(alpha: 0.16);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return scheme.primary.withValues(alpha: 0.08);
+        }
+        return null;
+      }),
+    ),
     textTheme: TextTheme(
       headlineSmall: TextStyle(
         fontSize: 22,

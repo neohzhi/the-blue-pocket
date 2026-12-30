@@ -5,30 +5,32 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
-import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 
 class AppNavItem {
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+  final String? tooltip;
 
   const AppNavItem({
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    this.tooltip,
   });
 }
 
-/// Floating glass bottom navigation bar.
+/// Floating glass bottom navigation bar built on Material 3 [NavigationBar].
 ///
-/// Labels follow the user's font size, up to [maxLabelScale]. If they do not
-/// all fit their tab at that size (large font or a long translation) the bar
-/// finds the largest scale between normal size and that cap at which they do,
-/// so the labels honour the font setting as far as the screen allows. If they
-/// do not fit even at normal size it switches to icon-only. Each tab keeps a
-/// tooltip and a screen-reader label either way, so nothing is lost and every
-/// tab keeps its full-height tap target.
+/// Labels always remain visible on a single ellipsized line across narrow
+/// widths, long translations (such as Tamil), bold text, RTL layouts, and large
+/// system text scales. Rather than disabling text scaling app-wide, label
+/// scaling is locally bounded between [minLabelScale] and [maxLabelScale] using
+/// real text measurement, and the bar height expands dynamically to fit the
+/// tallest rendered label line box (including CJK/Tamil glyph metrics). Each
+/// destination retains its full-label tooltip and non-duplicated screen-reader
+/// semantics.
 class AppNavBar extends StatefulWidget {
   final List<AppNavItem> items;
   final int currentIndex;
@@ -46,65 +48,73 @@ class AppNavBar extends StatefulWidget {
     required this.currentIndex,
     required this.onSelected,
     this.blurBackdrop = true,
-  });
+  }) : assert(items.length >= 2),
+       assert(0 <= currentIndex && currentIndex < items.length);
 
-  /// Largest text scale applied to the labels. Beyond this the bar would
-  /// outgrow its tab width long before it helped anyone.
+  /// Floor for adaptive label scale stepping so labels never shrink below
+  /// normal readable size (unless the user's own system scale is below 1.0x).
+  static const double minLabelScale = 1.0;
+
+  /// Largest text scale applied to nav-bar labels, matching Material 3's
+  /// NavigationBar hierarchy cap.
   static const double maxLabelScale = 1.3;
-
-  /// Smallest label scale cap. If labels do not fit even here (normal size),
-  /// the bar goes icon-only.
-  static const double _minLabelScale = 1.0;
-
-  /// Binary-search steps between [_minLabelScale] and [maxLabelScale]; 6 gives
-  /// a resolution finer than 0.005.
-  static const int _fitSearchSteps = 6;
 
   static const double baseHeight = 62;
 
+  /// Default padding kept around each label so adjacent tabs maintain a
+  /// horizontal gutter on narrow 320dp screens.
+  static const EdgeInsets defaultLabelPadding = EdgeInsets.fromLTRB(3, 4, 3, 0);
+
   static const double _labelFontSize = 11.5;
+  static const double _indicatorHeight = 32.0;
+  static const double _verticalClearance = 12.0;
 
-  /// Total breathing room kept around a label inside its tab (both sides).
-  /// Kept small: 12 pushed 360dp phones to icon-only at normal font size.
-  static const double _labelSidePadding = 6;
+  /// Binary-search steps between [minLabelScale] and [maxLabelScale]; 6 gives
+  /// a resolution finer than 0.005.
+  static const int _fitSearchSteps = 6;
 
-  // Bold is the widest weight the labels use, so it decides the fit.
-  static const TextStyle _fitStyle = TextStyle(
-    fontSize: _labelFontSize,
-    fontWeight: FontWeight.w700,
-  );
+  /// Computes the largest label scale cap in `[minLabelScale, maxLabelScale]`
+  /// at which every string in [labels] fits on one line within [maxLabelWidth].
+  ///
+  /// Returns [minLabelScale] when even normal size exceeds [maxLabelWidth] so
+  /// labels stay visible and ellipsize cleanly on one line rather than hiding.
+  static double computeLabelScaleCap({
+    required BuildContext context,
+    required List<String> labels,
+    required double maxLabelWidth,
+    required TextStyle style,
+  }) {
+    if (labels.isEmpty || !maxLabelWidth.isFinite) return maxLabelScale;
+    if (maxLabelWidth <= 0) return minLabelScale;
 
-  /// The largest label scale cap at which every label fits its tab, between
-  /// normal size and [maxLabelScale], or null when the labels do not fit even
-  /// at normal size (the bar then shows icons only). Exposed for tests.
-  static double? labelScaleCap(
-    BuildContext context,
-    List<String> labels,
-    double tabWidth,
-  ) {
     final userScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
 
     bool fitsAt(double cap) {
       final scaler = userScaler.clamp(maxScaleFactor: cap);
       for (final label in labels) {
-        final width = measureTextWidth(
-          context,
-          label,
-          _fitStyle,
-          scaler: scaler,
-        );
-        if (width + _labelSidePadding > tabWidth) return false;
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          maxLines: 1,
+          textDirection: direction,
+          textScaler: scaler,
+          locale: locale,
+        )..layout(maxWidth: double.infinity);
+        final width = painter.width.ceilToDouble();
+        painter.dispose();
+        if (width > maxLabelWidth) return false;
       }
       return true;
     }
 
     if (fitsAt(maxLabelScale)) return maxLabelScale;
-    if (!fitsAt(_minLabelScale)) return null;
+    if (!fitsAt(minLabelScale)) return minLabelScale;
 
     // Text width grows monotonically with scale, so binary search is safe
     // (and also correct for Android 14+ non-linear font scaling).
-    var low = _minLabelScale; // fits
-    var high = maxLabelScale; // does not fit
+    var low = minLabelScale;
+    var high = maxLabelScale;
     for (var i = 0; i < _fitSearchSteps; i++) {
       final mid = (low + high) / 2;
       if (fitsAt(mid)) {
@@ -121,66 +131,191 @@ class AppNavBar extends StatefulWidget {
 }
 
 class _AppNavBarState extends State<AppNavBar> {
-  double? _cachedTabWidth;
+  double? _cachedMaxLabelWidth;
   List<String>? _cachedLabels;
   TextScaler? _cachedScaler;
+  bool? _cachedBoldText;
   TextDirection? _cachedDirection;
   Locale? _cachedLocale;
-  TextStyle? _cachedDefaultStyle;
-  double? _cachedCap;
-  double _cachedExtraHeight = 0.0;
+  TextStyle? _cachedStyle;
+  EdgeInsets? _cachedLabelPadding;
+  double? _cachedBaseHeight;
 
-  (double?, double) _measureLayout(BuildContext context, double tabWidth) {
-    final labels = [for (final item in widget.items) item.label];
-    final scaler = MediaQuery.textScalerOf(context);
+  double _cachedCap = AppNavBar.maxLabelScale;
+  double _cachedHeight = AppNavBar.baseHeight;
+
+  TextStyle _resolveFitStyle(BuildContext context) {
+    final theme = Theme.of(context);
+    final navTheme = NavigationBarTheme.of(context);
+    final selectedStyle =
+        navTheme.labelTextStyle?.resolve(const {WidgetState.selected}) ??
+        const TextStyle(
+          fontSize: AppNavBar._labelFontSize,
+          fontWeight: FontWeight.w700,
+        );
+    final baseStyle =
+        theme.textTheme.bodyMedium ?? DefaultTextStyle.of(context).style;
+    var resolved = baseStyle.merge(selectedStyle);
+    if (MediaQuery.boldTextOf(context)) {
+      resolved = resolved.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    return resolved;
+  }
+
+  double _measureMaxLineHeight({
+    required List<String> labels,
+    required TextStyle style,
+    required TextScaler scaler,
+    required TextDirection direction,
+    required Locale? locale,
+  }) {
+    var maxHeight = 0.0;
+    for (final sample in <String>[...labels, 'Ag\u6C49']) {
+      final painter = TextPainter(
+        text: TextSpan(text: sample, style: style),
+        maxLines: 1,
+        textDirection: direction,
+        textScaler: scaler,
+        locale: locale,
+      )..layout(maxWidth: double.infinity);
+      if (painter.height > maxHeight) {
+        maxHeight = painter.height;
+      }
+      painter.dispose();
+    }
+    return maxHeight;
+  }
+
+  (double cap, double height, EdgeInsets labelPadding) _measureLayout(
+    BuildContext context,
+    double tabWidth,
+  ) {
+    final navTheme = NavigationBarTheme.of(context);
     final direction = Directionality.of(context);
+    final labelPadding =
+        (navTheme.labelPadding ?? AppNavBar.defaultLabelPadding).resolve(
+          direction,
+        );
+    final maxLabelWidth = math.max(0.0, tabWidth - labelPadding.horizontal);
+    final labels = <String>[for (final item in widget.items) item.label];
+    final scaler = MediaQuery.textScalerOf(context);
+    final boldText = MediaQuery.boldTextOf(context);
     final locale = Localizations.maybeLocaleOf(context);
-    final defaultStyle = DefaultTextStyle.of(context).style;
+    final fitStyle = _resolveFitStyle(context);
+    final baseHeight = math.max(
+      kMinInteractiveDimension,
+      navTheme.height ?? AppNavBar.baseHeight,
+    );
 
-    if (_cachedTabWidth == tabWidth &&
+    if (_cachedMaxLabelWidth == maxLabelWidth &&
         listEquals(_cachedLabels, labels) &&
         _cachedScaler == scaler &&
+        _cachedBoldText == boldText &&
         _cachedDirection == direction &&
         _cachedLocale == locale &&
-        _cachedDefaultStyle == defaultStyle) {
-      return (_cachedCap, _cachedExtraHeight);
+        _cachedStyle == fitStyle &&
+        _cachedLabelPadding == labelPadding &&
+        _cachedBaseHeight == baseHeight) {
+      return (_cachedCap, _cachedHeight, labelPadding);
     }
 
-    final cap = AppNavBar.labelScaleCap(context, labels, tabWidth);
-    final extraHeight = cap == null
-        ? 0.0
-        : math.max(
-            0.0,
-            measureLineHeight(
-                  context,
-                  AppNavBar._fitStyle,
-                  scaler: scaler.clamp(maxScaleFactor: cap),
-                ) -
-                measureLineHeight(
-                  context,
-                  AppNavBar._fitStyle,
-                  scaler: TextScaler.noScaling,
-                ),
-          );
+    final cap = AppNavBar.computeLabelScaleCap(
+      context: context,
+      labels: labels,
+      maxLabelWidth: maxLabelWidth,
+      style: fitStyle,
+    );
+    final effectiveScaler = scaler.clamp(maxScaleFactor: cap);
+    final lineHeight = _measureMaxLineHeight(
+      labels: labels,
+      style: fitStyle,
+      scaler: effectiveScaler,
+      direction: direction,
+      locale: locale,
+    );
+    final requiredHeight =
+        AppNavBar._indicatorHeight +
+        labelPadding.vertical +
+        lineHeight +
+        AppNavBar._verticalClearance;
+    final height = math.max(baseHeight, requiredHeight.ceilToDouble());
 
-    _cachedTabWidth = tabWidth;
+    _cachedMaxLabelWidth = maxLabelWidth;
     _cachedLabels = labels;
     _cachedScaler = scaler;
+    _cachedBoldText = boldText;
     _cachedDirection = direction;
     _cachedLocale = locale;
-    _cachedDefaultStyle = defaultStyle;
+    _cachedStyle = fitStyle;
+    _cachedLabelPadding = labelPadding;
+    _cachedBaseHeight = baseHeight;
     _cachedCap = cap;
-    _cachedExtraHeight = extraHeight;
-    return (cap, extraHeight);
+    _cachedHeight = height;
+
+    return (cap, height, labelPadding);
+  }
+
+  NavigationBarThemeData _effectiveNavBarTheme(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final navTheme = NavigationBarTheme.of(context);
+
+    return navTheme.copyWith(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      indicatorColor:
+          navTheme.indicatorColor ??
+          scheme.primary.withValues(alpha: isDark ? 0.22 : 0.12),
+      indicatorShape: navTheme.indicatorShape ?? const StadiumBorder(),
+      iconTheme:
+          navTheme.iconTheme ??
+          WidgetStateProperty.resolveWith((states) {
+            final isSelected = states.contains(WidgetState.selected);
+            return IconThemeData(
+              size: 24,
+              color: isSelected ? scheme.primaryText : scheme.onSurfaceVariant,
+            );
+          }),
+      labelTextStyle:
+          navTheme.labelTextStyle ??
+          WidgetStateProperty.resolveWith((states) {
+            final isSelected = states.contains(WidgetState.selected);
+            return TextStyle(
+              fontSize: AppNavBar._labelFontSize,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? scheme.primaryText : scheme.onSurfaceVariant,
+            );
+          }),
+      overlayColor:
+          navTheme.overlayColor ??
+          WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return scheme.primary.withValues(alpha: 0.16);
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return scheme.primary.withValues(alpha: 0.08);
+            }
+            return null;
+          }),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final media = MediaQuery.of(context);
+    // Keep the floating bar clear of the bottom gesture bar when a soft
+    // keyboard consumes MediaQuery.padding.bottom (e.g. under RootShell's
+    // resizeToAvoidBottomInset: false).
+    final maintainBottomViewPadding =
+        media.viewInsets.bottom > 0 &&
+        media.viewPadding.bottom > media.padding.bottom;
 
     return SafeArea(
       top: false,
+      maintainBottomViewPadding: maintainBottomViewPadding,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: GlassCard(
@@ -198,74 +333,44 @@ class _AppNavBarState extends State<AppNavBar> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final tabWidth = constraints.maxWidth / widget.items.length;
-              final (cap, extraHeight) = _measureLayout(context, tabWidth);
-              final showLabels = cap != null;
-              final height = AppNavBar.baseHeight + extraHeight;
+              final (cap, height, labelPadding) = _measureLayout(
+                context,
+                tabWidth,
+              );
+              final effectiveTheme = _effectiveNavBarTheme(context);
 
               return SizedBox(
                 height: height,
                 child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: cap ?? AppNavBar.maxLabelScale,
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      navigationBarTheme: NavigationBarThemeData(
-                        backgroundColor: Colors.transparent,
-                        indicatorColor: scheme.primary.withValues(
-                          alpha: isDark ? 0.22 : 0.12,
-                        ),
-                        elevation: 0,
-                        labelTextStyle: WidgetStateProperty.resolveWith((
-                          states,
-                        ) {
-                          final isSelected = states.contains(
-                            WidgetState.selected,
-                          );
-
-                          return TextStyle(
-                            fontSize: AppNavBar._labelFontSize,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? scheme.primaryText
-                                : scheme.onSurfaceVariant.withValues(
-                                    alpha: 0.8,
-                                  ),
-                          );
-                        }),
-                      ),
-                    ),
+                  maxScaleFactor: cap,
+                  child: NavigationBarTheme(
+                    data: effectiveTheme,
                     child: NavigationBar(
                       height: height,
+                      labelPadding: labelPadding,
                       selectedIndex: widget.currentIndex,
                       backgroundColor: Colors.transparent,
+                      surfaceTintColor: Colors.transparent,
                       elevation: 0,
                       onDestinationSelected: widget.onSelected,
-                      labelBehavior: showLabels
-                          ? NavigationDestinationLabelBehavior.alwaysShow
-                          : NavigationDestinationLabelBehavior.alwaysHide,
-                      indicatorShape: const StadiumBorder(),
-                      overlayColor: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.pressed)) {
-                          return scheme.primary.withValues(alpha: 0.16);
-                        }
-
-                        if (states.contains(WidgetState.hovered)) {
-                          return scheme.primary.withValues(alpha: 0.08);
-                        }
-
-                        return null;
-                      }),
+                      labelBehavior:
+                          NavigationDestinationLabelBehavior.alwaysShow,
+                      indicatorColor: effectiveTheme.indicatorColor,
+                      indicatorShape: effectiveTheme.indicatorShape,
+                      overlayColor: effectiveTheme.overlayColor,
                       destinations: [
                         for (final item in widget.items)
-                          NavigationDestination(
-                            tooltip: item.label,
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(
-                              item.selectedIcon,
-                              color: scheme.primaryText,
+                          DefaultTextStyle.merge(
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            child: NavigationDestination(
+                              tooltip: item.tooltip ?? item.label,
+                              icon: Icon(item.icon),
+                              selectedIcon: Icon(item.selectedIcon),
+                              label: item.label,
                             ),
-                            label: item.label,
                           ),
                       ],
                     ),
