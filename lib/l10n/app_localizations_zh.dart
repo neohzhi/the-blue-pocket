@@ -44,9 +44,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consent_agree => '同意并继续';
 
   @override
-  String get consent_docs_english_note => '请注意：官方法律文件以英文提供。';
-
-  @override
   String get consent_err_save => '未能保存您的选择，请重试。';
 
   @override
@@ -1670,6 +1667,487 @@ class AppLocalizationsZh extends AppLocalizations {
   String timetable_semester_label(String level, String number) {
     return '$level，第 $number 学期';
   }
+
+  @override
+  String privacy_title(String appName) {
+    return '$appName 隐私政策';
+  }
+
+  @override
+  String privacy_intro(String appName) {
+    return '$appName（以下简称“本应用”）是一款面向马来西亚玻璃市大学（UniMAP）学生、教职员工及校园访客的独立非官方校园助手应用，由个人开发者 Neoh Kai Zhi（“我们”）发布。本隐私政策说明本应用处理哪些信息、为何处理以及如何处理。我们坚持数据最小化原则，并致力于就本应用及其第三方服务处理的信息保持透明。';
+  }
+
+  @override
+  String get privacy_s1_title => '我们收集的信息';
+
+  @override
+  String get privacy_s1_l1 => '本应用主要设计为在您的本地设备上运行，无需创建账号或注册个人资料。';
+
+  @override
+  String get privacy_s1a_title => '位置数据';
+
+  @override
+  String get privacy_s1a_l1 =>
+      '• **应用使用的位置数据：** 当应用在前台运行且您已授予位置权限时，本应用可能会访问您移动设备的精确或大致位置数据。';
+
+  @override
+  String get privacy_s1a_l2 =>
+      '• **使用目的：** 位置数据用于在校园地图上显示您的位置、展示附近的兴趣点，并协助在大学校区和公交站点之间导航。本应用仅在涉及您自身设备位置的功能中使用位置信息，不会收集、接收或处理 UniMAP 校车或其他交通工具的实时 GPS 追踪数据。';
+
+  @override
+  String get privacy_s1a_l3 =>
+      '• **在地图上显示您的位置：** 为了在校园地图上将您的实时位置显示为标记，本应用使用 Mapbox SDK 内置的位置组件，该组件会直接访问您设备的精确位置以渲染该标记。此位置信息仅在您的设备上用于显示目的，不会传输至我们运营的任何服务器。';
+
+  @override
+  String get privacy_s1a_l4 => '• **存储：** 我们不运营任何用于接收或存储您设备位置的后端服务或中央数据库。';
+
+  @override
+  String get privacy_s1a_l5 =>
+      '• **第三方地图服务（遥测）：** 除显示您的位置外，Mapbox SDK 还可能将使用情况和遥测数据（如地图交互和瓦片请求）以及设备和网络信息（可能包含您的 IP 地址）直接发送给 Mapbox，以提供和改进其地图服务。Mapbox 将其中部分数据描述为匿名化或去标识化数据，但我们无法独立核实 Mapbox 如何收集或处理这些数据；请参阅 Mapbox 自身的隐私政策。我们不会自行将您的位置传输至我们运营的任何服务器以用于追踪或画像。';
+
+  @override
+  String get privacy_s1b_title => '应用偏好与设置';
+
+  @override
+  String get privacy_s1b_l1 =>
+      '• **我们处理的内容：** 用户偏好和设置，例如深色/浅色模式、所选语言、地图筛选设置、首选校园视图、您置顶的校车路线与交通选项、所选课程表班级组、对课程所做的任何修改、课程提醒设置、学生中心布局和主屏幕快捷方式设置，以及您接受这些文件的记录（所接受的版本、接受日期和时间，以及是否已查看引导页）。';
+
+  @override
+  String get privacy_s1b_l2 =>
+      '• **存储：** 这些偏好设置存储在您的设备本地，以便应用在多次启动之间记住您的选择。本应用不会将这些偏好传输至我们运营的服务器。';
+
+  @override
+  String get privacy_s1b1_title => '主屏幕小组件与后台刷新';
+
+  @override
+  String get privacy_s1b1_l1 =>
+      '• **运行方式：** 如果您将某条交通路线固定到设备主屏幕小组件，本应用会在后台定期重新计算并刷新小组件（大约每六小时一次，以及当您点击小组件刷新按钮时），以保持显示的时刻表为最新。两次刷新之间，小组件也会在您的设备本地自行重绘。';
+
+  @override
+  String get privacy_s1b1_l2 =>
+      '• **涉及范围：** 该后台刷新仅读取已保存在您设备本地的路线和语言偏好，并在本地重新计算时刻表。它不会访问网络、不会收集位置信息，也不会将任何信息传出您的设备。';
+
+  @override
+  String get privacy_s1b2_title => '课程表与上课提醒';
+
+  @override
+  String get privacy_s1b2_l1 =>
+      '• **运行方式：** 您可以从应用内置的课程表数据中选择专业与班级组，并编辑、添加或删除课程。课程表在您的设备上展示，您的选择和修改均保存在本地。如您开启上课提醒，本应用会请求设备的通知权限，并在您的设备上安排未来大约三周的提醒通知，且在您打开应用和设备重启后自动更新这些通知。';
+
+  @override
+  String get privacy_s1b2_l2 =>
+      '• **涉及范围：** 课程表显示和提醒完全在您的设备上运行，不访问网络、不收集位置，也不会将任何信息传出您的设备。您可以在应用内关闭提醒，或在设备系统设置中屏蔽通知。';
+
+  @override
+  String get privacy_s1c_title => '我们不收集的信息';
+
+  @override
+  String get privacy_s1c_l1 =>
+      '• **UniMAP 凭据：** 本应用不会请求、获取或存储您的 UniMAP 学号、密码、门户登录凭据或学业记录。';
+
+  @override
+  String get privacy_s1c_l2 =>
+      '• **个人信息：** 在正常功能范围内，本应用不会请求或收集您的姓名、电子邮件地址、电话号码或学籍注册详情。';
+
+  @override
+  String get privacy_s1c_l3 => '• **用户账号：** 本应用不要求您创建或维护个人账号或资料。';
+
+  @override
+  String get privacy_s2_title => '第三方服务与外部链接';
+
+  @override
+  String privacy_s2_l1(String appName) {
+    return '为提供地图功能及便捷访问外部资源，$appName 使用第三方服务并提供外部网站链接。';
+  }
+
+  @override
+  String get privacy_s2_l2 =>
+      '• **Mapbox：** 交互式校园地图使用 Mapbox SDK 服务。如第 1A 节所述，在地图上显示您的实时位置会直接在设备端使用您设备的精确位置。此外，Mapbox SDK 还可能向 Mapbox 发送使用和遥测数据以及设备和网络信息（可能包含您的 IP 地址），以提供和改进其地图服务。Mapbox 依据自身的隐私做法处理这些信息。';
+
+  @override
+  String privacy_s2_l3(String appName) {
+    return '• **Google Maps / Apple Maps（导航跳转）：** 如果您选择在地图应用中打开某个地点，$appName 会打开指向 Google Maps（Android）或 Apple Maps（iOS）且仅包含该地点坐标的链接。视设备而定，这可能打开地图应用或网页浏览器。$appName 不会在该链接中附加您自身的位置，但您打开的地图应用或网站可能会使用您的设备位置来计算路线，并依据其自身的隐私政策处理信息。';
+  }
+
+  @override
+  String get privacy_s2_l4 =>
+      '• **外部 UniMAP 链接与门户：** 学生中心提供指向外部 UniMAP 网站与门户（如 e-Learning、OSI 门户、图书馆目录）以及由相应公司运营的 Facebook、Instagram 和 TikTok 上 UniMAP 页面的直达链接。当您打开这些链接时，您将离开本应用并直接与外部网站交互。这些网站受各自隐私政策、条款和安全做法约束。我们不控制也不对外部网站的内容、隐私做法或安全性承担责任。';
+
+  @override
+  String get privacy_s2a_title => '跨境数据传输';
+
+  @override
+  String get privacy_s2a_l1 =>
+      '• **Mapbox：** 由于本应用使用 Mapbox 服务，Mapbox SDK 处理的某些信息可能会被传输至马来西亚以外的国家/地区（包括 Mapbox 或其服务提供商运营所在国家/地区）并在当地处理。';
+
+  @override
+  String get privacy_s2a_l2 =>
+      '• **传输目的：** 此类处理可能是 Mapbox 提供本应用所使用的地图、位置相关、遥测及相关服务所必需的。';
+
+  @override
+  String get privacy_s2a_l3 =>
+      '• **数据保护：** Mapbox 的跨境处理受 Mapbox 适用的隐私做法、条款及数据保护承诺约束。我们不会自行将您的位置数据传输至我们运营的任何服务器。';
+
+  @override
+  String get privacy_s2a_l4 =>
+      '• **您的选择：** 您可以通过设备系统权限设置控制本应用对设备位置的访问。关闭定位会阻止本应用使用您的设备位置，但地图本身仍从 Mapbox 加载，因此您使用地图时向 Mapbox 发起的地图请求仍会继续。本应用目前不提供单独关闭 Mapbox 使用与遥测数据的设置；如您不希望向 Mapbox 发送数据，请勿使用地图功能。';
+
+  @override
+  String get privacy_s3_title => '我们如何使用信息';
+
+  @override
+  String get privacy_s3_l1 => '本应用处理的信息仅用于提供其各项功能与特性所必需的目的，包括：';
+
+  @override
+  String get privacy_s3_l2 => '• 显示交互式校园地图，并在授予权限后显示您相对于校园设施的当前位置。';
+
+  @override
+  String get privacy_s3_l3 => '• 根据您选择的校区及应用内可用信息，显示计算得出的交通时刻表与服务信息。';
+
+  @override
+  String get privacy_s3_l4 => '• 记住您的应用偏好设置，例如主题、语言、校区选择和地图筛选设置。';
+
+  @override
+  String get privacy_s3_l5 =>
+      '我们不会出售、出租或交易您的个人信息，也不会为定向广告目的与广告商或营销商共享个人信息。Mapbox 等第三方服务可能会按本隐私政策所述处理信息。';
+
+  @override
+  String get privacy_s4_title => '数据安全';
+
+  @override
+  String get privacy_s4_l1 =>
+      '本应用不维护用户账号或用户资料的集中式数据库，因此大多数应用偏好和功能数据均存储在您的设备本地，而非由我们运营的数据库中。';
+
+  @override
+  String get privacy_s4_l2 =>
+      '尽管如此，我们仍建议您采取适当的安全措施保护您的设备，例如设置锁屏密码、PIN 码、密码或生物识别锁。没有任何电子存储或传输方式能够保证绝对安全。';
+
+  @override
+  String get privacy_s5_title => '您的选择与清除数据';
+
+  @override
+  String get privacy_s5_l1 =>
+      '由于我们不维护包含您个人资料的中央用户账号或数据库，通常不存在需要申请删除的服务器端账号数据。本应用存储的数据均位于您的设备上，您可通过以下方式移除：';
+
+  @override
+  String get privacy_s5_l2 =>
+      '• **重置应用数据（应用内）：** 打开“设置”并选择“重置应用数据”。这会清除本应用保存在您设备上的所有偏好与选择，包括语言、主题、地图筛选条件、置顶校车路线、课程表班级组、课程表编辑与上课提醒（已安排的提醒将被取消）、学生中心布局以及您接受这些文件的记录。随后欢迎和同意界面将重新出现。此操作不会移除您自行添加到主屏幕的小组件或快捷方式（请通过启动器移除），也不会更改您设备的位置权限。';
+
+  @override
+  String get privacy_s5_l3 => '• 在设备系统设置中清除本应用的存储空间，或';
+
+  @override
+  String get privacy_s5_l4 => '• 卸载本应用，通常会将本应用在本地存储的数据从您的设备上移除。';
+
+  @override
+  String get privacy_s5_l5 =>
+      '您在查看地图时 Mapbox 接收的信息由 Mapbox 持有，而非由我们持有，因此上述步骤无法删除该等数据；有关您的选项，请参阅 Mapbox 自身的隐私政策。';
+
+  @override
+  String get privacy_s5_l6 =>
+      '您也可以随时在设备系统权限设置中关闭位置访问权限。关闭后，本应用将无法使用您的设备位置在地图上显示您的位置。';
+
+  @override
+  String get privacy_s6_title => '儿童隐私';
+
+  @override
+  String get privacy_s6_l1 => '本应用主要面向大学生、教职员工及一般校园访客。我们不会刻意收集 13 岁以下儿童的个人信息。';
+
+  @override
+  String get privacy_s6_l2 =>
+      '如果您认为有儿童向本应用提供了个人信息，请使用下方提供的联系方式联系我们，以便我们审查并采取适当措施。';
+
+  @override
+  String get privacy_s7_title => '本隐私政策的变更';
+
+  @override
+  String get privacy_s7_l1 => '我们可能不时更新本隐私政策，以反映本应用、其功能、第三方服务或适用法律要求的变更。';
+
+  @override
+  String get privacy_s7_l2 =>
+      '作出变更时，我们会更新本页面并修订“最后更新”日期。在适当情况下，我们还可能在重大变更生效前提供额外通知。';
+
+  @override
+  String get privacy_s7_l3 => '我们鼓励您定期查看本隐私政策，以了解本应用如何处理信息。';
+
+  @override
+  String get privacy_s8_title => '联系我们';
+
+  @override
+  String get privacy_s8_l1 => '如您对本隐私政策或本应用的隐私做法有任何疑问、关切或反馈，请联系我们：';
+
+  @override
+  String get privacy_s8_l2 => '• **发布者：** Neoh Kai Zhi（个人开发者）';
+
+  @override
+  String privacy_s8_l3(String email) {
+    return '• **邮箱：** $email';
+  }
+
+  @override
+  String terms_title(String appName) {
+    return '$appName 服务条款';
+  }
+
+  @override
+  String terms_intro(String appName) {
+    return '欢迎使用 $appName。$appName 由个人开发者 Neoh Kai Zhi（“我们”）发布。使用本应用前请仔细阅读本服务条款（“条款”）。下载、访问或使用 $appName 即表示您已阅读并理解本条款。如您不同意本条款，请勿使用本应用。';
+  }
+
+  @override
+  String get terms_s1_title => '一般信息与非官方声明';
+
+  @override
+  String terms_s1_l1(String appName) {
+    return '$appName 是一款由学生独立开发的移动应用，旨在为马来西亚玻璃市大学（UniMAP）的学生、教职员工及访客提供校园助手服务。';
+  }
+
+  @override
+  String terms_s1_l2(String appName) {
+    return '• **无官方隶属关系：** $appName 与马来西亚玻璃市大学（UniMAP）、其管理机构、院系部门或任何其他官方机构**无**隶属、背书、赞助或官方关联关系。';
+  }
+
+  @override
+  String get terms_s1_l3 =>
+      '• **非官方信息：** 应用内展示的信息仅供一般参考和便利之用。本应用不应被视为 UniMAP 的官方沟通渠道或大学权威信息来源。';
+
+  @override
+  String get terms_s1_l4 =>
+      '• **商标：** 本应用引用的大学名称、标志、缩写、商标及其他第三方标识归其各自所有者所有。在应用内使用并不代表获得其背书或存在隶属关系。';
+
+  @override
+  String get terms_s2_title => '许可与允许的使用';
+
+  @override
+  String get terms_s2_l1 =>
+      '除非应用特定部分或其源代码另附开源许可，否则在适用法律允许的范围内，编译后的应用及其原创内容仍归我们所有。';
+
+  @override
+  String terms_s2_l2(String appName) {
+    return '在遵守本条款的前提下，我们授予您一项有限、非排他、不可转让且可撤销的许可，允许您在个人设备上下载并使用 $appName 用于个人非商业信息用途。';
+  }
+
+  @override
+  String get terms_s2_l3 =>
+      '• **年龄：** 您必须年满 13 周岁方可使用本应用。这是一项应用不作核验的使用规则：应用不会询问您的年龄或出生日期。';
+
+  @override
+  String get terms_s2_l4 => '您同意**不会**：';
+
+  @override
+  String get terms_s2_l5 => '• 将本应用用于任何非法、欺诈或未经授权的目的。';
+
+  @override
+  String get terms_s2_l6 => '• 对本应用进行逆向工程、反编译、反汇编或试图提取源代码，除非适用法律或单独的开源许可明确允许。';
+
+  @override
+  String get terms_s2_l7 => '• 未经适当授权而修改、再分发、再许可、出售或商业性利用本应用或其原创内容。';
+
+  @override
+  String terms_s2_l8(String appName) {
+    return '• 将 $appName 虚假表述为 UniMAP 官方应用、服务、沟通渠道或大学系统。';
+  }
+
+  @override
+  String get terms_s2_l9 => '• 干扰或故意破坏本应用或某些功能所依赖的第三方服务。';
+
+  @override
+  String get terms_s3_title => '信息准确性与地图限制';
+
+  @override
+  String get terms_s3_l1 =>
+      '本应用结合第三方地图服务、静态时刻表、公开信息以及人工整理的数据，提供校园地图、计算得出的交通时刻表、设施信息及外部门户快捷方式。';
+
+  @override
+  String get terms_s3_l2 =>
+      '• **预估交通信息：** 巴士发车时间、路线顺序及到达预估基于现有时刻表和应用定义逻辑计算，**不**使用交通工具的实时 GPS 追踪。受交通、天气、运营调整、司机休息、路线变更、延误或其他情况影响，实际发车和到达时间可能有所不同。';
+
+  @override
+  String get terms_s3_l3 =>
+      '• **课程表与提醒：** 课程表基于发布时已公布的 UniMAP 课表数据，可能发生变动或存在误差。上课提醒属尽力而为性质：您的设备可能因省电模式或屏蔽通知而延迟或未能送达提醒。它们不能替代官方课程表。';
+
+  @override
+  String get terms_s3_l4 =>
+      '• **地图与设施信息：** 地图标点、设施位置、建筑标记及其他兴趣点基于现有公开信息和地图数据尽力维护，部分信息可能不完整、过时或不准确。';
+
+  @override
+  String get terms_s3_l5 =>
+      '• **地图覆盖不完整：** 本应用不保证每栋校园建筑、设施、道路、步道或兴趣点均已标注或定位准确。';
+
+  @override
+  String get terms_s3_l6 =>
+      '• **用户核实：** 地图、交通、时刻表和设施信息应仅作为一般参考。对于考试、课程、官方活动、截止日期或行政要求等重要或时间敏感事项，用户应通过 UniMAP 官方渠道核实。';
+
+  @override
+  String get terms_s3_l7 =>
+      '• **不保证持续可用：** 当外部数据源或第三方服务发生变化时，信息与功能可能会在未经通知的情况下不可用或变更。';
+
+  @override
+  String get terms_s4_title => '第三方服务与外部网站';
+
+  @override
+  String terms_s4_l1(String appName) {
+    return '$appName 依赖某些第三方服务和外部网站以提供部分功能。';
+  }
+
+  @override
+  String get terms_s4_l2 =>
+      '• **Mapbox：** 交互式地图使用 Mapbox 地图服务及 SDK 技术。Mapbox 服务由 Mapbox 提供，受其自身条款、政策及服务可用性约束。应用内显示的 Mapbox 署名系按适用的 Mapbox 条款要求提供。';
+
+  @override
+  String get terms_s4_l3 =>
+      '• **外部 UniMAP 门户与社交页面：** 学生中心提供指向 e-Learning、OSI 门户、图书馆目录等外部 UniMAP 网站和门户的快捷方式，以及 Facebook、Instagram 和 TikTok 上 UniMAP 页面的链接。打开外部网站时，您将直接与该网站交互并受其条款、政策与做法约束。';
+
+  @override
+  String terms_s4_l4(String appName) {
+    return '• **Google Maps / Apple Maps：** 如果您选择在地图应用中打开某个地点，$appName 会以该地点作为目的地打开 Google Maps（Android）、Apple Maps（iOS）或您的网页浏览器。这些服务由其运营商提供，受其各自的条款和隐私政策约束。';
+  }
+
+  @override
+  String get terms_s4_l5 =>
+      '• **第三方可用性：** 我们不控制也无法保证第三方服务或外部网站的可用性、准确性、安全性、性能或持续运行。';
+
+  @override
+  String get terms_s4_l6 => '• **第三方条款：** 您使用第三方服务可能还需遵守相应服务提供商制定的附加条款与政策。';
+
+  @override
+  String get terms_s5_title => '位置功能';
+
+  @override
+  String get terms_s5_l1 => '在您授予必要权限后，部分地图功能可能会使用您设备的定位服务。';
+
+  @override
+  String terms_s5_l2(String appName) {
+    return '定位功能仅用于显示您自身设备的位置并协助地图相关功能。$appName 不提供 UniMAP 校车或其他交通工具的实时 GPS 追踪。';
+  }
+
+  @override
+  String get terms_s5_l3 => '您可以通过设备系统权限设置关闭位置访问权限。关闭后，部分基于位置的功能可能无法正常运行。';
+
+  @override
+  String get terms_s6_title => '紧急联系方式免责声明';
+
+  @override
+  String get terms_s6_l1 =>
+      '应用内显示的紧急电话号码及联系快捷方式（包括 UniMAP 相关联系方式和 999）仅为便利和一般参考之用。';
+
+  @override
+  String get terms_s6_l2 => '• 我们不保证通过应用内快捷方式拨打的电话能够成功接通、触达预期对象或立即获得接听。';
+
+  @override
+  String get terms_s6_l3 => '• 电话号码和紧急联系信息可能会发生变化。如有可能，用户应通过适当的官方渠道核实重要联系信息。';
+
+  @override
+  String get terms_s6_l4 =>
+      '• 在马来西亚遇到危及生命的紧急情况时，请直接使用手机自带的紧急拨号器或电话应用拨打 **999**。';
+
+  @override
+  String get terms_s7_title => '免责声明';
+
+  @override
+  String terms_s7_l1(String appName) {
+    return '在适用法律允许的最大范围内，$appName 按**“现状”**和**“可用”**基础提供。';
+  }
+
+  @override
+  String get terms_s7_l2 => '我们不保证：';
+
+  @override
+  String get terms_s7_l3 => '• 本应用能满足您的特定需求或期望。';
+
+  @override
+  String get terms_s7_l4 => '• 本应用始终可用、不中断、安全、及时或无错误。';
+
+  @override
+  String get terms_s7_l5 => '• 应用内显示的信息始终完整、准确、最新或适用于特定目的。';
+
+  @override
+  String get terms_s7_l6 => '• 交通时刻表、地图位置、设施信息、日历日期或其他应用内容始终保持不变或准确。';
+
+  @override
+  String get terms_s7_l7 => '• 第三方服务、外部网站或链接的 UniMAP 门户始终可用或无错误、不中断地运行。';
+
+  @override
+  String get terms_s8_title => '责任限制';
+
+  @override
+  String get terms_s8_l1 =>
+      '在适用法律允许的最大范围内，我们不对因您使用或无法使用本应用或通过其提供的信息而产生的或与之相关的损失或损害承担责任。';
+
+  @override
+  String get terms_s8_l2 => '在法律允许的范围内，这包括但不限于以下原因造成的损失或后果：';
+
+  @override
+  String get terms_s8_l3 => '• 依赖交通时刻表、预估行程时间、地图位置、设施信息或其他参考内容。';
+
+  @override
+  String get terms_s8_l4 =>
+      '• 因信息不准确、不完整或过时而导致的错过交通工具、迟到、错过讲座、考试、预约、截止日期或其他活动。';
+
+  @override
+  String get terms_s8_l5 => '• 影响第三方网站或服务的不可用、错误、中断、安全事件或变更。';
+
+  @override
+  String get terms_s8_l6 => '• 超出我们控制范围的设备、网络、操作系统或连接问题。';
+
+  @override
+  String get terms_s8_l7 => '本条款中的任何内容均无意排除或限制依适用法律不得合法排除或限制的任何责任或法定权利。';
+
+  @override
+  String get terms_s9_title => '应用修改与停止服务';
+
+  @override
+  String terms_s9_l1(String appName) {
+    return '我们可随时修改、更新、暂停、限制或停止 $appName 的任何功能、页面、内容或特性。';
+  }
+
+  @override
+  String get terms_s9_l2 =>
+      '在合理必要的情况下（包括维护、安全、技术要求、第三方服务变更或法律要求），我们可能在未事先通知的情况下作出更改。';
+
+  @override
+  String get terms_s9_l3 => '我们没有义务无限期维护任何特定功能或特性。';
+
+  @override
+  String get terms_s10_title => '本条款的变更';
+
+  @override
+  String get terms_s10_l1 => '我们可能不时更新本条款，以反映本应用、其功能、第三方服务或适用法律要求的变更。';
+
+  @override
+  String get terms_s10_l2 => '作出变更时，更新后的条款将在应用内提供，同时修订“最后更新”日期。';
+
+  @override
+  String get terms_s10_l3 => '如果条款发生重大变更，本应用会要求您在继续使用前接受新版本，并记录您所接受的版本。';
+
+  @override
+  String terms_s10_l4(String appName) {
+    return '在适用法律允许的范围内，如您在更新后的条款提供后继续使用 $appName，您的使用行为将受更新后条款的约束。';
+  }
+
+  @override
+  String get terms_s11_title => '适用法律';
+
+  @override
+  String get terms_s11_l1 =>
+      '本条款受马来西亚法律管辖，但您所在国家/地区的强制性消费者保护法律优先适用并赋予您额外权利的情况除外。';
+
+  @override
+  String get terms_s12_title => '联系信息';
+
+  @override
+  String terms_s12_l1(String appName) {
+    return '如您对本服务条款或 $appName 的运营有任何疑问、关切或反馈，请联系我们：';
+  }
+
+  @override
+  String get terms_s12_l2 => '• **发布者：** Neoh Kai Zhi（个人开发者）';
+
+  @override
+  String terms_s12_l3(String email) {
+    return '• **邮箱：** $email';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1707,9 +2185,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get consent_agree => '同意並繼續';
-
-  @override
-  String get consent_docs_english_note => '請注意：官方法律文件以英文提供。';
 
   @override
   String get consent_err_save => '未能儲存您的選擇，請再試一次。';
@@ -3334,5 +3809,488 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String timetable_semester_label(String level, String number) {
     return '$level，第 $number 學期';
+  }
+
+  @override
+  String privacy_title(String appName) {
+    return '$appName 隱私權政策';
+  }
+
+  @override
+  String privacy_intro(String appName) {
+    return '$appName（以下簡稱「本應用程式」）是一款面向馬來西亞玻璃市大學（UniMAP）學生、教職員工及校園訪客的獨立非官方校園助手應用程式，由個人開發者 Neoh Kai Zhi（「我們」）發布。本隱私權政策說明本應用程式處理哪些資訊、為何處理以及如何處理。我們堅持資料最小化原則，並致力於就本應用程式及其第三方服務處理的資訊保持透明。';
+  }
+
+  @override
+  String get privacy_s1_title => '我們收集的資訊';
+
+  @override
+  String get privacy_s1_l1 => '本應用程式主要設計為在您的本機裝置上執行，無需建立帳號或註冊個人資料。';
+
+  @override
+  String get privacy_s1a_title => '位置資料';
+
+  @override
+  String get privacy_s1a_l1 =>
+      '• **應用程式使用的位置資料：** 當應用程式在前景執行且您已授予位置權限時，本應用程式可能會存取您行動裝置的精確或大致位置資料。';
+
+  @override
+  String get privacy_s1a_l2 =>
+      '• **使用目的：** 位置資料用於在校園地圖上顯示您的位置、展示附近的興趣點，並協助在大學校區與公車站點之間導航。本應用程式僅在涉及您自身裝置位置的功能中使用位置資訊，不會收集、接收或處理 UniMAP 校車或其他交通工具的即時 GPS 追蹤資料。';
+
+  @override
+  String get privacy_s1a_l3 =>
+      '• **在地圖上顯示您的位置：** 為了在校園地圖上將您的即時位置顯示為標記，本應用程式使用 Mapbox SDK 內建的位置元件，該元件會直接存取您裝置的精確位置以繪製該標記。此位置資訊僅在您的裝置上用於顯示目的，不會傳輸至我們運作的任何伺服器。';
+
+  @override
+  String get privacy_s1a_l4 => '• **儲存：** 我們不運作任何用於接收或儲存您裝置位置的後端服務或中央資料庫。';
+
+  @override
+  String get privacy_s1a_l5 =>
+      '• **第三方地圖服務（遙測）：** 除顯示您的位置外，Mapbox SDK 還可能將使用情況與遙測資料（如地圖互動與圖磚請求）以及裝置與網路資訊（可能包含您的 IP 位址）直接傳送給 Mapbox，以提供與改進其地圖服務。Mapbox 將其中部分資料描述為匿名化或去識別化資料，但我們無法獨立核實 Mapbox 如何收集或處理這些資料；請參閱 Mapbox 自身的隱私權政策。我們不會自行將您的位置傳輸至我們運作的任何伺服器以用於追蹤或剖析。';
+
+  @override
+  String get privacy_s1b_title => '應用程式偏好與設定';
+
+  @override
+  String get privacy_s1b_l1 =>
+      '• **我們處理的內容：** 使用者偏好與設定，例如深色/淺色模式、所選語言、地圖篩選設定、首選校園檢視、您釘選的校車路線與交通選項、所選課表班級組、對課程所做的任何修改、課程提醒設定、學生中心版面配置與主畫面捷徑設定，以及您接受這些文件的紀錄（所接受的版本、接受日期與時間，以及是否已檢視引導頁）。';
+
+  @override
+  String get privacy_s1b_l2 =>
+      '• **儲存：** 這些偏好設定儲存在您的裝置本機，以便應用程式在多次啟動之間記住您的選擇。本應用程式不會將這些偏好傳輸至我們運作的伺服器。';
+
+  @override
+  String get privacy_s1b1_title => '主畫面小工具與背景重新整理';
+
+  @override
+  String get privacy_s1b1_l1 =>
+      '• **運作方式：** 如果您將某條交通路線釘選到裝置主畫面小工具，本應用程式會在背景定期重新計算並重新整理小工具（大約每六小時一次，以及當您點按小工具重新整理按鈕時），以保持顯示的時刻表為最新。兩次重新整理之間，小工具也會在您的裝置本機自行重繪。';
+
+  @override
+  String get privacy_s1b1_l2 =>
+      '• **涉及範圍：** 該背景重新整理僅讀取已儲存在您裝置本機的路線與語言偏好，並在本機重新計算時刻表。它不會存取網路、不會收集位置資訊，也不會將任何資訊傳出您的裝置。';
+
+  @override
+  String get privacy_s1b2_title => '課表與上課提醒';
+
+  @override
+  String get privacy_s1b2_l1 =>
+      '• **運作方式：** 您可以從應用程式內建的課表資料中選擇系所與班級組，並編輯、新增或刪除課程。課表在您的裝置上展示，您的選擇與修改均儲存在本機。如您開啟上課提醒，本應用程式會請求裝置的通知權限，並在您的裝置上安排未來大約三週的提醒通知，且在您開啟應用程式與裝置重新啟動後自動更新這些通知。';
+
+  @override
+  String get privacy_s1b2_l2 =>
+      '• **涉及範圍：** 課表顯示與提醒完全在您的裝置上執行，不存取網路、不收集位置，也不會將任何資訊傳出您的裝置。您可以在應用程式內關閉提醒，或在裝置系統設定中封鎖通知。';
+
+  @override
+  String get privacy_s1c_title => '我們不收集的資訊';
+
+  @override
+  String get privacy_s1c_l1 =>
+      '• **UniMAP 憑證：** 本應用程式不會請求、取得或儲存您的 UniMAP 學號、密碼、入口網站登入憑證或學業紀錄。';
+
+  @override
+  String get privacy_s1c_l2 =>
+      '• **個人資訊：** 在正常功能範圍內，本應用程式不會請求或收集您的姓名、電子郵件地址、電話號碼或學籍註冊詳情。';
+
+  @override
+  String get privacy_s1c_l3 => '• **使用者帳號：** 本應用程式不要求您建立或維護個人帳號或資料。';
+
+  @override
+  String get privacy_s2_title => '第三方服務與外部連結';
+
+  @override
+  String privacy_s2_l1(String appName) {
+    return '為提供地圖功能及便捷存取外部資源，$appName 使用第三方服務並提供外部網站連結。';
+  }
+
+  @override
+  String get privacy_s2_l2 =>
+      '• **Mapbox：** 互動式校園地圖使用 Mapbox SDK 服務。如第 1A 節所述，在地圖上顯示您的即時位置會直接在裝置端使用您裝置的精確位置。此外，Mapbox SDK 還可能向 Mapbox 傳送使用與遙測資料以及裝置與網路資訊（可能包含您的 IP 位址），以提供與改進其地圖服務。Mapbox 依據自身的隱私權做法處理這些資訊。';
+
+  @override
+  String privacy_s2_l3(String appName) {
+    return '• **Google Maps / Apple Maps（導航跳轉）：** 如果您選擇在地圖應用程式中開啟某個地點，$appName 會開啟指向 Google Maps（Android）或 Apple Maps（iOS）且僅包含該地點座標的連結。視裝置而定，這可能開啟地圖應用程式或網頁瀏覽器。$appName 不會在該連結中附加您自身的位置，但您開啟的地圖應用程式或網站可能會使用您的裝置位置來計算路線，並依據其自身的隱私權政策處理資訊。';
+  }
+
+  @override
+  String get privacy_s2_l4 =>
+      '• **外部 UniMAP 連結與入口網站：** 學生中心提供指向外部 UniMAP 網站與入口網站（如 e-Learning、OSI 入口網站、圖書館目錄）以及由相應公司營運的 Facebook、Instagram 與 TikTok 上 UniMAP 頁面的直達連結。當您開啟這些連結時，您將離開本應用程式並直接與外部網站互動。這些網站受各自隱私權政策、條款與安全做法約束。我們不控制也不對外部網站的內容、隱私權做法或安全性承擔責任。';
+
+  @override
+  String get privacy_s2a_title => '跨境資料傳輸';
+
+  @override
+  String get privacy_s2a_l1 =>
+      '• **Mapbox：** 由於本應用程式使用 Mapbox 服務，Mapbox SDK 處理的某些資訊可能會被傳輸至馬來西亞以外的國家/地區（包括 Mapbox 或其服務提供商營運所在國家/地區）並在當地處理。';
+
+  @override
+  String get privacy_s2a_l2 =>
+      '• **傳輸目的：** 此類處理可能是 Mapbox 提供本應用程式所使用的地圖、位置相關、遙測及相關服務所必需的。';
+
+  @override
+  String get privacy_s2a_l3 =>
+      '• **資料保護：** Mapbox 的跨境處理受 Mapbox 適用的隱私權做法、條款及資料保護承諾約束。我們不會自行將您的位置資料傳輸至我們運作的任何伺服器。';
+
+  @override
+  String get privacy_s2a_l4 =>
+      '• **您的選擇：** 您可以透過裝置系統權限設定控制本應用程式對裝置位置的存取。關閉定位會阻止本應用程式使用您的裝置位置，但地圖本身仍從 Mapbox 載入，因此您使用地圖時向 Mapbox 發起的地圖請求仍會繼續。本應用程式目前不提供單獨關閉 Mapbox 使用與遙測資料的設定；如您不希望向 Mapbox 傳送資料，請勿使用地圖功能。';
+
+  @override
+  String get privacy_s3_title => '我們如何使用資訊';
+
+  @override
+  String get privacy_s3_l1 => '本應用程式處理的資訊僅用於提供其各項功能與特性所必需的目的，包括：';
+
+  @override
+  String get privacy_s3_l2 => '• 顯示互動式校園地圖，並在授予權限後顯示您相對於校園設施的目前位置。';
+
+  @override
+  String get privacy_s3_l3 => '• 根據您選擇的校區及應用程式內可用資訊，顯示計算得出的交通時刻表與服務資訊。';
+
+  @override
+  String get privacy_s3_l4 => '• 記住您的應用程式偏好設定，例如主題、語言、校區選擇與地圖篩選設定。';
+
+  @override
+  String get privacy_s3_l5 =>
+      '我們不會出售、出租或交易您的個人資訊，也不會為定向廣告目的與廣告商或行銷商共享個人資訊。Mapbox 等第三方服務可能會按本隱私權政策所述處理資訊。';
+
+  @override
+  String get privacy_s4_title => '資料安全';
+
+  @override
+  String get privacy_s4_l1 =>
+      '本應用程式不維護使用者帳號或使用者資料的集中式資料庫，因此大多數應用程式偏好與功能資料均儲存在您的裝置本機，而非由我們運作的資料庫中。';
+
+  @override
+  String get privacy_s4_l2 =>
+      '儘管如此，我們仍建議您採取適當的安全措施保護您的裝置，例如設定螢幕鎖定密碼、PIN 碼、密碼或生物辨識鎖。沒有任何電子儲存或傳輸方式能夠保證絕對安全。';
+
+  @override
+  String get privacy_s5_title => '您的選擇與清除資料';
+
+  @override
+  String get privacy_s5_l1 =>
+      '由於我們不維護包含您個人資料的中央使用者帳號或資料庫，通常不存在需要申請刪除的伺服器端帳號資料。本應用程式儲存的資料均位於您的裝置上，您可透過以下方式移除：';
+
+  @override
+  String get privacy_s5_l2 =>
+      '• **重設應用程式資料（應用程式內）：** 開啟「設定」並選擇「重設應用程式資料」。這會清除本應用程式儲存在您裝置上的所有偏好與選擇，包括語言、主題、地圖篩選條件、釘選校車路線、課表班級組、課表編輯與上課提醒（已安排的提醒將被取消）、學生中心版面配置以及您接受這些文件的紀錄。隨後歡迎與同意畫面將重新出現。此操作不會移除您自行新增到主畫面的小工具或捷徑（請透過啟動器移除），也不會變更您裝置的位置權限。';
+
+  @override
+  String get privacy_s5_l3 => '• 在裝置系統設定中清除本應用程式的儲存空間，或';
+
+  @override
+  String get privacy_s5_l4 => '• 解除安裝本應用程式，通常會將本應用程式在本機儲存的資料從您的裝置上移除。';
+
+  @override
+  String get privacy_s5_l5 =>
+      '您在檢視地圖時 Mapbox 接收的資訊由 Mapbox 持有，而非由我們持有，因此上述步驟無法刪除該等資料；有關您的選項，請參閱 Mapbox 自身的隱私權政策。';
+
+  @override
+  String get privacy_s5_l6 =>
+      '您也可以隨時在裝置系統權限設定中關閉位置存取權限。關閉後，本應用程式將無法使用您的裝置位置在地圖上顯示您的位置。';
+
+  @override
+  String get privacy_s6_title => '兒童隱私';
+
+  @override
+  String get privacy_s6_l1 =>
+      '本應用程式主要面向大學生、教職員工及一般校園訪客。我們不會刻意收集 13 歲以下兒童的個人資訊。';
+
+  @override
+  String get privacy_s6_l2 =>
+      '如果您認為有兒童向本應用程式提供了個人資訊，請使用下方提供的聯絡方式聯絡我們，以便我們審查並採取適當措施。';
+
+  @override
+  String get privacy_s7_title => '本隱私權政策的變更';
+
+  @override
+  String get privacy_s7_l1 => '我們可能不時更新本隱私權政策，以反映本應用程式、其功能、第三方服務或適用法律要求的變更。';
+
+  @override
+  String get privacy_s7_l2 =>
+      '作出變更時，我們會更新本頁面並修訂「最後更新」日期。在適當情況下，我們還可能在重大變更生效前提供額外通知。';
+
+  @override
+  String get privacy_s7_l3 => '我們鼓勵您定期檢視本隱私權政策，以了解本應用程式如何處理資訊。';
+
+  @override
+  String get privacy_s8_title => '聯絡我們';
+
+  @override
+  String get privacy_s8_l1 => '如您對本隱私權政策或本應用程式的隱私權做法有任何疑問、關切或意見回饋，請聯絡我們：';
+
+  @override
+  String get privacy_s8_l2 => '• **發布者：** Neoh Kai Zhi（個人開發者）';
+
+  @override
+  String privacy_s8_l3(String email) {
+    return '• **信箱：** $email';
+  }
+
+  @override
+  String terms_title(String appName) {
+    return '$appName 服務條款';
+  }
+
+  @override
+  String terms_intro(String appName) {
+    return '歡迎使用 $appName。$appName 由個人開發者 Neoh Kai Zhi（「我們」）發布。使用本應用程式前請仔細閱讀本服務條款（「條款」）。下載、存取或使用 $appName 即表示您已閱讀並理解本條款。如您不同意本條款，請勿使用本應用程式。';
+  }
+
+  @override
+  String get terms_s1_title => '一般資訊與非官方聲明';
+
+  @override
+  String terms_s1_l1(String appName) {
+    return '$appName 是一款由學生獨立開發的行動應用程式，旨在為馬來西亞玻璃市大學（UniMAP）的學生、教職員工及訪客提供校園助手服務。';
+  }
+
+  @override
+  String terms_s1_l2(String appName) {
+    return '• **無官方隸屬關係：** $appName 與馬來西亞玻璃市大學（UniMAP）、其管理機構、院系部門或任何其他官方機構**無**隸屬、背書、贊助或官方關聯關係。';
+  }
+
+  @override
+  String get terms_s1_l3 =>
+      '• **非官方資訊：** 應用程式內展示的資訊僅供一般參考與便利之用。本應用程式不應被視為 UniMAP 的官方溝通管道或大學權威資訊來源。';
+
+  @override
+  String get terms_s1_l4 =>
+      '• **商標：** 本應用程式引用的大學名稱、標誌、縮寫、商標及其他第三方識別歸其各自所有者所有。在應用程式內使用並不代表獲得其背書或存在隸屬關係。';
+
+  @override
+  String get terms_s2_title => '授權與允許的使用';
+
+  @override
+  String get terms_s2_l1 =>
+      '除非應用程式特定部分或其原始碼另附開源授權，否則在適用法律允許的範圍內，編譯後的應用程式及其原創內容仍歸我們所有。';
+
+  @override
+  String terms_s2_l2(String appName) {
+    return '在遵守本條款的前提下，我們授予您一項有限、非排他、不可轉讓且可撤銷的授權，允許您在個人裝置上下載並使用 $appName 用於個人非商業資訊用途。';
+  }
+
+  @override
+  String get terms_s2_l3 =>
+      '• **年齡：** 您必須年滿 13 歲方可使用本應用程式。這是一項應用程式不作核驗的使用規則：應用程式不會詢問您的年齡或出生日期。';
+
+  @override
+  String get terms_s2_l4 => '您同意**不會**：';
+
+  @override
+  String get terms_s2_l5 => '• 將本應用程式用於任何非法、詐欺或未經授權的目的。';
+
+  @override
+  String get terms_s2_l6 =>
+      '• 對本應用程式進行逆向工程、反編譯、反組譯或試圖擷取原始碼，除非適用法律或單獨的開源授權明確允許。';
+
+  @override
+  String get terms_s2_l7 => '• 未經適當授權而修改、再分發、再授權、出售或商業性利用本應用程式或其原創內容。';
+
+  @override
+  String terms_s2_l8(String appName) {
+    return '• 將 $appName 虛假表述為 UniMAP 官方應用程式、服務、溝通管道或大學系統。';
+  }
+
+  @override
+  String get terms_s2_l9 => '• 干擾或故意破壞本應用程式或某些功能所依賴的第三方服務。';
+
+  @override
+  String get terms_s3_title => '資訊準確性與地圖限制';
+
+  @override
+  String get terms_s3_l1 =>
+      '本應用程式結合第三方地圖服務、靜態時刻表、公開資訊以及人工整理的資料，提供校園地圖、計算得出的交通時刻表、設施資訊及外部入口網站捷徑。';
+
+  @override
+  String get terms_s3_l2 =>
+      '• **預估交通資訊：** 巴士發車時間、路線順序及到達預估基於現有時刻表與應用程式定義邏輯計算，**不**使用交通工具的即時 GPS 追蹤。受交通、天氣、營運調整、司機休息、路線變更、延誤或其他情況影響，實際發車與到達時間可能有所不同。';
+
+  @override
+  String get terms_s3_l3 =>
+      '• **課表與提醒：** 課表基於發布時已公布的 UniMAP 課表資料，可能發生變動或存在誤差。上課提醒屬盡力而為性質：您的裝置可能因省電模式或封鎖通知而延遲或未能送達提醒。它們不能替代官方課表。';
+
+  @override
+  String get terms_s3_l4 =>
+      '• **地圖與設施資訊：** 地圖標點、設施位置、建築標記及其他興趣點基於現有公開資訊與地圖資料盡力維護，部分資訊可能不完整、過時或不準確。';
+
+  @override
+  String get terms_s3_l5 =>
+      '• **地圖覆蓋不完整：** 本應用程式不保證每棟校園建築、設施、道路、步道或興趣點均已標註或定位準確。';
+
+  @override
+  String get terms_s3_l6 =>
+      '• **使用者核實：** 地圖、交通、時刻表與設施資訊應僅作為一般參考。對於考試、課程、官方活動、截止日期或行政要求等重要或時間敏感事項，使用者應透過 UniMAP 官方管道核實。';
+
+  @override
+  String get terms_s3_l7 =>
+      '• **不保證持續可用：** 當外部資料來源或第三方服務發生變化時，資訊與功能可能會在未經通知的情況下不可用或變更。';
+
+  @override
+  String get terms_s4_title => '第三方服務與外部網站';
+
+  @override
+  String terms_s4_l1(String appName) {
+    return '$appName 依賴某些第三方服務與外部網站以提供部分功能。';
+  }
+
+  @override
+  String get terms_s4_l2 =>
+      '• **Mapbox：** 互動式地圖使用 Mapbox 地圖服務及 SDK 技術。Mapbox 服務由 Mapbox 提供，受其自身條款、政策及服務可用性約束。應用程式內顯示的 Mapbox 署名係按適用的 Mapbox 條款要求提供。';
+
+  @override
+  String get terms_s4_l3 =>
+      '• **外部 UniMAP 入口網站與社群頁面：** 學生中心提供指向 e-Learning、OSI 入口網站、圖書館目錄等外部 UniMAP 網站與入口網站的捷徑，以及 Facebook、Instagram 與 TikTok 上 UniMAP 頁面的連結。開啟外部網站時，您將直接與該網站互動並受其條款、政策與做法約束。';
+
+  @override
+  String terms_s4_l4(String appName) {
+    return '• **Google Maps / Apple Maps：** 如果您選擇在地圖應用程式中開啟某個地點，$appName 會以該地點作為目的地開啟 Google Maps（Android）、Apple Maps（iOS）或您的網頁瀏覽器。這些服務由其營運商提供，受其各自的條款與隱私權政策約束。';
+  }
+
+  @override
+  String get terms_s4_l5 =>
+      '• **第三方可用性：** 我們不控制也無法保證第三方服務或外部網站的可用性、準確性、安全性、效能或持續運作。';
+
+  @override
+  String get terms_s4_l6 => '• **第三方條款：** 您使用第三方服務可能還需遵守相應服務提供商制定的附加條款與政策。';
+
+  @override
+  String get terms_s5_title => '位置功能';
+
+  @override
+  String get terms_s5_l1 => '在您授予必要權限後，部分地圖功能可能會使用您裝置的定位服務。';
+
+  @override
+  String terms_s5_l2(String appName) {
+    return '定位功能僅用於顯示您自身裝置的位置並協助地圖相關功能。$appName 不提供 UniMAP 校車或其他交通工具的即時 GPS 追蹤。';
+  }
+
+  @override
+  String get terms_s5_l3 => '您可以透過裝置系統權限設定關閉位置存取權限。關閉後，部分基於位置的功能可能無法正常運作。';
+
+  @override
+  String get terms_s6_title => '緊急聯絡方式免責聲明';
+
+  @override
+  String get terms_s6_l1 =>
+      '應用程式內顯示的緊急電話號碼及聯絡捷徑（包括 UniMAP 相關聯絡方式與 999）僅為便利與一般參考之用。';
+
+  @override
+  String get terms_s6_l2 => '• 我們不保證透過應用程式內捷徑撥打的電話能夠成功接通、觸達預期對象或立即獲得接聽。';
+
+  @override
+  String get terms_s6_l3 => '• 電話號碼與緊急聯絡資訊可能會發生變化。如有可能，使用者應透過適當的官方管道核實重要聯絡資訊。';
+
+  @override
+  String get terms_s6_l4 =>
+      '• 在馬來西亞遇到危及生命的緊急情況時，請直接使用手機內建的緊急撥號器或電話應用程式撥打 **999**。';
+
+  @override
+  String get terms_s7_title => '免責聲明';
+
+  @override
+  String terms_s7_l1(String appName) {
+    return '在適用法律允許的最大範圍內，$appName 按**「現狀」**與**「可用」**基礎提供。';
+  }
+
+  @override
+  String get terms_s7_l2 => '我們不保證：';
+
+  @override
+  String get terms_s7_l3 => '• 本應用程式能滿足您的特定需求或期望。';
+
+  @override
+  String get terms_s7_l4 => '• 本應用程式始終可用、不中斷、安全、及時或無錯誤。';
+
+  @override
+  String get terms_s7_l5 => '• 應用程式內顯示的資訊始終完整、準確、最新或適用於特定目的。';
+
+  @override
+  String get terms_s7_l6 => '• 交通時刻表、地圖位置、設施資訊、日曆日期或其他應用程式內容始終保持不變或準確。';
+
+  @override
+  String get terms_s7_l7 => '• 第三方服務、外部網站或連結的 UniMAP 入口網站始終可用或無錯誤、不中斷地運作。';
+
+  @override
+  String get terms_s8_title => '責任限制';
+
+  @override
+  String get terms_s8_l1 =>
+      '在適用法律允許的最大範圍內，我們不對因您使用或無法使用本應用程式或透過其提供的資訊而產生的或與之相關的損失或損害承擔責任。';
+
+  @override
+  String get terms_s8_l2 => '在法律允許的範圍內，這包括但不限於以下原因造成的損失或後果：';
+
+  @override
+  String get terms_s8_l3 => '• 依賴交通時刻表、預估行程時間、地圖位置、設施資訊或其他參考內容。';
+
+  @override
+  String get terms_s8_l4 =>
+      '• 因資訊不準確、不完整或過時而導致的錯過交通工具、遲到、錯過講座、考試、預約、截止日期或其他活動。';
+
+  @override
+  String get terms_s8_l5 => '• 影響第三方網站或服務的不可用、錯誤、中斷、安全事件或變更。';
+
+  @override
+  String get terms_s8_l6 => '• 超出我們控制範圍的裝置、網路、作業系統或連線問題。';
+
+  @override
+  String get terms_s8_l7 => '本條款中的任何內容均無意排除或限制依適用法律不得合法排除或限制的任何責任或法定權利。';
+
+  @override
+  String get terms_s9_title => '應用程式修改與停止服務';
+
+  @override
+  String terms_s9_l1(String appName) {
+    return '我們可隨時修改、更新、暫停、限制或停止 $appName 的任何功能、頁面、內容或特性。';
+  }
+
+  @override
+  String get terms_s9_l2 =>
+      '在合理必要的情況下（包括維護、安全、技術要求、第三方服務變更或法律要求），我們可能在未事先通知的情況下作出更改。';
+
+  @override
+  String get terms_s9_l3 => '我們沒有義務無限期維護任何特定功能或特性。';
+
+  @override
+  String get terms_s10_title => '本條款的變更';
+
+  @override
+  String get terms_s10_l1 => '我們可能不時更新本條款，以反映本應用程式、其功能、第三方服務或適用法律要求的變更。';
+
+  @override
+  String get terms_s10_l2 => '作出變更時，更新後的條款將在應用程式內提供，同時修訂「最後更新」日期。';
+
+  @override
+  String get terms_s10_l3 => '如果條款發生重大變更，本應用程式會要求您在繼續使用前接受新版本，並記錄您所接受的版本。';
+
+  @override
+  String terms_s10_l4(String appName) {
+    return '在適用法律允許的範圍內，如您在更新後的條款提供後繼續使用 $appName，您的使用行為將受更新後條款的約束。';
+  }
+
+  @override
+  String get terms_s11_title => '準據法';
+
+  @override
+  String get terms_s11_l1 =>
+      '本條款受馬來西亞法律管轄，但您所在國家/地區的強制性消費者保護法律優先適用並賦予您額外權利的情況除外。';
+
+  @override
+  String get terms_s12_title => '聯絡資訊';
+
+  @override
+  String terms_s12_l1(String appName) {
+    return '如您對本服務條款或 $appName 的營運有任何疑問、關切或意見回饋，請聯絡我們：';
+  }
+
+  @override
+  String get terms_s12_l2 => '• **發布者：** Neoh Kai Zhi（個人開發者）';
+
+  @override
+  String terms_s12_l3(String email) {
+    return '• **信箱：** $email';
   }
 }

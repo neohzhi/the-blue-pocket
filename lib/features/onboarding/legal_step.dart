@@ -4,7 +4,6 @@ import 'package:flutter/semantics.dart' show AttributedString;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/config/app_constants.dart';
-import 'package:the_blue_pocket/core/theme/accent_text.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
@@ -16,9 +15,8 @@ import 'package:the_blue_pocket/features/settings/widgets/nav_row.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// Last step: the unofficial-app notice, the two legal documents and the consent
-/// checkbox. The hero stands in for a title; an "EN" badge on each document row
-/// says the documents are in English. With [reconsent] (someone who accepted an
-/// older version) a short "we updated the documents" notice leads.
+/// checkbox. The hero stands in for a title. With [reconsent] (someone who
+/// accepted an older version) a short "we updated the documents" notice leads.
 ///
 /// The button stays disabled until the box is ticked. If the consent cannot be
 /// saved, the person stays here with an error notice and can try again.
@@ -60,7 +58,6 @@ class _LegalStepState extends ConsumerState<LegalStep> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final englishNote = l10n.consent_docs_english_note;
 
     return OnboardingPage(
       hero: OnboardingHero(
@@ -83,8 +80,6 @@ class _LegalStepState extends ConsumerState<LegalStep> {
                 icon: Icons.description_outlined,
                 iconColor: scheme.primary,
                 label: l10n.consent_tos,
-                hint: englishNote,
-                trailing: const _EnglishBadge(),
                 onTap: () => _open(const TermsOfServiceScreen()),
               ),
               const RowDivider(),
@@ -92,8 +87,6 @@ class _LegalStepState extends ConsumerState<LegalStep> {
                 icon: Icons.privacy_tip_outlined,
                 iconColor: scheme.primary,
                 label: l10n.consent_privacy,
-                hint: englishNote,
-                trailing: const _EnglishBadge(),
                 onTap: () => _open(const PrivacyPolicyScreen()),
               ),
             ],
@@ -149,38 +142,6 @@ class _NoticeCard extends StatelessWidget {
                 height: 1.4,
                 color: scheme.onSurface,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EnglishBadge extends StatelessWidget {
-  const _EnglishBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.translate_rounded, size: 14, color: scheme.primary),
-          const SizedBox(width: 4),
-          Text(
-            'EN',
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: scheme.primaryText,
             ),
           ),
         ],
