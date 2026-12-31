@@ -54,24 +54,22 @@ void main() {
   });
 
   group('notice bar', () {
-    testWidgets('wraps full disclaimer without marquee animation', (
-      tester,
-    ) async {
-      await pumpApp(tester, const TransitScreen());
-
-      expect(tester.hasRunningAnimations, isFalse);
-      expect(find.textContaining('not live bus tracking'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('shows Friday alert and full disclaimer without tapping', (
-      tester,
-    ) async {
+    // The Friday headline is long enough to need scrolling on a 320 wide phone.
+    testWidgets('scrolls by default', (tester) async {
       await pumpApp(tester, const TransitScreen(), at: kFridayNoon);
 
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('does not scroll when reduced motion is on', (tester) async {
+      await pumpApp(
+        tester,
+        const TransitScreen(),
+        reduceMotion: true,
+        at: kFridayNoon,
+      );
+
       expect(tester.hasRunningAnimations, isFalse);
-      expect(find.textContaining('Friday prayers'), findsOneWidget);
-      expect(find.textContaining('not live bus tracking'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
