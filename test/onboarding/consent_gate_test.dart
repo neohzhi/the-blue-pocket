@@ -28,7 +28,7 @@ void main() {
       ProviderScope.containerOf(tester.element(find.byType(OnboardingFlow)));
 
   FilledButton agreeButton(WidgetTester tester) => tester.widget<FilledButton>(
-    find.widgetWithText(FilledButton, 'Agree & Continue'),
+    find.widgetWithText(FilledButton, 'Agree & continue'),
   );
 
   group('consent screen', () {
@@ -118,9 +118,9 @@ void main() {
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
 
-      await tester.ensureVisible(find.text('Agree & Continue'));
+      await tester.ensureVisible(find.text('Agree & continue'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Agree & Continue'));
+      await tester.tap(find.text('Agree & continue'));
       await tester.pump();
       await tester.pump();
 
@@ -135,16 +135,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('shows visible heading on consent', (tester) async {
+      await pumpFlow(tester, LaunchStage.consent);
+      expect(find.text('Before you get started'), findsOneWidget);
+    });
+
     testWidgets('re-consent leads with the "we updated" notice, no Back', (
       tester,
     ) async {
       await pumpFlow(tester, LaunchStage.reconsent);
 
+      expect(find.text('Updated legal terms'), findsOneWidget);
       expect(
         find.textContaining('We updated the Terms of Service'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+      expect(find.byIcon(Icons.adaptive.arrow_back), findsNothing);
     });
   });
 
@@ -153,7 +159,7 @@ void main() {
       tester,
     ) async {
       await pumpFlow(tester, LaunchStage.language);
-      expect(find.text('Agree & Continue'), findsNothing);
+      expect(find.text('Agree & continue'), findsNothing);
       expect(find.text('Skip'), findsNothing);
 
       await tester.tap(find.byType(FilledButton));
@@ -162,7 +168,34 @@ void main() {
 
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
-      expect(find.text('Agree & Continue'), findsOneWidget);
+      expect(find.text('Agree & continue'), findsOneWidget);
+    });
+
+    testWidgets('top-bar Back steps through intro slides before language', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpFlow(tester, LaunchStage.intro);
+      expect(find.bySemanticsLabel('Step 1 of 3'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.adaptive.arrow_back));
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('Step 1 of 3'),
+        findsOneWidget,
+        reason: 'top-bar Back steps to previous slide first',
+      );
+      expect(find.text('Skip'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.adaptive.arrow_back));
+      await tester.pumpAndSettle();
+      expect(find.text('Skip'), findsNothing);
+      expect(find.text('Continue'), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('Back from consent returns to the intro, not the app', (
@@ -178,7 +211,7 @@ void main() {
         findsOneWidget,
         reason: 'intro opens on its last slide',
       );
-      expect(find.text('Agree & Continue'), findsNothing);
+      expect(find.text('Agree & continue'), findsNothing);
     });
   });
 }

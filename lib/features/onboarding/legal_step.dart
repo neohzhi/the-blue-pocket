@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/semantics.dart' show AttributedString;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/config/app_constants.dart';
@@ -60,10 +59,7 @@ class _LegalStepState extends ConsumerState<LegalStep> {
     final scheme = Theme.of(context).colorScheme;
 
     return OnboardingPage(
-      hero: OnboardingHero(
-        icon: Icons.verified_user_rounded,
-        semanticLabel: AttributedString(l10n.consent_title),
-      ),
+      hero: const OnboardingHero(icon: Icons.verified_user_rounded),
       action: OnboardingButton(
         label: l10n.consent_agree,
         icon: Icons.check_rounded,
@@ -71,6 +67,14 @@ class _LegalStepState extends ConsumerState<LegalStep> {
         onPressed: _agreed && !_busy ? _agree : null,
       ),
       children: [
+        Semantics(
+          header: true,
+          child: Text(
+            widget.reconsent ? l10n.consent_updated_title : l10n.consent_title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
         if (widget.reconsent) _NoticeCard(text: l10n.consent_updated_notice),
         _NoticeCard(text: l10n.consent_body(kAppName)),
         GroupedCard(
@@ -263,7 +267,7 @@ class _AgreeRowState extends State<_AgreeRow> {
                 child: Row(
                   children: [
                     ExcludeSemantics(
-                      child: Checkbox(
+                      child: Checkbox.adaptive(
                         value: agreed,
                         onChanged: (value) => widget.onChanged(value ?? false),
                       ),

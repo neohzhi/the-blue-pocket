@@ -449,7 +449,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get transit_current_bus => 'தற்போதைய பேருந்து';
+  String get transit_current_bus => 'கடைசி புறப்பாடு';
 
   @override
   String get transit_next_bus => 'அடுத்த பேருந்து';
@@ -482,17 +482,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get transit_stop => 'நிறுத்தம்';
-
-  @override
-  String get transit_stop_map_confirm_title => 'வரைபடத்தில் பார்க்கவா?';
-
-  @override
-  String transit_stop_map_confirm_body(String stop) {
-    return 'வளாக வரைபடத்தில் $stop இடத்திற்குச் செல்லவா?';
-  }
-
-  @override
-  String get transit_stop_map_confirm_action => 'வரைபடத்தில் பார்';
 
   @override
   String transit_stop_no_pin(String stop) {
@@ -1081,7 +1070,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get intro1_title => 'உங்கள் வளாகம், உங்கள் பாக்கெட்டில்';
+  String get intro1_title => 'வளாக வரைபடமும் UniMAP இணைப்புகளும்';
 
   @override
   String get intro1_body =>
@@ -1092,29 +1081,18 @@ class AppLocalizationsTa extends AppLocalizations {
       'வளாக வரைபடம் மற்றும் மாணவர் மையம் இணைப்புகளின் மாதிரி';
 
   @override
-  String get intro2_title => 'பேருந்து நேரங்கள் ஒரே பார்வையில்';
+  String get intro2_title => 'பேருந்து நேரமும் வகுப்பு அட்டவணையும்';
 
   @override
   String get intro2_body =>
-      'உங்கள் வழித்தடத்தின் வரவிருக்கும் பேருந்துகளைப் பார்க்கலாம்; ஒரு வழித்தடத்தை முகப்புத் திரை விட்ஜெட்டில் பொருத்தலாம்.';
+      'அடுத்தடுத்த வளாகப் பேருந்துகளைப் பார்க்கவும், வழித்தடங்களைப் பொருத்தவும், உங்கள் வகுப்பு கால அட்டவணையைத் தனிப்பயனாக்கவும், நினைவூட்டல்களை அமைக்கவும்.';
 
   @override
   String get intro2_preview_label =>
-      'நிறுத்தங்களுடன் கூடிய பேருந்து வழித்தடத்தின் மாதிரி';
+      'வளாகப் பேருந்து நேரங்கள் மற்றும் எனது கால அட்டவணையின் மாதிரி';
 
   @override
-  String get intro_timetable_title => 'உங்கள் வகுப்புகள், உங்கள் விருப்பப்படி';
-
-  @override
-  String get intro_timetable_body =>
-      'உங்கள் குழுவின் கால அட்டவணையைத் தேர்ந்தெடுத்து, வகுப்புகளைத் திருத்தவும் அல்லது சேர்க்கவும், வகுப்பு நினைவூட்டல்களை அமைக்கவும், உங்கள் அட்டவணையை ஏற்றுமதி செய்யவும் அல்லது பகிரவும்.';
-
-  @override
-  String get intro_timetable_preview_label =>
-      'வகுப்புகள் மற்றும் நினைவூட்டல்களுடன் கூடிய எனது கால அட்டவணையின் மாதிரி';
-
-  @override
-  String get intro3_title => 'உங்கள் தரவு, உங்கள் தேர்வு';
+  String get intro3_title => 'கணக்கு தேவையில்லை, சாதனத்திலேயே சேமிக்கப்படும்';
 
   @override
   String get intro3_point1 =>
@@ -2283,4 +2261,49 @@ class AppLocalizationsTa extends AppLocalizations {
   String terms_s12_l3(String email) {
     return '• **மின்னஞ்சல்:** $email';
   }
+
+  @override
+  String get consent_updated_title => 'புதுப்பிக்கப்பட்ட சட்ட விதிமுறைகள்';
+
+  @override
+  String get timetable_orphans_discard_title =>
+      'பொருந்தாத மாற்றங்களை நிராகரிக்கவா?';
+
+  @override
+  String timetable_orphans_discard_body(String count) {
+    return 'புதுப்பிக்கப்பட்ட கால அட்டவணையுடன் இனி பொருந்தாத $count சேமித்த மாற்றங்களை அகற்றவா?';
+  }
+
+  @override
+  String get timetable_drifted_official_title =>
+      'அதிகாரப்பூர்வ கால அட்டவணையைப் பயன்படுத்தவா?';
+
+  @override
+  String timetable_drifted_official_body(String count) {
+    return '$count வகுப்புகளில் நீங்கள் செய்த மாற்றங்களைப் புதுப்பிக்கப்பட்ட அதிகாரப்பூர்வ கால அட்டவணையுடன் மாற்றவா?';
+  }
+
+  @override
+  String get timetable_reset_class_title =>
+      'வகுப்பை அதிகாரப்பூர்வத்திற்கு மீட்டமைக்கவா?';
+
+  @override
+  String get timetable_reset_class_body =>
+      'இந்த வகுப்பிற்கான உங்கள் மாற்றங்கள் நிராகரிக்கப்பட்டு அதிகாரப்பூர்வ கால அட்டவணையுடன் மாற்றப்படும்.';
+
+  @override
+  String get timetable_unsaved_title => 'சேமிக்காத மாற்றங்களை நிராகரிக்கவா?';
+
+  @override
+  String get timetable_unsaved_body =>
+      'இந்த வகுப்பில் சேமிக்காத மாற்றங்கள் உள்ளன. சேமிக்காமல் வெளியேறவா?';
+
+  @override
+  String get timetable_unsaved_discard => 'நிராகரி';
+
+  @override
+  String get timetable_unsaved_keep => 'தொடர்ந்து திருத்து';
+
+  @override
+  String get transit_stop_passed => 'கடந்துவிட்டது';
 }

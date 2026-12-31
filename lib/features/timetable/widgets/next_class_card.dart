@@ -12,7 +12,8 @@ import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart
 import 'package:the_blue_pocket/l10n/l10n.dart';
 import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 
-/// Hub card: the class under way or coming next, or a prompt to choose a group.
+/// Hub card: prominent top entry for the class under way or coming next, or a
+/// prompt to choose a group.
 class NextClassCard extends ConsumerWidget {
   const NextClassCard({super.key});
 
@@ -21,9 +22,6 @@ class NextClassCard extends ConsumerWidget {
     final l10n = context.l10n;
     final selection = ref.watch(timetableSelectionProvider);
     final group = ref.watch(selectedGroupProvider);
-    if (selection != null && group.isLoading) {
-      return const SizedBox.shrink();
-    }
 
     final classes = group.hasError ? null : ref.watch(effectiveClassesProvider);
     final String overline;
@@ -31,7 +29,14 @@ class NextClassCard extends ConsumerWidget {
     final String? subtitle;
     final String? room;
     final bool openTimetableOnTap;
-    if (selection != null && group.hasError) {
+
+    if (selection != null && group.isLoading) {
+      overline = l10n.timetable_title;
+      title = l10n.common_loading;
+      subtitle = null;
+      room = null;
+      openTimetableOnTap = true;
+    } else if (selection != null && group.hasError) {
       overline = l10n.timetable_title;
       title = l10n.timetable_load_error;
       subtitle = l10n.common_retry;
@@ -64,12 +69,17 @@ class NextClassCard extends ConsumerWidget {
     }
 
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
         enableBlur: false,
         borderRadius: 20,
+        border: Border.all(
+          color: scheme.primary.withValues(alpha: 0.30),
+          width: 1.2,
+        ),
         padding: const EdgeInsets.all(16),
         semanticLabel: [
           overline,
@@ -88,9 +98,19 @@ class NextClassCard extends ConsumerWidget {
         child: ExcludeSemantics(
           child: Row(
             children: [
-              Icon(
-                Icons.calendar_month_outlined,
-                color: theme.colorScheme.primary,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.calendar_month_rounded,
+                  color: scheme.onPrimaryContainer,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -100,13 +120,15 @@ class NextClassCard extends ConsumerWidget {
                     Text(
                       overline,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primaryText,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.primaryText,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (subtitle != null)
@@ -126,7 +148,7 @@ class NextClassCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: muted),
+              Icon(Icons.chevron_right_rounded, color: muted),
             ],
           ),
         ),

@@ -2,6 +2,26 @@ import 'dart:ui' show Locale;
 
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'package:the_blue_pocket/l10n/app_language.dart';
+
+/// `package:intl` locale tags covering every [AppLanguage].
+const List<String> kAppDateFormattingLocales = <String>[
+  'en',
+  'ms',
+  'ta',
+  'zh',
+  'zh_TW',
+];
+
+/// Maps an [AppLanguage] to its `package:intl` date formatting locale tag.
+String intlDateLocaleFor(AppLanguage language) => switch (language) {
+  AppLanguage.en => 'en',
+  AppLanguage.ms => 'ms',
+  AppLanguage.ta => 'ta',
+  AppLanguage.zh => 'zh',
+  AppLanguage.zhHant => 'zh_TW',
+};
+
 const _englishMonths = <String>[
   '',
   'January',

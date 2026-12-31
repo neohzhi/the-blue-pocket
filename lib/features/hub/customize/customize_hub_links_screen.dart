@@ -24,9 +24,9 @@ const TextStyle _titleStyle = TextStyle(
 const double _listSidePadding = 16;
 
 /// Width a row spends on everything except its title when the move buttons sit
-/// beside the toggle: left padding 16, icon badge 36, gap 16, Switch 52, right
+/// beside the toggle: left padding 16, icon 24, gap 16, Switch 52, right
 /// padding 8, two 48 dp move buttons 96, trailing gap 4, plus 8 of safety margin.
-const double _besideChrome = 16 + 36 + 16 + 52 + 8 + 96 + 4 + 8;
+const double _besideChrome = 16 + 24 + 16 + 52 + 8 + 96 + 4 + 8;
 
 /// Lets the user choose which Student Hub portals show, and their order.
 ///
@@ -284,7 +284,7 @@ class _LinkRow extends StatelessWidget {
                   ),
                 ),
                 ExcludeSemantics(
-                  child: Switch(
+                  child: Switch.adaptive(
                     value: visible,
                     onChanged: canToggle ? (_) => onToggle() : null,
                     activeThumbColor: scheme.primary,

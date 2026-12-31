@@ -14,7 +14,7 @@
 
     <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
     <string name="bus_widget_preview_route">வழித்தடம் B</string>
-    <string name="bus_widget_preview_badge">தற்போதைய பேருந்து</string>
+    <string name="bus_widget_preview_badge">கடைசி புறப்பாடு</string>
     <string name="bus_widget_preview_caption">அடுத்த நிறுத்தம்</string>
     <string name="bus_widget_preview_stop">PTSFP Library</string>
     <string name="bus_widget_preview_eta">5:20 PM · 4 நிமிடத்தில் வருகிறது</string>

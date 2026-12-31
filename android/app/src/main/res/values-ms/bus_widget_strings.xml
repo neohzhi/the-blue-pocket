@@ -14,13 +14,13 @@
 
     <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
     <string name="bus_widget_preview_route">Laluan B</string>
-    <string name="bus_widget_preview_badge">Bas Sekarang</string>
-    <string name="bus_widget_preview_caption">Perhentian Seterusnya</string>
+    <string name="bus_widget_preview_badge">Terakhir bertolak</string>
+    <string name="bus_widget_preview_caption">Perhentian seterusnya</string>
     <string name="bus_widget_preview_stop">PTSFP Library</string>
     <string name="bus_widget_preview_eta">5:20 PM · Tiba dalam 4 min</string>
     <string name="bus_widget_preview_row_name">Dewan Kuliah (DK)</string>
     <string name="bus_widget_preview_row_time">5:25 PM</string>
-    <string name="bus_widget_preview_bus_label">Bas Seterusnya</string>
+    <string name="bus_widget_preview_bus_label">Bas seterusnya</string>
     <string name="bus_widget_preview_bus_time">5:30 PM</string>
     <string name="bus_widget_preview_updated">Dikemas kini 5:16 PM</string>
 </resources>

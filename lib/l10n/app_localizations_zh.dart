@@ -429,7 +429,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get transit_current_bus => '当前班车';
+  String get transit_current_bus => '上一班车';
 
   @override
   String get transit_next_bus => '下一班车';
@@ -462,17 +462,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transit_stop => '站点';
-
-  @override
-  String get transit_stop_map_confirm_title => '在地图上查看？';
-
-  @override
-  String transit_stop_map_confirm_body(String stop) {
-    return '前往校园地图上的 $stop？';
-  }
-
-  @override
-  String get transit_stop_map_confirm_action => '在地图上查看';
 
   @override
   String transit_stop_no_pin(String stop) {
@@ -1037,7 +1026,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get intro1_title => '校园，尽在口袋';
+  String get intro1_title => '校园地图与 UniMAP 常用入口';
 
   @override
   String get intro1_body => '在校园地图上查找地点，并让常用的 UniMAP 链接一点即达。';
@@ -1046,25 +1035,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get intro1_preview_label => '校园地图和学生中心链接示例';
 
   @override
-  String get intro2_title => '巴士时间一目了然';
+  String get intro2_title => '巴士时刻表与课程表';
 
   @override
-  String get intro2_body => '查看所选路线的后续班次，还可将路线固定到主屏幕小组件。';
+  String get intro2_body => '查看下一班校园巴士、固定路线、自定义您的课程表并设置上课提醒。';
 
   @override
-  String get intro2_preview_label => '带站点的巴士路线示例';
+  String get intro2_preview_label => '校园巴士时间与我的课程表示例';
 
   @override
-  String get intro_timetable_title => '您的课程，由您掌控';
-
-  @override
-  String get intro_timetable_body => '选择您所在分组的课表，编辑或添加课程，设置上课提醒，并导出或分享您的日程。';
-
-  @override
-  String get intro_timetable_preview_label => '包含课程与提醒的“我的课表”示例';
-
-  @override
-  String get intro3_title => '您的数据，由您决定';
+  String get intro3_title => '无需账号，数据仅保存在本机';
 
   @override
   String get intro3_point1 => '无需账号。您的设置、课表修改和提醒均保存在本设备上。';
@@ -2155,6 +2135,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String terms_s12_l3(String email) {
     return '• **邮箱：** $email';
   }
+
+  @override
+  String get consent_updated_title => '法律条款已更新';
+
+  @override
+  String get timetable_orphans_discard_title => '丢弃不匹配的更改？';
+
+  @override
+  String timetable_orphans_discard_body(String count) {
+    return '移除与最新课程表不再匹配的 $count 项已保存更改？';
+  }
+
+  @override
+  String get timetable_drifted_official_title => '使用官方课程表？';
+
+  @override
+  String timetable_drifted_official_body(String count) {
+    return '用最新的官方课程表替换您对 $count 门课程的修改？';
+  }
+
+  @override
+  String get timetable_reset_class_title => '将课程重置为官方版本？';
+
+  @override
+  String get timetable_reset_class_body => '您对此课程的修改将被丢弃，并替换为官方课程表内容。';
+
+  @override
+  String get timetable_unsaved_title => '放弃未保存的更改？';
+
+  @override
+  String get timetable_unsaved_body => '您对此课程有未保存的更改。不保存就离开吗？';
+
+  @override
+  String get timetable_unsaved_discard => '放弃';
+
+  @override
+  String get timetable_unsaved_keep => '继续编辑';
+
+  @override
+  String get transit_stop_passed => '已过站';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2579,7 +2599,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get transit_current_bus => '目前班車';
+  String get transit_current_bus => '上一班車';
 
   @override
   String get transit_next_bus => '下一班車';
@@ -2612,17 +2632,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get transit_stop => '站點';
-
-  @override
-  String get transit_stop_map_confirm_title => '在地圖上查看？';
-
-  @override
-  String transit_stop_map_confirm_body(String stop) {
-    return '前往校園地圖上的 $stop？';
-  }
-
-  @override
-  String get transit_stop_map_confirm_action => '在地圖上查看';
 
   @override
   String transit_stop_no_pin(String stop) {
@@ -3187,7 +3196,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get intro1_title => '校園，盡在口袋';
+  String get intro1_title => '校園地圖與 UniMAP 常用入口';
 
   @override
   String get intro1_body => '在校園地圖上尋找地點，並讓常用的 UniMAP 連結一點即達。';
@@ -3196,25 +3205,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get intro1_preview_label => '校園地圖和學生中心連結範例';
 
   @override
-  String get intro2_title => '巴士時間一目瞭然';
+  String get intro2_title => '巴士時刻表與課表';
 
   @override
-  String get intro2_body => '查看所選路線的後續班次，還可將路線固定到主畫面小工具。';
+  String get intro2_body => '查看下一班校園巴士、釘選路線、自訂您的課表並設定上課提醒。';
 
   @override
-  String get intro2_preview_label => '含站點的巴士路線範例';
+  String get intro2_preview_label => '校園巴士時間與我的課表範例';
 
   @override
-  String get intro_timetable_title => '您的課程，由您掌控';
-
-  @override
-  String get intro_timetable_body => '選擇您所在分組的課表，編輯或新增課程，設定上課提醒，並匯出或分享您的日程。';
-
-  @override
-  String get intro_timetable_preview_label => '包含課程與提醒的「我的課表」範例';
-
-  @override
-  String get intro3_title => '您的資料，由您決定';
+  String get intro3_title => '無需帳號，資料僅儲存在本機';
 
   @override
   String get intro3_point1 => '無需帳號。您的設定、課表修改和提醒皆儲存在本裝置上。';
@@ -4307,4 +4307,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String terms_s12_l3(String email) {
     return '• **信箱：** $email';
   }
+
+  @override
+  String get consent_updated_title => '法律條款已更新';
+
+  @override
+  String get timetable_orphans_discard_title => '捨棄不相符的變更？';
+
+  @override
+  String timetable_orphans_discard_body(String count) {
+    return '移除與最新課表不再相符的 $count 項已儲存變更？';
+  }
+
+  @override
+  String get timetable_drifted_official_title => '使用官方課表？';
+
+  @override
+  String timetable_drifted_official_body(String count) {
+    return '用最新的官方課表取代您對 $count 門課程的修改？';
+  }
+
+  @override
+  String get timetable_reset_class_title => '將課程重設為官方版本？';
+
+  @override
+  String get timetable_reset_class_body => '您對此課程的修改將被捨棄，並取代為官方課表內容。';
+
+  @override
+  String get timetable_unsaved_title => '放棄未儲存的變更？';
+
+  @override
+  String get timetable_unsaved_body => '您對此課程有未儲存的變更。不儲存就離開嗎？';
+
+  @override
+  String get timetable_unsaved_discard => '放棄';
+
+  @override
+  String get timetable_unsaved_keep => '繼續編輯';
+
+  @override
+  String get transit_stop_passed => '已過站';
 }

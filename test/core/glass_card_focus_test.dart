@@ -134,4 +134,85 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('shows pressed overlay under Reduce Motion', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: Center(
+              child: GlassCard(
+                enableBlur: false,
+                onTap: () {},
+                child: const SizedBox(width: 80, height: 40),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final overlay = find.descendant(
+      of: find.byType(GlassCard),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).border == null &&
+            (w.decoration as BoxDecoration).color != null,
+      ),
+    );
+    expect(overlay, findsNothing);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(GlassCard)),
+    );
+    await tester.pump();
+    expect(overlay, findsOneWidget);
+
+    await gesture.up();
+    await tester.pump();
+    expect(overlay, findsNothing);
+  });
+
+  testWidgets('haptic feedback is opt-in', (tester) async {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(
+      _host(
+        GlassCard(enableBlur: false, onTap: () {}, child: const Text('quiet')),
+      ),
+    );
+    await tester.tap(find.text('quiet'));
+    await tester.pump();
+    expect(calls.where((m) => m == 'HapticFeedback.vibrate'), isEmpty);
+
+    await tester.pumpWidget(
+      _host(
+        GlassCard(
+          enableBlur: false,
+          haptic: true,
+          onTap: () {},
+          child: const Text('tactile'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('tactile'));
+    await tester.pump();
+    expect(calls.where((m) => m == 'HapticFeedback.vibrate'), hasLength(1));
+  });
 }

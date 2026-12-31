@@ -18,3 +18,18 @@ class ActiveTabNotifier extends Notifier<int> {
 final activeTabProvider = NotifierProvider<ActiveTabNotifier, int>(
   ActiveTabNotifier.new,
 );
+
+/// Tracks the tab to return to when the user jumps straight to a bus stop on
+/// the map (e.g. from Transit), so system Back and a return pill take them back.
+class MapReturnTabNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void set(int tabIndex) => state = tabIndex;
+
+  void clear() => state = null;
+}
+
+final mapReturnTabProvider = NotifierProvider<MapReturnTabNotifier, int?>(
+  MapReturnTabNotifier.new,
+);

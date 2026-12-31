@@ -49,12 +49,8 @@ class PoiDetailSheet extends ConsumerWidget {
     final bool hasHours =
         poi.operatingHours != null && poi.operatingHours!.isNotEmpty;
 
-    final String descText =
-        poi.description != null && poi.description!.isNotEmpty
-        ? poi.description!.map((a) => a.localizedLabel(l10n)).join(' • ')
-        : '';
-
-    final bool hasInfo = descText.isNotEmpty;
+    final List<PoiAmenity> amenities = poi.description ?? const [];
+    final bool hasInfo = amenities.isNotEmpty;
 
     final categoryBadge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -149,12 +145,15 @@ class PoiDetailSheet extends ConsumerWidget {
                         categoryBadge,
                         const SizedBox(height: 10),
                       ],
-                      Text(
-                        poi.localizedLabel(l10n),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface,
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          poi.localizedLabel(l10n),
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
                         ),
                       ),
                       if (hasHours || hasInfo) ...[
@@ -244,13 +243,38 @@ class PoiDetailSheet extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
-                                      child: Text(
-                                        descText,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          height: 1.35,
-                                          color: scheme.onSurfaceVariant,
-                                        ),
+                                      child: Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final amenity in amenities)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: scheme.surface
+                                                    .withValues(alpha: 0.85),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                border: Border.all(
+                                                  color: scheme.outlineVariant
+                                                      .withValues(alpha: 0.5),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                amenity.localizedLabel(l10n),
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w500,
+                                                  color:
+                                                      scheme.onSurfaceVariant,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                   ],

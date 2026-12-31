@@ -41,7 +41,7 @@ class RowDivider extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Divider(
       height: 1,
-      indent: 68,
+      indent: 56,
       color: scheme.outlineVariant.withValues(alpha: 0.2),
     );
   }
@@ -60,15 +60,12 @@ class RowIconBadge extends StatelessWidget {
     final surface = Theme.of(context).brightness == Brightness.dark
         ? UniMapColors.surfaceDarkCard
         : Colors.white;
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        shape: BoxShape.circle,
+    return SizedBox(
+      width: 24,
+      height: 24,
+      child: Center(
+        child: Icon(icon, size: 22, color: accessibleAccent(color, surface)),
       ),
-      alignment: Alignment.center,
-      child: Icon(icon, size: 18, color: accessibleAccent(color, surface)),
     );
   }
 }

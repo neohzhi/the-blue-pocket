@@ -68,11 +68,11 @@ class OnboardingPage extends StatelessWidget {
 }
 
 /// The step's illustration: an icon badge, optionally ringed by small glyph chips.
-/// Stands in for a title, so it carries the step's heading for screen readers
-/// ([semanticLabel]) and is otherwise hidden from them.
+/// When [semanticLabel] is set, it stands in for a title for screen readers;
+/// otherwise the illustration is purely decorative.
 class OnboardingHero extends StatelessWidget {
   final IconData icon;
-  final AttributedString semanticLabel;
+  final AttributedString? semanticLabel;
 
   /// Up to three short glyphs floated around the badge.
   final List<String> glyphs;
@@ -80,7 +80,7 @@ class OnboardingHero extends StatelessWidget {
   const OnboardingHero({
     super.key,
     required this.icon,
-    required this.semanticLabel,
+    this.semanticLabel,
     this.glyphs = const [],
   });
 
@@ -94,65 +94,69 @@ class OnboardingHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
+    final badge = ExcludeSemantics(
+      child: SizedBox(
+        width: 190,
+        height: 132,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    scheme.primary,
+                    scheme.primary.withValues(alpha: 0.72),
+                  ],
+                ),
+              ),
+              child: Icon(icon, size: 46, color: scheme.onPrimary),
+            ),
+            for (
+              var i = 0;
+              i < glyphs.length && i < _chipAlignments.length;
+              i++
+            )
+              Align(
+                alignment: _chipAlignments[i],
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.surface,
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    glyphs[i],
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.primaryText,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (semanticLabel == null) return badge;
+
     return Semantics(
       header: true,
       attributedLabel: semanticLabel,
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: 190,
-          height: 132,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 92,
-                height: 92,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      scheme.primary,
-                      scheme.primary.withValues(alpha: 0.72),
-                    ],
-                  ),
-                ),
-                child: Icon(icon, size: 46, color: scheme.onPrimary),
-              ),
-              for (
-                var i = 0;
-                i < glyphs.length && i < _chipAlignments.length;
-                i++
-              )
-                Align(
-                  alignment: _chipAlignments[i],
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: scheme.surface,
-                      border: Border.all(
-                        color: scheme.primary.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Text(
-                      glyphs[i],
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.primaryText,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      child: badge,
     );
   }
 }
@@ -160,14 +164,14 @@ class OnboardingHero extends StatelessWidget {
 /// The pinned primary action of a step.
 class OnboardingButton extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool busy;
 
   const OnboardingButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.onPressed,
     this.busy = false,
   });
@@ -187,17 +191,19 @@ class OnboardingButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(child: Text(label, textAlign: TextAlign.center)),
-          const SizedBox(width: 10),
-          busy
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: scheme.onPrimary,
-                  ),
-                )
-              : Icon(icon, size: 20),
+          if (busy || icon != null) ...[
+            const SizedBox(width: 10),
+            busy
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.onPrimary,
+                    ),
+                  )
+                : Icon(icon, size: 20),
+          ],
         ],
       ),
     );

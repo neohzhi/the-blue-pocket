@@ -42,7 +42,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'I have read and agree to the Terms of Service and Privacy Policy.';
 
   @override
-  String get consent_agree => 'Agree & Continue';
+  String get consent_agree => 'Agree & continue';
 
   @override
   String get consent_err_save =>
@@ -279,7 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location access is turned off for this app. You can enable it in your device Settings.';
 
   @override
-  String get map_action_open_settings => 'Open Settings';
+  String get map_action_open_settings => 'Open settings';
 
   @override
   String get map_err_location_timeout =>
@@ -449,16 +449,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transit_current_bus => 'Current Bus';
+  String get transit_current_bus => 'Last departed';
 
   @override
-  String get transit_next_bus => 'Next Bus';
+  String get transit_next_bus => 'Next bus';
 
   @override
-  String get widget_following_bus => 'Following Bus';
+  String get widget_following_bus => 'Following bus';
 
   @override
-  String get widget_next_stop => 'Next Stop';
+  String get widget_next_stop => 'Next stop';
 
   @override
   String get widget_departing_from => 'Departing';
@@ -469,30 +469,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transit_route_completed => 'Service Ended';
+  String get transit_route_completed => 'Service ended';
 
   @override
-  String get transit_route_sequence => 'Route Sequence';
+  String get transit_route_sequence => 'Route sequence';
 
   @override
-  String get transit_departure_point => 'Departure Point';
+  String get transit_departure_point => 'Departure point';
 
   @override
-  String get transit_final_stop => 'Final Stop';
+  String get transit_final_stop => 'Final stop';
 
   @override
   String get transit_stop => 'Stop';
-
-  @override
-  String get transit_stop_map_confirm_title => 'View on map?';
-
-  @override
-  String transit_stop_map_confirm_body(String stop) {
-    return 'Jump to $stop on the campus map?';
-  }
-
-  @override
-  String get transit_stop_map_confirm_action => 'View on Map';
 
   @override
   String transit_stop_no_pin(String stop) {
@@ -621,13 +610,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Opens securely within the app. Your login details are handled between you and UniMAP.';
 
   @override
-  String get hub_section_academic => 'Academic & Utilities';
+  String get hub_section_academic => 'Academic & utilities';
 
   @override
-  String get hub_section_social => 'Official Social Media';
+  String get hub_section_social => 'Official social media';
 
   @override
-  String get hub_section_emergency => 'Emergency Contacts';
+  String get hub_section_emergency => 'Emergency contacts';
 
   @override
   String get hub_link_urlearn_title => 'URLearn';
@@ -665,7 +654,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hub_link_calendar_subtitle =>
-      'Important Academic Dates and Schedules';
+      'Important academic dates and schedules';
 
   @override
   String get hub_link_complaint_title => 'Complaints';
@@ -756,22 +745,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This shortcut is no longer available. Update The Blue Pocket to get it back.';
 
   @override
-  String get settings_widgets_header => 'Home Screen';
+  String get settings_widgets_header => 'Home screen';
 
   @override
-  String get settings_widgets_row => 'Widgets & Shortcuts';
+  String get settings_widgets_row => 'Widgets & shortcuts';
 
   @override
-  String get ws_title => 'Widgets & Shortcuts';
+  String get ws_title => 'Widgets & shortcuts';
 
   @override
-  String get ws_bus_header => 'Bus Timetable Widget';
+  String get ws_bus_header => 'Bus timetable widget';
 
   @override
   String get ws_bus_route_label => 'Route';
 
   @override
-  String get ws_portals_header => 'Portal Shortcuts';
+  String get ws_portals_header => 'Portal shortcuts';
 
   @override
   String get ws_portals_unsupported =>
@@ -784,7 +773,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ws_portal_added => 'Added';
 
   @override
-  String get ws_quick_header => 'Quick Links Widget';
+  String get ws_quick_header => 'Quick links widget';
 
   @override
   String get ws_quick_links_widget_name => 'Quick Links';
@@ -805,10 +794,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ws_howto_4 => 'Tap Add Widget, then Done.';
 
   @override
-  String get settings_hub_links_row => 'Customize Hub Links';
+  String get settings_hub_links_row => 'Customize hub links';
 
   @override
-  String get hubcustom_title => 'Customize Hub Links';
+  String get hubcustom_title => 'Customize hub links';
 
   @override
   String get hubcustom_intro =>
@@ -853,7 +842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_language_header => 'Language';
 
   @override
-  String get settings_map_filters_header => 'Map Filters';
+  String get settings_map_filters_header => 'Map filters';
 
   @override
   String get settings_theme_header => 'Appearance';
@@ -871,10 +860,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_about_header => 'About';
 
   @override
-  String get settings_about_app => 'About This App';
+  String get settings_about_app => 'About this app';
 
   @override
-  String get settings_legal => 'Legal & Privacy';
+  String get settings_legal => 'Legal & privacy';
 
   @override
   String get about_title => 'About';
@@ -885,7 +874,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get about_tagline => 'Your Campus Companion';
+  String get about_tagline => 'Your campus companion';
 
   @override
   String get about_description =>
@@ -895,21 +884,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about_features_header => 'Features';
 
   @override
-  String get about_feature_maps_title => 'Campus Maps';
+  String get about_feature_maps_title => 'Campus maps';
 
   @override
   String get about_feature_maps_desc =>
       'Explore interactive maps of UniMAP campuses to get a better sense of where buildings and facilities are located.';
 
   @override
-  String get about_feature_transit_title => 'Transit Schedules';
+  String get about_feature_transit_title => 'Transit schedules';
 
   @override
   String get about_feature_transit_desc =>
       'Check campus and hostel bus routes and departure times at a glance. Times follow the operators\' timetable and are not live tracking.';
 
   @override
-  String get about_feature_timetable_title => 'Timetable & Reminders';
+  String get about_feature_timetable_title => 'Timetable & reminders';
 
   @override
   String get about_feature_timetable_desc =>
@@ -923,14 +912,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Access official UniMAP portals, the academic calendar, and support services without leaving the app.';
 
   @override
-  String get about_feature_emergency_title => 'Emergency Contacts';
+  String get about_feature_emergency_title => 'Emergency contacts';
 
   @override
   String get about_feature_emergency_desc =>
       'Quickly reach campus security, health services, and national emergency lines when you need them.';
 
   @override
-  String get about_feedback_label => 'Send Feedback';
+  String get about_feedback_label => 'Send feedback';
 
   @override
   String about_email_launch_failed(String email) {
@@ -938,7 +927,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get about_feature_widgets_title => 'Widgets & Shortcuts';
+  String get about_feature_widgets_title => 'Widgets & shortcuts';
 
   @override
   String get about_feature_widgets_desc =>
@@ -949,7 +938,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Blue Pocket is an independent, student-developed app. It is not affiliated with, endorsed by, or an official application of UniMAP.';
 
   @override
-  String get legal_licenses => 'Open-Source Licenses';
+  String get legal_licenses => 'Open-source licenses';
 
   @override
   String get legal_licenses_other => 'Other notices';
@@ -964,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about_version_copied => 'Version copied';
 
   @override
-  String get legal_title => 'Legal & Terms';
+  String get legal_title => 'Legal & terms';
 
   @override
   String get legal_hub_intro =>
@@ -1019,7 +1008,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get poi_desc_halal => 'Halal';
 
   @override
-  String get poi_desc_aircon => 'Air Conditioned';
+  String get poi_desc_aircon => 'Air conditioned';
 
   @override
   String get lang_name_en => 'English';
@@ -1073,7 +1062,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get intro1_title => 'Your campus, in your pocket';
+  String get intro1_title => 'Campus map and UniMAP links';
 
   @override
   String get intro1_body =>
@@ -1084,28 +1073,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sample of the campus map and Student Hub links';
 
   @override
-  String get intro2_title => 'Bus times at a glance';
+  String get intro2_title => 'Bus schedules and class timetable';
 
   @override
   String get intro2_body =>
-      'See upcoming buses for your route, and pin a route to a home-screen widget.';
+      'Check upcoming campus buses, pin routes, customize your class timetable, and set reminders.';
 
   @override
-  String get intro2_preview_label => 'Sample of a bus route with stops';
+  String get intro2_preview_label =>
+      'Sample of campus bus times and My Timetable';
 
   @override
-  String get intro_timetable_title => 'Your classes, on your terms';
-
-  @override
-  String get intro_timetable_body =>
-      'Pick your group\'s timetable, edit or add classes, set class reminders, and export or share your schedule.';
-
-  @override
-  String get intro_timetable_preview_label =>
-      'Sample of My Timetable with classes and reminders';
-
-  @override
-  String get intro3_title => 'Your data, your choice';
+  String get intro3_title => 'No account needed, saved on device';
 
   @override
   String get intro3_point1 =>
@@ -2261,4 +2240,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String terms_s12_l3(String email) {
     return '• **Email:** $email';
   }
+
+  @override
+  String get consent_updated_title => 'Updated legal terms';
+
+  @override
+  String get timetable_orphans_discard_title => 'Discard unmatched changes?';
+
+  @override
+  String timetable_orphans_discard_body(String count) {
+    return 'Remove $count saved changes that no longer match the updated timetable?';
+  }
+
+  @override
+  String get timetable_drifted_official_title => 'Use official timetable?';
+
+  @override
+  String timetable_drifted_official_body(String count) {
+    return 'Replace your edits on $count classes with the updated official timetable?';
+  }
+
+  @override
+  String get timetable_reset_class_title => 'Reset class to official?';
+
+  @override
+  String get timetable_reset_class_body =>
+      'Your edits to this class will be discarded and replaced with the official timetable.';
+
+  @override
+  String get timetable_unsaved_title => 'Discard unsaved changes?';
+
+  @override
+  String get timetable_unsaved_body =>
+      'You have unsaved changes to this class. Leave without saving?';
+
+  @override
+  String get timetable_unsaved_discard => 'Discard';
+
+  @override
+  String get timetable_unsaved_keep => 'Keep editing';
+
+  @override
+  String get transit_stop_passed => 'Passed';
 }

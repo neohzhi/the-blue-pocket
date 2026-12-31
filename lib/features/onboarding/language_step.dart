@@ -29,7 +29,6 @@ class LanguageStep extends ConsumerWidget {
       ),
       action: OnboardingButton(
         label: l10n.onboarding_continue,
-        icon: Icons.arrow_forward_rounded,
         onPressed: onContinue,
       ),
       children: [

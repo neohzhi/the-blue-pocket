@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_blue_pocket/features/hub/hub_screen.dart';
 import 'package:the_blue_pocket/features/hub/providers/portal_shortcuts_provider.dart';
+import 'package:the_blue_pocket/features/hub/widgets/academic_links_grid.dart';
 
 import '../support/harness.dart';
 import 'portal_shortcuts_provider_test.dart' show FakePortalShortcutPlatform;
@@ -24,6 +25,12 @@ void main() {
       );
       await container.read(portalShortcutsProvider.notifier).load();
       await tester.pump();
+      await tester.scrollUntilVisible(
+        find.byType(AcademicLinksGrid),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
 
       // Shortcuts and widgets are added from Settings > Widgets & Shortcuts only.
       expect(find.byIcon(Icons.add_to_home_screen), findsNothing);

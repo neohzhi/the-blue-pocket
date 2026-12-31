@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, unawaited;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -13,6 +13,7 @@ import 'package:the_blue_pocket/core/config/app_info.dart';
 import 'package:the_blue_pocket/core/theme/theme_provider.dart';
 import 'package:the_blue_pocket/env/env.dart';
 import 'package:the_blue_pocket/features/consent/providers/consent_provider.dart';
+import 'package:the_blue_pocket/features/legal/legal_model.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/intro_seen_provider.dart';
 import 'package:the_blue_pocket/features/onboarding/providers/language_confirmed_provider.dart';
 import 'package:the_blue_pocket/features/hub/providers/hub_layout_provider.dart';
@@ -32,10 +33,16 @@ import 'package:the_blue_pocket/features/map/providers/map_view_mode_provider.da
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
 
+/// Completes once deferred post-frame storage loads and service init finish.
+/// Defaults to an already-completed future so widget tests that pump
+/// [RootShell] directly without calling [bootstrap] never stall.
+final deferredBootstrapReadyProvider = Provider<Future<void>>(
+  (ref) => Future<void>.value(),
+);
+
 /// Initialises plugins and persisted state, then starts the app. Called from `main()`.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting();
   // Registered first so it runs before the navigator's own handler.
   WidgetsBinding.instance.addObserver(PlatformRouteSink());
 
@@ -62,7 +69,12 @@ Future<void> bootstrap() async {
     return;
   }
 
-  final container = ProviderContainer();
+  final deferredReady = Completer<void>();
+  final container = ProviderContainer(
+    overrides: [
+      deferredBootstrapReadyProvider.overrideWithValue(deferredReady.future),
+    ],
+  );
 
   Future<void> initBusWidget() async {
     try {
@@ -72,15 +84,27 @@ Future<void> bootstrap() async {
     }
   }
 
-  // Each load() handles its own storage errors, so one failure doesn't block
-  // the others or app start. SharedTimetableChannel.init, portalShortcuts load,
-  // Workmanager init, and widget publishing are deferred post-frame / post-consent.
+  Future<void> initAppDateFormatting() async {
+    final activeTag = intlDateLocaleFor(container.read(localeProvider));
+    final orderedTags = <String>[
+      activeTag,
+      for (final tag in kAppDateFormattingLocales)
+        if (tag != activeTag) tag,
+    ];
+    for (final tag in orderedTags) {
+      try {
+        await initializeDateFormatting(tag);
+      } catch (e, st) {
+        debugPrint('initializeDateFormatting($tag) failed: $e\n$st');
+      }
+    }
+  }
+
+  // Only load state required for the first frame, launch routing, and initial
+  // MapScreen tab before runApp(). Non-initial tab storage, intl date symbols
+  // (scoped to the app's 5 locales), plugin init, and SharedTimetableChannel
+  // run post-frame so cold start stays fast.
   await Future.wait([
-    initBusWidget(),
-    ReminderService.init(
-      onOpenTimetable: () =>
-          container.read(timetableOpenRequestProvider.notifier).request(),
-    ),
     container.read(campusProvider.notifier).load(),
     container.read(mapViewModeProvider.notifier).load(),
     container.read(localeProvider.notifier).load(),
@@ -89,14 +113,6 @@ Future<void> bootstrap() async {
     container.read(consentProvider.notifier).load(),
     container.read(languageConfirmedProvider.notifier).load(),
     container.read(introSeenProvider.notifier).load(),
-    container.read(pinnedRouteProvider.notifier).load(),
-    container.read(transitSelectionProvider.notifier).load(),
-    container.read(hubLayoutProvider.notifier).load(),
-    container.read(hubSecureBannerProvider.notifier).load(),
-    container.read(timetableSelectionProvider.notifier).load(),
-    container.read(timetableOverridesProvider.notifier).load(),
-    container.read(reminderPrefsProvider.notifier).load(),
-    AppInfo.load(),
   ]);
 
   // After load(), so the language already in use is the baseline it compares with.
@@ -116,14 +132,35 @@ Future<void> bootstrap() async {
     ),
   );
 
-  // Initialize incoming shared-file delivery after the first frame so a slow
-  // external ContentProvider can never stall the splash screen.
+  // Initialize non-initial tab storage, scoped date formatting, and platform
+  // channels after the first frame so cold start never stalls the splash screen.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(
-      SharedTimetableChannel.init(
-        onFile: (bytes) =>
-            container.read(incomingTimetableFileProvider.notifier).offer(bytes),
-      ),
-    );
+    unawaited(() async {
+      try {
+        await Future.wait([
+          initAppDateFormatting(),
+          initBusWidget(),
+          ReminderService.init(
+            onOpenTimetable: () =>
+                container.read(timetableOpenRequestProvider.notifier).request(),
+          ),
+          container.read(pinnedRouteProvider.notifier).load(),
+          container.read(transitSelectionProvider.notifier).load(),
+          container.read(hubLayoutProvider.notifier).load(),
+          container.read(hubSecureBannerProvider.notifier).load(),
+          container.read(timetableSelectionProvider.notifier).load(),
+          container.read(timetableOverridesProvider.notifier).load(),
+          container.read(reminderPrefsProvider.notifier).load(),
+          AppInfo.load(),
+          SharedTimetableChannel.init(
+            onFile: (bytes) => container
+                .read(incomingTimetableFileProvider.notifier)
+                .offer(bytes),
+          ),
+        ]);
+      } finally {
+        if (!deferredReady.isCompleted) deferredReady.complete();
+      }
+    }());
   });
 }

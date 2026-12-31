@@ -14,13 +14,13 @@
 
     <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
     <string name="bus_widget_preview_route">Route B</string>
-    <string name="bus_widget_preview_badge">Current Bus</string>
-    <string name="bus_widget_preview_caption">Next Stop</string>
+    <string name="bus_widget_preview_badge">Last departed</string>
+    <string name="bus_widget_preview_caption">Next stop</string>
     <string name="bus_widget_preview_stop">PTSFP Library</string>
     <string name="bus_widget_preview_eta">5:20 PM · Arriving in 4 min</string>
     <string name="bus_widget_preview_row_name">Lecture Hall (DK)</string>
     <string name="bus_widget_preview_row_time">5:25 PM</string>
-    <string name="bus_widget_preview_bus_label">Next Bus</string>
+    <string name="bus_widget_preview_bus_label">Next bus</string>
     <string name="bus_widget_preview_bus_time">5:30 PM</string>
     <string name="bus_widget_preview_updated">Updated 5:16 PM</string>
 </resources>

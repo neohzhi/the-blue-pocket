@@ -110,6 +110,13 @@ void main() {
     final container = _container(tester, HubScreen);
     final notifier = container.read(hubLayoutProvider.notifier);
 
+    await tester.scrollUntilVisible(
+      find.text('URLearn'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
     // Default: URLearn is the first card, so it sits left of OSI.
     expect(
       tester.getTopLeft(find.text('URLearn')).dx,

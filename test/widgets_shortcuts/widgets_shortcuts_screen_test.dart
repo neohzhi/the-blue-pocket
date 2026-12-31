@@ -89,12 +89,12 @@ void main() {
     PortalShortcutsNotifier.pollInterval = const Duration(seconds: 1);
   });
 
-  testWidgets('Settings has a Widgets & Shortcuts row that opens the screen', (
+  testWidgets('Settings has a Widgets & shortcuts row that opens the screen', (
     tester,
   ) async {
     await _pump(tester, const SettingsScreen());
 
-    final row = find.text('Widgets & Shortcuts');
+    final row = find.text('Widgets & shortcuts');
     await tester.scrollUntilVisible(
       row,
       200,
@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(WidgetsShortcutsScreen), findsOneWidget);
-    expect(find.text('Bus Timetable Widget'), findsOneWidget);
+    expect(find.text('Bus timetable widget'), findsOneWidget);
   });
 
   platformTest(
@@ -115,7 +115,7 @@ void main() {
     (tester) async {
       final platform = await _pump(tester, const WidgetsShortcutsScreen());
 
-      expect(find.text('Portal Shortcuts'), findsOneWidget);
+      expect(find.text('Portal shortcuts'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('URLearn'),
         200,
@@ -158,11 +158,11 @@ void main() {
       await _pump(tester, const WidgetsShortcutsScreen(), supported: false);
 
       await tester.scrollUntilVisible(
-        find.text('Quick Links Widget'),
+        find.text('Quick links widget'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Portal Shortcuts'), findsNothing);
+      expect(find.text('Portal shortcuts'), findsNothing);
       expect(find.text('How to add a widget'), findsOneWidget);
     },
   );

@@ -161,7 +161,7 @@ abstract class AppLocalizations {
   /// Localized label for consent agree.
   ///
   /// In en, this message translates to:
-  /// **'Agree & Continue'**
+  /// **'Agree & continue'**
   String get consent_agree;
 
   /// Localized label for consent err save.
@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// Localized label for map action open settings.
   ///
   /// In en, this message translates to:
-  /// **'Open Settings'**
+  /// **'Open settings'**
   String get map_action_open_settings;
 
   /// Localized label for map err location timeout.
@@ -905,25 +905,25 @@ abstract class AppLocalizations {
   /// Localized label for transit current bus.
   ///
   /// In en, this message translates to:
-  /// **'Current Bus'**
+  /// **'Last departed'**
   String get transit_current_bus;
 
   /// Localized label for transit next bus.
   ///
   /// In en, this message translates to:
-  /// **'Next Bus'**
+  /// **'Next bus'**
   String get transit_next_bus;
 
   /// Localized label for widget following bus.
   ///
   /// In en, this message translates to:
-  /// **'Following Bus'**
+  /// **'Following bus'**
   String get widget_following_bus;
 
   /// Localized label for widget next stop.
   ///
   /// In en, this message translates to:
-  /// **'Next Stop'**
+  /// **'Next stop'**
   String get widget_next_stop;
 
   /// Localized label for widget departing from.
@@ -941,25 +941,25 @@ abstract class AppLocalizations {
   /// Localized label for transit route completed.
   ///
   /// In en, this message translates to:
-  /// **'Service Ended'**
+  /// **'Service ended'**
   String get transit_route_completed;
 
   /// Localized label for transit route sequence.
   ///
   /// In en, this message translates to:
-  /// **'Route Sequence'**
+  /// **'Route sequence'**
   String get transit_route_sequence;
 
   /// Localized label for transit departure point.
   ///
   /// In en, this message translates to:
-  /// **'Departure Point'**
+  /// **'Departure point'**
   String get transit_departure_point;
 
   /// Localized label for transit final stop.
   ///
   /// In en, this message translates to:
-  /// **'Final Stop'**
+  /// **'Final stop'**
   String get transit_final_stop;
 
   /// Localized label for transit stop.
@@ -967,24 +967,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop'**
   String get transit_stop;
-
-  /// Localized label for transit stop map confirm title.
-  ///
-  /// In en, this message translates to:
-  /// **'View on map?'**
-  String get transit_stop_map_confirm_title;
-
-  /// Localized label for transit stop map confirm body.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to {stop} on the campus map?'**
-  String transit_stop_map_confirm_body(String stop);
-
-  /// Localized label for transit stop map confirm action.
-  ///
-  /// In en, this message translates to:
-  /// **'View on Map'**
-  String get transit_stop_map_confirm_action;
 
   /// Localized label for transit stop no pin.
   ///
@@ -1187,19 +1169,19 @@ abstract class AppLocalizations {
   /// Localized label for hub section academic.
   ///
   /// In en, this message translates to:
-  /// **'Academic & Utilities'**
+  /// **'Academic & utilities'**
   String get hub_section_academic;
 
   /// Localized label for hub section social.
   ///
   /// In en, this message translates to:
-  /// **'Official Social Media'**
+  /// **'Official social media'**
   String get hub_section_social;
 
   /// Localized label for hub section emergency.
   ///
   /// In en, this message translates to:
-  /// **'Emergency Contacts'**
+  /// **'Emergency contacts'**
   String get hub_section_emergency;
 
   /// Localized label for hub link urlearn title.
@@ -1271,7 +1253,7 @@ abstract class AppLocalizations {
   /// Localized label for hub link calendar subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Important Academic Dates and Schedules'**
+  /// **'Important academic dates and schedules'**
   String get hub_link_calendar_subtitle;
 
   /// Localized label for hub link complaint title.
@@ -1421,25 +1403,25 @@ abstract class AppLocalizations {
   /// Localized label for settings widgets header.
   ///
   /// In en, this message translates to:
-  /// **'Home Screen'**
+  /// **'Home screen'**
   String get settings_widgets_header;
 
   /// Localized label for settings widgets row.
   ///
   /// In en, this message translates to:
-  /// **'Widgets & Shortcuts'**
+  /// **'Widgets & shortcuts'**
   String get settings_widgets_row;
 
   /// Localized label for ws title.
   ///
   /// In en, this message translates to:
-  /// **'Widgets & Shortcuts'**
+  /// **'Widgets & shortcuts'**
   String get ws_title;
 
   /// Localized label for ws bus header.
   ///
   /// In en, this message translates to:
-  /// **'Bus Timetable Widget'**
+  /// **'Bus timetable widget'**
   String get ws_bus_header;
 
   /// Localized label for ws bus route label.
@@ -1451,7 +1433,7 @@ abstract class AppLocalizations {
   /// Localized label for ws portals header.
   ///
   /// In en, this message translates to:
-  /// **'Portal Shortcuts'**
+  /// **'Portal shortcuts'**
   String get ws_portals_header;
 
   /// Localized label for ws portals unsupported.
@@ -1475,7 +1457,7 @@ abstract class AppLocalizations {
   /// Localized label for ws quick header.
   ///
   /// In en, this message translates to:
-  /// **'Quick Links Widget'**
+  /// **'Quick links widget'**
   String get ws_quick_header;
 
   /// Localized label for ws quick links widget name.
@@ -1517,13 +1499,13 @@ abstract class AppLocalizations {
   /// Localized label for settings hub links row.
   ///
   /// In en, this message translates to:
-  /// **'Customize Hub Links'**
+  /// **'Customize hub links'**
   String get settings_hub_links_row;
 
   /// Localized label for hubcustom title.
   ///
   /// In en, this message translates to:
-  /// **'Customize Hub Links'**
+  /// **'Customize hub links'**
   String get hubcustom_title;
 
   /// Localized label for hubcustom intro.
@@ -1593,7 +1575,7 @@ abstract class AppLocalizations {
   /// Localized label for settings map filters header.
   ///
   /// In en, this message translates to:
-  /// **'Map Filters'**
+  /// **'Map filters'**
   String get settings_map_filters_header;
 
   /// Localized label for settings theme header.
@@ -1629,13 +1611,13 @@ abstract class AppLocalizations {
   /// Localized label for settings about app.
   ///
   /// In en, this message translates to:
-  /// **'About This App'**
+  /// **'About this app'**
   String get settings_about_app;
 
   /// Localized label for settings legal.
   ///
   /// In en, this message translates to:
-  /// **'Legal & Privacy'**
+  /// **'Legal & privacy'**
   String get settings_legal;
 
   /// Localized label for about title.
@@ -1653,7 +1635,7 @@ abstract class AppLocalizations {
   /// Localized label for about tagline.
   ///
   /// In en, this message translates to:
-  /// **'Your Campus Companion'**
+  /// **'Your campus companion'**
   String get about_tagline;
 
   /// Localized label for about description.
@@ -1671,7 +1653,7 @@ abstract class AppLocalizations {
   /// Localized label for about feature maps title.
   ///
   /// In en, this message translates to:
-  /// **'Campus Maps'**
+  /// **'Campus maps'**
   String get about_feature_maps_title;
 
   /// Localized label for about feature maps desc.
@@ -1683,7 +1665,7 @@ abstract class AppLocalizations {
   /// Localized label for about feature transit title.
   ///
   /// In en, this message translates to:
-  /// **'Transit Schedules'**
+  /// **'Transit schedules'**
   String get about_feature_transit_title;
 
   /// Localized label for about feature transit desc.
@@ -1695,7 +1677,7 @@ abstract class AppLocalizations {
   /// Localized label for about feature timetable title.
   ///
   /// In en, this message translates to:
-  /// **'Timetable & Reminders'**
+  /// **'Timetable & reminders'**
   String get about_feature_timetable_title;
 
   /// Localized label for about feature timetable desc.
@@ -1719,7 +1701,7 @@ abstract class AppLocalizations {
   /// Localized label for about feature emergency title.
   ///
   /// In en, this message translates to:
-  /// **'Emergency Contacts'**
+  /// **'Emergency contacts'**
   String get about_feature_emergency_title;
 
   /// Localized label for about feature emergency desc.
@@ -1731,7 +1713,7 @@ abstract class AppLocalizations {
   /// Localized label for about feedback label.
   ///
   /// In en, this message translates to:
-  /// **'Send Feedback'**
+  /// **'Send feedback'**
   String get about_feedback_label;
 
   /// Localized label for about email launch failed.
@@ -1743,7 +1725,7 @@ abstract class AppLocalizations {
   /// Localized label for about feature widgets title.
   ///
   /// In en, this message translates to:
-  /// **'Widgets & Shortcuts'**
+  /// **'Widgets & shortcuts'**
   String get about_feature_widgets_title;
 
   /// Localized label for about feature widgets desc.
@@ -1761,7 +1743,7 @@ abstract class AppLocalizations {
   /// Localized label for legal licenses.
   ///
   /// In en, this message translates to:
-  /// **'Open-Source Licenses'**
+  /// **'Open-source licenses'**
   String get legal_licenses;
 
   /// Localized label for legal licenses other.
@@ -1791,7 +1773,7 @@ abstract class AppLocalizations {
   /// Localized label for legal title.
   ///
   /// In en, this message translates to:
-  /// **'Legal & Terms'**
+  /// **'Legal & terms'**
   String get legal_title;
 
   /// Localized label for legal hub intro.
@@ -1899,7 +1881,7 @@ abstract class AppLocalizations {
   /// Localized label for poi desc aircon.
   ///
   /// In en, this message translates to:
-  /// **'Air Conditioned'**
+  /// **'Air conditioned'**
   String get poi_desc_aircon;
 
   /// Localized label for lang name en.
@@ -1995,7 +1977,7 @@ abstract class AppLocalizations {
   /// Localized label for intro1 title.
   ///
   /// In en, this message translates to:
-  /// **'Your campus, in your pocket'**
+  /// **'Campus map and UniMAP links'**
   String get intro1_title;
 
   /// Localized label for intro1 body.
@@ -2013,43 +1995,25 @@ abstract class AppLocalizations {
   /// Localized label for intro2 title.
   ///
   /// In en, this message translates to:
-  /// **'Bus times at a glance'**
+  /// **'Bus schedules and class timetable'**
   String get intro2_title;
 
   /// Localized label for intro2 body.
   ///
   /// In en, this message translates to:
-  /// **'See upcoming buses for your route, and pin a route to a home-screen widget.'**
+  /// **'Check upcoming campus buses, pin routes, customize your class timetable, and set reminders.'**
   String get intro2_body;
 
   /// Localized label for intro2 preview label.
   ///
   /// In en, this message translates to:
-  /// **'Sample of a bus route with stops'**
+  /// **'Sample of campus bus times and My Timetable'**
   String get intro2_preview_label;
-
-  /// Localized label for intro timetable title.
-  ///
-  /// In en, this message translates to:
-  /// **'Your classes, on your terms'**
-  String get intro_timetable_title;
-
-  /// Localized label for intro timetable body.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick your group\'s timetable, edit or add classes, set class reminders, and export or share your schedule.'**
-  String get intro_timetable_body;
-
-  /// Localized label for intro timetable preview label.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample of My Timetable with classes and reminders'**
-  String get intro_timetable_preview_label;
 
   /// Localized label for intro3 title.
   ///
   /// In en, this message translates to:
-  /// **'Your data, your choice'**
+  /// **'No account needed, saved on device'**
   String get intro3_title;
 
   /// Localized label for intro3 point1.
@@ -3946,6 +3910,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• **Email:** {email}'**
   String terms_s12_l3(String email);
+
+  /// Visible heading shown when returning users must accept updated legal terms.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated legal terms'**
+  String get consent_updated_title;
+
+  /// Title of confirmation dialog before discarding unmatched timetable changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unmatched changes?'**
+  String get timetable_orphans_discard_title;
+
+  /// Body of confirmation dialog before discarding unmatched timetable changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {count} saved changes that no longer match the updated timetable?'**
+  String timetable_orphans_discard_body(String count);
+
+  /// Title of confirmation dialog before replacing edited classes with official timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Use official timetable?'**
+  String get timetable_drifted_official_title;
+
+  /// Body of confirmation dialog before replacing edited classes with official timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your edits on {count} classes with the updated official timetable?'**
+  String timetable_drifted_official_body(String count);
+
+  /// Title of confirmation dialog before resetting one class to official.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset class to official?'**
+  String get timetable_reset_class_title;
+
+  /// Body of confirmation dialog before resetting one class to official.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits to this class will be discarded and replaced with the official timetable.'**
+  String get timetable_reset_class_body;
+
+  /// Title of confirmation dialog when leaving class editor with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get timetable_unsaved_title;
+
+  /// Body of confirmation dialog when leaving class editor with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes to this class. Leave without saving?'**
+  String get timetable_unsaved_body;
+
+  /// Button label to discard unsaved class edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get timetable_unsaved_discard;
+
+  /// Button label to stay in the class editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get timetable_unsaved_keep;
+
+  /// Semantic announcement appended to passed bus stops.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get transit_stop_passed;
 }
 
 class _AppLocalizationsDelegate

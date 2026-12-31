@@ -67,10 +67,6 @@ class StopRow extends ConsumerWidget {
     PoiLookupResult? chosen;
 
     if (options.length == 1) {
-      final confirmed = await confirmViewStopOnMap(context, l10n, stopName);
-
-      if (confirmed != true) return;
-
       chosen = options.first;
     } else {
       if (!context.mounted) return;
@@ -81,6 +77,7 @@ class StopRow extends ConsumerWidget {
     if (chosen == null) return;
     if (!context.mounted) return;
 
+    ref.read(mapReturnTabProvider.notifier).set(kTransitTabIndex);
     ref.read(mapFocusProvider.notifier).request(chosen.poi, chosen.campusIndex);
 
     ref.read(activeTabProvider.notifier).setActiveTab(kMapTabIndex);
@@ -91,32 +88,42 @@ class StopRow extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
-    final dotColor = hasPassed ? scheme.outline.withAlpha(100) : scheme.primary;
+    final dotColor = hasPassed ? scheme.outline : scheme.primary;
 
     // Opaque, so the connector can run up to the dot's centre and be hidden
-    // behind it without showing through a translucent fill.
-    final dotFill = hasPassed
-        ? Color.alphaBlend(dotColor, scheme.surface)
-        : scheme.surface;
+    // behind it without showing through a translucent fill. Solid muted dot
+    // distinguishes passed stops from upcoming open rings without fading below
+    // accessible contrast.
+    final dotFill = hasPassed ? scheme.outline : scheme.surface;
 
-    final textColor = hasPassed
-        ? scheme.onSurfaceVariant.withAlpha(120)
-        : scheme.onSurface;
+    final textColor = hasPassed ? scheme.onSurfaceVariant : scheme.onSurface;
+    final nameWeight = hasPassed ? FontWeight.w500 : FontWeight.w600;
+    final timeWeight = hasPassed ? FontWeight.w600 : FontWeight.bold;
 
-    final chevronColor = hasPassed
-        ? scheme.onSurfaceVariant.withAlpha(70)
-        : scheme.onSurfaceVariant.withAlpha(170);
+    final chevronColor = hasPassed ? scheme.outline : scheme.onSurfaceVariant;
 
     final layout = TimeLayoutScope.of(context);
     final animDuration = prefersReducedMotion(context)
         ? Duration.zero
         : const Duration(milliseconds: 320);
 
+    final formattedTime = formatTime(stopTime);
+    final name = stop.localizedName(l10n);
+    final semanticParts = <String>[
+      name,
+      formattedTime,
+      if (isFirst)
+        l10n.transit_departure_point
+      else if (isLast)
+        l10n.transit_final_stop,
+      if (hasPassed) l10n.transit_stop_passed,
+    ];
+
     final timeText = AnimatedDefaultTextStyle(
       duration: animDuration,
       curve: Curves.easeOutCubic,
-      style: timeStyle.copyWith(color: textColor),
-      child: Text(formatTime(stopTime)),
+      style: timeStyle.copyWith(color: textColor, fontWeight: timeWeight),
+      child: Text(formattedTime),
     );
 
     final connector = Container(
@@ -127,6 +134,8 @@ class StopRow extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        label: semanticParts.join(', '),
+        excludeSemantics: true,
         onTap: () => _handleTap(context, ref),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -134,8 +143,6 @@ class StopRow extends ConsumerWidget {
           excludeFromSemantics: true,
           child: Builder(
             builder: (context) {
-              final name = stop.localizedName(l10n);
-
               final stacked = layout.stacked;
 
               return ConstrainedBox(
@@ -214,6 +221,7 @@ class StopRow extends ConsumerWidget {
                                         curve: Curves.easeOutCubic,
                                         style: nameStyle.copyWith(
                                           color: textColor,
+                                          fontWeight: nameWeight,
                                         ),
                                         child: Text(
                                           name,
@@ -231,7 +239,7 @@ class StopRow extends ConsumerWidget {
                                               : l10n.transit_final_stop,
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: scheme.outline,
+                                            color: scheme.onSurfaceVariant,
                                           ),
                                         ),
                                     ],

@@ -41,6 +41,10 @@ class GlassCard extends StatefulWidget {
   /// semantics node; `onTap: null` skips the semantics wrapper entirely.
   final bool enabled;
 
+  /// Whether tapping fires a light haptic pulse. Opt-in so routine navigation
+  /// cards stay quiet.
+  final bool haptic;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -57,6 +61,7 @@ class GlassCard extends StatefulWidget {
     this.semanticIsToggle = false,
     this.semanticSelected,
     this.enabled = true,
+    this.haptic = false,
   });
 
   @override
@@ -71,6 +76,10 @@ class _GlassCardState extends State<GlassCard>
   /// True while the card shows its keyboard / D-pad focus ring. A notifier
   /// keeps focus changes from rebuilding the blur subtree.
   ValueNotifier<bool>? _focused;
+
+  /// True while the card is actively pressed. Drives a non-motion highlight
+  /// that remains visible when Reduce Motion disables scale animation.
+  ValueNotifier<bool>? _pressed;
 
   /// Created once so [FocusableActionDetector] doesn't get a new map per build.
   late final Map<Type, Action<Intent>> _actions = <Type, Action<Intent>>{
@@ -95,6 +104,7 @@ class _GlassCardState extends State<GlassCard>
       end: 0.97,
     ).animate(CurvedAnimation(parent: controller, curve: Curves.decelerate));
     _focused = ValueNotifier<bool>(false);
+    _pressed = ValueNotifier<bool>(false);
   }
 
   @override
@@ -111,6 +121,7 @@ class _GlassCardState extends State<GlassCard>
 
   @override
   void dispose() {
+    _pressed?.dispose();
     _focused?.dispose();
     _controller?.dispose();
     super.dispose();
@@ -119,7 +130,7 @@ class _GlassCardState extends State<GlassCard>
   void _handleTap() {
     final onTap = widget.onTap;
     if (onTap == null || !widget.enabled) return;
-    HapticFeedback.lightImpact();
+    if (widget.haptic) HapticFeedback.lightImpact();
     onTap();
   }
 
@@ -130,7 +141,12 @@ class _GlassCardState extends State<GlassCard>
     final controller = _controller;
     if (onTap == null || !widget.enabled || controller == null) return;
     onTap();
-    if (prefersReducedMotion(context)) return;
+    if (prefersReducedMotion(context)) {
+      _pressed?.value = true;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (mounted) _pressed?.value = false;
+      return;
+    }
     await controller.forward();
     if (mounted) await controller.reverse();
   }
@@ -192,6 +208,14 @@ class _GlassCardState extends State<GlassCard>
               children: [
                 surface,
                 Positioned.fill(
+                  child: _PressedOverlay(
+                    pressed: _pressed!,
+                    borderRadius: radius,
+                    color: (isDark ? Colors.white : scheme.onSurface)
+                        .withValues(alpha: isDark ? 0.12 : 0.08),
+                  ),
+                ),
+                Positioned.fill(
                   child: _FocusRing(
                     focused: _focused!,
                     borderRadius: radius,
@@ -232,17 +256,24 @@ class _GlassCardState extends State<GlassCard>
           // Handled by the Semantics wrapper below to avoid a duplicate tap
           // target.
           excludeFromSemantics: true,
-          onTapDown: widget.enabled && !reducedMotion
-              ? (_) => controller.forward()
+          onTapDown: widget.enabled
+              ? (_) {
+                  _pressed?.value = true;
+                  if (!reducedMotion) controller.forward();
+                }
               : null,
           onTapUp: widget.enabled
               ? (_) {
+                  _pressed?.value = false;
                   if (!reducedMotion) controller.reverse();
                   _handleTap();
                 }
               : null,
-          onTapCancel: widget.enabled && !reducedMotion
-              ? () => controller.reverse()
+          onTapCancel: widget.enabled
+              ? () {
+                  _pressed?.value = false;
+                  if (!reducedMotion) controller.reverse();
+                }
               : null,
           child: AnimatedBuilder(
             animation: scaleAnimation,
@@ -271,6 +302,40 @@ class _GlassCardState extends State<GlassCard>
     }
 
     return content;
+  }
+}
+
+/// Translucent pressed tint drawn inside the card's clip so tactile feedback
+/// remains visible even when Reduce Motion disables scale animation.
+class _PressedOverlay extends StatelessWidget {
+  final ValueNotifier<bool> pressed;
+  final BorderRadius borderRadius;
+  final Color color;
+
+  const _PressedOverlay({
+    required this.pressed,
+    required this.borderRadius,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ValueListenableBuilder<bool>(
+          valueListenable: pressed,
+          builder: (context, isPressed, _) {
+            if (!isPressed) return const SizedBox.shrink();
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: borderRadius,
+                color: color,
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 

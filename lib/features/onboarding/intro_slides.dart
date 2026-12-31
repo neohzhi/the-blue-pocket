@@ -10,7 +10,7 @@ import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
 
 /// The short intro: what the app does, its signature workflows, then what it
-/// does with data. Four swipeable slides with a page indicator, Skip and
+/// does with data. Three swipeable slides with a page indicator, Skip and
 /// Next / Get started (Done when replayed from Settings).
 ///
 /// System Back steps to the previous slide; on the first slide it calls
@@ -38,13 +38,13 @@ class IntroSlides extends ConsumerStatefulWidget {
     this.initialPage = 0,
   });
 
-  static const int slideCount = 4;
+  static const int slideCount = 3;
 
   @override
-  ConsumerState<IntroSlides> createState() => _IntroSlidesState();
+  ConsumerState<IntroSlides> createState() => IntroSlidesState();
 }
 
-class _IntroSlidesState extends ConsumerState<IntroSlides> {
+class IntroSlidesState extends ConsumerState<IntroSlides> {
   late final PageController _controller;
   late int _page;
 
@@ -77,6 +77,9 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
     }
     _controller.nextPage(duration: _pageDuration, curve: Curves.easeOutCubic);
   }
+
+  /// Steps back one slide, or invokes [IntroSlides.onBackFromFirst] on slide 1.
+  void handleBack() => _back();
 
   void _back() {
     if (_page > 0) {
@@ -139,15 +142,7 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                   body: l10n.intro2_body,
                   visual: SamplePreview(
                     semanticLabel: l10n.intro2_preview_label,
-                    child: const TransitSample(),
-                  ),
-                ),
-                _Slide(
-                  title: l10n.intro_timetable_title,
-                  body: l10n.intro_timetable_body,
-                  visual: SamplePreview(
-                    semanticLabel: l10n.intro_timetable_preview_label,
-                    child: const TimetableSample(),
+                    child: const TransitAndTimetableSample(),
                   ),
                 ),
                 _Slide(
@@ -184,9 +179,7 @@ class _IntroSlidesState extends ConsumerState<IntroSlides> {
                               ? l10n.intro_done
                               : l10n.intro_get_started)
                         : l10n.intro_next,
-                    icon: _isLast
-                        ? Icons.check_rounded
-                        : Icons.arrow_forward_rounded,
+                    icon: _isLast ? Icons.check_rounded : null,
                     onPressed: _next,
                   ),
                 ),

@@ -65,6 +65,7 @@ class CenterOnMeButton extends ConsumerWidget {
                 fillColor: following ? scheme.primary : null,
                 semanticLabel: label,
                 enabled: !locating,
+                haptic: true,
                 onTap: onPressed,
                 child: SizedBox(
                   width: size,

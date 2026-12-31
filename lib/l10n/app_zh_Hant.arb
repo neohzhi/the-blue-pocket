@@ -175,7 +175,7 @@
       }
     }
   },
-  "transit_current_bus": "目前班車",
+  "transit_current_bus": "上一班車",
   "transit_next_bus": "下一班車",
   "widget_following_bus": "再下一班車",
   "widget_next_stop": "下一站",
@@ -193,16 +193,6 @@
   "transit_departure_point": "始發站",
   "transit_final_stop": "終點站",
   "transit_stop": "站點",
-  "transit_stop_map_confirm_title": "在地圖上查看？",
-  "transit_stop_map_confirm_body": "前往校園地圖上的 {stop}？",
-  "@transit_stop_map_confirm_body": {
-    "placeholders": {
-      "stop": {
-        "type": "String"
-      }
-    }
-  },
-  "transit_stop_map_confirm_action": "在地圖上查看",
   "transit_stop_no_pin": "{stop} 尚未在地圖上標註，暫時無法顯示位置。",
   "@transit_stop_no_pin": {
     "placeholders": {
@@ -563,16 +553,13 @@
       }
     }
   },
-  "intro1_title": "校園，盡在口袋",
+  "intro1_title": "校園地圖與 UniMAP 常用入口",
   "intro1_body": "在校園地圖上尋找地點，並讓常用的 UniMAP 連結一點即達。",
   "intro1_preview_label": "校園地圖和學生中心連結範例",
-  "intro2_title": "巴士時間一目瞭然",
-  "intro2_body": "查看所選路線的後續班次，還可將路線固定到主畫面小工具。",
-  "intro2_preview_label": "含站點的巴士路線範例",
-  "intro_timetable_title": "您的課程，由您掌控",
-  "intro_timetable_body": "選擇您所在分組的課表，編輯或新增課程，設定上課提醒，並匯出或分享您的日程。",
-  "intro_timetable_preview_label": "包含課程與提醒的「我的課表」範例",
-  "intro3_title": "您的資料，由您決定",
+  "intro2_title": "巴士時刻表與課表",
+  "intro2_body": "查看下一班校園巴士、釘選路線、自訂您的課表並設定上課提醒。",
+  "intro2_preview_label": "校園巴士時間與我的課表範例",
+  "intro3_title": "無需帳號，資料僅儲存在本機",
   "intro3_point1": "無需帳號。您的設定、課表修改和提醒皆儲存在本裝置上。",
   "intro3_point2": "僅當您點按「將地圖定位到我」按鈕時，應用程式才會要求位置權限。允許後，應用程式開啟期間地圖會顯示您的位置。",
   "intro3_point3": "地圖由 Mapbox 載入，Mapbox 可能會收到裝置和網路資訊，例如您的 IP 位址。",
@@ -894,5 +881,17 @@
   "terms_s12_title": "聯絡資訊",
   "terms_s12_l1": "如您對本服務條款或 {appName} 的營運有任何疑問、關切或意見回饋，請聯絡我們：",
   "terms_s12_l2": "• **發布者：** Neoh Kai Zhi（個人開發者）",
-  "terms_s12_l3": "• **信箱：** {email}"
+  "terms_s12_l3": "• **信箱：** {email}",
+  "consent_updated_title": "法律條款已更新",
+  "timetable_orphans_discard_title": "捨棄不相符的變更？",
+  "timetable_orphans_discard_body": "移除與最新課表不再相符的 {count} 項已儲存變更？",
+  "timetable_drifted_official_title": "使用官方課表？",
+  "timetable_drifted_official_body": "用最新的官方課表取代您對 {count} 門課程的修改？",
+  "timetable_reset_class_title": "將課程重設為官方版本？",
+  "timetable_reset_class_body": "您對此課程的修改將被捨棄，並取代為官方課表內容。",
+  "timetable_unsaved_title": "放棄未儲存的變更？",
+  "timetable_unsaved_body": "您對此課程有未儲存的變更。不儲存就離開嗎？",
+  "timetable_unsaved_discard": "放棄",
+  "timetable_unsaved_keep": "繼續編輯",
+  "transit_stop_passed": "已過站"
 }

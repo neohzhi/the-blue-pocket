@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/accent_text.dart';
@@ -31,6 +32,10 @@ ThemeData buildAppTheme({
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    cupertinoOverrideTheme: CupertinoThemeData(
+      brightness: brightness,
+      primaryColor: primary,
+    ),
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarTheme(
       centerTitle: true,

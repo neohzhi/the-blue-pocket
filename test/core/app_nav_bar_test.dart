@@ -548,5 +548,38 @@ void main() {
         },
       );
     }
+
+    for (final language in const [AppLanguage.ms, AppLanguage.ta]) {
+      testWidgets(
+        '${themeEntry.key} theme ${language.name} meets a11y guidelines at 320dp and 2.0x',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          try {
+            final items = _items(language);
+            await _pumpThemedBar(
+              tester,
+              items: items,
+              size: const Size(320, 640),
+              textScale: 2.0,
+              theme: themeEntry.value,
+            );
+
+            _expectCleanSingleLineAndBounds(tester, items);
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          } finally {
+            handle.dispose();
+          }
+        },
+      );
+    }
   }
 }

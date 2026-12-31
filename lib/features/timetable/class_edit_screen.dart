@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_accents.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/grouped_rows.dart';
@@ -44,12 +45,71 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   bool _nameError = false;
   bool _timeError = false;
   bool _busy = false;
+  bool _isDirty = false;
+  bool _allowPop = false;
+  bool _confirmingLeave = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _name.addListener(_syncDirty);
+    _room.addListener(_syncDirty);
+  }
 
   @override
   void dispose() {
+    _name.removeListener(_syncDirty);
+    _room.removeListener(_syncDirty);
     _name.dispose();
     _room.dispose();
     super.dispose();
+  }
+
+  bool get _hasUnsavedChanges {
+    final existing = widget.entry;
+    if (existing == null) {
+      return _name.text.trim().isNotEmpty ||
+          _room.text.trim().isNotEmpty ||
+          _day != widget.initialDay ||
+          _start != _defaultStart ||
+          _end != _defaultStart + _defaultLength ||
+          _kind != ClassKind.lecture;
+    }
+    return _name.text.trim() != existing.name.trim() ||
+        (_roomOrNull ?? '') != (existing.room ?? '') ||
+        _day != existing.day ||
+        _start != existing.start ||
+        _end != existing.end ||
+        _kind != existing.kind;
+  }
+
+  void _syncDirty() {
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _isDirty && mounted) {
+      setState(() => _isDirty = dirty);
+    }
+  }
+
+  Future<void> _confirmLeave() async {
+    if (_confirmingLeave || _busy) return;
+    _confirmingLeave = true;
+    _unfocus();
+    try {
+      final l10n = ref.read(l10nProvider);
+      final discard = await showGlassConfirmDialog(
+        context,
+        title: l10n.timetable_unsaved_title,
+        body: l10n.timetable_unsaved_body,
+        confirmLabel: l10n.timetable_unsaved_discard,
+        cancelLabel: l10n.timetable_unsaved_keep,
+        destructive: true,
+      );
+      if (!discard || !mounted) return;
+      setState(() => _allowPop = true);
+      Navigator.of(context).pop();
+    } finally {
+      _confirmingLeave = false;
+    }
   }
 
   /// Releases the keyboard. Done before a dialog opens, because Flutter gives
@@ -74,7 +134,12 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
           SheetOption(value: d, label: dayName(l10n, d)),
       ],
     );
-    if (picked != null && mounted) setState(() => _day = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _day = picked;
+        _isDirty = _hasUnsavedChanges;
+      });
+    }
   }
 
   Future<void> _pickKind() async {
@@ -89,7 +154,12 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
           SheetOption(value: k, label: kindName(l10n, k)),
       ],
     );
-    if (picked != null && mounted) setState(() => _kind = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _kind = picked;
+        _isDirty = _hasUnsavedChanges;
+      });
+    }
   }
 
   Future<void> _pickTime({required bool start}) async {
@@ -111,6 +181,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
         _end = minutes == 0 && _start > 0 ? 24 * 60 : minutes;
       }
       _timeError = false;
+      _isDirty = _hasUnsavedChanges;
     });
   }
 
@@ -171,7 +242,10 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
         if (official != null) await overrides.saveEdit(official, edited);
       }
     }
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      setState(() => _allowPop = true);
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _remove() async {
@@ -186,6 +260,7 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
         ? overrides.removeAdded(existing.key)
         : overrides.hide(existing.key));
     if (!mounted) return;
+    setState(() => _allowPop = true);
     Navigator.of(context).pop();
     showAppSnackBar(
       messenger,
@@ -201,10 +276,23 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
   Future<void> _resetToOfficial() async {
     final existing = widget.entry;
     if (existing == null) return;
+    _unfocus();
+    final l10n = ref.read(l10nProvider);
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: l10n.timetable_reset_class_title,
+      body: l10n.timetable_reset_class_body,
+      confirmLabel: l10n.timetable_reset_class,
+      cancelLabel: l10n.action_cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
     await ref
         .read(timetableOverridesProvider.notifier)
         .resetClass(existing.key);
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -238,143 +326,149 @@ class _ClassEditScreenState extends ConsumerState<ClassEditScreen> {
     String time(int minutes) =>
         formatTimeLocalized(context, minutesToTimeOfDay(minutes));
 
-    return GlassScaffold(
-      appBar: AppBar(
-        title: Text(
-          existing == null
-              ? l10n.timetable_add_title
-              : l10n.timetable_edit_title,
+    return PopScope(
+      canPop: _allowPop || !_isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: GlassScaffold(
+        appBar: AppBar(
+          title: Text(
+            existing == null
+                ? l10n.timetable_add_title
+                : l10n.timetable_edit_title,
+          ),
+          centerTitle: true,
+          actions: [
+            if (existing != null)
+              IconButton(
+                tooltip: l10n.timetable_delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _once(_remove),
+              ),
+          ],
         ),
-        centerTitle: true,
-        actions: [
-          if (existing != null)
-            IconButton(
-              tooltip: l10n.timetable_delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _once(_remove),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => _once(_save),
+              child: Text(l10n.timetable_save),
             ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            onPressed: () => _once(_save),
-            child: Text(l10n.timetable_save),
           ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          // Dragging the form dismisses the keyboard, as people expect.
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.only(top: 8, bottom: 24),
-          children: [
-            _padded(
-              TextField(
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                maxLength: kMaxNameLength,
-                decoration: InputDecoration(
-                  labelText: l10n.timetable_field_name,
-                  errorText: _nameError ? l10n.timetable_error_name : null,
-                ),
-                onTapOutside: (_) => _unfocus(),
-                onChanged: (_) {
-                  if (_nameError) setState(() => _nameError = false);
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            _padded(
-              TextField(
-                controller: _room,
-                textInputAction: TextInputAction.done,
-                maxLength: kMaxRoomLength,
-                decoration: InputDecoration(
-                  labelText: l10n.timetable_field_room,
-                ),
-                onTapOutside: (_) => _unfocus(),
-                onSubmitted: (_) => _unfocus(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            _padded(
-              GroupedCard(
-                child: Column(
-                  children: [
-                    SelectorRow(
-                      icon: Icons.calendar_today_outlined,
-                      color: UniMapAccents.blue,
-                      label: l10n.timetable_field_day,
-                      value: dayName(l10n, _day),
-                      onTap: _pickDay,
-                    ),
-                    const RowDivider(),
-                    SelectorRow(
-                      icon: kindIcon(_kind),
-                      color: UniMapAccents.violet,
-                      label: l10n.timetable_field_type,
-                      value: kindName(l10n, _kind),
-                      onTap: _pickKind,
-                    ),
-                    const RowDivider(),
-                    SelectorRow(
-                      icon: Icons.schedule,
-                      color: UniMapAccents.teal,
-                      label: l10n.timetable_field_start,
-                      value: time(_start),
-                      onTap: () => _pickTime(start: true),
-                    ),
-                    const RowDivider(),
-                    SelectorRow(
-                      icon: Icons.schedule,
-                      color: UniMapAccents.coral,
-                      label: l10n.timetable_field_end,
-                      value: time(_end),
-                      onTap: () => _pickTime(start: false),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (_timeError)
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            // Dragging the form dismisses the keyboard, as people expect.
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(top: 8, bottom: 24),
+            children: [
               _padded(
-                _Note(
-                  text: l10n.timetable_error_time,
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            if (overlap != null)
-              _padded(
-                _Note(
-                  text: l10n.timetable_conflict(
-                    overlap.name,
-                    timeRange(context, overlap),
+                TextField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  maxLength: kMaxNameLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.timetable_field_name,
+                    errorText: _nameError ? l10n.timetable_error_name : null,
                   ),
-                  color: theme.colorScheme.onSurfaceVariant,
-                  icon: Icons.warning_amber_rounded,
+                  onTapOutside: (_) => _unfocus(),
+                  onChanged: (_) {
+                    if (_nameError) setState(() => _nameError = false);
+                  },
                 ),
               ),
-            if (canReset) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               _padded(
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => _once(_resetToOfficial),
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(l10n.timetable_reset_class),
+                TextField(
+                  controller: _room,
+                  textInputAction: TextInputAction.done,
+                  maxLength: kMaxRoomLength,
+                  decoration: InputDecoration(
+                    labelText: l10n.timetable_field_room,
+                  ),
+                  onTapOutside: (_) => _unfocus(),
+                  onSubmitted: (_) => _unfocus(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _padded(
+                GroupedCard(
+                  child: Column(
+                    children: [
+                      SelectorRow(
+                        icon: Icons.calendar_today_outlined,
+                        color: UniMapAccents.blue,
+                        label: l10n.timetable_field_day,
+                        value: dayName(l10n, _day),
+                        onTap: _pickDay,
+                      ),
+                      const RowDivider(),
+                      SelectorRow(
+                        icon: kindIcon(_kind),
+                        color: UniMapAccents.violet,
+                        label: l10n.timetable_field_type,
+                        value: kindName(l10n, _kind),
+                        onTap: _pickKind,
+                      ),
+                      const RowDivider(),
+                      SelectorRow(
+                        icon: Icons.schedule,
+                        color: UniMapAccents.teal,
+                        label: l10n.timetable_field_start,
+                        value: time(_start),
+                        onTap: () => _pickTime(start: true),
+                      ),
+                      const RowDivider(),
+                      SelectorRow(
+                        icon: Icons.schedule,
+                        color: UniMapAccents.coral,
+                        label: l10n.timetable_field_end,
+                        value: time(_end),
+                        onTap: () => _pickTime(start: false),
+                      ),
+                    ],
                   ),
                 ),
               ),
+              if (_timeError)
+                _padded(
+                  _Note(
+                    text: l10n.timetable_error_time,
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              if (overlap != null)
+                _padded(
+                  _Note(
+                    text: l10n.timetable_conflict(
+                      overlap.name,
+                      timeRange(context, overlap),
+                    ),
+                    color: theme.colorScheme.onSurfaceVariant,
+                    icon: Icons.warning_amber_rounded,
+                  ),
+                ),
+              if (canReset) ...[
+                const SizedBox(height: 16),
+                _padded(
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => _once(_resetToOfficial),
+                      icon: const Icon(Icons.restart_alt),
+                      label: Text(l10n.timetable_reset_class),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

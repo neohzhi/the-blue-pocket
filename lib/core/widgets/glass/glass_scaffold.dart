@@ -24,12 +24,52 @@ class GlassScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAncestorScaffold = Scaffold.maybeOf(context) != null;
+    final transparentBar = appBar != null
+        ? _TransparentAppBar(appBar: appBar!)
+        : null;
+
+    if (hasAncestorScaffold &&
+        bottomNavigationBar == null &&
+        floatingActionButton == null) {
+      final topPadding = MediaQuery.paddingOf(context).top;
+      final bar = transparentBar == null
+          ? null
+          : SizedBox(
+              height: transparentBar.preferredSize.height + topPadding,
+              child: transparentBar,
+            );
+      final contentBody = bar != null && !extendBodyBehindAppBar
+          ? MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: body,
+            )
+          : body;
+
+      return GlassBackdrop(
+        child: extendBodyBehindAppBar && bar != null
+            ? Stack(
+                children: [
+                  Positioned.fill(child: contentBody),
+                  Positioned(top: 0, left: 0, right: 0, child: bar),
+                ],
+              )
+            : Column(
+                children: [
+                  ?bar,
+                  Expanded(child: contentBody),
+                ],
+              ),
+      );
+    }
+
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
         extendBody: extendBody,
-        appBar: appBar != null ? _TransparentAppBar(appBar: appBar!) : null,
+        appBar: transparentBar,
         body: body,
         bottomNavigationBar: bottomNavigationBar,
         floatingActionButton: floatingActionButton,

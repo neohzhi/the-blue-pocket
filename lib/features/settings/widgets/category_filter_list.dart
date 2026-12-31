@@ -76,7 +76,7 @@ class _CategoryRow extends ConsumerWidget {
                   ),
                 ),
                 ExcludeSemantics(
-                  child: Switch(
+                  child: Switch.adaptive(
                     value: isVisible,
                     onChanged: (value) => ref
                         .read(poiFilterProvider.notifier)

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:the_blue_pocket/core/theme/uni_map_colors.dart';
@@ -154,7 +155,7 @@ Future<T?> showGlassDialog<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
 }) {
-  return showDialog<T>(
+  return showAdaptiveDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierColor: Colors.black.withValues(alpha: 0.45),
@@ -226,82 +227,141 @@ Future<({bool confirmed, bool toggled})> _showConfirm(
   // Held here, not in the builder, which runs again on rotation or font-size
   // changes and would reset the checkbox.
   final toggled = ValueNotifier<bool>(toggleInitial);
-  final result = await showGlassDialog<({bool confirmed, bool toggled})>(
-    context: context,
-    builder: (ctx) {
-      final theme = Theme.of(ctx);
-      final scheme = theme.colorScheme;
-      final buttonShape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      );
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: theme.textTheme.titleLarge),
-            ),
-            if (body != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                body,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+  final platform = Theme.of(context).platform;
+  final isCupertino =
+      platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  final result = isCupertino
+      ? await showAdaptiveDialog<({bool confirmed, bool toggled})>(
+          context: context,
+          barrierDismissible: true,
+          builder: (ctx) => CupertinoAlertDialog(
+            title: Text(title),
+            content: (body == null && toggleLabel == null)
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (body != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(body),
+                        ),
+                      if (toggleLabel != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: toggled,
+                              builder: (_, value, _) =>
+                                  CheckboxListTile.adaptive(
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    value: value,
+                                    onChanged: (v) =>
+                                        toggled.value = v ?? false,
+                                    title: Text(toggleLabel),
+                                  ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () =>
+                    Navigator.of(ctx).pop((confirmed: false, toggled: false)),
+                child: Text(cancelLabel),
+              ),
+              CupertinoDialogAction(
+                isDestructiveAction: destructive,
+                isDefaultAction: !destructive,
+                onPressed: () =>
+                    Navigator.of(ctx)
+                        .pop((confirmed: true, toggled: toggled.value)),
+                child: Text(confirmLabel),
               ),
             ],
-            if (toggleLabel != null) ...[
-              const SizedBox(height: 8),
-              ValueListenableBuilder<bool>(
-                valueListenable: toggled,
-                builder: (_, value, _) => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: value,
-                  onChanged: (v) => toggled.value = v ?? false,
-                  title: Text(toggleLabel),
-                ),
+          ),
+        )
+      : await showGlassDialog<({bool confirmed, bool toggled})>(
+          context: context,
+          builder: (ctx) {
+            final theme = Theme.of(ctx);
+            final scheme = theme.colorScheme;
+            final buttonShape = RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            );
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: theme.textTheme.titleLarge),
+                  ),
+                  if (body != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      body,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (toggleLabel != null) ...[
+                    const SizedBox(height: 8),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: toggled,
+                      builder: (_, value, _) => CheckboxListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: value,
+                        onChanged: (v) => toggled.value = v ?? false,
+                        title: Text(toggleLabel),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 12,
+                    overflowSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          foregroundColor: scheme.onSurface,
+                          side: BorderSide(color: scheme.outline),
+                          shape: buttonShape,
+                        ),
+                        onPressed: () =>
+                            Navigator.of(ctx)
+                                .pop((confirmed: false, toggled: false)),
+                        child: Text(cancelLabel),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          backgroundColor: destructive ? scheme.error : null,
+                          foregroundColor: destructive ? scheme.onError : null,
+                          shape: buttonShape,
+                        ),
+                        onPressed: () =>
+                            Navigator.of(ctx)
+                                .pop((confirmed: true, toggled: toggled.value)),
+                        child: Text(confirmLabel),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-            const SizedBox(height: 20),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 12,
-              overflowSpacing: 8,
-              children: [
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: scheme.onSurface,
-                    side: BorderSide(color: scheme.outline),
-                    shape: buttonShape,
-                  ),
-                  onPressed: () =>
-                      Navigator.of(ctx).pop((confirmed: false, toggled: false)),
-                  child: Text(cancelLabel),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    backgroundColor: destructive ? scheme.error : null,
-                    foregroundColor: destructive ? scheme.onError : null,
-                    shape: buttonShape,
-                  ),
-                  onPressed: () =>
-                      Navigator.of(ctx)
-                          .pop((confirmed: true, toggled: toggled.value)),
-                  child: Text(confirmLabel),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    },
-  );
+            );
+          },
+        );
   toggled.dispose();
   return result ?? (confirmed: false, toggled: false);
 }

@@ -42,7 +42,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Saya telah membaca dan bersetuju dengan Terma Perkhidmatan dan Dasar Privasi.';
 
   @override
-  String get consent_agree => 'Setuju & Teruskan';
+  String get consent_agree => 'Setuju & teruskan';
 
   @override
   String get consent_err_save =>
@@ -277,7 +277,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Akses lokasi untuk aplikasi ini telah dimatikan. Anda boleh mengaktifkannya semula di Tetapan peranti anda.';
 
   @override
-  String get map_action_open_settings => 'Buka Tetapan';
+  String get map_action_open_settings => 'Buka tetapan';
 
   @override
   String get map_err_location_timeout =>
@@ -448,13 +448,13 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get transit_current_bus => 'Bas Sekarang';
+  String get transit_current_bus => 'Terakhir bertolak';
 
   @override
-  String get transit_next_bus => 'Bas Seterusnya';
+  String get transit_next_bus => 'Bas seterusnya';
 
   @override
-  String get widget_following_bus => 'Bas Berikutnya';
+  String get widget_following_bus => 'Bas berikutnya';
 
   @override
   String get widget_next_stop => 'Seterusnya';
@@ -468,30 +468,19 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get transit_route_completed => 'Perkhidmatan Tamat';
+  String get transit_route_completed => 'Perkhidmatan tamat';
 
   @override
-  String get transit_route_sequence => 'Susunan Laluan';
+  String get transit_route_sequence => 'Susunan laluan';
 
   @override
-  String get transit_departure_point => 'Tempat Bertolak';
+  String get transit_departure_point => 'Tempat bertolak';
 
   @override
-  String get transit_final_stop => 'Hentian Akhir';
+  String get transit_final_stop => 'Hentian akhir';
 
   @override
   String get transit_stop => 'Hentian';
-
-  @override
-  String get transit_stop_map_confirm_title => 'Lihat di peta?';
-
-  @override
-  String transit_stop_map_confirm_body(String stop) {
-    return 'Pergi ke $stop pada peta kampus?';
-  }
-
-  @override
-  String get transit_stop_map_confirm_action => 'Lihat di Peta';
 
   @override
   String transit_stop_no_pin(String stop) {
@@ -621,13 +610,13 @@ class AppLocalizationsMs extends AppLocalizations {
       'Dibuka dengan selamat di dalam aplikasi. Maklumat log masuk anda dikendalikan antara anda dan UniMAP.';
 
   @override
-  String get hub_section_academic => 'Akademik & Utiliti';
+  String get hub_section_academic => 'Akademik & utiliti';
 
   @override
-  String get hub_section_social => 'Media Sosial Rasmi';
+  String get hub_section_social => 'Media sosial rasmi';
 
   @override
-  String get hub_section_emergency => 'Talian Kecemasan';
+  String get hub_section_emergency => 'Talian kecemasan';
 
   @override
   String get hub_link_urlearn_title => 'URLearn';
@@ -755,22 +744,22 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pintasan ini tidak lagi tersedia. Kemas kini The Blue Pocket untuk mendapatkannya semula.';
 
   @override
-  String get settings_widgets_header => 'Skrin Utama';
+  String get settings_widgets_header => 'Skrin utama';
 
   @override
-  String get settings_widgets_row => 'Widget & Pintasan';
+  String get settings_widgets_row => 'Widget & pintasan';
 
   @override
-  String get ws_title => 'Widget & Pintasan';
+  String get ws_title => 'Widget & pintasan';
 
   @override
-  String get ws_bus_header => 'Widget Jadual Bas';
+  String get ws_bus_header => 'Widget jadual bas';
 
   @override
   String get ws_bus_route_label => 'Laluan';
 
   @override
-  String get ws_portals_header => 'Pintasan Portal';
+  String get ws_portals_header => 'Pintasan portal';
 
   @override
   String get ws_portals_unsupported =>
@@ -783,7 +772,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get ws_portal_added => 'Ditambah';
 
   @override
-  String get ws_quick_header => 'Widget Pautan Pantas';
+  String get ws_quick_header => 'Widget pautan pantas';
 
   @override
   String get ws_quick_links_widget_name => 'Pautan Pantas';
@@ -805,10 +794,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get ws_howto_4 => 'Ketik Tambah Widget, kemudian Selesai.';
 
   @override
-  String get settings_hub_links_row => 'Sesuaikan Pautan Hab';
+  String get settings_hub_links_row => 'Sesuaikan pautan hab';
 
   @override
-  String get hubcustom_title => 'Sesuaikan Pautan Hab';
+  String get hubcustom_title => 'Sesuaikan pautan hab';
 
   @override
   String get hubcustom_intro =>
@@ -854,7 +843,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settings_language_header => 'Bahasa';
 
   @override
-  String get settings_map_filters_header => 'Penapis Peta';
+  String get settings_map_filters_header => 'Penapis peta';
 
   @override
   String get settings_theme_header => 'Penampilan';
@@ -872,10 +861,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settings_about_header => 'Perihal';
 
   @override
-  String get settings_about_app => 'Perihal Aplikasi Ini';
+  String get settings_about_app => 'Perihal aplikasi ini';
 
   @override
-  String get settings_legal => 'Perundangan & Privasi';
+  String get settings_legal => 'Perundangan & privasi';
 
   @override
   String get about_title => 'Perihal';
@@ -896,21 +885,21 @@ class AppLocalizationsMs extends AppLocalizations {
   String get about_features_header => 'Ciri-ciri';
 
   @override
-  String get about_feature_maps_title => 'Peta Kampus';
+  String get about_feature_maps_title => 'Peta kampus';
 
   @override
   String get about_feature_maps_desc =>
       'Terokai peta interaktif kampus UniMAP untuk mendapatkan gambaran yang lebih jelas tentang lokasi bangunan dan fasiliti.';
 
   @override
-  String get about_feature_transit_title => 'Jadual Transit';
+  String get about_feature_transit_title => 'Jadual transit';
 
   @override
   String get about_feature_transit_desc =>
       'Semak laluan bas dan waktu bertolak bagi bas kampus dan bas ulang-alik asrama dengan mudah. Waktu mengikut jadual operator dan bukan penjejakan secara langsung.';
 
   @override
-  String get about_feature_timetable_title => 'Jadual Waktu & Peringatan';
+  String get about_feature_timetable_title => 'Jadual waktu & peringatan';
 
   @override
   String get about_feature_timetable_desc =>
@@ -924,14 +913,14 @@ class AppLocalizationsMs extends AppLocalizations {
       'Akses portal rasmi UniMAP, kalendar akademik dan perkhidmatan sokongan tanpa perlu keluar daripada aplikasi.';
 
   @override
-  String get about_feature_emergency_title => 'Talian Kecemasan';
+  String get about_feature_emergency_title => 'Talian kecemasan';
 
   @override
   String get about_feature_emergency_desc =>
       'Dapatkan nombor keselamatan kampus, perkhidmatan kesihatan dan talian kecemasan negara dengan cepat apabila diperlukan.';
 
   @override
-  String get about_feedback_label => 'Hantar Maklum Balas';
+  String get about_feedback_label => 'Hantar maklum balas';
 
   @override
   String about_email_launch_failed(String email) {
@@ -939,7 +928,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get about_feature_widgets_title => 'Widget & Pintasan';
+  String get about_feature_widgets_title => 'Widget & pintasan';
 
   @override
   String get about_feature_widgets_desc =>
@@ -950,7 +939,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'The Blue Pocket ialah aplikasi bebas yang dibangunkan oleh pelajar. Aplikasi ini tidak berafiliasi dengan, tidak disokong oleh, dan bukan aplikasi rasmi UniMAP.';
 
   @override
-  String get legal_licenses => 'Lesen Sumber Terbuka';
+  String get legal_licenses => 'Lesen sumber terbuka';
 
   @override
   String get legal_licenses_other => 'Notis lain';
@@ -965,7 +954,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get about_version_copied => 'Versi disalin';
 
   @override
-  String get legal_title => 'Perundangan & Terma';
+  String get legal_title => 'Perundangan & terma';
 
   @override
   String get legal_hub_intro =>
@@ -1020,7 +1009,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get poi_desc_halal => 'Halal';
 
   @override
-  String get poi_desc_aircon => 'Berhawa Dingin';
+  String get poi_desc_aircon => 'Berhawa dingin';
 
   @override
   String get lang_name_en => 'Inggeris';
@@ -1074,7 +1063,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get intro1_title => 'Kampus anda dalam poket';
+  String get intro1_title => 'Peta kampus dan pautan UniMAP';
 
   @override
   String get intro1_body =>
@@ -1085,28 +1074,18 @@ class AppLocalizationsMs extends AppLocalizations {
       'Contoh peta kampus dan pautan Hab Pelajar';
 
   @override
-  String get intro2_title => 'Waktu bas sekilas pandang';
+  String get intro2_title => 'Jadual bas dan jadual kelas';
 
   @override
   String get intro2_body =>
-      'Lihat bas akan datang untuk laluan anda, dan semat satu laluan pada widget skrin utama.';
+      'Semak bas kampus seterusnya, semat laluan, sesuaikan jadual kelas anda, dan tetapkan peringatan.';
 
   @override
-  String get intro2_preview_label => 'Contoh laluan bas dengan perhentian';
+  String get intro2_preview_label =>
+      'Contoh masa bas kampus dan Jadual Waktu Saya';
 
   @override
-  String get intro_timetable_title => 'Jadual kelas ikut cara anda';
-
-  @override
-  String get intro_timetable_body =>
-      'Pilih jadual kumpulan anda, sunting atau tambah kelas, tetapkan peringatan kelas, serta eksport atau kongsi jadual anda.';
-
-  @override
-  String get intro_timetable_preview_label =>
-      'Contoh Jadual Saya dengan kelas dan peringatan';
-
-  @override
-  String get intro3_title => 'Data anda, pilihan anda';
+  String get intro3_title => 'Tanpa akaun, disimpan pada peranti';
 
   @override
   String get intro3_point1 =>
@@ -2266,4 +2245,48 @@ class AppLocalizationsMs extends AppLocalizations {
   String terms_s12_l3(String email) {
     return '• **E-mel:** $email';
   }
+
+  @override
+  String get consent_updated_title => 'Terma undang-undang dikemas kini';
+
+  @override
+  String get timetable_orphans_discard_title =>
+      'Buang perubahan tidak sepadan?';
+
+  @override
+  String timetable_orphans_discard_body(String count) {
+    return 'Buang $count perubahan tersimpan yang tidak lagi sepadan dengan jadual waktu terkini?';
+  }
+
+  @override
+  String get timetable_drifted_official_title => 'Gunakan jadual waktu rasmi?';
+
+  @override
+  String timetable_drifted_official_body(String count) {
+    return 'Gantikan suntingan anda pada $count kelas dengan jadual waktu rasmi terkini?';
+  }
+
+  @override
+  String get timetable_reset_class_title =>
+      'Tetapkan semula kelas kepada rasmi?';
+
+  @override
+  String get timetable_reset_class_body =>
+      'Suntingan anda untuk kelas ini akan dibuang dan digantikan dengan jadual waktu rasmi.';
+
+  @override
+  String get timetable_unsaved_title => 'Buang perubahan belum disimpan?';
+
+  @override
+  String get timetable_unsaved_body =>
+      'Anda mempunyai perubahan yang belum disimpan untuk kelas ini. Keluar tanpa menyimpan?';
+
+  @override
+  String get timetable_unsaved_discard => 'Buang';
+
+  @override
+  String get timetable_unsaved_keep => 'Terus menyunting';
+
+  @override
+  String get transit_stop_passed => 'Telah berlalu';
 }

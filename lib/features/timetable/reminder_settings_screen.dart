@@ -405,7 +405,7 @@ class _ReminderToggleRow extends StatelessWidget {
                   ),
                 ),
                 ExcludeSemantics(
-                  child: Switch(
+                  child: Switch.adaptive(
                     value: value,
                     onChanged: onChanged,
                     activeThumbColor: scheme.primary,

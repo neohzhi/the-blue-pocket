@@ -18,6 +18,7 @@ class SwapDirectionButton extends ConsumerWidget {
       borderRadius: 16,
       padding: EdgeInsets.zero,
       enableBlur: false,
+      haptic: true,
       onTap: onTap,
       semanticLabel: l10n.transit_swap_direction,
       child: ConstrainedBox(

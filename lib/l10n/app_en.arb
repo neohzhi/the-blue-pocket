@@ -41,7 +41,7 @@
   "@consent_checkbox": {
     "description": "Localized label for consent checkbox."
   },
-  "consent_agree": "Agree & Continue",
+  "consent_agree": "Agree & continue",
   "@consent_agree": {
     "description": "Localized label for consent agree."
   },
@@ -337,7 +337,7 @@
   "@map_err_permission_denied_forever": {
     "description": "Localized label for map err permission denied forever."
   },
-  "map_action_open_settings": "Open Settings",
+  "map_action_open_settings": "Open settings",
   "@map_action_open_settings": {
     "description": "Localized label for map action open settings."
   },
@@ -562,19 +562,19 @@
     },
     "description": "Localized label for transit service ended."
   },
-  "transit_current_bus": "Current Bus",
+  "transit_current_bus": "Last departed",
   "@transit_current_bus": {
     "description": "Localized label for transit current bus."
   },
-  "transit_next_bus": "Next Bus",
+  "transit_next_bus": "Next bus",
   "@transit_next_bus": {
     "description": "Localized label for transit next bus."
   },
-  "widget_following_bus": "Following Bus",
+  "widget_following_bus": "Following bus",
   "@widget_following_bus": {
     "description": "Localized label for widget following bus."
   },
-  "widget_next_stop": "Next Stop",
+  "widget_next_stop": "Next stop",
   "@widget_next_stop": {
     "description": "Localized label for widget next stop."
   },
@@ -591,42 +591,25 @@
     },
     "description": "Localized label for transit departs in."
   },
-  "transit_route_completed": "Service Ended",
+  "transit_route_completed": "Service ended",
   "@transit_route_completed": {
     "description": "Localized label for transit route completed."
   },
-  "transit_route_sequence": "Route Sequence",
+  "transit_route_sequence": "Route sequence",
   "@transit_route_sequence": {
     "description": "Localized label for transit route sequence."
   },
-  "transit_departure_point": "Departure Point",
+  "transit_departure_point": "Departure point",
   "@transit_departure_point": {
     "description": "Localized label for transit departure point."
   },
-  "transit_final_stop": "Final Stop",
+  "transit_final_stop": "Final stop",
   "@transit_final_stop": {
     "description": "Localized label for transit final stop."
   },
   "transit_stop": "Stop",
   "@transit_stop": {
     "description": "Localized label for transit stop."
-  },
-  "transit_stop_map_confirm_title": "View on map?",
-  "@transit_stop_map_confirm_title": {
-    "description": "Localized label for transit stop map confirm title."
-  },
-  "transit_stop_map_confirm_body": "Jump to {stop} on the campus map?",
-  "@transit_stop_map_confirm_body": {
-    "placeholders": {
-      "stop": {
-        "type": "String"
-      }
-    },
-    "description": "Localized label for transit stop map confirm body."
-  },
-  "transit_stop_map_confirm_action": "View on Map",
-  "@transit_stop_map_confirm_action": {
-    "description": "Localized label for transit stop map confirm action."
   },
   "transit_stop_no_pin": "{stop} hasn't been pinned yet, so we can't show it on the map right now.",
   "@transit_stop_no_pin": {
@@ -829,15 +812,15 @@
   "@hub_secure_note": {
     "description": "Localized label for hub secure note."
   },
-  "hub_section_academic": "Academic & Utilities",
+  "hub_section_academic": "Academic & utilities",
   "@hub_section_academic": {
     "description": "Localized label for hub section academic."
   },
-  "hub_section_social": "Official Social Media",
+  "hub_section_social": "Official social media",
   "@hub_section_social": {
     "description": "Localized label for hub section social."
   },
-  "hub_section_emergency": "Emergency Contacts",
+  "hub_section_emergency": "Emergency contacts",
   "@hub_section_emergency": {
     "description": "Localized label for hub section emergency."
   },
@@ -885,7 +868,7 @@
   "@hub_link_calendar_title": {
     "description": "Localized label for hub link calendar title."
   },
-  "hub_link_calendar_subtitle": "Important Academic Dates and Schedules",
+  "hub_link_calendar_subtitle": "Important academic dates and schedules",
   "@hub_link_calendar_subtitle": {
     "description": "Localized label for hub link calendar subtitle."
   },
@@ -1010,19 +993,19 @@
   "@hub_shortcut_disabled_message": {
     "description": "Localized label for hub shortcut disabled message."
   },
-  "settings_widgets_header": "Home Screen",
+  "settings_widgets_header": "Home screen",
   "@settings_widgets_header": {
     "description": "Localized label for settings widgets header."
   },
-  "settings_widgets_row": "Widgets & Shortcuts",
+  "settings_widgets_row": "Widgets & shortcuts",
   "@settings_widgets_row": {
     "description": "Localized label for settings widgets row."
   },
-  "ws_title": "Widgets & Shortcuts",
+  "ws_title": "Widgets & shortcuts",
   "@ws_title": {
     "description": "Localized label for ws title."
   },
-  "ws_bus_header": "Bus Timetable Widget",
+  "ws_bus_header": "Bus timetable widget",
   "@ws_bus_header": {
     "description": "Localized label for ws bus header."
   },
@@ -1030,7 +1013,7 @@
   "@ws_bus_route_label": {
     "description": "Localized label for ws bus route label."
   },
-  "ws_portals_header": "Portal Shortcuts",
+  "ws_portals_header": "Portal shortcuts",
   "@ws_portals_header": {
     "description": "Localized label for ws portals header."
   },
@@ -1046,7 +1029,7 @@
   "@ws_portal_added": {
     "description": "Localized label for ws portal added."
   },
-  "ws_quick_header": "Quick Links Widget",
+  "ws_quick_header": "Quick links widget",
   "@ws_quick_header": {
     "description": "Localized label for ws quick header."
   },
@@ -1074,11 +1057,11 @@
   "@ws_howto_4": {
     "description": "Localized label for ws howto 4."
   },
-  "settings_hub_links_row": "Customize Hub Links",
+  "settings_hub_links_row": "Customize hub links",
   "@settings_hub_links_row": {
     "description": "Localized label for settings hub links row."
   },
-  "hubcustom_title": "Customize Hub Links",
+  "hubcustom_title": "Customize hub links",
   "@hubcustom_title": {
     "description": "Localized label for hubcustom title."
   },
@@ -1143,7 +1126,7 @@
   "@settings_language_header": {
     "description": "Localized label for settings language header."
   },
-  "settings_map_filters_header": "Map Filters",
+  "settings_map_filters_header": "Map filters",
   "@settings_map_filters_header": {
     "description": "Localized label for settings map filters header."
   },
@@ -1167,11 +1150,11 @@
   "@settings_about_header": {
     "description": "Localized label for settings about header."
   },
-  "settings_about_app": "About This App",
+  "settings_about_app": "About this app",
   "@settings_about_app": {
     "description": "Localized label for settings about app."
   },
-  "settings_legal": "Legal & Privacy",
+  "settings_legal": "Legal & privacy",
   "@settings_legal": {
     "description": "Localized label for settings legal."
   },
@@ -1188,7 +1171,7 @@
     },
     "description": "Localized label for about version label."
   },
-  "about_tagline": "Your Campus Companion",
+  "about_tagline": "Your campus companion",
   "@about_tagline": {
     "description": "Localized label for about tagline."
   },
@@ -1200,7 +1183,7 @@
   "@about_features_header": {
     "description": "Localized label for about features header."
   },
-  "about_feature_maps_title": "Campus Maps",
+  "about_feature_maps_title": "Campus maps",
   "@about_feature_maps_title": {
     "description": "Localized label for about feature maps title."
   },
@@ -1208,7 +1191,7 @@
   "@about_feature_maps_desc": {
     "description": "Localized label for about feature maps desc."
   },
-  "about_feature_transit_title": "Transit Schedules",
+  "about_feature_transit_title": "Transit schedules",
   "@about_feature_transit_title": {
     "description": "Localized label for about feature transit title."
   },
@@ -1216,7 +1199,7 @@
   "@about_feature_transit_desc": {
     "description": "Localized label for about feature transit desc."
   },
-  "about_feature_timetable_title": "Timetable & Reminders",
+  "about_feature_timetable_title": "Timetable & reminders",
   "@about_feature_timetable_title": {
     "description": "Localized label for about feature timetable title."
   },
@@ -1232,7 +1215,7 @@
   "@about_feature_hub_desc": {
     "description": "Localized label for about feature hub desc."
   },
-  "about_feature_emergency_title": "Emergency Contacts",
+  "about_feature_emergency_title": "Emergency contacts",
   "@about_feature_emergency_title": {
     "description": "Localized label for about feature emergency title."
   },
@@ -1240,7 +1223,7 @@
   "@about_feature_emergency_desc": {
     "description": "Localized label for about feature emergency desc."
   },
-  "about_feedback_label": "Send Feedback",
+  "about_feedback_label": "Send feedback",
   "@about_feedback_label": {
     "description": "Localized label for about feedback label."
   },
@@ -1253,7 +1236,7 @@
     },
     "description": "Localized label for about email launch failed."
   },
-  "about_feature_widgets_title": "Widgets & Shortcuts",
+  "about_feature_widgets_title": "Widgets & shortcuts",
   "@about_feature_widgets_title": {
     "description": "Localized label for about feature widgets title."
   },
@@ -1265,7 +1248,7 @@
   "@about_independent_note": {
     "description": "Localized label for about independent note."
   },
-  "legal_licenses": "Open-Source Licenses",
+  "legal_licenses": "Open-source licenses",
   "@legal_licenses": {
     "description": "Localized label for legal licenses."
   },
@@ -1285,7 +1268,7 @@
   "@about_version_copied": {
     "description": "Localized label for about version copied."
   },
-  "legal_title": "Legal & Terms",
+  "legal_title": "Legal & terms",
   "@legal_title": {
     "description": "Localized label for legal title."
   },
@@ -1357,7 +1340,7 @@
   "@poi_desc_halal": {
     "description": "Localized label for poi desc halal."
   },
-  "poi_desc_aircon": "Air Conditioned",
+  "poi_desc_aircon": "Air conditioned",
   "@poi_desc_aircon": {
     "description": "Localized label for poi desc aircon."
   },
@@ -1439,7 +1422,7 @@
     },
     "description": "Localized label for intro sample stop."
   },
-  "intro1_title": "Your campus, in your pocket",
+  "intro1_title": "Campus map and UniMAP links",
   "@intro1_title": {
     "description": "Localized label for intro1 title."
   },
@@ -1451,31 +1434,19 @@
   "@intro1_preview_label": {
     "description": "Localized label for intro1 preview label."
   },
-  "intro2_title": "Bus times at a glance",
+  "intro2_title": "Bus schedules and class timetable",
   "@intro2_title": {
     "description": "Localized label for intro2 title."
   },
-  "intro2_body": "See upcoming buses for your route, and pin a route to a home-screen widget.",
+  "intro2_body": "Check upcoming campus buses, pin routes, customize your class timetable, and set reminders.",
   "@intro2_body": {
     "description": "Localized label for intro2 body."
   },
-  "intro2_preview_label": "Sample of a bus route with stops",
+  "intro2_preview_label": "Sample of campus bus times and My Timetable",
   "@intro2_preview_label": {
     "description": "Localized label for intro2 preview label."
   },
-  "intro_timetable_title": "Your classes, on your terms",
-  "@intro_timetable_title": {
-    "description": "Localized label for intro timetable title."
-  },
-  "intro_timetable_body": "Pick your group's timetable, edit or add classes, set class reminders, and export or share your schedule.",
-  "@intro_timetable_body": {
-    "description": "Localized label for intro timetable body."
-  },
-  "intro_timetable_preview_label": "Sample of My Timetable with classes and reminders",
-  "@intro_timetable_preview_label": {
-    "description": "Localized label for intro timetable preview label."
-  },
-  "intro3_title": "Your data, your choice",
+  "intro3_title": "No account needed, saved on device",
   "@intro3_title": {
     "description": "Localized label for intro3 title."
   },
@@ -3007,5 +2978,63 @@
         "example": "neohkaizhi.dev@gmail.com"
       }
     }
+  },
+  "consent_updated_title": "Updated legal terms",
+  "@consent_updated_title": {
+    "description": "Visible heading shown when returning users must accept updated legal terms."
+  },
+  "timetable_orphans_discard_title": "Discard unmatched changes?",
+  "@timetable_orphans_discard_title": {
+    "description": "Title of confirmation dialog before discarding unmatched timetable changes."
+  },
+  "timetable_orphans_discard_body": "Remove {count} saved changes that no longer match the updated timetable?",
+  "@timetable_orphans_discard_body": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "description": "Body of confirmation dialog before discarding unmatched timetable changes."
+  },
+  "timetable_drifted_official_title": "Use official timetable?",
+  "@timetable_drifted_official_title": {
+    "description": "Title of confirmation dialog before replacing edited classes with official timetable."
+  },
+  "timetable_drifted_official_body": "Replace your edits on {count} classes with the updated official timetable?",
+  "@timetable_drifted_official_body": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "description": "Body of confirmation dialog before replacing edited classes with official timetable."
+  },
+  "timetable_reset_class_title": "Reset class to official?",
+  "@timetable_reset_class_title": {
+    "description": "Title of confirmation dialog before resetting one class to official."
+  },
+  "timetable_reset_class_body": "Your edits to this class will be discarded and replaced with the official timetable.",
+  "@timetable_reset_class_body": {
+    "description": "Body of confirmation dialog before resetting one class to official."
+  },
+  "timetable_unsaved_title": "Discard unsaved changes?",
+  "@timetable_unsaved_title": {
+    "description": "Title of confirmation dialog when leaving class editor with unsaved changes."
+  },
+  "timetable_unsaved_body": "You have unsaved changes to this class. Leave without saving?",
+  "@timetable_unsaved_body": {
+    "description": "Body of confirmation dialog when leaving class editor with unsaved changes."
+  },
+  "timetable_unsaved_discard": "Discard",
+  "@timetable_unsaved_discard": {
+    "description": "Button label to discard unsaved class edits."
+  },
+  "timetable_unsaved_keep": "Keep editing",
+  "@timetable_unsaved_keep": {
+    "description": "Button label to stay in the class editor."
+  },
+  "transit_stop_passed": "Passed",
+  "@transit_stop_passed": {
+    "description": "Semantic announcement appended to passed bus stops."
   }
 }

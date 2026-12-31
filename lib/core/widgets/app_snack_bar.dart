@@ -11,6 +11,10 @@ void showAppSnackBar(
   VoidCallback? onAction,
 }) {
   final hasAction = actionLabel != null && onAction != null;
+  final accessibleNavigation =
+      messenger.mounted &&
+      (MediaQuery.maybeAccessibleNavigationOf(messenger.context) ?? false);
+  final persist = hasAction && accessibleNavigation;
 
   messenger
     ..clearSnackBars()
@@ -22,6 +26,9 @@ void showAppSnackBar(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         duration: Duration(seconds: hasAction ? 6 : 4),
+        persist: persist,
+        showCloseIcon: persist,
+        closeIconColor: scheme.onInverseSurface,
         content: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

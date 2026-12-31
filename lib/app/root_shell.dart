@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
+import 'package:the_blue_pocket/app/bootstrap.dart'
+    show deferredBootstrapReadyProvider;
 import 'package:the_blue_pocket/core/widgets/app_nav_bar.dart';
 import 'package:the_blue_pocket/env/env.dart';
 import 'package:the_blue_pocket/features/consent/launch_stage.dart';
@@ -152,12 +154,16 @@ class _RootShellState extends ConsumerState<RootShell>
   }
 
   Future<void> _rearmPeriodicRefresh() async {
+    await ref.read(deferredBootstrapReadyProvider);
+    if (!mounted) return;
     if (ref.read(pinnedRouteProvider).routeId == null) return;
 
     await BusWidgetService.schedulePeriodicRefresh();
   }
 
   Future<void> _reconcilePinnedWidget() async {
+    await ref.read(deferredBootstrapReadyProvider);
+    if (!mounted) return;
     final pinnedId = ref.read(pinnedRouteProvider).routeId;
 
     if (pinnedId == null) return;
@@ -200,6 +206,7 @@ class _RootShellState extends ConsumerState<RootShell>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final currentIndex = ref.watch(activeTabProvider);
+    final returnTab = ref.watch(mapReturnTabProvider);
     // Until the current terms are accepted the app is replaced by the first-run
     // flow, which also keeps MapScreen from initializing Mapbox before consent.
     final stage = resolveLaunchStage(
@@ -224,9 +231,14 @@ class _RootShellState extends ConsumerState<RootShell>
       child: IncomingTimetableFileHandler(
         child: TimetableOpenRequestHandler(
           child: PopScope(
-            canPop: currentIndex == kMapTabIndex,
+            canPop: currentIndex == kMapTabIndex && returnTab == null,
             onPopInvokedWithResult: (didPop, _) {
               if (didPop) return;
+              if (currentIndex == kMapTabIndex && returnTab != null) {
+                ref.read(mapReturnTabProvider.notifier).clear();
+                ref.read(activeTabProvider.notifier).setActiveTab(returnTab);
+                return;
+              }
               ref.read(activeTabProvider.notifier).setActiveTab(kMapTabIndex);
             },
             child: Scaffold(
@@ -241,8 +253,10 @@ class _RootShellState extends ConsumerState<RootShell>
                 currentIndex: currentIndex,
                 // The map tab sits over a live platform view; see AppNavBar.
                 blurBackdrop: currentIndex != kMapTabIndex,
-                onSelected: (index) =>
-                    ref.read(activeTabProvider.notifier).setActiveTab(index),
+                onSelected: (index) {
+                  ref.read(mapReturnTabProvider.notifier).clear();
+                  ref.read(activeTabProvider.notifier).setActiveTab(index);
+                },
                 items: [
                   AppNavItem(
                     icon: Icons.map_outlined,
@@ -300,9 +314,19 @@ class _ConsentedServicesHostState
       MapboxOptions.setAccessToken(Env.mapboxAccessToken);
     }
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_startDeferredServices());
+    });
+  }
+
+  Future<void> _startDeferredServices() async {
+    await ref.read(deferredBootstrapReadyProvider);
+    if (!mounted) return;
+
     // These only run side effects. A watching widget stops hearing providers
     // while a screen covers it, which would hold the syncs back, so listen
-    // without that pause.
+    // without that pause — only after deferred storage loads finish so
+    // initial syncs never wipe persisted pins or reminders.
     ref
       ..listenManual(widgetSyncProvider, (_, _) {})
       ..listenManual(reminderSyncProvider, (_, _) {})
@@ -315,29 +339,26 @@ class _ConsentedServicesHostState
         }
       });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Re-baseline SystemLocaleObserver after first-run or app-data reset.
-      unawaited(
-        ref
-            .read(localeProvider.notifier)
-            .followSystem(PlatformDispatcher.instance.locales),
-      );
-      widget.onReconcilePinnedWidget();
-      unawaited(
-        BusWidgetService.ensureWorkmanagerInitialized().then((_) async {
-          if (!mounted) return;
-          await ref.read(pinnedRouteProvider.notifier).syncPeriodicRefresh();
-        }),
-      );
-      unawaited(ref.read(hubLayoutProvider.notifier).publishToWidgets());
-      unawaited(
-        ref.read(portalShortcutsProvider.notifier).load().then((_) async {
-          if (!mounted) return;
-          await ref.read(portalShortcutsProvider.notifier).syncDefinitions();
-        }),
-      );
-    });
+    // Re-baseline SystemLocaleObserver after first-run or app-data reset.
+    unawaited(
+      ref
+          .read(localeProvider.notifier)
+          .followSystem(PlatformDispatcher.instance.locales),
+    );
+    widget.onReconcilePinnedWidget();
+    unawaited(
+      BusWidgetService.ensureWorkmanagerInitialized().then((_) async {
+        if (!mounted) return;
+        await ref.read(pinnedRouteProvider.notifier).syncPeriodicRefresh();
+      }),
+    );
+    unawaited(ref.read(hubLayoutProvider.notifier).publishToWidgets());
+    unawaited(
+      ref.read(portalShortcutsProvider.notifier).load().then((_) async {
+        if (!mounted) return;
+        await ref.read(portalShortcutsProvider.notifier).syncDefinitions();
+      }),
+    );
   }
 
   @override

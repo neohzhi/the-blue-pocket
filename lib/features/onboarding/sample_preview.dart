@@ -146,6 +146,105 @@ class CampusSample extends ConsumerWidget {
   }
 }
 
+/// Combined sample of bus times and My Timetable used by the trimmed intro.
+class TransitAndTimetableSample extends ConsumerWidget {
+  const TransitAndTimetableSample({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassCard(
+          borderRadius: 18,
+          enableBlur: false,
+          showShadow: false,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.directions_bus_rounded, color: scheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.nav_transit,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _SampleStop(
+                label: l10n.intro_sample_stop('1'),
+                isFirst: true,
+                isLast: false,
+              ),
+              _SampleStop(
+                label: l10n.intro_sample_stop('2'),
+                isFirst: false,
+                isLast: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        GlassCard(
+          borderRadius: 18,
+          enableBlur: false,
+          showShadow: false,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.calendar_month_rounded, color: scheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.timetable_title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.notifications_active_outlined,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _SampleClassRow(
+                label: l10n.timetable_kind_lecture,
+                accent: UniMapAccents.blue,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Sample of a bus route: a heading and three invented stops joined by a line.
 /// Shows no times, so there are no formatted values to get wrong.
 class TransitSample extends ConsumerWidget {

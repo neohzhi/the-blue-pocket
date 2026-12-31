@@ -42,6 +42,8 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
   /// on its last slide instead of the first.
   bool _introAtEnd = false;
 
+  final GlobalKey<IntroSlidesState> _introKey = GlobalKey<IntroSlidesState>();
+
   @override
   void initState() {
     super.initState();
@@ -108,7 +110,14 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
                   showProgress: _step != _Step.intro,
                   onBack: switch (_step) {
                     _Step.language => null,
-                    _Step.intro => () => _goTo(_Step.language),
+                    _Step.intro => () {
+                      final intro = _introKey.currentState;
+                      if (intro != null) {
+                        intro.handleBack();
+                      } else {
+                        _goTo(_Step.language);
+                      }
+                    },
                     _Step.legal => _backToIntro,
                   },
                 ),
@@ -123,7 +132,7 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
                       onContinue: _continueFromLanguage,
                     ),
                     _Step.intro => IntroSlides(
-                      key: const ValueKey(_Step.intro),
+                      key: _introKey,
                       initialPage: _introAtEnd ? IntroSlides.slideCount - 1 : 0,
                       onFinished: _finishIntro,
                       onSkip: _finishIntro,
@@ -177,7 +186,7 @@ class _TopBar extends ConsumerWidget {
                     tooltip: MaterialLocalizations.of(context)
                         .backButtonTooltip,
                     onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: Icon(Icons.adaptive.arrow_back),
                   ),
           ),
           Expanded(

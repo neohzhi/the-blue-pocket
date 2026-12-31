@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart' as launcher;
 import 'package:the_blue_pocket/core/utils/app_settings.dart';
 import 'package:the_blue_pocket/core/utils/text_scale.dart';
 import 'package:the_blue_pocket/core/widgets/app_snack_bar.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/features/map/locate_mode.dart';
 import 'package:the_blue_pocket/features/map/map_constants.dart';
@@ -60,8 +61,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
   int _locateGeneration = 0;
 
   bool _styleLoaded = false;
+  bool _mapLoadFailed = false;
   bool _tapInFlight = false;
   bool _isPoiSheetOpen = false;
+
+  final GlobalKey<MapSearchBarState> _searchBarKey =
+      GlobalKey<MapSearchBarState>();
+
+  /// Measured height of the idle search bar + quick chips header for accurate
+  /// POI centering above the bottom sheet.
+  double _measuredSearchHeaderHeight =
+      kSearchBarCollapsedHeight + kQuickChipsHeight;
 
   /// Whether follow mode turns the map with the heading. Fixed per follow
   /// session, because it depends on the reduce-motion setting at the time.
@@ -144,6 +154,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_currentStyleUri != targetStyle) {
       _currentStyleUri = targetStyle;
       _styleLoaded = false;
+      _mapLoadFailed = false;
       final map = _mapboxMap;
       if (map != null) {
         _fireAndForget(map.loadStyleURI(targetStyle), 'load style URI');
@@ -1028,7 +1039,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
     debugPrint('Map load error (${event.type.name}): ${event.message}');
 
-    // The map tab stays alive behind the others; do not interrupt another tab.
+    // Persist the failure even while another tab is active so returning to the
+    // map shows recovery instead of a blank canvas.
+    if (!_mapLoadFailed) {
+      setState(() => _mapLoadFailed = true);
+    }
+
+    // Do not announce over another active tab.
     if (ref.read(activeTabProvider) != kMapTabIndex) return;
 
     final now = DateTime.now();
@@ -1039,11 +1056,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
     _lastLoadErrorNoticeAt = now;
 
     final l10n = ref.read(l10nProvider);
-    _showMessage(
-      l10n.map_err_load_failed,
-      actionLabel: l10n.map_action_retry,
-      onAction: _retryMapLoad,
-    );
     _announce(l10n.map_err_load_failed);
   }
 
@@ -1055,11 +1067,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     // Allow the notice again if this attempt fails too.
     _lastLoadErrorNoticeAt = null;
-    _styleLoaded = false;
+    setState(() {
+      _mapLoadFailed = false;
+      _styleLoaded = false;
+    });
     try {
       await mapboxMap.loadStyleURI(_currentStyleUri ?? kCustomStyleLight);
     } catch (e) {
       debugPrint('Map retry failed: $e');
+      if (mounted) setState(() => _mapLoadFailed = true);
     }
   }
 
@@ -1072,7 +1088,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
     await _syncAnnotations(force: true);
     // After the POI layer, so the selected pin draws on top of it.
     await _ensureActivePinLayer();
-    _styleLoaded = true;
+    if (!mounted) return;
+    setState(() {
+      _styleLoaded = true;
+      _mapLoadFailed = false;
+    });
 
     final pending = ref.read(mapFocusProvider);
     if (pending != null) {
@@ -1249,11 +1269,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     const double breathingRoom = 16.0;
     const double minVisibleBand = 96.0;
 
-    const double topPadding =
-        kSearchBarTopOffset +
-        kSearchBarCollapsedHeight +
-        kQuickChipsHeight +
-        breathingRoom;
+    final double topPadding =
+        kSearchBarTopOffset + _measuredSearchHeaderHeight + breathingRoom;
 
     final double mapHeight =
         MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).top;
@@ -1887,17 +1904,21 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
 
     final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final returnTab = ref.watch(mapReturnTabProvider);
+    final statusTop = kSearchBarTopOffset + _measuredSearchHeaderHeight + 8.0;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SafeArea(
+    return ColoredBox(
+      color: scheme.surface,
+      child: SafeArea(
         bottom: false,
         child: Stack(
           children: [
             Listener(
               onPointerDown: (event) {
                 FocusScope.of(context).unfocus();
+                _searchBarKey.currentState?.dismissSearch();
                 _tapDownPosition = event.localPosition;
                 _tapTracker.down(
                   event.pointer,
@@ -1936,6 +1957,141 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 styleUri: _currentStyleUri ?? kCustomStyleLight,
               ),
             ),
+            if (!_styleLoaded && !_mapLoadFailed)
+              Positioned(
+                top: statusTop,
+                left: 16,
+                right: 16,
+                child: IgnorePointer(
+                  child: Center(
+                    child: Semantics(
+                      label: l10n.common_loading,
+                      child: GlassCard(
+                        borderRadius: 20,
+                        enableBlur: false,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              l10n.common_loading,
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (_mapLoadFailed)
+              Positioned(
+                top: statusTop,
+                left: 16,
+                right: 16,
+                child: Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: GlassCard(
+                    borderRadius: 16,
+                    enableBlur: false,
+                    border: Border.all(
+                      color: scheme.error.withValues(alpha: 0.35),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 8, 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
+                                Icons.cloud_off_rounded,
+                                size: 20,
+                                color: scheme.error,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                l10n.map_err_load_failed,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: _retryMapLoad,
+                            child: Text(l10n.map_action_retry),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            if (returnTab == kTransitTabIndex)
+              Positioned(
+                left: 16,
+                bottom: kLocateButtonBottomOffset + bottomInset,
+                child: GlassCard(
+                  borderRadius: 24,
+                  enableBlur: false,
+                  padding: EdgeInsets.zero,
+                  semanticLabel: l10n.nav_transit,
+                  onTap: () {
+                    ref.read(mapReturnTabProvider.notifier).clear();
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setActiveTab(kTransitTabIndex);
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: ExcludeSemantics(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.adaptive.arrow_back,
+                              size: 18,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.nav_transit,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             // Kept in the Stack so the keyboard and search UI don't move it,
             // unlike Scaffold.floatingActionButton. Placed before MapSearchBar
             // so open search results paint and hit-test on top of it.
@@ -1953,10 +2109,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
               left: 16,
               right: 16,
               child: MapSearchBar(
+                key: _searchBarKey,
                 campuses: campuses,
                 onCampusSelected: _onCampusSelected,
                 allCampusPois: campusPois,
-                onPoiSelected: _onPoiSearched,
+                onHeaderHeightChanged: (h) {
+                  if ((h - _measuredSearchHeaderHeight).abs() > 1.0 &&
+                      mounted) {
+                    setState(() => _measuredSearchHeaderHeight = h);
+                  }
+                },
+                onPoiSelected: (poi, campusIndex) {
+                  ref.read(mapReturnTabProvider.notifier).clear();
+                  _onPoiSearched(poi, campusIndex);
+                },
               ),
             ),
           ],

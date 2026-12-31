@@ -62,16 +62,25 @@ Finder get _noIcons =>
 
 void main() {
   group('the bar', () {
-    testWidgets('has only share and more; reminders are in the menu', (
+    testWidgets('shows reminders, share, and more buttons', (tester) async {
+      await _pump(tester, withClasses: true);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Class reminders'), findsOneWidget);
+      expect(find.byTooltip('Share timetable'), findsOneWidget);
+      expect(find.byTooltip('More options'), findsOneWidget);
+      expect(find.byType(OptionTile), findsNothing);
+    });
+
+    testWidgets('Class reminders button opens reminder settings', (
       tester,
     ) async {
       await _pump(tester, withClasses: true);
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Class reminders'));
+      await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Share timetable'), findsOneWidget);
-      expect(find.byTooltip('More options'), findsOneWidget);
-      expect(find.byTooltip('Class reminders'), findsNothing);
-      expect(find.byType(OptionTile), findsNothing);
+      expect(find.byType(ReminderSettingsScreen), findsOneWidget);
     });
 
     testWidgets('with no group chosen, import is offered next to choosing', (
@@ -85,6 +94,7 @@ void main() {
         find.widgetWithText(TextButton, 'Import timetable'),
         findsOneWidget,
       );
+      expect(find.byTooltip('Class reminders'), findsNothing);
       expect(find.byTooltip('Share timetable'), findsNothing);
       expect(find.byTooltip('More options'), findsNothing);
     });
@@ -126,30 +136,17 @@ void main() {
   });
 
   group('more sheet', () {
-    testWidgets('has reminders, import and change group, each explained', (
-      tester,
-    ) async {
+    testWidgets('has import and change group, each explained', (tester) async {
       await _pump(tester, withClasses: true);
       await tester.pumpAndSettle();
       await _openSheet(tester, 'More options');
 
-      expect(find.byType(OptionTile), findsNWidgets(3));
-      expect(find.text('Class reminders'), findsOneWidget);
+      expect(find.byType(OptionTile), findsNWidgets(2));
+      expect(find.text('Class reminders'), findsNothing);
       expect(find.text('Import timetable'), findsOneWidget);
       expect(find.text('Use a file a friend sent you'), findsOneWidget);
       expect(find.text('Change group'), findsOneWidget);
       expect(_noIcons, findsNothing);
-    });
-
-    testWidgets('Class reminders opens the reminder settings', (tester) async {
-      await _pump(tester, withClasses: true);
-      await tester.pumpAndSettle();
-      await _openSheet(tester, 'More options');
-      await tester.tap(find.text('Class reminders'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ReminderSettingsScreen), findsOneWidget);
-      expect(find.byType(OptionTile), findsNothing);
     });
 
     testWidgets('Change group opens the picker', (tester) async {
@@ -176,8 +173,9 @@ void main() {
         await tester.tap(find.byTooltip(tooltip), warnIfMissed: false);
         await tester.pumpAndSettle();
 
-        // Two stacked sheets would show six rows.
-        expect(find.byType(OptionTile), findsNWidgets(3));
+        // Two stacked sheets would double the row count.
+        final expectedRows = tooltip == 'Share timetable' ? 3 : 2;
+        expect(find.byType(OptionTile), findsNWidgets(expectedRows));
       });
 
       testWidgets('$tooltip: dismissing does nothing and it opens again', (

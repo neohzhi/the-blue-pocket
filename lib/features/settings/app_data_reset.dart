@@ -92,6 +92,7 @@ Future<bool> resetAppData(ProviderContainer container) async {
     ..invalidate(timetableOverridesProvider)
     ..invalidate(reminderPrefsProvider)
     ..invalidate(activeTabProvider)
+    ..invalidate(mapReturnTabProvider)
     ..invalidate(mapFocusProvider)
     ..invalidate(pendingWidgetRouteProvider)
     ..invalidate(incomingTimetableFileProvider)

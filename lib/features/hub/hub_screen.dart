@@ -48,6 +48,14 @@ class HubScreen extends ConsumerWidget {
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, 4, 16, dynamicBottomPadding),
           children: [
+            const NextClassCard(),
+            CompactEmergencyStrip(
+              title: l10n.hub_section_emergency,
+              links: kEmergencyLinks,
+              onTap: (link) =>
+                  _launchUrlString(context, ref, link.url, link.title(l10n)),
+            ),
+            const SizedBox(height: 20),
             if (showSecureBanner) ...[
               SecureBanner(
                 message: l10n.hub_secure_note,
@@ -55,9 +63,8 @@ class HubScreen extends ConsumerWidget {
                 onDismiss: () =>
                     ref.read(hubSecureBannerProvider.notifier).dismiss(),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
-            const NextClassCard(),
             HubSectionTitle(
               text: l10n.hub_section_academic,
               color: scheme.primaryText,
@@ -68,22 +75,6 @@ class HubScreen extends ConsumerWidget {
               onOpen: (link) =>
                   _launchUrlString(context, ref, link.url, link.title(l10n)),
             ),
-            const SizedBox(height: 24),
-            HubSectionTitle(
-              text: l10n.hub_section_emergency,
-              color: scheme.error,
-            ),
-            const SizedBox(height: 12),
-            for (final link in kEmergencyLinks) ...[
-              EmergencyCard(
-                title: link.title(l10n),
-                subtitle: link.subtitle(l10n),
-                icon: link.icon,
-                onTap: () =>
-                    _launchUrlString(context, ref, link.url, link.title(l10n)),
-              ),
-              const SizedBox(height: 10),
-            ],
             const SizedBox(height: 24),
             HubSectionTitle(
               text: l10n.hub_section_social,

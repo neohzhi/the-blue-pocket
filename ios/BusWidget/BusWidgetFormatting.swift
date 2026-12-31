@@ -102,8 +102,8 @@ enum BusWidgetStrings {
 
     // Widget gallery preview samples (mirroring res/values*/bus_widget_strings.xml).
     static var previewRoute: String { pick("Route B", "Laluan B", "B 路线", "B 路線", "வழித்தடம் B") }
-    static var previewBadge: String { pick("Current Bus", "Bas Sekarang", "当前班车", "目前班車", "தற்போதைய பேருந்து") }
-    static var previewCaption: String { pick("Next Stop", "Perhentian Seterusnya", "下一站", "下一站", "அடுத்த நிறுத்தம்") }
+    static var previewBadge: String { pick("Last departed", "Terakhir bertolak", "上一班车", "上一班車", "கடைசி புறப்பாடு") }
+    static var previewCaption: String { pick("Next stop", "Perhentian seterusnya", "下一站", "下一站", "அடுத்த நிறுத்தம்") }
     static var previewStop: String { "PTSFP Library" }
     static var previewEta: String {
         pick(
@@ -122,7 +122,7 @@ enum BusWidgetStrings {
     static var previewRowStudentCentre: String {
         pick("Student Centre", "Pusat Pelajar", "学生活动中心", "學生活動中心", "மாணவர் மையம்")
     }
-    static var previewBusLabel: String { pick("Next Bus", "Bas Seterusnya", "下一班车", "下一班車", "அடுத்த பேருந்து") }
+    static var previewBusLabel: String { pick("Next bus", "Bas seterusnya", "下一班车", "下一班車", "அடுத்த பேருந்து") }
     static var previewUpdated: String {
         pick("Updated 5:16 PM", "Dikemas kini 5:16 PM", "更新于 5:16 PM", "更新於 5:16 PM", "புதுப்பிக்கப்பட்டது: 5:16 PM")
     }

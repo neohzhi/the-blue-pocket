@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_blue_pocket/core/widgets/glass/glass_card.dart';
+import 'package:the_blue_pocket/core/widgets/glass/glass_overlays.dart';
 import 'package:the_blue_pocket/core/widgets/glass/glass_scaffold.dart';
 import 'package:the_blue_pocket/core/widgets/glass/option_sheet.dart';
 import 'package:the_blue_pocket/core/widgets/pill_bar.dart';
@@ -9,6 +10,7 @@ import 'package:the_blue_pocket/features/timetable/calendar_add.dart';
 import 'package:the_blue_pocket/features/timetable/class_edit_screen.dart';
 import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/my_changes_screen.dart';
+import 'package:the_blue_pocket/features/timetable/providers/reminder_providers.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/reminder_settings_screen.dart';
@@ -26,8 +28,8 @@ import 'package:the_blue_pocket/shared/campus/time_provider.dart';
 /// What the share button offers: everything that sends the timetable out.
 enum _ShareAction { send, calendar, save }
 
-/// What the ⋮ button offers: bringing one in, and settings.
-enum _MoreAction { reminders, importFile, change }
+/// What the ⋮ button offers: bringing one in, and changing the group.
+enum _MoreAction { importFile, change }
 
 class TimetableScreen extends ConsumerStatefulWidget {
   const TimetableScreen({super.key});
@@ -114,11 +116,6 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
       title: l10n.timetable_more_options,
       options: [
         SheetOption(
-          value: _MoreAction.reminders,
-          label: l10n.reminders_title,
-          subtitle: l10n.reminders_menu_desc,
-        ),
-        SheetOption(
           value: _MoreAction.importFile,
           label: l10n.timetable_import_title,
           subtitle: l10n.timetable_import_desc,
@@ -132,13 +129,47 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     );
     if (!mounted || action == null) return;
     switch (action) {
-      case _MoreAction.reminders:
-        _push(const ReminderSettingsScreen());
       case _MoreAction.importFile:
         await _import();
       case _MoreAction.change:
         _push(const TimetablePickerScreen());
     }
+  });
+
+  Future<void> _confirmDiscardOrphans(List<ClassEntry> official, int count) =>
+      _withSheet(() async {
+        final l10n = ref.read(l10nProvider);
+        final confirmed = await showGlassConfirmDialog(
+          context,
+          title: l10n.timetable_orphans_discard_title,
+          body: l10n.timetable_orphans_discard_body('$count'),
+          confirmLabel: l10n.timetable_orphans_discard,
+          cancelLabel: l10n.action_cancel,
+          destructive: true,
+        );
+        if (!confirmed || !mounted) return;
+        await ref
+            .read(timetableOverridesProvider.notifier)
+            .discardOrphans(official);
+      });
+
+  Future<void> _confirmUseOfficialDrifted(
+    List<ClassEntry> official,
+    int count,
+  ) => _withSheet(() async {
+    final l10n = ref.read(l10nProvider);
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: l10n.timetable_drifted_official_title,
+      body: l10n.timetable_drifted_official_body('$count'),
+      confirmLabel: l10n.timetable_drifted_official,
+      cancelLabel: l10n.action_cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await ref
+        .read(timetableOverridesProvider.notifier)
+        .useOfficialForDrifted(official);
   });
 
   void _push(Widget screen) =>
@@ -159,6 +190,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final orphans = ref.watch(orphanedChangesProvider);
     final drifted = ref.watch(driftedChangesProvider);
     final summary = ref.watch(changeSummaryProvider);
+    final remindersOn = ref.watch(
+      reminderPrefsProvider.select((p) => p.enabled),
+    );
     // A blank timetable is all the person's own, so there is nothing to compare
     // with an official one.
     final isBlank = isBlankSelection(selection);
@@ -175,8 +209,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         centerTitle: true,
         actions: [
           if (group.value != null) ...[
-            // Sending the timetable out is the screen's main extra action;
-            // reminders, import and group change are in the ⋮ sheet.
+            IconButton(
+              tooltip: l10n.reminders_title,
+              icon: Icon(
+                remindersOn
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_outlined,
+              ),
+              onPressed: () => _push(const ReminderSettingsScreen()),
+            ),
             IconButton(
               tooltip: l10n.timetable_share_title,
               icon: Icon(Icons.adaptive.share),
@@ -219,16 +260,16 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                   hasEdits: hasEdits,
                   isBlank: isBlank,
                   orphanCount: orphans.count,
-                  onDiscardOrphans: () => ref
-                      .read(timetableOverridesProvider.notifier)
-                      .discardOrphans(timetable.classes),
+                  onDiscardOrphans: () =>
+                      _confirmDiscardOrphans(timetable.classes, orphans.count),
                   driftedCount: drifted.length,
                   onKeepDrifted: () => ref
                       .read(timetableOverridesProvider.notifier)
                       .keepDrifted(timetable.classes),
-                  onUseOfficialDrifted: () => ref
-                      .read(timetableOverridesProvider.notifier)
-                      .useOfficialForDrifted(timetable.classes),
+                  onUseOfficialDrifted: () => _confirmUseOfficialDrifted(
+                    timetable.classes,
+                    drifted.length,
+                  ),
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),

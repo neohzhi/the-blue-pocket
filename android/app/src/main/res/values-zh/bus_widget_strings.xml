@@ -14,7 +14,7 @@
 
     <!-- Widget-picker preview samples (bus_widget_preview.xml) -->
     <string name="bus_widget_preview_route">B 路线</string>
-    <string name="bus_widget_preview_badge">当前班车</string>
+    <string name="bus_widget_preview_badge">上一班车</string>
     <string name="bus_widget_preview_caption">下一站</string>
     <string name="bus_widget_preview_stop">PTSFP Library</string>
     <string name="bus_widget_preview_eta">5:20 PM · 4 分钟后到站</string>
