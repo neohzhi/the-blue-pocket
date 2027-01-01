@@ -82,4 +82,77 @@ void main() {
       expect(find.byType(ListTile), findsWidgets);
     },
   );
+
+  testWidgets(
+    'results use sentence-case category chip without bullet chain or wide tracking',
+    (tester) async {
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: MapSearchBar(
+              campuses: campuses,
+              onCampusSelected: (_) {},
+              allCampusPois: campusPois,
+              onPoiSelected: (_, _) {},
+            ),
+          ),
+        ),
+        size: const Size(360, 640),
+      );
+
+      await tester.tap(find.byType(QuickChip).first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ListTile), findsWidgets);
+      expect(find.textContaining(' • '), findsNothing);
+      expect(find.text('ACADEMIC'), findsNothing);
+      expect(find.text('Academic'), findsWidgets);
+      for (final text in tester.widgetList<Text>(
+        find.descendant(of: find.byType(ListTile), matching: find.byType(Text)),
+      )) {
+        expect(text.style?.letterSpacing, isNot(0.4));
+      }
+    },
+  );
+
+  testWidgets(
+    'handles landscape with keyboard without overflow and opens results sheet',
+    (tester) async {
+      await pumpApp(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(640, 320),
+            viewInsets: EdgeInsets.only(bottom: 160),
+          ),
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: MapSearchBar(
+                campuses: campuses,
+                onCampusSelected: (_) {},
+                allCampusPois: campusPois,
+                onPoiSelected: (_, _) {},
+              ),
+            ),
+          ),
+        ),
+        size: const Size(640, 320),
+      );
+
+      await tester.tap(find.byType(QuickChip).first);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final summaryBar = find.textContaining(RegExp(r'\d+ results?|1 result'));
+      expect(summaryBar, findsOneWidget);
+      await tester.tap(summaryBar);
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

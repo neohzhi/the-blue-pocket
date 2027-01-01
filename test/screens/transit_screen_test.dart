@@ -162,5 +162,21 @@ void main() {
       expect(find.textContaining('Buses start running'), findsOneWidget);
       expect(find.text('Next bus'), findsOneWidget);
     });
+
+    testWidgets('labels departed in-progress bus as Last departed', (
+      tester,
+    ) async {
+      final route = allRoutes.firstWhere((r) => r.id == 'pauh_putra_uniciti');
+      // 23:00 MYT departure (15:00 UTC), 80 min duration.
+      final enRoute = DateTime.utc(2026, 12, 9, 15, 20);
+      await pumpApp(
+        tester,
+        SingleChildScrollView(child: ScheduleSection(route: route)),
+        at: enRoute,
+      );
+
+      expect(find.text('Last departed'), findsOneWidget);
+      expect(find.text('Current Bus'), findsNothing);
+    });
   });
 }

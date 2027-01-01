@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_blue_pocket/features/onboarding/intro_slides.dart';
+import 'package:the_blue_pocket/features/onboarding/language_step.dart';
 import 'package:the_blue_pocket/features/onboarding/sample_preview.dart';
 import 'package:the_blue_pocket/l10n/app_language.dart';
 
@@ -111,6 +112,22 @@ void main() {
         tester.getSize(find.byType(FilledButton)).height,
         greaterThanOrEqualTo(48),
       );
+    });
+
+    testWidgets('LanguageStep Continue button omits forward arrow icon', (
+      tester,
+    ) async {
+      await pumpApp(tester, LanguageStep(onContinue: () {}));
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
+    });
+
+    testWidgets('IntroSlides Next button omits forward arrow icon', (
+      tester,
+    ) async {
+      await pumpApp(tester, slides(), size: const Size(360, 640));
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
     });
   });
 
