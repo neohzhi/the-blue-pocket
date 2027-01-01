@@ -25,7 +25,6 @@ import 'package:the_blue_pocket/features/map/widgets/center_on_me_button.dart';
 import 'package:the_blue_pocket/features/map/widgets/map_search_bar.dart';
 import 'package:the_blue_pocket/features/map/widgets/poi_detail_sheet.dart';
 import 'package:the_blue_pocket/l10n/l10n.dart';
-import 'package:the_blue_pocket/l10n/locale_provider.dart';
 import 'package:the_blue_pocket/shared/campus/campus_data.dart';
 import 'package:the_blue_pocket/shared/campus/campus_provider.dart';
 import 'package:the_blue_pocket/shared/campus/poi_filter_provider.dart';
@@ -116,6 +115,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
   int _activePinGeneration = 0;
   bool _initialStyleSet = false;
 
+  /// Language the pin labels were last built for.
+  String? _labelLocale;
+
   bool _pendingLocationSettingsReturn = false;
   bool _requestingLocationPermission = false;
 
@@ -149,6 +151,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
     // the ornaments are native views, so they must be told.
     if (_mapboxMap != null) {
       _fireAndForget(_applyOrnamentMargins(), 'ornament margins');
+    }
+
+    // Pin labels are map data, so a rebuild alone can't translate them. Follow
+    // Localizations: l10nProvider can be stale in a localeProvider listener.
+    final localeName = context.l10n.localeName;
+    if (_labelLocale != localeName) {
+      final isFirst = _labelLocale == null;
+      _labelLocale = localeName;
+      if (!isFirst) {
+        _fireAndForget(_syncAnnotations(), 'sync annotations');
+        _fireAndForget(_refreshActivePinLabel(), 'refresh active pin label');
+      }
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -238,7 +252,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String _generateGeoJson() {
     final campusIndex = ref.read(campusProvider);
     final allPois = campusPois[campusIndex] ?? [];
-    final l10n = ref.read(l10nProvider);
+    final l10n = context.l10n;
     final poiFilter = ref.read(poiFilterProvider);
 
     final List<Map<String, dynamic>> features = [];
@@ -408,6 +422,24 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
+  /// Call right before writing it, so the label is in the current language.
+  String _activePinGeoJson(PoiMarker poi) => jsonEncode({
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [poi.position.lng, poi.position.lat],
+        },
+        "properties": {
+          "name": poi.localizedLabel(context.l10n),
+          "icon": poi.mapboxIcon ?? poi.category.name,
+        },
+      },
+    ],
+  });
+
   Future<void> _showActiveSearchPin(PoiMarker poi) async {
     final map = _mapboxMap;
     if (map == null) return;
@@ -419,25 +451,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     if (!_styleLoaded) return;
 
-    final l10n = ref.read(l10nProvider);
     final reducedMotion = prefersReducedMotion(context);
-
-    final geoJson = jsonEncode({
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "Point",
-            "coordinates": [poi.position.lng, poi.position.lat],
-          },
-          "properties": {
-            "name": poi.localizedLabel(l10n),
-            "icon": poi.mapboxIcon ?? poi.category.name,
-          },
-        },
-      ],
-    });
 
     try {
       // Normally created at style load; this is only a safety net.
@@ -454,7 +468,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
       // One batch, so everything lands in the same frame. The pin then grows
       // natively; no Dart code runs during the grow.
       await Future.wait([
-        map.setStyleSourceProperty(kSourceActivePin, 'data', geoJson),
+        map.setStyleSourceProperty(
+          kSourceActivePin,
+          'data',
+          _activePinGeoJson(poi),
+        ),
         map.setStyleLayerProperty(kLayerActivePin, 'icon-opacity', 1.0),
         map.setStyleLayerProperty(kLayerActivePin, 'text-opacity', 1.0),
         map.setStyleLayerProperty(
@@ -675,51 +693,22 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
   }
 
-  void _onLocaleChanged() {
-    _fireAndForget(_syncAnnotations(), 'sync annotations');
-
-    if (_activeSearchPoi != null) {
-      _fireAndForget(
-        _refreshActivePinLabel(_activeSearchPoi!),
-        'refresh active pin label',
-      );
-    }
-  }
-
-  Future<void> _refreshActivePinLabel(PoiMarker poi) async {
-    if (_mapboxMap == null || !_styleLoaded) return;
-
-    final l10n = ref.read(l10nProvider);
-
-    final geoJson = jsonEncode({
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "Point",
-            "coordinates": [poi.position.lng, poi.position.lat],
-          },
-          "properties": {
-            "name": poi.localizedLabel(l10n),
-            "icon": poi.mapboxIcon ?? poi.category.name,
-          },
-        },
-      ],
-    });
+  Future<void> _refreshActivePinLabel() async {
+    final map = _mapboxMap;
+    final poi = _activeSearchPoi;
+    if (map == null || poi == null || !_styleLoaded) return;
+    final pinGen = _activePinGeneration;
 
     try {
-      final sourceExists = await _mapboxMap!.styleSourceExists(
-        kSourceActivePin,
-      );
+      if (!await map.styleSourceExists(kSourceActivePin)) return;
+      // The pin may have been hidden or replaced meanwhile.
+      if (!mounted || pinGen != _activePinGeneration || !_styleLoaded) return;
 
-      if (sourceExists) {
-        await _mapboxMap!.setStyleSourceProperty(
-          kSourceActivePin,
-          'data',
-          geoJson,
-        );
-      }
+      await map.setStyleSourceProperty(
+        kSourceActivePin,
+        'data',
+        _activePinGeoJson(poi),
+      );
     } catch (e) {
       debugPrint("Error refreshing active pin label: $e");
     }
@@ -1112,6 +1101,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (!mounted) return;
     _styleLoaded = true;
     _mapLoadFailed = false;
+    // Syncs requested while the style was still loading were skipped.
+    _fireAndForget(_syncAnnotations(), 'sync annotations');
 
     final pending = ref.read(mapFocusProvider);
     if (pending != null) {
@@ -1888,8 +1879,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
     ref.listen(campusProvider, (previous, next) => _onCampusChanged(next));
 
     ref.listen(poiFilterProvider, (previous, next) => _onFilterChanged());
-
-    ref.listen(localeProvider, (previous, next) => _onLocaleChanged());
 
     ref.listen(mapFocusProvider, (previous, next) {
       if (next != null) _handleMapFocusRequest(next);
