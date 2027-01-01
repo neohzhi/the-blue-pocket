@@ -241,6 +241,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
             onAction: () => ref
               ..invalidate(timetableIndexProvider)
               ..invalidate(programmeGroupsProvider),
+            secondary: [
+              (label: l10n.timetable_import_title, onTap: _import),
+              (label: l10n.timetable_blank_title, onTap: _startBlank),
+            ],
           ),
           data: (timetable) => timetable == null
               ? _Message(
@@ -271,6 +275,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                     drifted.length,
                   ),
                   onAdd: (day) => _push(ClassEditScreen(initialDay: day)),
+                  onImport: _import,
                   onEdit: (c) =>
                       _push(ClassEditScreen(entry: c, initialDay: c.day)),
                   changeCount: isBlank ? 0 : summary.count,
@@ -299,6 +304,7 @@ class _DayView extends StatelessWidget {
   final VoidCallback onKeepDrifted;
   final VoidCallback onUseOfficialDrifted;
   final ValueChanged<int> onAdd;
+  final VoidCallback onImport;
   final ValueChanged<ClassEntry> onEdit;
   final int changeCount;
   final Set<String> editedKeys;
@@ -318,6 +324,7 @@ class _DayView extends StatelessWidget {
     required this.onKeepDrifted,
     required this.onUseOfficialDrifted,
     required this.onAdd,
+    required this.onImport,
     required this.onEdit,
     required this.changeCount,
     required this.editedKeys,
@@ -428,7 +435,7 @@ class _DayView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (dayClasses.isEmpty && isBlank && classes.isEmpty)
-                _BlankEmpty(onAdd: () => onAdd(day))
+                _BlankEmpty(onAdd: () => onAdd(day), onImport: onImport)
               else if (dayClasses.isEmpty)
                 Text(
                   l10n.timetable_no_classes_day,
@@ -481,8 +488,9 @@ class _DayView extends StatelessWidget {
 /// A blank timetable with nothing in it yet.
 class _BlankEmpty extends StatelessWidget {
   final VoidCallback onAdd;
+  final VoidCallback onImport;
 
-  const _BlankEmpty({required this.onAdd});
+  const _BlankEmpty({required this.onAdd, required this.onImport});
 
   @override
   Widget build(BuildContext context) {
@@ -510,6 +518,11 @@ class _BlankEmpty extends StatelessWidget {
             onPressed: onAdd,
             icon: const Icon(Icons.add),
             label: Text(l10n.timetable_add_title),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onImport,
+            child: Text(l10n.timetable_import_title),
           ),
         ],
       ),

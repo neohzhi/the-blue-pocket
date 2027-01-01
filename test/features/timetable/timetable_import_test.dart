@@ -11,6 +11,7 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_overrides_provider.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_overrides.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_picker_screen.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
 
@@ -461,6 +462,87 @@ void main() {
 
       expect(find.text("Couldn't save the timetable."), findsOneWidget);
       expect(find.text('Timetable saved.'), findsNothing);
+    });
+  });
+
+  group('importing from TimetablePickerScreen', () {
+    Future<ProviderContainer> openPicker(
+      WidgetTester tester,
+      Future<XFile?> Function() pick,
+    ) async {
+      await pumpApp(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TimetablePickerScreen(pickFile: pick),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+        overrides: [
+          timetableIndexProvider.overrideWith((ref) async => _index),
+          programmeGroupsProvider.overrideWith((ref, file) async => _groups),
+        ],
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(
+        tester.element(find.byType(TimetablePickerScreen)),
+      );
+    }
+
+    testWidgets('imports file and closes picker on confirm', (tester) async {
+      final container = await openPicker(
+        tester,
+        () async => _file(_friendsFile()),
+      );
+
+      await tester.tap(find.text('Import timetable'));
+      await tester.pumpAndSettle();
+      expect(find.text('Import this timetable?'), findsOneWidget);
+
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(timetableSelectionProvider), _theirs);
+      expect(find.byType(TimetablePickerScreen), findsNothing);
+      expect(find.text('Timetable imported.'), findsOneWidget);
+    });
+
+    testWidgets('keeps picker open when file picker is cancelled', (
+      tester,
+    ) async {
+      final container = await openPicker(tester, () async => null);
+
+      await tester.tap(find.text('Import timetable'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TimetablePickerScreen), findsOneWidget);
+      expect(container.read(timetableSelectionProvider), isNull);
+    });
+
+    testWidgets('keeps picker open when confirmation is cancelled', (
+      tester,
+    ) async {
+      final container = await openPicker(
+        tester,
+        () async => _file(_friendsFile()),
+      );
+
+      await tester.tap(find.text('Import timetable'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TimetablePickerScreen), findsOneWidget);
+      expect(container.read(timetableSelectionProvider), isNull);
     });
   });
 }

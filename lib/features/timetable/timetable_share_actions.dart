@@ -102,7 +102,7 @@ Future<void> saveTimetable(
 /// [importTimetable] for a file the app already holds, such as one another app
 /// opened with Blue Pocket. The platform sends nothing for a file it could not
 /// read, so empty bytes report as a failed read.
-Future<void> importTimetableBytes(BuildContext context, Uint8List bytes) =>
+Future<bool> importTimetableBytes(BuildContext context, Uint8List bytes) =>
     importTimetable(
       context,
       pick: () async => bytes.isEmpty
@@ -144,21 +144,26 @@ Future<Uint8List?> _readCappedBytes(XFile file, int maxBytes) async {
 /// Reads a timetable file from another student, shows what is in it, and on
 /// confirmation makes it the person's timetable, replacing the current one and
 /// its changes. Nothing changes unless the file passes every check.
-Future<void> importTimetable(
+/// Returns true when a timetable was imported and saved.
+Future<bool> importTimetable(
   BuildContext context, {
   PickTimetableFile pick = _pickWithFilePicker,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  if (container.read(timetableImportBusyProvider)) return;
+  if (container.read(timetableImportBusyProvider)) return false;
   container.read(timetableImportBusyProvider.notifier).setBusy(true);
   try {
-    await _importTimetableImpl(context, container: container, pick: pick);
+    return await _importTimetableImpl(
+      context,
+      container: container,
+      pick: pick,
+    );
   } finally {
     container.read(timetableImportBusyProvider.notifier).setBusy(false);
   }
 }
 
-Future<void> _importTimetableImpl(
+Future<bool> _importTimetableImpl(
   BuildContext context, {
   required ProviderContainer container,
   PickTimetableFile pick = _pickWithFilePicker,
@@ -173,11 +178,11 @@ Future<void> _importTimetableImpl(
   final String summary;
   try {
     final file = await pick();
-    if (file == null) return;
+    if (file == null) return false;
     final bytes = await _readCappedBytes(file, kShareMaxBytes);
     if (bytes == null) {
       fail(l10n.timetable_import_too_big);
-      return;
+      return false;
     }
     final String text;
     try {
@@ -185,7 +190,7 @@ Future<void> _importTimetableImpl(
     } on FormatException {
       // Not valid UTF-8, so not a text file at all.
       fail(l10n.timetable_import_not_a_timetable);
-      return;
+      return false;
     }
     shared = decodeSharedTimetable(text);
 
@@ -193,7 +198,7 @@ Future<void> _importTimetableImpl(
       // No official group, so there is nothing to edit or remove.
       if (shared.changes.edits.isNotEmpty || shared.changes.hidden.isNotEmpty) {
         fail(l10n.timetable_import_invalid);
-        return;
+        return false;
       }
       summary = l10n.timetable_import_confirm_blank(
         '${shared.changes.added.length}',
@@ -213,11 +218,11 @@ Future<void> _importTimetableImpl(
           .firstOrNull;
       if (semester == null || group == null) {
         fail(l10n.timetable_import_unknown_group);
-        return;
+        return false;
       }
       if (!changesApplySanely(group.classes, shared.changes)) {
         fail(l10n.timetable_import_invalid);
-        return;
+        return false;
       }
       summary = l10n.timetable_import_confirm_body(
         '${shared.changes.added.length}',
@@ -234,18 +239,18 @@ Future<void> _importTimetableImpl(
       TimetableShareProblem.tooLarge => l10n.timetable_import_too_big,
       TimetableShareProblem.invalid => l10n.timetable_import_invalid,
     });
-    return;
+    return false;
   } catch (e, st) {
     debugPrint('Reading the timetable file failed: $e\n$st');
     fail(l10n.timetable_import_read_failed);
-    return;
+    return false;
   } finally {
     if (usedDefaultPicker) {
       unawaited(FilePicker.clearTemporaryFiles().catchError((_) {}));
     }
   }
 
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   // Only losing changes is worth the warning colour; a bare group is not.
   final losingChanges = !container.read(timetableOverridesProvider).isEmpty;
   final replacing =
@@ -259,10 +264,11 @@ Future<void> _importTimetableImpl(
     cancelLabel: l10n.action_cancel,
     destructive: losingChanges,
   );
-  if (!confirmed) return;
+  if (!confirmed) return false;
 
   await container
       .read(timetableOverridesProvider.notifier)
       .replaceTimetable(shared.selection, changes);
   showAppSnackBar(messenger, scheme, l10n.timetable_import_done);
+  return true;
 }

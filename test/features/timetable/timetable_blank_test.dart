@@ -159,6 +159,7 @@ void main() {
     ) async {
       await openPicker(tester);
       expect(find.text('Semester 1'), findsOneWidget);
+      expect(find.text('Import timetable'), findsOneWidget);
 
       await tester.tap(find.text('Start blank'));
       await tester.pumpAndSettle();
@@ -175,6 +176,7 @@ void main() {
     ) async {
       await openPicker(tester, brokenIndex: true);
 
+      expect(find.text('Import timetable'), findsOneWidget);
       expect(find.text('Start blank'), findsOneWidget);
     });
 
@@ -186,6 +188,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No programme matches your search.'), findsOneWidget);
+      expect(find.text('Import timetable'), findsOneWidget);
       await tester.tap(find.text('Start blank'));
       await tester.pumpAndSettle();
 
@@ -245,11 +248,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('invites the first class when it is empty', (tester) async {
+    testWidgets('invites the first class and import when it is empty', (
+      tester,
+    ) async {
       await openScreen(tester);
 
       expect(find.text('Your timetable is empty'), findsOneWidget);
       expect(find.text('Add class'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextButton, 'Import timetable'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Based on the official'), findsNothing);
     });
 

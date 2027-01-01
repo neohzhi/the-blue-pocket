@@ -7,6 +7,7 @@ import 'package:the_blue_pocket/features/timetable/data/timetable_models.dart';
 import 'package:the_blue_pocket/features/timetable/providers/timetable_providers.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_schedule.dart';
 import 'package:the_blue_pocket/features/timetable/timetable_selection_actions.dart';
+import 'package:the_blue_pocket/features/timetable/timetable_share_actions.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/class_tile.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_disclaimer.dart';
 import 'package:the_blue_pocket/features/timetable/widgets/timetable_labels.dart';
@@ -15,7 +16,10 @@ import 'package:the_blue_pocket/l10n/l10n.dart';
 /// Semester, then programme, then group, then a preview to confirm. The back
 /// button steps back through them before leaving.
 class TimetablePickerScreen extends ConsumerStatefulWidget {
-  const TimetablePickerScreen({super.key});
+  /// Optional override for file picking (used in tests).
+  final PickTimetableFile? pickFile;
+
+  const TimetablePickerScreen({super.key, this.pickFile});
 
   @override
   ConsumerState<TimetablePickerScreen> createState() =>
@@ -73,6 +77,22 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
     groupId: _group!.id,
   ));
 
+  Future<void> _import() async {
+    if (_confirming) return;
+    _confirming = true;
+    try {
+      final pick = widget.pickFile;
+      final imported = pick == null
+          ? await importTimetable(context)
+          : await importTimetable(context, pick: pick);
+      if (imported && mounted) {
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _confirming = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -125,6 +145,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
               bottomPadding: bottom + 30,
               onQueryChanged: (value) => setState(() => _query = value),
               onSelect: (p) => setState(() => _programme = p),
+              onImport: _import,
               onStartBlank: () => _apply(kBlankSelection),
             ),
             _ => _SemesterList(
@@ -133,6 +154,7 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
                 if (_semester?.id != s.id) _clearQuery();
                 _semester = s;
               }),
+              onImport: _import,
               onStartBlank: () => _apply(kBlankSelection),
             ),
           },
@@ -145,11 +167,13 @@ class _TimetablePickerScreenState extends ConsumerState<TimetablePickerScreen> {
 class _SemesterList extends ConsumerWidget {
   final double bottomPadding;
   final ValueChanged<SemesterEntry> onSelect;
+  final VoidCallback onImport;
   final VoidCallback onStartBlank;
 
   const _SemesterList({
     required this.bottomPadding,
     required this.onSelect,
+    required this.onImport,
     required this.onStartBlank,
   });
 
@@ -159,26 +183,21 @@ class _SemesterList extends ConsumerWidget {
         .watch(timetableIndexProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          // A blank timetable needs none of the bundled data, so it stays
-          // available when that cannot be read.
-          error: (_, _) => Column(
+          // Importing and starting blank need none of the bundled data when
+          // that cannot be read.
+          error: (_, _) => ListView(
+            padding: EdgeInsets.only(top: 32, bottom: bottomPadding),
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: _LoadError(
-                    onRetry: () => ref.invalidate(timetableIndexProvider),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(bottom: bottomPadding),
-                child: _StartBlankCard(onTap: onStartBlank),
-              ),
+              _LoadError(onRetry: () => ref.invalidate(timetableIndexProvider)),
+              _AlternateActions(onImport: onImport, onStartBlank: onStartBlank),
             ],
           ),
           data: (index) => _PickerList(
             bottomPadding: bottomPadding,
-            footer: _StartBlankCard(onTap: onStartBlank),
+            footer: _AlternateActions(
+              onImport: onImport,
+              onStartBlank: onStartBlank,
+            ),
             rows: [
               for (final s in index.semesters)
                 _PickerRow(
@@ -198,6 +217,7 @@ class _ProgrammeList extends StatelessWidget {
   final double bottomPadding;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<ProgrammeEntry> onSelect;
+  final VoidCallback onImport;
   final VoidCallback onStartBlank;
 
   const _ProgrammeList({
@@ -207,6 +227,7 @@ class _ProgrammeList extends StatelessWidget {
     required this.bottomPadding,
     required this.onQueryChanged,
     required this.onSelect,
+    required this.onImport,
     required this.onStartBlank,
   });
 
@@ -248,6 +269,10 @@ class _ProgrammeList extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: onImport,
+                        child: Text(l10n.timetable_import_title),
+                      ),
                       TextButton(
                         onPressed: onStartBlank,
                         child: Text(l10n.timetable_blank_title),
@@ -378,11 +403,13 @@ class _PickerList extends StatelessWidget {
   }
 }
 
-/// For a student whose group is not listed: only their own classes.
-class _StartBlankCard extends StatelessWidget {
-  final VoidCallback onTap;
+/// Alternative setup choices below the list: import a shared file or start
+/// with a blank timetable.
+class _AlternateActions extends StatelessWidget {
+  final VoidCallback onImport;
+  final VoidCallback onStartBlank;
 
-  const _StartBlankCard({required this.onTap});
+  const _AlternateActions({required this.onImport, required this.onStartBlank});
 
   @override
   Widget build(BuildContext context) {
@@ -390,14 +417,37 @@ class _StartBlankCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: GroupedCard(
-        child: ListTile(
-          leading: const ExcludeSemantics(
-            child: Icon(Icons.add_circle_outline),
-          ),
-          title: Text(l10n.timetable_blank_title),
-          subtitle: Text(l10n.timetable_blank_desc),
-          trailing: const ExcludeSemantics(child: Icon(Icons.chevron_right)),
-          onTap: onTap,
+        child: Column(
+          children: [
+            ListTile(
+              leading: const ExcludeSemantics(
+                child: Icon(Icons.file_download_outlined),
+              ),
+              title: Text(l10n.timetable_import_title),
+              subtitle: Text(l10n.timetable_import_desc),
+              trailing: const ExcludeSemantics(
+                child: Icon(Icons.chevron_right),
+              ),
+              onTap: onImport,
+            ),
+            Divider(
+              height: 1,
+              indent: 16,
+              color: Theme.of(context).colorScheme.outlineVariant
+                  .withValues(alpha: 0.2),
+            ),
+            ListTile(
+              leading: const ExcludeSemantics(
+                child: Icon(Icons.add_circle_outline),
+              ),
+              title: Text(l10n.timetable_blank_title),
+              subtitle: Text(l10n.timetable_blank_desc),
+              trailing: const ExcludeSemantics(
+                child: Icon(Icons.chevron_right),
+              ),
+              onTap: onStartBlank,
+            ),
+          ],
         ),
       ),
     );
